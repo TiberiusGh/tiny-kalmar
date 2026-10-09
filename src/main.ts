@@ -154,7 +154,7 @@ function frame(timestamp: number) {
 
   followCamera.update(character, deltaSeconds)
   keepSunAbovePlayer(sun, character)
-  props.update({ elapsedSeconds, characterPosition: character.position })
+  props.update({ elapsedSeconds, characterPosition: character.position, characterSpeed: character.horizontalSpeed })
   gameplay.update({ deltaSeconds, elapsedSeconds, playerPosition: character.position })
   multiplayer.update({ deltaSeconds, elapsedSeconds, local: { ...character, outfit } })
 

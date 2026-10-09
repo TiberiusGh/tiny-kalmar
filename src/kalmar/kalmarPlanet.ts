@@ -1,8 +1,9 @@
-import { BufferGeometry, Color, Float32BufferAttribute, Group, IcosahedronGeometry, Mesh, Vector3 } from 'three'
+import { Color, Group, IcosahedronGeometry, Mesh, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Planet } from '../planet/planet'
 import { toonMaterial } from '../render/toonMaterial'
 import { LAND_TOP_RADIUS, SEA_FLOOR_RADIUS, SEA_RADIUS, directionToLocal, localToDirection } from './projection'
+import { paintedGeometry } from './meshParts'
 import { capGeometry, polygonToUnits, wallGeometry } from './sphericalGeometry'
 import { kalmarWorld, type LocalPoint, type LocalRing } from './worldData'
 
@@ -11,14 +12,6 @@ const SHORE_COLOR = new Color('#9c9480')
 const WATER_COLOR = new Color('#4fa3a5')
 const CAP_MAX_EDGE = 2.5
 const SHORE_MAX_SEGMENT = 2
-
-export function paintedGeometry(geometry: BufferGeometry, color: Color) {
-  const vertexCount = geometry.getAttribute('position').count
-  const colors = new Float32Array(vertexCount * 3)
-  for (let index = 0; index < vertexCount; index++) color.toArray(colors, index * 3)
-  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
-  return geometry
-}
 
 function isPointInRing(point: LocalPoint, ring: LocalRing) {
   let inside = false
