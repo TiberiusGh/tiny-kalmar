@@ -31,14 +31,14 @@ function foamMesh() {
   return mesh
 }
 
-export function createGround(cityGrassRoots: GrassRoot[]) {
+export function createGround(farsideGrassRoots: GrassRoot[]) {
   const bridges = allBridgeGeometries()
   const solidStructureParts = [...cityWallGeometries(), ...bridges.decks]
   const structureParts = [...solidStructureParts, ...bridges.railings]
   const trees = allTrees()
   const treeTrunks = trees.map((tree) => tree.trunk)
   const treeParts = trees.flatMap((tree) => [tree.trunk, ...tree.crowns])
-  const grass = createGrass({ roots: [...parkGrassRoots(), ...cityGrassRoots] })
+  const grass = createGrass({ roots: [...parkGrassRoots(), ...farsideGrassRoots] })
   const foam = foamMesh()
   const foamMaterial = foam.material as ReturnType<typeof toonMaterial>
 

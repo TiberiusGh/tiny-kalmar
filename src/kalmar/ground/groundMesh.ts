@@ -2,7 +2,7 @@ import { BufferGeometry, Color, Float32BufferAttribute, IcosahedronGeometry, Vec
 import { SAND_STRIP_WIDTH, terrainSampleAt, type TerrainSample } from './terrain'
 
 export const TOWN_GROUND_COLOR = new Color('#f0e8d4')
-export const CITY_STREET_COLOR = new Color('#cbc1ae')
+const MEADOW_COLOR = new Color('#a5d97b')
 const SAND_COLOR = new Color('#f1e4b8')
 const SEABED_COLOR = new Color('#cdbf8c')
 const MESH_DETAIL = 36
@@ -12,14 +12,14 @@ function faceColor(sample: TerrainSample) {
   if (sample.surface === 'beach') return SAND_COLOR
   if (sample.surface === 'hidden') return TOWN_GROUND_COLOR
   if (sample.shoreDistance < SAND_STRIP_WIDTH) return SAND_COLOR
-  return CITY_STREET_COLOR
+  return MEADOW_COLOR
 }
 
 function vertexKey(direction: Vector3) {
   return `${direction.x.toFixed(5)},${direction.y.toFixed(5)},${direction.z.toFixed(5)}`
 }
 
-export function cityGroundGeometry() {
+export function groundGeometry() {
   const geometry = new IcosahedronGeometry(1, MESH_DETAIL)
   geometry.deleteAttribute('uv')
   geometry.deleteAttribute('normal')

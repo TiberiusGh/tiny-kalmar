@@ -1,12 +1,13 @@
 import { BufferGeometry, Float32BufferAttribute, ShapeUtils, Vector2, Vector3 } from 'three'
 import { TessellateModifier } from 'three/addons/modifiers/TessellateModifier.js'
-import { localToUnits, unitsToDirection } from './projection'
+import { localToUnits } from './projection'
+import { surfaceDirection } from './surfaceMapping'
 import type { LocalPoint, LocalPolygon } from './worldData'
 
 export type UnitPoint = [number, number]
 
 function spherePoint(point: UnitPoint, radius: number) {
-  return unitsToDirection(point[0], point[1]).multiplyScalar(radius)
+  return surfaceDirection(point).multiplyScalar(radius)
 }
 
 function signedArea(ring: UnitPoint[]) {
@@ -25,7 +26,7 @@ function withoutClosingPoint(ring: UnitPoint[]) {
   return ring
 }
 
-function orientedRing(ring: UnitPoint[], counterClockwise: boolean) {
+export function orientedRing(ring: UnitPoint[], counterClockwise: boolean) {
   const isCounterClockwise = signedArea(ring) > 0
   if (isCounterClockwise === counterClockwise) return ring
   return [...ring].reverse()
