@@ -1,5 +1,6 @@
 import type { PerspectiveCamera } from 'three'
 import { createElement } from './dom'
+import { localized } from '../i18n'
 import { npcHeadPosition, type Npc } from './npcs'
 import { projectToScreen, screenTransform } from './projection'
 import { createTypewriter } from './typewriter'
@@ -21,7 +22,8 @@ export function createSpeechBubble(container: HTMLElement, camera: PerspectiveCa
   })
 
   function startLine() {
-    typewriter.start(speaker!.definition.idleLines[lineIndex])
+    const line = localized(speaker!.definition.idleLines[lineIndex])
+    typewriter.start(line)
     secondsSinceLineCompleted = 0
   }
 

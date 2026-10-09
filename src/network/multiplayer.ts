@@ -2,6 +2,7 @@ import { CanvasTexture, Group, Quaternion, Scene, Sprite, SpriteMaterial, Vector
 import type { Avatar } from '../character/avatar'
 import type { Outfit } from '../character/outfit'
 import type { CharacterState } from '../character/controller'
+import { t } from '../i18n'
 import {
   EMOTE_COUNT,
   MEDIUM_AIR,
@@ -163,8 +164,8 @@ function createStatusPill() {
 }
 
 function playersLabel(playerCount: number) {
-  if (playerCount === 1) return '1 player'
-  return `${playerCount} players`
+  if (playerCount === 1) return t('multiplayer.singlePlayer')
+  return t('multiplayer.multiplePlayer', { count: playerCount })
 }
 
 export function createMultiplayer(options: {
@@ -199,11 +200,11 @@ export function createMultiplayer(options: {
 
   function updateStatus() {
     if (!isJoined) {
-      statusPill.textContent = 'offline'
+      statusPill.textContent = t('multiplayer.offline')
       statusPill.style.color = '#c9d1d9'
       return
     }
-    statusPill.textContent = `● online · ${playersLabel(peers.size + 1)}`
+    statusPill.textContent = `● ${t('multiplayer.online')} · ${playersLabel(peers.size + 1)}`
     statusPill.style.color = '#8dffb0'
   }
 

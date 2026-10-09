@@ -1,4 +1,5 @@
 import { createElement } from './dom'
+import { t, localized } from '../i18n'
 import type { QuestDefinition } from './content'
 import type { QuestProgress } from './quests'
 
@@ -10,14 +11,13 @@ export interface ToastMessage {
 const TOAST_VISIBLE_MS = 2600
 const TOAST_GAP_MS = 400
 const HINT_VISIBLE_MS = 10000
-const CONTROLS_HINT = 'WASD move · Shift sprint · Space jump · drag to look · E talk · L outfit · 1–5 emotes'
 
 export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
   const checklist = createElement('div', 'tp-checklist', container)
   const toast = createElement('div', 'tp-card tp-toast', container)
   const toastIcon = createElement('span', 'tp-toast-icon', toast)
   const toastText = createElement('span', 'tp-toast-text', toast)
-  const hint = createElement('div', 'tp-card tp-hint', container, CONTROLS_HINT)
+  const hint = createElement('div', 'tp-card tp-hint', container, t('hud.controlsHint'))
   const endCard = createEndCard(container)
 
   const toastQueue: ToastMessage[] = []
@@ -28,11 +28,11 @@ export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
     const card = createElement('div', 'tp-card tp-quest', checklist)
     card.classList.toggle('done', completedCount === quest.steps.length)
     const header = createElement('div', 'tp-quest-header', card)
-    createElement('span', '', header, quest.title)
-    createElement('span', 'tp-quest-count', header, `${completedCount}/${quest.steps.length}`)
+    createElement('span', '', header, localized(quest.title))
+    createElement('span', 'tp-quest-count', header, t('hud.questCount', { completed: completedCount, total: quest.steps.length }))
     const list = createElement('ul', '', card)
     quest.steps.forEach((step, index) => {
-      const item = createElement('li', '', list, `${stepStates[index] ? '✓' : '○'} ${step.goal}`)
+      const item = createElement('li', '', list, `${stepStates[index] ? '✓' : '○'} ${localized(step.goal)}`)
       item.classList.toggle('done', stepStates[index])
     })
   }
@@ -77,9 +77,9 @@ export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
 function createEndCard(container: HTMLElement) {
   const overlay = createElement('div', 'tp-end-card', container)
   const card = createElement('div', 'tp-card', overlay)
-  createElement('div', 'tp-end-title', card, '🎉 All deliveries made!')
-  createElement('div', 'tp-end-body', card, 'Every letter, flower and parcel found its home. Thanks for walking the tiny planet.')
-  const button = createElement('button', 'tp-button', card, 'Keep exploring')
+  createElement('div', 'tp-end-title', card, t('endCard.title'))
+  createElement('div', 'tp-end-body', card, t('endCard.body'))
+  const button = createElement('button', 'tp-button', card, t('endCard.button'))
   button.addEventListener('click', () => overlay.classList.remove('visible'))
   return overlay
 }

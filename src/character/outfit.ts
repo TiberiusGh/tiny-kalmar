@@ -1,3 +1,5 @@
+import { t, tArray } from '../i18n'
+
 export interface Outfit {
   skinColor: string
   hairColor: string
@@ -147,14 +149,17 @@ function element<K extends keyof HTMLElementTagNameMap>(tag: K, className: strin
 }
 
 export function createOutfitMenu(options: { initialOutfit: Outfit; onChange(outfit: Outfit): void }) {
+  const hairStyleLabels = tArray('outfit.styles.hairStyles')
+  const hatLabels = tArray('outfit.styles.hats')
+
   const slots = [
-    styleSlot('Hair', 'hairStyle', HAIR_STYLE_NAMES),
-    colorSlot('Hair colour', 'hairColor', HAIR_COLORS),
-    colorSlot('Skin', 'skinColor', SKIN_COLORS),
-    colorSlot('Shirt', 'shirtColor', SHIRT_COLORS),
-    colorSlot('Pants', 'pantsColor', PANTS_COLORS),
-    colorSlot('Shoes', 'shoeColor', SHOE_COLORS),
-    styleSlot('Hat', 'hatStyle', HAT_NAMES),
+    styleSlot(t('outfit.hair'), 'hairStyle', hairStyleLabels),
+    colorSlot(t('outfit.hairColor'), 'hairColor', HAIR_COLORS),
+    colorSlot(t('outfit.skin'), 'skinColor', SKIN_COLORS),
+    colorSlot(t('outfit.shirt'), 'shirtColor', SHIRT_COLORS),
+    colorSlot(t('outfit.pants'), 'pantsColor', PANTS_COLORS),
+    colorSlot(t('outfit.shoes'), 'shoeColor', SHOE_COLORS),
+    styleSlot(t('outfit.hat'), 'hatStyle', hatLabels),
   ]
   let outfit = { ...options.initialOutfit }
   let open = false
@@ -165,7 +170,7 @@ export function createOutfitMenu(options: { initialOutfit: Outfit; onChange(outf
   document.head.appendChild(styleElement)
 
   const panel = element('div', 'outfit-panel')
-  panel.appendChild(element('div', 'outfit-title', 'Outfit'))
+  panel.appendChild(element('div', 'outfit-title', t('outfit.title')))
 
   function changeOutfit(changedOutfit: Outfit) {
     outfit = changedOutfit
@@ -192,9 +197,9 @@ export function createOutfitMenu(options: { initialOutfit: Outfit; onChange(outf
 
   slots.forEach((slot) => panel.appendChild(slotRow(slot)))
 
-  const randomButton = element('button', 'outfit-random', 'Random')
+  const randomButton = element('button', 'outfit-random', t('outfit.random'))
   randomButton.onclick = () => changeOutfit(randomOutfit())
-  panel.append(randomButton, element('div', 'outfit-hint', 'L to toggle, Esc to close'))
+  panel.append(randomButton, element('div', 'outfit-hint', t('outfit.hint')))
   refreshCallbacks.forEach((refresh) => refresh())
 
   const toggleButton = element('button', 'outfit-toggle', '👕')

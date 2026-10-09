@@ -1,4 +1,5 @@
 import { Vector3 } from 'three'
+import type { Localized } from '../i18n'
 
 export interface NpcDefinition {
   id: string
@@ -7,21 +8,21 @@ export interface NpcDefinition {
   voicePitch: number
   direction: Vector3
   facingYaw: number
-  idleLines: string[]
+  idleLines: Localized[]
   walkLoopRadius?: number
 }
 
 export interface QuestStepDefinition {
   npcId: string
-  goal: string
-  lines: string[]
+  goal: Localized
+  lines: Localized[]
   icon: string
-  toast: string
+  toast: Localized
 }
 
 export interface QuestDefinition {
   id: string
-  title: string
+  title: Localized
   steps: QuestStepDefinition[]
 }
 
@@ -39,7 +40,10 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 260,
     direction: directionFromSpawn(35, 20),
     facingYaw: 2.4,
-    idleLines: ['Fresh bread, fresh bread!', 'The oven never sleeps on a small planet.'],
+    idleLines: [
+      { sv: 'Färskt bröd, färskt bröd!', en: 'Fresh bread, fresh bread!' },
+      { sv: 'Ugnen sover aldrig på en liten planet.', en: 'The oven never sleeps on a small planet.' },
+    ],
   },
   {
     id: 'lighthouseKeeper',
@@ -48,7 +52,10 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 170,
     direction: directionFromSpawn(70, 110),
     facingYaw: -1.2,
-    idleLines: ['The light turns once every minute.', 'I have counted every wave. Twice.'],
+    idleLines: [
+      { sv: 'Ljuset snurrar en gång varje minut.', en: 'The light turns once every minute.' },
+      { sv: 'Jag har räknat varje våg. Två gånger.', en: 'I have counted every wave. Twice.' },
+    ],
   },
   {
     id: 'gardener',
@@ -57,7 +64,10 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 330,
     direction: directionFromSpawn(45, 200),
     facingYaw: 0.6,
-    idleLines: ['Mind the daisies, please!', 'Everything grows a bit faster here.'],
+    idleLines: [
+      { sv: 'Passa på tusenskönan, tack!', en: 'Mind the daisies, please!' },
+      { sv: 'Allt växer lite snabbare här.', en: 'Everything grows a bit faster here.' },
+    ],
   },
   {
     id: 'astronomer',
@@ -66,7 +76,10 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 390,
     direction: directionFromSpawn(95, 290),
     facingYaw: 3.0,
-    idleLines: ['The stars look close tonight.', 'Technically, we are all very small.'],
+    idleLines: [
+      { sv: 'Stjärnorna ser nära ut i kväll.', en: 'The stars look close tonight.' },
+      { sv: 'Tekniskt sett är vi alla väldigt små.', en: 'Technically, we are all very small.' },
+    ],
   },
   {
     id: 'postmaster',
@@ -75,7 +88,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 300,
     direction: directionFromSpawn(55, 330),
     facingYaw: -2.0,
-    idleLines: ['Every parcel finds its home.'],
+    idleLines: [{ sv: 'Varje paket hittar sitt hem.', en: 'Every parcel finds its home.' }],
   },
   {
     id: 'fisher',
@@ -84,7 +97,10 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 220,
     direction: directionFromSpawn(115, 40),
     facingYaw: 1.4,
-    idleLines: ['Shh. The fish can hear you.', 'Not a single bite since Tuesday.'],
+    idleLines: [
+      { sv: 'Psst. Fiskarna kan höra dig.', en: 'Shh. The fish can hear you.' },
+      { sv: 'Inte en enda bett sedan tisdag.', en: 'Not a single bite since Tuesday.' },
+    ],
   },
   {
     id: 'kid',
@@ -93,7 +109,10 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 470,
     direction: directionFromSpawn(80, 160),
     facingYaw: -0.4,
-    idleLines: ['I ran all the way around the planet!', 'Wait, I ended up where I started.'],
+    idleLines: [
+      { sv: 'Jag sprang hela vägen runt planeten!', en: 'I ran all the way around the planet!' },
+      { sv: 'Vänta, jag hamnade där jag började.', en: 'Wait, I ended up where I started.' },
+    ],
   },
   {
     id: 'hiker',
@@ -102,7 +121,10 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 200,
     direction: directionFromSpawn(60, 250),
     facingYaw: 0,
-    idleLines: ['Lovely day for a lap.', 'Tenth lap today. Personal best.'],
+    idleLines: [
+      { sv: 'Härlig dag för ett varv.', en: 'Lovely day for a lap.' },
+      { sv: 'Tionde varvet idag. Personligt rekord.', en: 'Tenth lap today. Personal best.' },
+    ],
     walkLoopRadius: 0.14,
   },
   {
@@ -112,7 +134,10 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 360,
     direction: directionFromSpawn(105, 340),
     facingYaw: 0,
-    idleLines: ['The bees are in a good mood.', 'Walk slowly. They like slow.'],
+    idleLines: [
+      { sv: 'Bina är på bra humör.', en: 'The bees are in a good mood.' },
+      { sv: 'Gå långsamt. De gillar långsamhet.', en: 'Walk slowly. They like slow.' },
+    ],
     walkLoopRadius: 0.1,
   },
 ]
@@ -120,102 +145,102 @@ export const npcDefinitions: NpcDefinition[] = [
 export const questDefinitions: QuestDefinition[] = [
   {
     id: 'lostLetter',
-    title: 'The Lost Letter',
+    title: { sv: 'Det förlorade brevet', en: 'The Lost Letter' },
     steps: [
       {
         npcId: 'baker',
-        goal: 'Pick up the letter from Biscuit',
+        goal: { sv: 'Hämta brevet från Biscuit', en: 'Pick up the letter from Biscuit' },
         icon: '✉️',
-        toast: 'Letter received',
+        toast: { sv: 'Brev mottagit', en: 'Letter received' },
         lines: [
-          'Oh, a messenger! Perfect timing.',
-          'This letter has been in my apron for days. It is for Captain Moss at the lighthouse.',
-          'Could you take it to him? He has been waiting.',
+          { sv: 'Åh, en budbarare! Perfekt tid.', en: 'Oh, a messenger! Perfect timing.' },
+          { sv: 'Det här brevet har legat i min förkläde i dagar. Det är till Captain Moss vid fyren.', en: 'This letter has been in my apron for days. It is for Captain Moss at the lighthouse.' },
+          { sv: 'Kan du ta det till honom? Han har väntat.', en: 'Could you take it to him? He has been waiting.' },
         ],
       },
       {
         npcId: 'lighthouseKeeper',
-        goal: 'Deliver the letter to Captain Moss',
+        goal: { sv: 'Leverera brevet till Captain Moss', en: 'Deliver the letter to Captain Moss' },
         icon: '✉️',
-        toast: 'Delivered!',
+        toast: { sv: 'Levererat!', en: 'Delivered!' },
         lines: [
-          'A letter? For me?',
-          '...It is from my sister. She says she is baking me a cake.',
-          'Tell Biscuit I said thank you.',
+          { sv: 'Ett brev? För mig?', en: 'A letter? For me?' },
+          { sv: '...Det är från min syster. Hon säger att hon bakar en tårta åt mig.', en: '...It is from my sister. She says she is baking me a cake.' },
+          { sv: 'Säg till Biscuit att jag tackar.', en: 'Tell Biscuit I said thank you.' },
         ],
       },
       {
         npcId: 'baker',
-        goal: 'Tell Biscuit the letter arrived',
+        goal: { sv: 'Berätta för Biscuit att brevet kom fram', en: 'Tell Biscuit the letter arrived' },
         icon: '🥐',
-        toast: 'Warm croissant received',
+        toast: { sv: 'Varm croissant mottagen', en: 'Warm croissant received' },
         lines: [
-          'He read it? Wonderful!',
-          'Here, a croissant. Still warm. Do not tell anyone it is the last one.',
+          { sv: 'Han läste det? Underbart!', en: 'He read it? Wonderful!' },
+          { sv: 'Här, en croissant. Fortfarande varm. Säg inte till någon att det är den sista.', en: 'Here, a croissant. Still warm. Do not tell anyone it is the last one.' },
         ],
       },
     ],
   },
   {
     id: 'freshFlowers',
-    title: 'Flowers for the Stars',
+    title: { sv: 'Blommor för stjärnorna', en: 'Flowers for the Stars' },
     steps: [
       {
         npcId: 'gardener',
-        goal: 'Get a flower from Fern',
+        goal: { sv: 'Få en blomma från Fern', en: 'Get a flower from Fern' },
         icon: '🌸',
-        toast: 'Flower received',
+        toast: { sv: 'Blomma mottagen', en: 'Flower received' },
         lines: [
-          'This one bloomed just this morning.',
-          'Stella forgot to water her windowsill again. Could you bring her this flower?',
+          { sv: 'Den här blomde precis i morse.', en: 'This one bloomed just this morning.' },
+          { sv: 'Stella glömde att vattna sitt fönsterbräde igen. Kan du ta med henne den här blomman?', en: 'Stella forgot to water her windowsill again. Could you bring her this flower?' },
         ],
       },
       {
         npcId: 'astronomer',
-        goal: 'Bring the flower to Stella',
+        goal: { sv: 'Ta blomman till Stella', en: 'Bring the flower to Stella' },
         icon: '🌸',
-        toast: 'Delivered!',
+        toast: { sv: 'Levererat!', en: 'Delivered!' },
         lines: [
-          'A flower! I was just wondering what was missing from my desk.',
-          'Tell Fern the constellations say thank you.',
+          { sv: 'En blomma! Jag undrade precis vad som fattades på mitt skrivbord.', en: 'A flower! I was just wondering what was missing from my desk.' },
+          { sv: 'Säg till Fern att konstellationerna tackar.', en: 'Tell Fern the constellations say thank you.' },
         ],
       },
     ],
   },
   {
     id: 'nightParcel',
-    title: 'The Night Parcel',
+    title: { sv: 'Nattpaket', en: 'The Night Parcel' },
     steps: [
       {
         npcId: 'postmaster',
-        goal: 'Collect the parcel from Olive',
+        goal: { sv: 'Hämta paketet från Olive', en: 'Collect the parcel from Olive' },
         icon: '📦',
-        toast: 'Package received',
+        toast: { sv: 'Paket mottagit', en: 'Package received' },
         lines: [
-          'One parcel, handle with care.',
-          'It rattles a little. That is normal. Probably.',
-          'It is addressed to Pip, down by the water.',
+          { sv: 'Ett paket, hantera med försiktighet.', en: 'One parcel, handle with care.' },
+          { sv: 'Det skramlar lite. Det är normalt. Troligen.', en: 'It rattles a little. That is normal. Probably.' },
+          { sv: 'Det är adresserat till Pip, nere vid vattnet.', en: 'It is addressed to Pip, down by the water.' },
         ],
       },
       {
         npcId: 'fisher',
-        goal: 'Deliver the parcel to Pip',
+        goal: { sv: 'Leverera paketet till Pip', en: 'Deliver the parcel to Pip' },
         icon: '📦',
-        toast: 'Delivered!',
+        toast: { sv: 'Levererat!', en: 'Delivered!' },
         lines: [
-          'My new fishing hooks! Finally.',
-          'Here, I caught this one earlier. Nico has been asking for a fish all week.',
+          { sv: 'Mina nya fiskkrokar! Äntligen.', en: 'My new fishing hooks! Finally.' },
+          { sv: 'Här, jag fångade den här tidigare. Nico har frågat efter en fisk hela veckan.', en: 'Here, I caught this one earlier. Nico has been asking for a fish all week.' },
         ],
       },
       {
         npcId: 'kid',
-        goal: 'Give the fish to Nico',
+        goal: { sv: 'Ge fisken till Nico', en: 'Give the fish to Nico' },
         icon: '🐟',
-        toast: 'Fish delivered!',
+        toast: { sv: 'Fisk levererad!', en: 'Fish delivered!' },
         lines: [
-          'A real fish! It is so shiny!',
-          'I am going to name him... Sir Splash.',
-          'You are the best messenger on the whole planet.',
+          { sv: 'En riktig fisk! Den glittrar så!', en: 'A real fish! It is so shiny!' },
+          { sv: 'Jag ska kalla honom... Sir Splash.', en: 'I am going to name him... Sir Splash.' },
+          { sv: 'Du är den bästa budbararen på hela planeten.', en: 'You are the best messenger on the whole planet.' },
         ],
       },
     ],

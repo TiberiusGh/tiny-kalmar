@@ -14,6 +14,7 @@ import { createQuestMarkers } from './questMarkers'
 import { createSpeechBubble } from './speechBubble'
 import { injectGameplayStyles } from './styles'
 import { createVoice } from './voice'
+import { localized, mountLanguageToggle, t } from '../i18n'
 
 const INTERACTION_RANGE = 2.5
 const END_CARD_DELAY_MS = 4500
@@ -34,6 +35,7 @@ export function createGameplay(options: {
 
   useLineOfSightTest(options.isLineOfSightBlocked)
   injectGameplayStyles()
+  mountLanguageToggle()
   const container = createElement('div', 'tp-gameplay', document.body)
   const voice = createVoice()
   const npcs = createNpcs({ scene, planet, footprints, createAvatar })
@@ -64,8 +66,10 @@ export function createGameplay(options: {
   function completeStep(activeStep: ActiveStep) {
     const result = questLog.completeStep(activeStep)
     hud.renderChecklist(questLog.progress)
-    hud.showToast({ icon: activeStep.step.icon, text: activeStep.step.toast })
-    if (result.questCompleted) hud.showToast({ icon: '🏆', text: `Quest complete: ${activeStep.quest.title}` })
+    hud.showToast({ icon: activeStep.step.icon, text: localized(activeStep.step.toast) })
+    if (result.questCompleted) {
+      hud.showToast({ icon: '🏆', text: t('toast.questComplete', { title: localized(activeStep.quest.title) }) })
+    }
     if (result.allCompleted) window.setTimeout(hud.showEndCard, END_CARD_DELAY_MS)
   }
 
@@ -75,7 +79,8 @@ export function createGameplay(options: {
     const activeStep = questLog.activeStepFor(npc.definition.id)
     if (!activeStep) return
     talkingNpc = npc
-    dialogBox.open(npc.definition, activeStep.step.lines, () => completeStep(activeStep))
+    const lines = activeStep.step.lines.map(localized)
+    dialogBox.open(npc.definition, lines, () => completeStep(activeStep))
   }
 
   function npcUnderPointer(clientX: number, clientY: number) {
