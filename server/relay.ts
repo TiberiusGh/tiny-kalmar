@@ -1,4 +1,8 @@
 import { WebSocketServer, WebSocket } from 'ws'
+import { createServer } from 'node:http'
+import { readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import {
   EMOTE_COUNT,
   MAX_FRAME_BYTES,
@@ -13,6 +17,44 @@ import {
 } from '../src/network/protocol.ts'
 
 const PORT = Number(process.env.PORT ?? 3005)
+const HOST = process.env.HOST ?? '0.0.0.0'
+const STATIC_DIRECTORY = process.env.STATIC_DIRECTORY ?? join(dirname(fileURLToPath(import.meta.url)), '../dist')
+
+const MIME_TYPES: Record<string, string> = {
+  '.html': 'text/html',
+  '.js': 'application/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+  '.png': 'image/png',
+  '.svg': 'image/svg+xml',
+  '.wasm': 'application/wasm',
+  '.woff2': 'font/woff2',
+}
+
+function getMimeType(filePath: string): string {
+  const extension = filePath.match(/\.[^.]+$/)?.[0] ?? ''
+  return MIME_TYPES[extension] ?? 'application/octet-stream'
+}
+
+function serveStaticFile(filePath: string, response: any) {
+  if (filePath.includes('..')) {
+    response.writeHead(400, { 'Content-Type': 'text/plain' })
+    response.end('Bad request')
+    return
+  }
+
+  try {
+    const content = readFileSync(filePath)
+    const contentType = getMimeType(filePath)
+    const isAsset = filePath.includes('/assets/')
+    const cacheControl = isAsset ? 'public, max-age=31536000, immutable' : 'no-cache'
+    response.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': cacheControl })
+    response.end(content)
+  } catch {
+    response.writeHead(404, { 'Content-Type': 'text/plain' })
+    response.end('Not found')
+  }
+}
 const MIN_EMOTE_INTERVAL_MILLISECONDS = 350
 const RATE_WINDOW_MILLISECONDS = 1000
 const MAX_MESSAGES_PER_WINDOW = 80
@@ -198,6 +240,22 @@ function acceptConnection(socket: WebSocket) {
   socket.on('error', () => socket.terminate())
 }
 
-const server = new WebSocketServer({ host: '0.0.0.0', port: PORT, maxPayload: MAX_FRAME_BYTES })
-server.on('connection', acceptConnection)
-server.on('listening', () => console.log(`relay listening on 0.0.0.0:${PORT}`))
+const httpServer = createServer((request, response) => {
+  const url = new URL(request.url ?? '/', `http://${request.headers.host}`)
+  let filePath = join(STATIC_DIRECTORY, url.pathname)
+
+  if (url.pathname === '/' || url.pathname === '') {
+    filePath = join(STATIC_DIRECTORY, 'index.html')
+  } else if (!url.pathname.includes('.')) {
+    filePath = join(STATIC_DIRECTORY, 'index.html')
+  }
+
+  serveStaticFile(filePath, response)
+})
+
+const wss = new WebSocketServer({ server: httpServer, path: '/ws', maxPayload: MAX_FRAME_BYTES })
+wss.on('connection', acceptConnection)
+
+httpServer.listen(PORT, HOST, () => {
+  console.log(`relay listening on ${HOST}:${PORT}`)
+})

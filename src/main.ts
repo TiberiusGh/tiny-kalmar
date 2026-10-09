@@ -33,7 +33,11 @@ const EMOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5']
 function serverUrl() {
   const override = new URLSearchParams(location.search).get('server')
   if (override) return override
-  return `ws://${location.hostname}:3005`
+  if (import.meta.env.DEV) {
+    return `ws://${location.hostname}:3005/ws`
+  }
+  const protocol = location.protocol === 'https:' ? 'wss' : 'ws'
+  return `${protocol}://${location.host}/ws`
 }
 
 function createRenderer(container: HTMLElement) {
