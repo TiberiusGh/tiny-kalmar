@@ -34,13 +34,12 @@ function flatShaded(geometry: IcosahedronGeometry | CylinderGeometry) {
 
 export function treeGeometries(point: LocalPoint, seed: number, groundRadius = LAND_TOP_RADIUS) {
   const placement = placementAt(point, groundRadius, seed)
-  const trunk = flatShaded(new CylinderGeometry(0.1, 0.15, 1.1, 6)).translate(0, 0.55, 0)
-  const lowerCrown = flatShaded(new IcosahedronGeometry(0.78, 1)).translate(0, 1.45, 0)
-  const upperCrown = flatShaded(new IcosahedronGeometry(0.5, 1)).translate(0.12, 2.0, 0.08)
+  const trunk = flatShaded(new CylinderGeometry(0.1, 0.15, 1.9, 6)).translate(0, 0.95, 0)
+  const lowerCrown = flatShaded(new IcosahedronGeometry(0.78, 1)).translate(0, 2.35, 0)
+  const upperCrown = flatShaded(new IcosahedronGeometry(0.5, 1)).translate(0.12, 2.9, 0.08)
   const crownColor = leafColor(seed)
-  return [
-    paintedGeometry(trunk.applyMatrix4(placement), TRUNK_COLOR),
-    paintedGeometry(lowerCrown.applyMatrix4(placement), crownColor),
-    paintedGeometry(upperCrown.applyMatrix4(placement), crownColor),
-  ]
+  return {
+    trunk: paintedGeometry(trunk.applyMatrix4(placement), TRUNK_COLOR),
+    crowns: [paintedGeometry(lowerCrown.applyMatrix4(placement), crownColor), paintedGeometry(upperCrown.applyMatrix4(placement), crownColor)],
+  }
 }

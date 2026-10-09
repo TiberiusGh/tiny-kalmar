@@ -73,7 +73,8 @@ const SHALLOW_INNER_METRES = 16
 const FOAM_METRES = 6
 const GATE_HALF_WIDTH_METRES = 14
 const GATE_NEAR_MISS_METRES = 6
-const MINIMUM_GATE_ROAD_METRES = 35
+const MINIMUM_GATE_ROAD_METRES = 5
+const BRIDGE_LANDING_GATE_METRES = 14
 const COAST_SMOOTHING_ITERATIONS = 2
 const SHAPE_SMOOTHING_ITERATIONS = 3
 const BUFFER_CIRCLE_SEGMENTS = 8
@@ -596,7 +597,7 @@ function nearestDistanceAlong(points: Point[], cumulative: number[], target: Poi
   return best
 }
 
-function gateDistancesAlong(wall: Point[], cumulative: number[], roads: { points: Point[]; kind: string }[]) {
+function gateDistancesAlong(wall: Point[], cumulative: number[], roads: { points: Point[]; kind: string; bridge?: boolean }[]) {
   const distances: number[] = []
   const throughRoads = roads.filter((road) => polylineLengths(road.points).at(-1)! >= MINIMUM_GATE_ROAD_METRES)
   for (const road of throughRoads) {
@@ -607,10 +608,11 @@ function gateDistancesAlong(wall: Point[], cumulative: number[], roads: { points
         distances.push(cumulative[wallIndex] + (cumulative[wallIndex + 1] - cumulative[wallIndex]) * fraction)
       }
     }
-    if (!STREET_KINDS.includes(road.kind)) continue
+    if (!STREET_KINDS.includes(road.kind) && !road.bridge) continue
+    const nearMissMetres = road.bridge ? BRIDGE_LANDING_GATE_METRES : GATE_NEAR_MISS_METRES
     for (const endpoint of [road.points[0], road.points[road.points.length - 1]]) {
       const nearest = nearestDistanceAlong(wall, cumulative, endpoint)
-      if (nearest.gap < GATE_NEAR_MISS_METRES) distances.push(nearest.along)
+      if (nearest.gap < nearMissMetres) distances.push(nearest.along)
     }
   }
   return distances
@@ -641,7 +643,7 @@ function polylineBetween(points: Point[], cumulative: number[], from: number, to
   return [pointAtDistance(points, cumulative, from), ...interior, pointAtDistance(points, cumulative, to)]
 }
 
-function wallPiecesWithGates(wall: Point[], roads: { points: Point[]; kind: string }[]) {
+function wallPiecesWithGates(wall: Point[], roads: { points: Point[]; kind: string; bridge?: boolean }[]) {
   const cumulative = polylineLengths(wall)
   const totalLength = cumulative[cumulative.length - 1]
   const gaps = mergedGaps(gateDistancesAlong(wall, cumulative, roads))
@@ -655,7 +657,7 @@ function wallPiecesWithGates(wall: Point[], roads: { points: Point[]; kind: stri
   return pieceBounds.filter(([from, to]) => to - from > MINIMUM_WALL_PIECE_METRES).map(([from, to]) => polylineBetween(wall, cumulative, from, to).map(rounded))
 }
 
-function collectWalls(land: MultiPolygon, roads: { points: Point[]; kind: string }[]) {
+function collectWalls(land: MultiPolygon, roads: { points: Point[]; kind: string; bridge?: boolean }[]) {
   const wallElements = wayElements().filter((element) => element.tags?.barrier === 'city_wall')
   const wallRuns = wallElements.flatMap((element) => splitAlongLand(element.geometry!.map(toWorldMetres), land, false))
   return wallRuns.flatMap((run) => wallPiecesWithGates(run, roads))
@@ -808,14 +810,45 @@ function buildShallowWater(land: MultiPolygon) {
   }
 }
 
+const ROAD_CLEARANCE_KINDS = ['secondary', 'tertiary', 'residential', 'unclassified', 'pedestrian', 'living_street']
+
+function roadCorridor(start: Point, end: Point, halfWidth: number): Polygon {
+  const length = Math.hypot(end[0] - start[0], end[1] - start[1]) || 1
+  const normal: Point = [(-(end[1] - start[1]) / length) * halfWidth, ((end[0] - start[0]) / length) * halfWidth]
+  return [
+    closedRing([
+      [start[0] + normal[0], start[1] + normal[1]],
+      [end[0] + normal[0], end[1] + normal[1]],
+      [end[0] - normal[0], end[1] - normal[1]],
+      [start[0] - normal[0], start[1] - normal[1]],
+    ]),
+  ]
+}
+
+function roadCorridors(roads: ReturnType<typeof collectRoads>) {
+  const blockingRoads = roads.filter((road) => road.bridge || ROAD_CLEARANCE_KINDS.includes(road.kind))
+  return blockingRoads.flatMap((road) => {
+    const halfWidth = Math.max(road.widthMetres, 8) / 2 + 2
+    return road.points.slice(0, -1).map((start, index) => roadCorridor(start as Point, road.points[index + 1] as Point, halfWidth))
+  })
+}
+
+function withoutRoadBlockingBuildings<Building extends { polygon: Polygon; landmark?: string }>(buildings: Building[], roads: ReturnType<typeof collectRoads>) {
+  const corridors = roadCorridors(roads)
+  return buildings.filter((building) => {
+    if (building.landmark) return true
+    return !corridors.some((corridor) => overlaps(building.polygon, corridor))
+  })
+}
+
 function buildWorld() {
   const region: MultiPolygon = [[closedRing(overrides.regionBox)]]
   const extraLand: MultiPolygon = overrides.extraLand.map((ring) => [roundedShape(ring)])
   const land = smoothedCoast(polygonClipping.union(relocatedLand(polygonClipping.union(islandPolygons(), mainlandPolygon())), extraLand))
   const blocks = cityBlocks(land)
-  const buildings = [...collectBlockHouses(blocks), ...collectStandaloneBuildings(land, blocks)]
-  const squares = collectSquares(land)
   const roads = collectRoads(land, region)
+  const buildings = [...collectBlockHouses(blocks), ...withoutRoadBlockingBuildings(collectStandaloneBuildings(land, blocks), roads)]
+  const squares = collectSquares(land)
   const parks = collectAreas(land, (tags) => ['park', 'garden'].includes(tags.leisure) || ['grass', 'village_green'].includes(tags.landuse))
   const paving = buildPaving(land, roads, squares, parks, buildings)
   const shallowWater = buildShallowWater(land)

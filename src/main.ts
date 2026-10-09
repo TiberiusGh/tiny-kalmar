@@ -129,7 +129,7 @@ window.addEventListener('keydown', (event) => {
   if (emoteIndex >= 0) multiplayer.emote(emoteIndex)
 })
 
-if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, camera, controller, planet, projection } })
+if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, camera, controller, planet, projection, collider } })
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight

@@ -30,7 +30,7 @@ for (const step of steps) {
     await wait(Number(duration ?? 80))
     for (const [key, code, keyCode] of keys.reverse()) await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode: keyCode })
   }
-  if (kind === 'eval') { const r = await send('Runtime.evaluate', { expression: decodeURIComponent(argument), returnByValue: true }); logs.push('[eval] ' + JSON.stringify(r.result?.result?.value ?? r.result).slice(0, 800)) }
+  if (kind === 'eval') { const r = await send('Runtime.evaluate', { expression: decodeURIComponent(argument), returnByValue: true, awaitPromise: true }); logs.push('[eval] ' + JSON.stringify(r.result?.result?.value ?? r.result).slice(0, 40000)) }
   if (kind === 'drag') { const [dx, dy] = [Number(argument), Number(duration ?? 0)]; await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: 700, y: 400, button: 'left', clickCount: 1 }); for (let i = 1; i <= 10; i++) await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: 700 + (dx * i) / 10, y: 400 + (dy * i) / 10, button: 'left', buttons: 1 }); await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: 700 + dx, y: 400 + dy, button: 'left', clickCount: 1 }) }
 }
 writeFileSync(`${outPrefix}-log.txt`, logs.join('\n'))

@@ -133,9 +133,8 @@ export function addCastle(structure: TriangleSoup, details: TriangleSoup, outlin
   const wings = wingBoxes(frame.halfLength, frame.halfWidth)
   const entranceIndex = entranceWingIndex(frame)
   wings.forEach((wing, index) => {
-    if (index !== entranceIndex) return addWing(structure, details, frame, wing, index)
     wingHalvesAroundGate(wing).forEach((half, halfIndex) => addWing(structure, details, frame, half, index * 2 + halfIndex))
-    addGatehouse(structure, frame, wing)
+    if (index === entranceIndex) addGatehouse(structure, frame, wing)
   })
   const towerAlong = frame.halfLength - WING_THICKNESS / 2
   const towerAcross = frame.halfWidth - WING_THICKNESS / 2

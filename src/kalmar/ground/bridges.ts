@@ -6,7 +6,9 @@ import { kalmarWorld, type KalmarRoad } from '../worldData'
 import { offsetPolyline, samplesAlong, solidBand, surfacePlacement } from './solidBand'
 
 const DECK_HEIGHT = 0.1
-const MINIMUM_FOOTBRIDGE_WIDTH = 1
+const MINIMUM_FOOTBRIDGE_WIDTH = 1.4
+const DECK_LANDING_EXTENSION = 1
+const RAIL_END_TRIM = 0.4
 const MINIMUM_ROAD_BRIDGE_WIDTH = 1.6
 const RAIL_THICKNESS = 0.14
 const RAIL_HEIGHT = 0.42
@@ -39,12 +41,25 @@ function postGeometries(edge: UnitPoint[], postColor: Color) {
   })
 }
 
+function extendedEnd(from: UnitPoint, to: UnitPoint, distance: number): UnitPoint {
+  const length = Math.hypot(to[0] - from[0], to[1] - from[1]) || 1
+  return [to[0] + ((to[0] - from[0]) / length) * distance, to[1] + ((to[1] - from[1]) / length) * distance]
+}
+
+function lineWithExtendedEnds(line: UnitPoint[], distance: number) {
+  const start = extendedEnd(line[1], line[0], distance)
+  const end = extendedEnd(line[line.length - 2], line[line.length - 1], distance)
+  return [start, ...line.slice(1, -1), end]
+}
+
 function bridgeGeometries(road: KalmarRoad) {
   const line = lineToUnits(road.points)
   const width = bridgeWidth(road)
   const colors = bridgeColors(road)
-  const deck = paintedGeometry(ribbonGeometry(line, width, LAND_TOP_RADIUS + DECK_HEIGHT, 2), colors.deck)
-  const railEdges = [-1, 1].map((side) => offsetPolyline(line, side * (width / 2 - RAIL_THICKNESS / 2)))
+  const deckLine = lineWithExtendedEnds(line, DECK_LANDING_EXTENSION)
+  const railLine = lineWithExtendedEnds(line, -RAIL_END_TRIM)
+  const deck = paintedGeometry(ribbonGeometry(deckLine, width, LAND_TOP_RADIUS + DECK_HEIGHT, 2), colors.deck)
+  const railEdges = [-1, 1].map((side) => offsetPolyline(railLine, side * (width / 2 - RAIL_THICKNESS / 2)))
   const rails = railEdges.flatMap((edge) =>
     solidBand(edge, {
       thickness: RAIL_THICKNESS,
@@ -55,9 +70,10 @@ function bridgeGeometries(road: KalmarRoad) {
     }),
   )
   const posts = railEdges.flatMap((edge) => postGeometries(edge, colors.post))
-  return [deck, ...rails, ...posts]
+  return { deck, railings: [...rails, ...posts] }
 }
 
 export function allBridgeGeometries() {
-  return kalmarWorld.roads.filter((road) => road.bridge).flatMap(bridgeGeometries)
+  const bridges = kalmarWorld.roads.filter((road) => road.bridge).map(bridgeGeometries)
+  return { decks: bridges.map((bridge) => bridge.deck), railings: bridges.flatMap((bridge) => bridge.railings) }
 }

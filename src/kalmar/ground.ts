@@ -17,12 +17,10 @@ const FOAM_PULSE_SECONDS = 3
 const FOAM_BRIGHT_COLOR = new Color('#f6fcf9')
 const FOAM_DIM_COLOR = new Color('#c4ece3')
 
-function osmTreeParts() {
-  return kalmarWorld.trees.flatMap((point, index) => treeGeometries(point, index + 1))
-}
-
-function parkTreeParts() {
-  return parkTreePoints().flatMap((point, index) => treeGeometries(point, index + 1000, LAND_TOP_RADIUS + PARK_TREE_GROUND_HEIGHT))
+function allTrees() {
+  const osmTrees = kalmarWorld.trees.map((point, index) => treeGeometries(point, index + 1))
+  const parkTrees = parkTreePoints().map((point, index) => treeGeometries(point, index + 1000, LAND_TOP_RADIUS + PARK_TREE_GROUND_HEIGHT))
+  return [...osmTrees, ...parkTrees]
 }
 
 function foamMesh() {
@@ -34,8 +32,12 @@ function foamMesh() {
 }
 
 export function createGround() {
-  const structureParts = [...cityWallGeometries(), ...allBridgeGeometries()]
-  const treeParts = [...osmTreeParts(), ...parkTreeParts()]
+  const bridges = allBridgeGeometries()
+  const solidStructureParts = [...cityWallGeometries(), ...bridges.decks]
+  const structureParts = [...solidStructureParts, ...bridges.railings]
+  const trees = allTrees()
+  const treeTrunks = trees.map((tree) => tree.trunk)
+  const treeParts = trees.flatMap((tree) => [tree.trunk, ...tree.crowns])
   const grass = createGrass({ roots: parkGrassRoots() })
   const foam = foamMesh()
   const foamMaterial = foam.material as ReturnType<typeof toonMaterial>
@@ -54,7 +56,7 @@ export function createGround() {
       mergedMesh('kalmar-trees', treeParts, true),
       grass.object,
     ],
-    collisionGeometries: withoutColors([...structureParts, ...treeParts]),
+    collisionGeometries: withoutColors([...solidStructureParts, ...treeTrunks]),
     update: (frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) => {
       grass.update(frame)
       pulseFoam(frame.elapsedSeconds)
