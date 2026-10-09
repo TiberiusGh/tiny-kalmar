@@ -57,8 +57,14 @@ export function findPlacement(options: {
     return walkLoop.waypoints.every(isOpenSpot)
   }
 
-  const direction = searchCandidates(desired).find(isOpenPlacement) ?? desired
-  const walkLoop = walkLoopFor(direction)
-  claimedPositions.push(planet.surfacePosition(walkLoop ? walkLoop.waypoints[0] : direction))
-  return { direction, walkLoop }
+  const candidates = searchCandidates(desired)
+  const walkingDirection = candidates.find(isOpenPlacement)
+  if (walkingDirection) {
+    const walkLoop = walkLoopFor(walkingDirection)
+    claimedPositions.push(planet.surfacePosition(walkLoop ? walkLoop.waypoints[0] : walkingDirection))
+    return { direction: walkingDirection, walkLoop }
+  }
+  const standingDirection = candidates.find(isOpenSpot) ?? desired
+  claimedPositions.push(planet.surfacePosition(standingDirection))
+  return { direction: standingDirection, walkLoop: undefined }
 }
