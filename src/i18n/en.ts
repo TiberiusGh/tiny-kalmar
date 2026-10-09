@@ -7,17 +7,11 @@ export const en = {
     prompt: 'E ▸',
   },
   toast: {
-    letterReceived: 'Letter received',
-    delivered: 'Delivered!',
-    packageReceived: 'Package received',
-    fishDelivered: 'Fish delivered!',
-    warmCroissantReceived: 'Warm croissant received',
-    flowerReceived: 'Flower received',
     questComplete: 'Quest complete: {title}',
   },
   endCard: {
     title: '🎉 All deliveries made!',
-    body: 'Every letter, flower and parcel found its home. Thanks for walking the tiny planet.',
+    body: 'Every letter, ice cream and model ship found its way. Thanks for being a messenger in tiny Kalmar. Now go buy yourself an ice cream.',
     button: 'Keep exploring',
   },
   outfit: {

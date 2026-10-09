@@ -1,12 +1,14 @@
-import { Vector3 } from 'three'
 import type { Localized } from '../i18n'
+import type { LocalPoint } from '../kalmar/worldData'
+
+export type NpcLocation = { place: string; offset: LocalPoint } | { localPoint: LocalPoint }
 
 export interface NpcDefinition {
   id: string
   name: string
   color: string
   voicePitch: number
-  direction: Vector3
+  location: NpcLocation
   facingYaw: number
   idleLines: Localized[]
   walkLoopRadius?: number
@@ -26,221 +28,281 @@ export interface QuestDefinition {
   steps: QuestStepDefinition[]
 }
 
-function directionFromSpawn(angleDegrees: number, azimuthDegrees: number) {
-  const angle = (angleDegrees * Math.PI) / 180
-  const azimuth = (azimuthDegrees * Math.PI) / 180
-  return new Vector3(Math.sin(angle) * Math.cos(azimuth), Math.cos(angle), Math.sin(angle) * Math.sin(azimuth))
-}
 
 export const npcDefinitions: NpcDefinition[] = [
   {
-    id: 'baker',
-    name: 'Biscuit',
-    color: '#f2a65a',
-    voicePitch: 260,
-    direction: directionFromSpawn(35, 20),
+    id: 'sexton',
+    name: 'Sexton Sten',
+    color: '#6d597a',
+    voicePitch: 180,
+    location: { place: 'Kalmar domkyrka', offset: [-80, 55] },
     facingYaw: 2.4,
     idleLines: [
-      { sv: 'Färskt bröd, färskt bröd!', en: 'Fresh bread, fresh bread!' },
-      { sv: 'Ugnen sover aldrig på en liten planet.', en: 'The oven never sleeps on a small planet.' },
+      { sv: 'Psst. Domkyrkan har bra akustik. Även för viskningar.', en: 'Psst. The cathedral has great acoustics. Even for whispers.' },
+      { sv: 'Jag har många trappsteg och en tung nyckelknippa. Det är ett heltidsjobb.', en: 'I have lots of steps and a heavy bunch of keys. It is a full-time job.' },
+      { sv: 'Barockens mästare Tessin ritade det här. Jag putsar det.', en: 'Tessin the baroque master designed this. I polish it.' },
     ],
   },
   {
-    id: 'lighthouseKeeper',
-    name: 'Captain Moss',
-    color: '#5b8fb9',
-    voicePitch: 170,
-    direction: directionFromSpawn(70, 110),
+    id: 'iceCreamSeller',
+    name: 'Glass-Greta',
+    color: '#f28fad',
+    voicePitch: 340,
+    location: { place: 'Larmtorget', offset: [15, 5] },
     facingYaw: -1.2,
     idleLines: [
-      { sv: 'Ljuset snurrar en gång varje minut.', en: 'The light turns once every minute.' },
-      { sv: 'Jag har räknat varje våg. Två gånger.', en: 'I have counted every wave. Twice.' },
+      { sv: 'Glass! Glass! Måsarna fick inte smaka.', en: 'Ice cream! Ice cream! The seagulls did not get a taste.' },
+      { sv: 'Det är sommar i Kalmar. Eller så är det bara glassens fel.', en: 'It is summer in Kalmar. Or maybe it is just the ice cream.' },
+      { sv: 'Dagens smak: lakrits och havssalt.', en: 'Flavour of the day: liquorice and sea salt.' },
     ],
-  },
-  {
-    id: 'gardener',
-    name: 'Fern',
-    color: '#7fb069',
-    voicePitch: 330,
-    direction: directionFromSpawn(45, 200),
-    facingYaw: 0.6,
-    idleLines: [
-      { sv: 'Passa på tusenskönan, tack!', en: 'Mind the daisies, please!' },
-      { sv: 'Allt växer lite snabbare här.', en: 'Everything grows a bit faster here.' },
-    ],
-  },
-  {
-    id: 'astronomer',
-    name: 'Stella',
-    color: '#9b7fd1',
-    voicePitch: 390,
-    direction: directionFromSpawn(95, 290),
-    facingYaw: 3.0,
-    idleLines: [
-      { sv: 'Stjärnorna ser nära ut i kväll.', en: 'The stars look close tonight.' },
-      { sv: 'Tekniskt sett är vi alla väldigt små.', en: 'Technically, we are all very small.' },
-    ],
-  },
-  {
-    id: 'postmaster',
-    name: 'Olive',
-    color: '#e56b6f',
-    voicePitch: 300,
-    direction: directionFromSpawn(55, 330),
-    facingYaw: -2.0,
-    idleLines: [{ sv: 'Varje paket hittar sitt hem.', en: 'Every parcel finds its home.' }],
   },
   {
     id: 'fisher',
-    name: 'Pip',
+    name: 'Fiskar-Folke',
     color: '#4fa3a5',
-    voicePitch: 220,
-    direction: directionFromSpawn(115, 40),
+    voicePitch: 210,
+    location: { place: 'Jordbroporten', offset: [0, -50] },
     facingYaw: 1.4,
     idleLines: [
-      { sv: 'Psst. Fiskarna kan höra dig.', en: 'Shh. The fish can hear you.' },
-      { sv: 'Inte en enda bett sedan tisdag.', en: 'Not a single bite since Tuesday.' },
+      { sv: 'Psst. Abborren kan höra dig.', en: 'Shh. The perch can hear you.' },
+      { sv: 'Inte ett napp sedan tisdag. Sundet vilar.', en: 'Not a single bite since Tuesday. The strait is resting.' },
+      { sv: 'Där borta ligger Öland. Någonstans.', en: 'Over there lies Öland. Somewhere.' },
     ],
   },
   {
-    id: 'kid',
-    name: 'Nico',
-    color: '#f4d35e',
-    voicePitch: 470,
-    direction: directionFromSpawn(80, 160),
+    id: 'museumGuide',
+    name: 'Guiden Maja',
+    color: '#3d8361',
+    voicePitch: 310,
+    location: { place: 'Unionsmonumentet', offset: [-25, -20] },
+    facingYaw: 0.6,
+    idleLines: [
+      { sv: 'Här skrev man ihop tre länder år 1397. Stämplade nog tre gånger.', en: 'Three countries were glued together here in 1397. Probably stamped three times.' },
+      { sv: 'Kronan sjönk 1676. Vi har kanonerna kvar.', en: 'The Kronan sank in 1676. We still have the cannons.' },
+      { sv: 'Fråga mig vad som helst. Utom var toaletten ligger.', en: 'Ask me anything. Except where the toilet is.' },
+    ],
+  },
+  {
+    id: 'castleGuard',
+    name: 'Slottsvakt Sture',
+    color: '#b5483a',
+    voicePitch: 150,
+    location: { place: 'Kalmar slott', offset: [-30, 100] },
+    facingYaw: 3.0,
+    idleLines: [
+      { sv: 'Halt! ...Nej, skämt. Gå på.', en: 'Halt! ...Just kidding. Carry on.' },
+      { sv: 'Jag har stått här sedan 1100-talet. Känns det som.', en: 'I have stood here since the 1100s. Feels like it.' },
+      { sv: 'Vallgraven är full av historia. Och lite vatten.', en: 'The moat is full of history. And some water.' },
+    ],
+  },
+  {
+    id: 'queenMargareta',
+    name: 'Drottning Margareta',
+    color: '#7b2d8e',
+    voicePitch: 280,
+    location: { place: 'Kalmar slott', offset: [0, -45] },
+    facingYaw: -2.0,
+    idleLines: [
+      { sv: 'Jag förenade Norden. Sedan blev jag trött.', en: 'I united the North. Then I got tired.' },
+      { sv: 'Ja, kronan är tung. Nej, jag lånar inte ut den.', en: 'Yes, the crown is heavy. No, I will not lend it.' },
+      { sv: 'Fika är också diplomati.', en: 'Coffee and cake is diplomacy too.' },
+    ],
+  },
+  {
+    id: 'tourist',
+    name: 'Turisten Tom',
+    color: '#e9c46a',
+    voicePitch: 230,
+    location: { place: 'Stortorget', offset: [90, -70] },
     facingYaw: -0.4,
     idleLines: [
-      { sv: 'Jag sprang hela vägen runt planeten!', en: 'I ran all the way around the planet!' },
-      { sv: 'Vänta, jag hamnade där jag började.', en: 'Wait, I ended up where I started.' },
+      { sv: 'Kartan säger att jag står i havet.', en: 'The map says I am standing in the sea.' },
+      { sv: 'Alla gator här ser likadana ut. Charmiga, men likadana.', en: 'All the streets here look the same. Charming, but the same.' },
+      { sv: 'Jag har gått fem varv runt torget. Det är ett bra torg.', en: 'I have walked five laps around the square. It is a good square.' },
     ],
+    walkLoopRadius: 0.03,
   },
   {
-    id: 'hiker',
-    name: 'Barnaby',
-    color: '#b5835a',
-    voicePitch: 200,
-    direction: directionFromSpawn(60, 250),
-    facingYaw: 0,
+    id: 'seagullKid',
+    name: 'Måsse',
+    color: '#f4d35e',
+    voicePitch: 470,
+    location: { place: 'Gamla vattentornet', offset: [25, -20] },
+    facingYaw: 0.2,
     idleLines: [
-      { sv: 'Härlig dag för ett varv.', en: 'Lovely day for a lap.' },
-      { sv: 'Tionde varvet idag. Personligt rekord.', en: 'Tenth lap today. Personal best.' },
+      { sv: 'Jag har tagit tid. Måsar flyger snabbare när man har pommes.', en: 'I timed them. Seagulls fly faster when you have chips.' },
+      { sv: 'Den där heter Kenneth. Han är min ärkefiende.', en: 'That one is Kenneth. He is my arch-enemy.' },
+      { sv: 'Skrik! Skrik! Jag pratar måsiska.', en: 'Screech! Screech! I speak seagull.' },
     ],
-    walkLoopRadius: 0.14,
+    walkLoopRadius: 0.025,
   },
   {
-    id: 'beekeeper',
-    name: 'Juniper',
-    color: '#d9b43c',
-    voicePitch: 360,
-    direction: directionFromSpawn(105, 340),
-    facingYaw: 0,
+    id: 'musician',
+    name: 'Gitarr-Gunnar',
+    color: '#5b8fb9',
+    voicePitch: 195,
+    location: { place: 'Lilla Torget', offset: [-15, 0] },
+    facingYaw: 2.0,
     idleLines: [
-      { sv: 'Bina är på bra humör.', en: 'The bees are in a good mood.' },
-      { sv: 'Gå långsamt. De gillar långsamhet.', en: 'Walk slowly. They like slow.' },
+      { sv: 'Den här sången handlar om Kalmar. Alla tolv verserna.', en: 'This song is about Kalmar. All twelve verses.' },
+      { sv: 'Lägg en slant i gitarrfodralet. Eller en kanelbulle.', en: 'Put a coin in the guitar case. Or a cinnamon bun.' },
+      { sv: 'Måsarna är min körsektion. Ostämd, men entusiastisk.', en: 'The seagulls are my choir. Out of tune, but enthusiastic.' },
     ],
-    walkLoopRadius: 0.1,
   },
 ]
 
 export const questDefinitions: QuestDefinition[] = [
   {
-    id: 'lostLetter',
-    title: { sv: 'Det förlorade brevet', en: 'The Lost Letter' },
+    id: 'kingsLetter',
+    title: { sv: 'Kungens brev', en: "The King's Letter" },
     steps: [
       {
-        npcId: 'baker',
-        goal: { sv: 'Hämta brevet från Biscuit', en: 'Pick up the letter from Biscuit' },
+        npcId: 'sexton',
+        goal: { sv: 'Hämta det förseglade brevet av Sexton Sten i domkyrkan', en: 'Pick up the sealed letter from Sexton Sten at the cathedral' },
         icon: '✉️',
-        toast: { sv: 'Brev mottagit', en: 'Letter received' },
+        toast: { sv: 'Förseglat brev mottaget', en: 'Sealed letter received' },
         lines: [
-          { sv: 'Åh, en budbarare! Perfekt tid.', en: 'Oh, a messenger! Perfect timing.' },
-          { sv: 'Det här brevet har legat i min förkläde i dagar. Det är till Captain Moss vid fyren.', en: 'This letter has been in my apron for days. It is for Captain Moss at the lighthouse.' },
-          { sv: 'Kan du ta det till honom? Han har väntat.', en: 'Could you take it to him? He has been waiting.' },
+          { sv: 'Ah, en budbärare! Du kommer lägligt.', en: 'Ah, a messenger! You come just in time.' },
+          { sv: 'Det här brevet har legat bakom altaret sedan 1397. Ingen vågade posta det.', en: 'This letter has been behind the altar since 1397. Nobody dared to post it.' },
+          { sv: 'Det ska till drottning Margareta på Kalmar slott. Över bron, förbi vakten.', en: 'It is for Queen Margareta at Kalmar Castle. Over the bridge, past the guard.' },
         ],
       },
       {
-        npcId: 'lighthouseKeeper',
-        goal: { sv: 'Leverera brevet till Captain Moss', en: 'Deliver the letter to Captain Moss' },
-        icon: '✉️',
-        toast: { sv: 'Levererat!', en: 'Delivered!' },
+        npcId: 'castleGuard',
+        goal: { sv: 'Visa brevet för slottsvakten vid slottsön', en: 'Show the letter to the castle guard by the castle islet' },
+        icon: '🗝️',
+        toast: { sv: 'Porten öppnas', en: 'The gate opens' },
         lines: [
-          { sv: 'Ett brev? För mig?', en: 'A letter? For me?' },
-          { sv: '...Det är från min syster. Hon säger att hon bakar en tårta åt mig.', en: '...It is from my sister. She says she is baking me a cake.' },
-          { sv: 'Säg till Biscuit att jag tackar.', en: 'Tell Biscuit I said thank you.' },
+          { sv: 'Halt! Vem där? ...Åh, en budbärare med kunglig post.', en: 'Halt! Who goes there? ...Oh, a messenger with royal mail.' },
+          { sv: 'Tre kronor på sigillet. Det ser äkta ut. Eller så är det en chokladkaka.', en: 'Three crowns on the seal. Looks genuine. Or it is a chocolate bar.' },
+          { sv: 'Gå in. Drottningen står i borggården och ser dramatisk ut.', en: 'Go in. The queen is in the courtyard looking dramatic.' },
         ],
       },
       {
-        npcId: 'baker',
-        goal: { sv: 'Berätta för Biscuit att brevet kom fram', en: 'Tell Biscuit the letter arrived' },
-        icon: '🥐',
-        toast: { sv: 'Varm croissant mottagen', en: 'Warm croissant received' },
+        npcId: 'queenMargareta',
+        goal: { sv: 'Lämna brevet till drottning Margareta i slottet', en: 'Hand the letter to Queen Margareta in the castle' },
+        icon: '👑',
+        toast: { sv: 'Levererat till drottningen!', en: 'Delivered to the queen!' },
         lines: [
-          { sv: 'Han läste det? Underbart!', en: 'He read it? Wonderful!' },
-          { sv: 'Här, en croissant. Fortfarande varm. Säg inte till någon att det är den sista.', en: 'Here, a croissant. Still warm. Do not tell anyone it is the last one.' },
+          { sv: 'Ett brev! Efter 600 år. Posten har blivit snabbare.', en: 'A letter! After 600 years. The post has gotten faster.' },
+          { sv: '...Det står bara: "Kan vi ses och prata om unionen?" Underskrivet: Alla.', en: '...It only says: "Can we meet and talk about the union?" Signed: Everyone.' },
+          { sv: 'Kalmarunionen höll i 126 år. Det är längre än de flesta grupparbeten.', en: 'The Kalmar Union lasted 126 years. That is longer than most group projects.' },
+          { sv: 'Tack, kära budbärare. Du är hedersriddare i dag.', en: 'Thank you, dear messenger. You are an honorary knight today.' },
         ],
       },
     ],
   },
   {
-    id: 'freshFlowers',
-    title: { sv: 'Blommor för stjärnorna', en: 'Flowers for the Stars' },
+    id: 'iceCreamForFisher',
+    title: { sv: 'Glass till fiskaren', en: 'Ice Cream for the Fisher' },
     steps: [
       {
-        npcId: 'gardener',
-        goal: { sv: 'Få en blomma från Fern', en: 'Get a flower from Fern' },
-        icon: '🌸',
-        toast: { sv: 'Blomma mottagen', en: 'Flower received' },
+        npcId: 'iceCreamSeller',
+        goal: { sv: 'Hämta en glass av Glass-Greta på Larmtorget', en: 'Get an ice cream from Glass-Greta at Larmtorget' },
+        icon: '🍦',
+        toast: { sv: 'Glass mottagen', en: 'Ice cream received' },
         lines: [
-          { sv: 'Den här blomde precis i morse.', en: 'This one bloomed just this morning.' },
-          { sv: 'Stella glömde att vattna sitt fönsterbräde igen. Kan du ta med henne den här blomman?', en: 'Stella forgot to water her windowsill again. Could you bring her this flower?' },
-        ],
-      },
-      {
-        npcId: 'astronomer',
-        goal: { sv: 'Ta blomman till Stella', en: 'Bring the flower to Stella' },
-        icon: '🌸',
-        toast: { sv: 'Levererat!', en: 'Delivered!' },
-        lines: [
-          { sv: 'En blomma! Jag undrade precis vad som fattades på mitt skrivbord.', en: 'A flower! I was just wondering what was missing from my desk.' },
-          { sv: 'Säg till Fern att konstellationerna tackar.', en: 'Tell Fern the constellations say thank you.' },
-        ],
-      },
-    ],
-  },
-  {
-    id: 'nightParcel',
-    title: { sv: 'Nattpaket', en: 'The Night Parcel' },
-    steps: [
-      {
-        npcId: 'postmaster',
-        goal: { sv: 'Hämta paketet från Olive', en: 'Collect the parcel from Olive' },
-        icon: '📦',
-        toast: { sv: 'Paket mottagit', en: 'Package received' },
-        lines: [
-          { sv: 'Ett paket, hantera med försiktighet.', en: 'One parcel, handle with care.' },
-          { sv: 'Det skramlar lite. Det är normalt. Troligen.', en: 'It rattles a little. That is normal. Probably.' },
-          { sv: 'Det är adresserat till Pip, nere vid vattnet.', en: 'It is addressed to Pip, down by the water.' },
+          { sv: 'En budbärare! Perfekt. Folke har inte ätit något sötare än tång på hela veckan.', en: 'A messenger! Perfect. Folke has not had anything sweeter than seaweed all week.' },
+          { sv: 'Här är en lakrits- och havssaltglass. Spring! Det är sommar och den smälter fort.', en: 'Here is a liquorice and sea salt cone. Run! It is summer and it melts fast.' },
+          { sv: 'Fiskar-Folke står vid södra kajen, nära Jordbroporten.', en: 'Fiskar-Folke is on the southern quay, near Jordbroporten.' },
         ],
       },
       {
         npcId: 'fisher',
-        goal: { sv: 'Leverera paketet till Pip', en: 'Deliver the parcel to Pip' },
-        icon: '📦',
-        toast: { sv: 'Levererat!', en: 'Delivered!' },
+        goal: { sv: 'Leverera glassen till Fiskar-Folke på kajen', en: 'Deliver the ice cream to Fiskar-Folke on the quay' },
+        icon: '🍦',
+        toast: { sv: 'Glass levererad!', en: 'Ice cream delivered!' },
         lines: [
-          { sv: 'Mina nya fiskkrokar! Äntligen.', en: 'My new fishing hooks! Finally.' },
-          { sv: 'Här, jag fångade den här tidigare. Nico har frågat efter en fisk hela veckan.', en: 'Here, I caught this one earlier. Nico has been asking for a fish all week.' },
+          { sv: 'Glass! Till mig? Och den är nästan hel!', en: 'Ice cream! For me? And it is almost whole!' },
+          { sv: '...Okej, en mås tog en tredjedel. Men tanken räknas.', en: '...Okay, a seagull took a third. But it is the thought that counts.' },
+          { sv: 'Ta den här snäckan till Greta. Den är värd mer än en fisk. Fiskar kan jag få gratis.', en: 'Take this shell to Greta. It is worth more than a fish. Fish I get for free.' },
         ],
       },
       {
-        npcId: 'kid',
-        goal: { sv: 'Ge fisken till Nico', en: 'Give the fish to Nico' },
-        icon: '🐟',
-        toast: { sv: 'Fisk levererad!', en: 'Fish delivered!' },
+        npcId: 'iceCreamSeller',
+        goal: { sv: 'Ge snäckan till Glass-Greta', en: 'Give the shell to Glass-Greta' },
+        icon: '🐚',
+        toast: { sv: 'Gratis strut vunnen', en: 'Free cone won' },
         lines: [
-          { sv: 'En riktig fisk! Den glittrar så!', en: 'A real fish! It is so shiny!' },
-          { sv: 'Jag ska kalla honom... Sir Splash.', en: 'I am going to name him... Sir Splash.' },
-          { sv: 'Du är den bästa budbararen på hela planeten.', en: 'You are the best messenger on the whole planet.' },
+          { sv: 'En snäcka från Folke! Han är så romantisk.', en: 'A shell from Folke! He is so romantic.' },
+          { sv: 'Jag lägger den bland de andra. Här, en strut på huset.', en: 'I will put it with the others. Here, a cone on the house.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'lostTourist',
+    title: { sv: 'Den vilsna turisten', en: 'The Lost Tourist' },
+    steps: [
+      {
+        npcId: 'tourist',
+        goal: { sv: 'Prata med Turisten Tom vid Stortorget', en: 'Talk to Turisten Tom near Stortorget' },
+        icon: '🗺️',
+        toast: { sv: 'Uppdrag: hitta vattentornet', en: 'Mission: find the water tower' },
+        lines: [
+          { sv: 'Åh, ursäkta! Du ser ut som någon som kan sin planet.', en: 'Oh, excuse me! You look like someone who knows their planet.' },
+          { sv: 'Jag letar efter Gamla vattentornet. Kartan visar bara en stor blå fläck.', en: 'I am looking for the Old Water Tower. The map just shows a big blue blob.' },
+          { sv: 'Kan du fråga guiden Maja vid Unionsmonumentet? Hon kan allt om Kalmar.', en: 'Could you ask Maja the guide at the Union Monument? She knows everything about Kalmar.' },
+        ],
+      },
+      {
+        npcId: 'museumGuide',
+        goal: { sv: 'Fråga guiden Maja vid Unionsmonumentet om vägen', en: 'Ask Maja the guide at the Union Monument for directions' },
+        icon: '📍',
+        toast: { sv: 'Vägbeskrivning mottagen', en: 'Directions received' },
+        lines: [
+          { sv: 'Gamla vattentornet? Lätt. Gå norrut tills du ser en grönskande park och en mås med attityd.', en: 'The Old Water Tower? Easy. Walk north until you see a leafy park and a seagull with attitude.' },
+          { sv: 'Och glöm inte Kalmar läns museum. Där finns Kronan-kanonerna. De är väldigt sjunkna.', en: 'And do not forget Kalmar läns museum. The Kronan cannons are there. Very sunken.' },
+          { sv: 'Här, jag ritade en pil på hans karta. Pilen är tjock. Man kan inte missa den.', en: 'Here, I drew an arrow on his map. The arrow is thick. You cannot miss it.' },
+        ],
+      },
+      {
+        npcId: 'tourist',
+        goal: { sv: 'Ge Tom kartan med den tjocka pilen', en: 'Give Tom the map with the thick arrow' },
+        icon: '🗺️',
+        toast: { sv: 'Turisten hittade rätt!', en: 'The tourist found the way!' },
+        lines: [
+          { sv: 'En pil! En hel pil! Jag älskar den här planeten.', en: 'An arrow! A whole arrow! I love this planet.' },
+          { sv: 'Jag går direkt. Efter att jag ätit en kanelbulle. Och ett varv till.', en: 'I am going straight away. After a cinnamon bun. And one more lap.' },
+        ],
+      },
+    ],
+  },
+  {
+    id: 'toyKey',
+    title: { sv: 'Nyckeln i flaskan', en: 'The Key in the Bottle' },
+    steps: [
+      {
+        npcId: 'seagullKid',
+        goal: { sv: 'Träffa Måsse vid Gamla vattentornet', en: 'Meet Måsse by the Old Water Tower' },
+        icon: '⛵',
+        toast: { sv: 'Modellskepp mottaget', en: 'Model ship received' },
+        lines: [
+          { sv: 'Hallå, budbärare! Jag har byggt Kalmar Nyckel av en mjölkkartong!', en: 'Hey, messenger! I built the Kalmar Nyckel out of a milk carton!' },
+          { sv: 'Den seglade till Amerika 1638. Min går bara i badkaret. Än.', en: 'The real one sailed to America in 1638. Mine only goes in the bathtub. For now.' },
+          { sv: 'Den behöver en flagga, och Gitarr-Gunnar på Lilla Torget kan sy. Eller sjunga. Något av det.', en: 'It needs a flag, and Gitarr-Gunnar at Lilla Torget can sew. Or sing. One of those.' },
+        ],
+      },
+      {
+        npcId: 'musician',
+        goal: { sv: 'Ge modellskeppet till Gitarr-Gunnar på Lilla Torget', en: 'Bring the model ship to Gitarr-Gunnar at Lilla Torget' },
+        icon: '🎵',
+        toast: { sv: 'Flagga fäst!', en: 'Flag attached!' },
+        lines: [
+          { sv: 'Ett skepp! Det måste få en sjömansvisa.', en: 'A ship! It needs a sea shanty.' },
+          { sv: 'Ah, ho, och en flaska... nej, en mjölkkartong. Det rimmar sämre.', en: 'Ah, ho, and a bottle... no, a milk carton. It rhymes worse.' },
+          { sv: 'Här, en liten flagga av gitarrsträngar och servett. Ge tillbaka den till Måsse.', en: 'Here, a tiny flag made of guitar strings and a napkin. Take it back to Måsse.' },
+        ],
+      },
+      {
+        npcId: 'seagullKid',
+        goal: { sv: 'Ge det flaggade skeppet till Måsse', en: 'Give the flagged ship back to Måsse' },
+        icon: '⛵',
+        toast: { sv: 'Skeppet sjösatt!', en: 'Ship launched!' },
+        lines: [
+          { sv: 'En flagga! Nu är det officiellt en Nyckel.', en: 'A flag! Now it is officially a Key.' },
+          { sv: 'Jag sjösätter den i vattnet, och Kenneth får inte röra den.', en: 'I will launch it in the water, and Kenneth is not allowed to touch it.' },
+          { sv: 'Du är bästa budbäraren i hela Kalmar län.', en: 'You are the best messenger in all of Kalmar county.' },
         ],
       },
     ],

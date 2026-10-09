@@ -9,17 +9,11 @@ export const sv: Record<keyof typeof en, any> = {
     prompt: 'E ▸',
   },
   toast: {
-    letterReceived: 'Brev mottagit',
-    delivered: 'Levererat!',
-    packageReceived: 'Paket mottagit',
-    fishDelivered: 'Fisk levererad!',
-    warmCroissantReceived: 'Varm croissant mottagen',
-    flowerReceived: 'Blomma mottagen',
     questComplete: 'Uppdrag klart: {title}',
   },
   endCard: {
     title: '🎉 Alla leveranser gjorda!',
-    body: 'Varje brev, blomma och paket hittade sitt hem. Tack för att du gick runt den lilla planeten.',
+    body: 'Varje brev, glass och modellskepp hittade fram. Tack för att du var budbärare i lilla Kalmar. Nu kan du köpa en glass åt dig själv.',
     button: 'Fortsätt utforska',
   },
   outfit: {
