@@ -74,3 +74,29 @@ Phase 1 is the only risky one, because it decides scale and feel. Everything aft
 ## Open questions
 - UI language and place names: Swedish names in the world (Stortorget, Kalmar slott) with English UI? Or all Swedish?
 - Include a bit of the mainland near the castle (Stadsparken, Slottsvägen bridge), or keep only islands joined by playful bridges?
+
+## Status after phase 1 (2026-10-09)
+
+Done:
+- `scripts/build-kalmar.ts` turns `data/osm/kalmar-raw.json` and `data/kalmar-overrides.json` into `src/kalmar/kalmar-world.json`: 414 buildings, 446 road pieces, squares, parks, walls and trees, in local metres. Run it with `node scripts/build-kalmar.ts`.
+- `src/kalmar/projection.ts` holds the tunable constants:
+  - 1 unit = 7 m;
+  - height exaggeration 1.7;
+  - sea radius 90;
+  - land top +0.6;
+  - shallow sea floor −0.3, so players can wade and jump back onto land.
+
+  The projection is azimuthal equidistant, centred at local point (50, 60).
+- The grey-box planet (`kalmarPlanet.ts`) and town (`town.ts`) implement the existing `Planet` and props contracts, so the controller, camera, gameplay and multiplayer work unchanged.
+- Swedish/English i18n (`src/i18n/`): Swedish by default, `?lang=en` or the SV | EN toggle switches.
+- Preview map: `docs/kalmar-map-preview.png`.
+
+Known issues, to pick up in phases 2–4:
+- **Castle and bastions:** the walls are closed rings, so the castle courtyard can't be reached. Cut gates wherever a road or bridge crosses a wall (phase 2b).
+- **Mainland edge:** the strip is cropped by a straight box. Give it an organic, rounded coastline (2b).
+- **Ground colours:** roads are lighter than the ground and everything has a khaki cast. Roads should read as darker cobble or asphalt, with distinct squares and parks (2b).
+- **Roofs:** all flat. Needs gabled and hipped roofs and window detail (2a).
+- **Grass:** disabled. Re-enable it only inside parks (2b).
+- **NPCs and quests:** still placed relative to the old radius-20 planet (phase 4).
+- **Camera:** feels cramped in narrow streets. Try a shorter radius or higher pitch in town.
+- **Shadow striping:** some façades showed it. The normal bias was raised to 0.12; check again after the styling pass.

@@ -10,15 +10,15 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three'
-import { createPlanet } from './planet/planet'
 import { createCollider } from './physics/collider'
 import { createCharacterController, type CharacterState } from './character/controller'
 import { createAvatar } from './character/avatar'
 import { createOutfitMenu, loadOutfit, saveOutfit } from './character/outfit'
 import { createFollowCamera } from './camera/followCamera'
 import { createKeyboard, idleMovement } from './input/keyboard'
-import { createProps } from './world/props'
-import { createGrass } from './world/grass'
+import { createKalmarPlanet } from './kalmar/kalmarPlanet'
+import { createKalmarTown } from './kalmar/town'
+import * as projection from './kalmar/projection'
 import { createToonPipeline } from './render/toonPipeline'
 import { createMultiplayer } from './network/multiplayer'
 import { createGameplay } from './gameplay/gameplay'
@@ -57,7 +57,7 @@ function createSun(scene: Scene) {
   sun.shadow.camera.near = 1
   sun.shadow.camera.far = 70
   sun.shadow.bias = -0.0004
-  sun.shadow.normalBias = 0.04
+  sun.shadow.normalBias = 0.12
   scene.add(sun, sun.target)
   scene.add(new HemisphereLight('#dff6ff', '#6b8f5e', 1.3))
   return sun
@@ -79,16 +79,14 @@ const container = document.getElementById('app')!
 const renderer = createRenderer(container)
 const scene = new Scene()
 scene.background = SKY_COLOR
-scene.fog = new Fog(SKY_COLOR, 28, 70)
-const camera = new PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200)
+scene.fog = new Fog(SKY_COLOR, 45, 150)
+const camera = new PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 500)
 const sun = createSun(scene)
 
-const planet = createPlanet()
+const planet = createKalmarPlanet()
 scene.add(planet.group)
-const props = createProps({ planet })
+const props = createKalmarTown()
 scene.add(props.group)
-const grass = createGrass({ planet, footprints: props.footprints })
-scene.add(grass.object)
 const collider = createCollider([planet.collisionGeometry, ...props.collisionGeometries])
 
 const controller = createCharacterController({
@@ -130,7 +128,7 @@ window.addEventListener('keydown', (event) => {
   if (emoteIndex >= 0) multiplayer.emote(emoteIndex)
 })
 
-if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, controller, planet } })
+if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, camera, controller, planet, projection } })
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight
@@ -157,7 +155,6 @@ function frame(timestamp: number) {
   followCamera.update(character, deltaSeconds)
   keepSunAbovePlayer(sun, character)
   props.update({ elapsedSeconds, characterPosition: character.position })
-  grass.update({ elapsedSeconds, characterPosition: character.position, characterSpeed: character.horizontalSpeed })
   gameplay.update({ deltaSeconds, elapsedSeconds, playerPosition: character.position })
   multiplayer.update({ deltaSeconds, elapsedSeconds, local: { ...character, outfit } })
 

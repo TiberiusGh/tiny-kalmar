@@ -1,0 +1,103 @@
+{
+  "origin": {
+    "latitude": 56.6615,
+    "longitude": 16.362
+  },
+  "regionBox": [
+    [
+      -620,
+      -520
+    ],
+    [
+      720,
+      -520
+    ],
+    [
+      720,
+      640
+    ],
+    [
+      -620,
+      640
+    ]
+  ],
+  "kvarnholmenCrop": [
+    [
+      -340,
+      -20
+    ],
+    [
+      720,
+      -20
+    ],
+    [
+      720,
+      640
+    ],
+    [
+      -340,
+      640
+    ]
+  ],
+  "mainlandCorridor": [
+    [
+      -620,
+      -520
+    ],
+    [
+      -290,
+      -520
+    ],
+    [
+      -290,
+      240
+    ],
+    [
+      -620,
+      240
+    ]
+  ],
+  "spawn": [
+    215,
+    300
+  ],
+  "buildingInsetMetres": 1.8,
+  "maximumBuildingAreaSquareMetres": 6000,
+  "squares": [
+    {
+      "name": "Stortorget",
+      "ring": [
+        [
+          165,
+          335
+        ],
+        [
+          205,
+          376
+        ],
+        [
+          262,
+          352
+        ],
+        [
+          252,
+          286
+        ],
+        [
+          185,
+          286
+        ]
+      ]
+    }
+  ],
+  "landmarks": {
+    "Kalmar slott": {
+      "landmark": "castle",
+      "levels": 5
+    },
+    "Kalmar domkyrka": {
+      "landmark": "cathedral",
+      "levels": 7
+    }
+  }
+}

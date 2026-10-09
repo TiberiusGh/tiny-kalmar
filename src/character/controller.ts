@@ -26,7 +26,7 @@ const FACING_TURN_RATE = 0.18
 const FLOOR_MIN_UPWARDNESS = 0.7
 const GROUND_PROBE_START = 0.25
 const GROUND_PROBE_REACH = 0.12
-const LOST_WORLD_DISTANCE = 60
+const LOST_WORLD_RADIUS_FACTOR = 1.5
 
 function tangentDirection(vector: Vector3, up: Vector3) {
   return vector.clone().addScaledVector(up, -vector.dot(up))
@@ -198,7 +198,7 @@ export function createCharacterController(options: {
     horizontalSpeed = horizontalVelocity.length() / TICK_SECONDS
     turnFacingToward(isMoving ? movement : new Vector3())
 
-    if (position.length() > LOST_WORLD_DISTANCE) teleport(spawnPosition)
+    if (position.length() > spawnPosition.length() * LOST_WORLD_RADIUS_FACTOR) teleport(spawnPosition)
   }
 
   function writeInterpolatedState(blend: number) {
