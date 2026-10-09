@@ -43,6 +43,8 @@ export interface KalmarWorld {
   snapshot: string
   spawn: LocalPoint
   land: LocalPolygon[]
+  water: LocalPolygon[]
+  harbour: LocalPolygon
   buildings: KalmarBuilding[]
   roads: KalmarRoad[]
   squares: KalmarArea[]

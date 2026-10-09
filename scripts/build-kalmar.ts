@@ -40,6 +40,8 @@ interface Overrides {
   minimumStandaloneAreaSquareMetres: number
   standaloneMinimumSizeMetres: number
   gravelZones: Point[][]
+  harbourArea: Point[]
+  extraBridges: { name: string; kind: string; widthMetres: number; points: Point[] }[]
 }
 
 const RAW_PATH = 'data/osm/kalmar-raw.json'
@@ -70,7 +72,13 @@ const PATH_RADIUS_METRES = 3.5
 const PARK_EDGE_METRES = 3
 const SHALLOW_OUTER_METRES = 34
 const SHALLOW_INNER_METRES = 16
-const FOAM_METRES = 6
+const QUAY_FOAM_METRES = 6
+const BEACH_FOAM_NEAR_METRES = 17
+const BEACH_FOAM_FAR_METRES = 24
+const BEACH_FOAM_TOWN_CLEARANCE_METRES = 40
+const HARBOUR_SMOOTHING_ITERATIONS = 3
+const COUNTRYSIDE_REACH_METRES = 3000
+const FAR_AWAY_METRES = 10000
 const GATE_HALF_WIDTH_METRES = 14
 const GATE_NEAR_MISS_METRES = 6
 const MINIMUM_GATE_ROAD_METRES = 5
@@ -213,15 +221,27 @@ function wayElements() {
   return elements.filter((element) => element.type === 'way' && element.geometry)
 }
 
-function mainlandPolygon(): MultiPolygon {
+function mainlandRing(): Ring | null {
   const openCoastline = wayElements().find((element) => element.tags?.natural === 'coastline' && !isClosedWay(element))
-  if (!openCoastline?.geometry) return []
+  if (!openCoastline?.geometry) return null
   const coast = openCoastline.geometry.map(toLocalMetres)
   const start = coast[0]
   const end = coast[coast.length - 1]
-  const farWest = -10000
-  const ring = closedRing([...coast, [farWest, end[1]], [farWest, start[1]]])
+  return closedRing([...coast, [-FAR_AWAY_METRES, end[1]], [-FAR_AWAY_METRES, start[1]]])
+}
+
+function mainlandPolygon(): MultiPolygon {
+  const ring = mainlandRing()
+  if (!ring) return []
   return polygonClipping.intersection([ring], [roundedShape(overrides.mainlandCorridor)])
+}
+
+function fullMainlandPolygon(): MultiPolygon {
+  const ring = mainlandRing()
+  if (!ring) return []
+  const reach = COUNTRYSIDE_REACH_METRES
+  const reachBox: Point[] = [[-reach, -reach], [reach, -reach], [reach, reach], [-reach, reach]]
+  return polygonClipping.intersection([ring], [closedRing(reachBox)])
 }
 
 function islandPolygons(): MultiPolygon {
@@ -238,12 +258,26 @@ function translatedMultiPolygon(multiPolygon: MultiPolygon, shift: Point): Multi
   return multiPolygon.map((polygon) => polygon.map((ring) => ring.map((point) => [point[0] + shift[0], point[1] + shift[1]] as Point)))
 }
 
-function relocatedLand(rawLand: MultiPolygon) {
-  const band: Polygon = [closedRing(overrides.removedBand)]
-  const pod: Polygon = [closedRing(overrides.southPod)]
+function relocatedLand(rawLand: MultiPolygon, removedBand: Point[] = overrides.removedBand, southPod: Point[] = overrides.southPod) {
+  const band: Polygon = [closedRing(removedBand)]
+  const pod: Polygon = [closedRing(southPod)]
   const keptLand = polygonClipping.difference(rawLand, band, pod)
   const podLand = translatedMultiPolygon(polygonClipping.intersection(rawLand, pod), overrides.southPodShift)
   return polygonClipping.union(keptLand, podLand)
+}
+
+function reachingFarWest(box: Point[]): Point[] {
+  const westernEdge = Math.min(...box.map((corner) => corner[0]))
+  return box.map((corner): Point => (corner[0] === westernEdge ? [-FAR_AWAY_METRES, corner[1]] : corner))
+}
+
+function reachingFarSouth(box: Point[]): Point[] {
+  const southernEdge = Math.min(...box.map((corner) => corner[1]))
+  return box.map((corner): Point => (corner[1] === southernEdge ? [corner[0], -FAR_AWAY_METRES] : corner))
+}
+
+function relocatedMainland(): MultiPolygon {
+  return relocatedLand(fullMainlandPolygon(), reachingFarWest(overrides.removedBand), reachingFarSouth(reachingFarWest(overrides.southPod)))
 }
 
 function buildingKind(tags: Record<string, string>) {
@@ -802,12 +836,31 @@ function buildPaving(
   }
 }
 
-function buildShallowWater(land: MultiPolygon) {
+function waterOutlines(water: MultiPolygon) {
+  return water.flatMap((polygon) => polygon.map((ring) => ring as Point[]))
+}
+
+function buildShallowWater(townLand: MultiPolygon, water: MultiPolygon) {
+  const outlines = waterOutlines(water)
+  const onWater = (area: MultiPolygon) => polygonClipping.intersection(area, water)
+  const quayFoam = onWater(bufferedLines(outlines, QUAY_FOAM_METRES))
+  const nearTown = bufferedAreas(townLand, BEACH_FOAM_TOWN_CLEARANCE_METRES)
+  const beachRing = polygonClipping.difference(bufferedLines(outlines, BEACH_FOAM_FAR_METRES), bufferedLines(outlines, BEACH_FOAM_NEAR_METRES), nearTown)
   return {
-    outer: bufferedAreas(land, SHALLOW_OUTER_METRES),
-    inner: bufferedAreas(land, SHALLOW_INNER_METRES),
-    foam: bufferedAreas(land, FOAM_METRES),
+    outer: onWater(bufferedLines(outlines, SHALLOW_OUTER_METRES)),
+    inner: onWater(bufferedLines(outlines, SHALLOW_INNER_METRES)),
+    foam: polygonClipping.union(polygonClipping.intersection(quayFoam, bufferedAreas(townLand, QUAY_FOAM_METRES)), onWater(beachRing)),
   }
+}
+
+function extraBridgeRoads() {
+  return overrides.extraBridges.map((bridge) => ({
+    points: bridge.points,
+    widthMetres: bridge.widthMetres,
+    kind: bridge.kind,
+    bridge: true,
+    name: bridge.name,
+  }))
 }
 
 const ROAD_CLEARANCE_KINDS = ['secondary', 'tertiary', 'residential', 'unclassified', 'pedestrian', 'living_street']
@@ -845,18 +898,23 @@ function buildWorld() {
   const region: MultiPolygon = [[closedRing(overrides.regionBox)]]
   const extraLand: MultiPolygon = overrides.extraLand.map((ring) => [roundedShape(ring)])
   const land = smoothedCoast(polygonClipping.union(relocatedLand(polygonClipping.union(islandPolygons(), mainlandPolygon())), extraLand))
+  const allLand = polygonClipping.union(land, smoothedCoast(relocatedMainland()))
+  const harbour = roundedShape(overrides.harbourArea)
+  const water = polygonClipping.difference([harbour], allLand)
   const blocks = cityBlocks(land)
-  const roads = collectRoads(land, region)
+  const roads = [...collectRoads(land, region), ...extraBridgeRoads()]
   const buildings = [...collectBlockHouses(blocks), ...withoutRoadBlockingBuildings(collectStandaloneBuildings(land, blocks), roads)]
   const squares = collectSquares(land)
   const parks = collectAreas(land, (tags) => ['park', 'garden'].includes(tags.leisure) || ['grass', 'village_green'].includes(tags.landuse))
   const paving = buildPaving(land, roads, squares, parks, buildings)
-  const shallowWater = buildShallowWater(land)
+  const shallowWater = buildShallowWater(land, water)
   return {
     attribution: '© OpenStreetMap contributors (ODbL)',
     snapshot: JSON.parse(readFileSync(RAW_PATH, 'utf8')).osm3s.timestamp_osm_base,
     spawn: overrides.spawn,
     land: land.map(roundedPolygon),
+    water: water.map(roundedPolygon),
+    harbour: roundedPolygon([harbour]),
     buildings,
     roads,
     squares,

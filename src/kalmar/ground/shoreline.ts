@@ -1,12 +1,14 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Vector3 } from 'three'
-import { SEA_RADIUS, localToUnits, unitsToDirection } from '../projection'
+import { SEA_RADIUS, localToUnits, unitsToDirection, unitsToLocal } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
 import { kalmarWorld } from '../worldData'
+import { isWaterAt } from './terrain'
 
 const QUAY_REACH_UNITS = 2.2
 const STREET_ENDING_KINDS = ['secondary', 'tertiary', 'residential', 'unclassified', 'pedestrian', 'living_street', 'service']
 const WATERLINE_RADIUS = SEA_RADIUS + 0.25
 const MAX_SEGMENT_LENGTH = 2
+const WATER_PROBE_UNITS = 0.25
 
 const QUAY_LOWER_COLOR = new Color('#8d887e')
 const QUAY_UPPER_COLOR = new Color('#bdb6a6')
@@ -34,6 +36,13 @@ function subdividedPieces(start: UnitPoint, end: UnitPoint): [UnitPoint, UnitPoi
   return Array.from({ length: pieceCount }, (_, step) => [pointAt(step), pointAt(step + 1)])
 }
 
+function facesWater(start: UnitPoint, end: UnitPoint) {
+  const length = Math.hypot(end[0] - start[0], end[1] - start[1]) || 1
+  const normal: UnitPoint = [(-(end[1] - start[1]) / length) * WATER_PROBE_UNITS, ((end[0] - start[0]) / length) * WATER_PROBE_UNITS]
+  const middle: UnitPoint = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2]
+  return [1, -1].some((side) => isWaterAt(unitsToLocal(middle[0] + normal[0] * side, middle[1] + normal[1] * side)))
+}
+
 function pushQuad(positions: number[], colors: number[], corners: Vector3[], color: Color) {
   const [bottomStart, bottomEnd, topEnd, topStart] = corners
   for (const vertex of [bottomStart, bottomEnd, topEnd, bottomStart, topEnd, topStart]) {
@@ -49,6 +58,7 @@ export function shoreGeometry(ring: UnitPoint[], bottomRadius: number, topRadius
   for (let index = 0; index < ring.length; index++) {
     const pieces = subdividedPieces(ring[index], ring[(index + 1) % ring.length])
     for (const [start, end] of pieces) {
+      if (!facesWater(start, end)) continue
       const middle: UnitPoint = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2]
       const isQuay = isNearAny(middle, endings, QUAY_REACH_UNITS)
       const lowerColor = isQuay ? QUAY_LOWER_COLOR : SHORE_LOWER_COLOR

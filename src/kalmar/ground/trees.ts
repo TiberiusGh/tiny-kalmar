@@ -17,8 +17,7 @@ function leafColor(seed: number) {
   return pick(LEAF_COLORS, seed * 1.9)
 }
 
-function placementAt(point: LocalPoint, groundRadius: number, seed: number) {
-  const up = localToDirection(point)
+function placementAt(up: Vector3, groundRadius: number, seed: number) {
   const position = up.clone().multiplyScalar(groundRadius)
   const lean = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), up)
   const turn = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), stableRandom(seed * 5.3) * Math.PI * 2)
@@ -33,7 +32,11 @@ function flatShaded(geometry: IcosahedronGeometry | CylinderGeometry) {
 }
 
 export function treeGeometries(point: LocalPoint, seed: number, groundRadius = LAND_TOP_RADIUS) {
-  const placement = placementAt(point, groundRadius, seed)
+  return treeGeometriesAtDirection(localToDirection(point), seed, groundRadius)
+}
+
+export function treeGeometriesAtDirection(direction: Vector3, seed: number, groundRadius: number) {
+  const placement = placementAt(direction, groundRadius, seed)
   const trunk = flatShaded(new CylinderGeometry(0.1, 0.15, 1.9, 6)).translate(0, 0.95, 0)
   const lowerCrown = flatShaded(new IcosahedronGeometry(0.78, 1)).translate(0, 2.35, 0)
   const upperCrown = flatShaded(new IcosahedronGeometry(0.5, 1)).translate(0.12, 2.9, 0.08)
