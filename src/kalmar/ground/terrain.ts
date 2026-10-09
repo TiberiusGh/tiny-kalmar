@@ -1,12 +1,13 @@
 import { MathUtils, type Vector3 } from 'three'
 import { LAND_TOP_RADIUS, METRES_PER_UNIT, SEA_FLOOR_RADIUS, directionToLocal, localToDirection } from '../projection'
 import { kalmarWorld, type LocalPoint, type LocalPolygon } from '../worldData'
+import { farsideShoreAt } from '../farside/waterBodies'
 import { createPolygonSet } from './localGeometry'
 import { createSegmentIndex, ringEdges, segmentPieces, type Segment } from './segmentIndex'
 
-type Region = 'water' | 'town' | 'city'
+type Region = 'water' | 'town' | 'meadow'
 
-export type SurfaceKind = 'seabed' | 'beach' | 'hidden' | 'pavement'
+export type SurfaceKind = 'seabed' | 'beach' | 'hidden' | 'meadow'
 
 export interface TerrainSample {
   radius: number
@@ -78,7 +79,7 @@ const cachedCellRegions = new Map<number, Region | 'mixed'>()
 function exactRegionAt(point: LocalPoint): Region {
   if (waterSet.contains(point)) return 'water'
   if (townLandSet.contains(point)) return 'town'
-  return 'city'
+  return 'meadow'
 }
 
 function regionAt(point: LocalPoint): Region {
@@ -110,8 +111,7 @@ export function isWaterAt(point: LocalPoint) {
   return regionAt(point) === 'water'
 }
 
-function waterSample(point: LocalPoint): TerrainSample {
-  const shoreDistance = distanceInUnits(beachIndex, point, BEACH_WIDTH)
+function waterSample(shoreDistance: number): TerrainSample {
   const sample = { shoreDistance }
   if (shoreDistance >= BEACH_WIDTH) return { ...sample, radius: SEA_FLOOR_RADIUS, meshRadius: SEA_FLOOR_RADIUS, surface: 'seabed' }
   const radius = MathUtils.lerp(LAND_TOP_RADIUS, SEA_FLOOR_RADIUS, shoreDistance / BEACH_WIDTH)
@@ -125,34 +125,23 @@ function townSample(point: LocalPoint): TerrainSample {
   return { ...sample, meshRadius: LAND_TOP_RADIUS - HIDDEN_DEPTH }
 }
 
-function citySample(point: LocalPoint): TerrainSample {
-  return {
-    radius: LAND_TOP_RADIUS,
-    meshRadius: LAND_TOP_RADIUS,
-    surface: 'pavement',
-    shoreDistance: distanceInUnits(beachIndex, point, SAND_STRIP_WIDTH),
-  }
-}
-
-function farAwayCitySample(): TerrainSample {
-  return { radius: LAND_TOP_RADIUS, meshRadius: LAND_TOP_RADIUS, surface: 'pavement', shoreDistance: Infinity }
+function meadowSample(shoreDistance: number): TerrainSample {
+  return { radius: LAND_TOP_RADIUS, meshRadius: LAND_TOP_RADIUS, surface: 'meadow', shoreDistance }
 }
 
 export function terrainSampleAt(direction: Vector3): TerrainSample {
   const unitDirection = direction.clone().normalize()
-  if (unitDirection.y < townCapMinimumHeight) return farAwayCitySample()
+  const farsideShore = farsideShoreAt(unitDirection)
+  if (farsideShore?.isWater) return waterSample(farsideShore.shoreDistance)
+  if (farsideShore) return meadowSample(farsideShore.shoreDistance)
+  if (unitDirection.y < townCapMinimumHeight) return meadowSample(Infinity)
   const point = directionToLocal(unitDirection)
   const region = regionAt(point)
-  if (region === 'water') return waterSample(point)
+  if (region === 'water') return waterSample(distanceInUnits(beachIndex, point, BEACH_WIDTH))
   if (region === 'town') return townSample(point)
-  return citySample(point)
+  return meadowSample(distanceInUnits(beachIndex, point, SAND_STRIP_WIDTH))
 }
 
 export function terrainRadiusAt(direction: Vector3) {
   return terrainSampleAt(direction).radius
-}
-
-export function clearanceFromRealKalmar(point: LocalPoint, maximumUnits: number) {
-  if (regionAt(point) !== 'city') return 0
-  return distanceInUnits(regionBoundaryIndex, point, maximumUnits)
 }

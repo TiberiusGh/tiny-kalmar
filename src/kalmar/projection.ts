@@ -2,7 +2,7 @@ import { Vector3 } from 'three'
 import type { LocalPoint } from './worldData'
 
 export const METRES_PER_UNIT = 20
-export const SEA_RADIUS = 30
+export const SEA_RADIUS = 25
 export const LAND_TOP_RADIUS = SEA_RADIUS + 0.6
 export const SEA_FLOOR_RADIUS = SEA_RADIUS - 0.3
 

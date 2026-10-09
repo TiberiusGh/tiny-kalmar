@@ -1,25 +1,25 @@
 import { Group, type Vector3 } from 'three'
 import { createBuildings } from './buildings'
-import { createCity } from './city/city'
+import { createFarside } from './farside/farside'
 import { createGround } from './ground'
 
 export function createKalmarTown() {
   const buildings = createBuildings()
-  const city = createCity()
-  const ground = createGround(city.grassRoots)
+  const farside = createFarside()
+  const ground = createGround(farside.grassRoots)
 
   const group = new Group()
   group.name = 'kalmar-town'
-  group.add(...buildings.meshes, ...city.meshes, ...ground.meshes)
+  group.add(...buildings.meshes, ...farside.meshes, ...ground.meshes)
 
   return {
     group,
-    collisionGeometries: [...buildings.collisionGeometries, ...city.collisionGeometries, ...ground.collisionGeometries],
-    footprints: [...buildings.footprints, ...city.footprints],
+    collisionGeometries: [...buildings.collisionGeometries, ...farside.collisionGeometries, ...ground.collisionGeometries],
+    footprints: [...buildings.footprints, ...farside.footprints],
     update: (frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) => {
       ground.update(frame)
       buildings.update(frame)
-      city.update(frame.characterPosition)
+      farside.update(frame.characterPosition)
     },
   }
 }

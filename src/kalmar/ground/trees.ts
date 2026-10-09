@@ -4,8 +4,8 @@ import { LAND_TOP_RADIUS, localToDirection } from '../projection'
 import type { LocalPoint } from '../worldData'
 
 const TRUNK_COLOR = new Color('#7a5a3c')
-const LEAF_COLORS = [new Color('#7fc864'), new Color('#93d36e'), new Color('#6dba5c')]
-const BLOSSOM_COLOR = new Color('#e9a3b5')
+export const LEAF_COLORS = [new Color('#7fc864'), new Color('#93d36e'), new Color('#6dba5c')]
+export const BLOSSOM_COLOR = new Color('#e9a3b5')
 const AUTUMN_COLOR = new Color('#e0b24a')
 const BLOSSOM_CHANCE = 0.06
 const AUTUMN_CHANCE = 0.05
@@ -35,12 +35,11 @@ export function treeGeometries(point: LocalPoint, seed: number, groundRadius = L
   return treeGeometriesAtDirection(localToDirection(point), seed, groundRadius)
 }
 
-export function treeGeometriesAtDirection(direction: Vector3, seed: number, groundRadius: number) {
+export function treeGeometriesAtDirection(direction: Vector3, seed: number, groundRadius: number, crownColor = leafColor(seed)) {
   const placement = placementAt(direction, groundRadius, seed)
   const trunk = flatShaded(new CylinderGeometry(0.1, 0.15, 1.9, 6)).translate(0, 0.95, 0)
   const lowerCrown = flatShaded(new IcosahedronGeometry(0.78, 1)).translate(0, 2.35, 0)
   const upperCrown = flatShaded(new IcosahedronGeometry(0.5, 1)).translate(0.12, 2.9, 0.08)
-  const crownColor = leafColor(seed)
   return {
     trunk: paintedGeometry(trunk.applyMatrix4(placement), TRUNK_COLOR),
     crowns: [paintedGeometry(lowerCrown.applyMatrix4(placement), crownColor), paintedGeometry(upperCrown.applyMatrix4(placement), crownColor)],
