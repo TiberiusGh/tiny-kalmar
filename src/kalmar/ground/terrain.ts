@@ -1,33 +1,24 @@
-import { MathUtils, Vector3 } from 'three'
-import { fractalNoise } from '../../planet/noise'
-import { LAND_TOP_RADIUS, METRES_PER_UNIT, SEA_FLOOR_RADIUS, SEA_RADIUS, directionToLocal, localToDirection } from '../projection'
+import { MathUtils, type Vector3 } from 'three'
+import { LAND_TOP_RADIUS, METRES_PER_UNIT, SEA_FLOOR_RADIUS, directionToLocal, localToDirection } from '../projection'
 import { kalmarWorld, type LocalPoint, type LocalPolygon } from '../worldData'
 import { createPolygonSet } from './localGeometry'
 import { createSegmentIndex, ringEdges, segmentPieces, type Segment } from './segmentIndex'
 
-type Region = 'water' | 'town' | 'countryside'
+type Region = 'water' | 'town' | 'city'
 
-export type SurfaceKind = 'seabed' | 'beach' | 'hidden' | 'meadow'
+export type SurfaceKind = 'seabed' | 'beach' | 'hidden' | 'pavement'
 
 export interface TerrainSample {
   radius: number
   meshRadius: number
   surface: SurfaceKind
-  clearance: number
-  townDistance: number
   shoreDistance: number
 }
 
 export const BEACH_WIDTH = 1.5
-export const TOWN_BLEND_DISTANCE = 4
 export const SAND_STRIP_WIDTH = 0.7
 const QUAY_DROP_DISTANCE = 1.3
 const HIDDEN_DEPTH = 0.04
-const HILL_HEIGHT = 1.2
-const FLAT_NEAR_TOWN_DISTANCE = 1.5
-const HILLS_FULL_DISTANCE = 16
-const HILL_SEED = 41
-const HILL_FREQUENCY = 1.7
 const EDGE_PIECE_METRES = 6
 const SIDE_PROBE_METRES = 4
 const INDEX_CELL_METRES = 80
@@ -38,7 +29,6 @@ const REGION_KEY_STRIDE = 100003
 
 const waterSet = createPolygonSet(kalmarWorld.water)
 const townLandSet = createPolygonSet(kalmarWorld.land)
-const harbourSet = createPolygonSet([kalmarWorld.harbour])
 
 function unitsToMetres(units: number) {
   return units * METRES_PER_UNIT
@@ -82,15 +72,13 @@ function waterEdges() {
 const classifiedWaterEdges = waterEdges()
 const beachIndex = createSegmentIndex(classifiedWaterEdges.beach, INDEX_CELL_METRES)
 const quayIndex = createSegmentIndex(classifiedWaterEdges.quay, INDEX_CELL_METRES)
-const townEdgeIndex = createSegmentIndex(ringsOf(kalmarWorld.land), INDEX_CELL_METRES)
-const harbourEdgeIndex = createSegmentIndex(ringsOf([kalmarWorld.harbour]), INDEX_CELL_METRES)
 const regionBoundaryIndex = createSegmentIndex([...ringsOf(kalmarWorld.water), ...ringsOf(kalmarWorld.land)], INDEX_CELL_METRES)
 const cachedCellRegions = new Map<number, Region | 'mixed'>()
 
 function exactRegionAt(point: LocalPoint): Region {
   if (waterSet.contains(point)) return 'water'
   if (townLandSet.contains(point)) return 'town'
-  return 'countryside'
+  return 'city'
 }
 
 function regionAt(point: LocalPoint): Region {
@@ -112,7 +100,7 @@ function farthestAngleOfTown() {
   return points.reduce((farthest, point) => Math.max(farthest, Math.acos(localToDirection(point).y)), 0)
 }
 
-const townCapMinimumHeight = Math.cos(Math.min(Math.PI, farthestAngleOfTown() + HILLS_FULL_DISTANCE / SEA_RADIUS + CAP_MARGIN_RADIANS))
+const townCapMinimumHeight = Math.cos(Math.min(Math.PI, farthestAngleOfTown() + CAP_MARGIN_RADIANS))
 
 function distanceInUnits(index: ReturnType<typeof createSegmentIndex>, point: LocalPoint, maximumUnits: number) {
   return index.nearestDistance(point, unitsToMetres(maximumUnits)) / METRES_PER_UNIT
@@ -122,73 +110,49 @@ export function isWaterAt(point: LocalPoint) {
   return regionAt(point) === 'water'
 }
 
-export function isTownLandAt(point: LocalPoint) {
-  return regionAt(point) === 'town'
-}
-
-function clearanceFromTown(point: LocalPoint) {
-  if (harbourSet.contains(point)) return 0
-  const harbourDistance = distanceInUnits(harbourEdgeIndex, point, HILLS_FULL_DISTANCE)
-  const townDistance = distanceInUnits(townEdgeIndex, point, HILLS_FULL_DISTANCE)
-  return Math.min(harbourDistance, townDistance)
-}
-
-function hillHeight(direction: Vector3, clearance: number) {
-  const ramp = MathUtils.smoothstep(clearance, FLAT_NEAR_TOWN_DISTANCE, HILLS_FULL_DISTANCE)
-  const rolling = MathUtils.clamp(0.5 + 1.1 * fractalNoise(direction.x * HILL_FREQUENCY, direction.y * HILL_FREQUENCY, direction.z * HILL_FREQUENCY, HILL_SEED, 3), 0, 1)
-  return HILL_HEIGHT * ramp * rolling
-}
-
 function waterSample(point: LocalPoint): TerrainSample {
   const shoreDistance = distanceInUnits(beachIndex, point, BEACH_WIDTH)
-  const sample = { clearance: 0, townDistance: Infinity, shoreDistance }
+  const sample = { shoreDistance }
   if (shoreDistance >= BEACH_WIDTH) return { ...sample, radius: SEA_FLOOR_RADIUS, meshRadius: SEA_FLOOR_RADIUS, surface: 'seabed' }
   const radius = MathUtils.lerp(LAND_TOP_RADIUS, SEA_FLOOR_RADIUS, shoreDistance / BEACH_WIDTH)
   return { ...sample, radius, meshRadius: radius, surface: 'beach' }
 }
 
 function townSample(point: LocalPoint): TerrainSample {
-  const sample = { radius: LAND_TOP_RADIUS, clearance: 0, townDistance: 0, shoreDistance: Infinity, surface: 'hidden' as const }
+  const sample = { radius: LAND_TOP_RADIUS, shoreDistance: Infinity, surface: 'hidden' as const }
   const quayDistance = distanceInUnits(quayIndex, point, QUAY_DROP_DISTANCE)
   if (quayDistance < QUAY_DROP_DISTANCE) return { ...sample, meshRadius: SEA_FLOOR_RADIUS }
   return { ...sample, meshRadius: LAND_TOP_RADIUS - HIDDEN_DEPTH }
 }
 
-function countrysideSample(direction: Vector3, point: LocalPoint): TerrainSample {
-  const clearance = clearanceFromTown(point)
-  const radius = LAND_TOP_RADIUS + hillHeight(direction, clearance)
+function citySample(point: LocalPoint): TerrainSample {
   return {
-    radius,
-    meshRadius: radius,
-    surface: 'meadow',
-    clearance,
-    townDistance: distanceInUnits(townEdgeIndex, point, TOWN_BLEND_DISTANCE),
+    radius: LAND_TOP_RADIUS,
+    meshRadius: LAND_TOP_RADIUS,
+    surface: 'pavement',
     shoreDistance: distanceInUnits(beachIndex, point, SAND_STRIP_WIDTH),
   }
 }
 
-function faraway(direction: Vector3): TerrainSample {
-  const radius = LAND_TOP_RADIUS + hillHeight(direction, Infinity)
-  return {
-    radius,
-    meshRadius: radius,
-    surface: 'meadow',
-    clearance: Infinity,
-    townDistance: Infinity,
-    shoreDistance: Infinity,
-  }
+function farAwayCitySample(): TerrainSample {
+  return { radius: LAND_TOP_RADIUS, meshRadius: LAND_TOP_RADIUS, surface: 'pavement', shoreDistance: Infinity }
 }
 
 export function terrainSampleAt(direction: Vector3): TerrainSample {
   const unitDirection = direction.clone().normalize()
-  if (unitDirection.y < townCapMinimumHeight) return faraway(unitDirection)
+  if (unitDirection.y < townCapMinimumHeight) return farAwayCitySample()
   const point = directionToLocal(unitDirection)
   const region = regionAt(point)
   if (region === 'water') return waterSample(point)
   if (region === 'town') return townSample(point)
-  return countrysideSample(unitDirection, point)
+  return citySample(point)
 }
 
 export function terrainRadiusAt(direction: Vector3) {
   return terrainSampleAt(direction).radius
+}
+
+export function clearanceFromRealKalmar(point: LocalPoint, maximumUnits: number) {
+  if (regionAt(point) !== 'city') return 0
+  return distanceInUnits(regionBoundaryIndex, point, maximumUnits)
 }

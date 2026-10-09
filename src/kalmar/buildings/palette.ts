@@ -11,10 +11,10 @@ export interface BuildingStyle {
   seed: number
 }
 
-const FACADE_COLORS = ['#efc96f', '#e8a08a', '#f4e8c8', '#bfd8b0', '#a9c0d0', '#f6f3ea', '#e5b0b5', '#e6c08a']
-const HOUSE_ROOF_COLORS = ['#b5503c', '#a8452f', '#c0583f', '#b5503c', '#5f6670', '#7a4e44']
+export const FACADE_COLORS = ['#efc96f', '#e8a08a', '#f4e8c8', '#bfd8b0', '#a9c0d0', '#f6f3ea', '#e5b0b5', '#e6c08a']
+export const HOUSE_ROOF_COLORS = ['#b5503c', '#a8452f', '#c0583f', '#b5503c', '#5f6670', '#7a4e44']
 const CIVIC_ROOF_COLORS = ['#6e9a86']
-const PLINTH_DARKNESS = 0.72
+export const PLINTH_DARKNESS = 0.72
 const LEVEL_OFFSETS = [-1, 0, 0, 1]
 const MAXIMUM_LEVELS = 6
 

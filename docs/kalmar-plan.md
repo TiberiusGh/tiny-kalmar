@@ -128,3 +128,15 @@ Feedback: the radius-90 world was too big and not fun. Changes:
   - NPCs are defined by `{ place, offset }` against `kalmarWorld.places` (or `{ localPoint }`).
   - There are 9 Swedish NPCs and 4 three-step quests: "Kungens brev", "Glass till fiskaren", "Den vilsna turisten" and "Nyckeln i flaskan", all in sv and en.
 - **Next:** a bigger, walkable castle (courtyard, open hall with a throne, a ramp to the ramparts) and tighter building footprints for NPC placement.
+
+## Round-the-world city (2026-10-10)
+
+Feedback: the countryside around Kalmar felt like empty space. The rest of the planet is now generated Kalmar-style old town, so walking out of Kalmar in any direction leads through streets around the globe and back in from the other side.
+
+- **Planet:** sea radius 30 (was 38). The real town, harbour and castle are unchanged; they now cover about half the sphere.
+- **Street grid:** a cube sphere with 7 × 7 cells per face (equiangular, 294 cells, about 6.7 units across at a face centre). All grid lines are great circles and line up across face edges, so streets are continuous. Streets are 2 units wide. The 24 cells at cube corners are left open, which makes three-way junctions.
+- **Blocks:** a cell becomes a block unless it is within 1.5 units of the real town (land and harbour water), within 2.5 units of a real road, bridge or building, or at a cube corner. That leaves 164 blocks: 120 house blocks (18 of them falu-red), 29 parks, 9 squares with a fountain and 6 landmarks (2 churches, 2 water towers, 2 windmills, spread out around the globe).
+- **Houses:** rows of gable-roofed houses along the block edges, built with the existing `addHouse` in the block's tangent frame (`src/kalmar/surfaceMapping.ts`). `surfacePoint` asks the active mapping for the direction, so the real town keeps the projection mapping and generated blocks switch to a tangent mapping with `withSurfaceMapping`. Generated houses only get windows and doors on the street side.
+- **Ground:** `terrain.ts` has no hills any more; outside the real town mask everything is flat city ground at land top, with the harbour beaches and quays as before. Block pads (sidewalk, lawn, plaza) sit just above it.
+- **Performance:** generated geometry is merged per chunk (2 × 2 cells, up to 59 chunk meshes). A chunk is hidden when the angle between its centre and the player is beyond the chunk radius plus a horizon allowance (`VIEW_HORIZON_RADIANS` in `city/city.ts`). Collision is house walls, benches, fountains and tree trunks.
+- **Code:** `src/kalmar/city/` holds the grid (`cubeSphereGrid.ts`), the block classification (`cityLayout.ts`), the houses, parks, landmarks and chunk assembly. Countryside files (fields, cottages, fences, paths, hills) are gone.

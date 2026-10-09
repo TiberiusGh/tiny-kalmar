@@ -14,7 +14,7 @@ scale = 0.6
 origin_x, origin_y = min_x, max_y
 width, height = int((max_x - min_x) * scale), int((max_y - min_y) * scale)
 
-COUNTRYSIDE_COLOR = (150, 205, 120)
+CITY_STREET_COLOR = (203, 193, 174)
 WATER_COLOR = (150, 200, 230)
 LAND_COLOR = (235, 225, 200)
 
@@ -30,7 +30,7 @@ def fill_polygons(draw, polygons, color):
             mask_draw.polygon([to_pixel(p) for p in hole], fill=0)
     image.paste(color, mask=mask)
 
-image = Image.new('RGB', (width, height), COUNTRYSIDE_COLOR)
+image = Image.new('RGB', (width, height), CITY_STREET_COLOR)
 draw = ImageDraw.Draw(image)
 fill_polygons(draw, world['water'], WATER_COLOR)
 fill_polygons(draw, world['shallowWater']['outer'], (120, 195, 195))

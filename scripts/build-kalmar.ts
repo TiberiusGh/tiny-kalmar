@@ -79,7 +79,7 @@ const BEACH_FOAM_NEAR_METRES = 17
 const BEACH_FOAM_FAR_METRES = 24
 const BEACH_FOAM_TOWN_CLEARANCE_METRES = 40
 const HARBOUR_SMOOTHING_ITERATIONS = 3
-const COUNTRYSIDE_REACH_METRES = 3000
+const MAINLAND_REACH_METRES = 3000
 const FAR_AWAY_METRES = 10000
 const GATE_HALF_WIDTH_METRES = 14
 const GATE_NEAR_MISS_METRES = 6
@@ -257,7 +257,7 @@ function mainlandPolygon(): MultiPolygon {
 function fullMainlandPolygon(): MultiPolygon {
   const ring = mainlandRing()
   if (!ring) return []
-  const reach = COUNTRYSIDE_REACH_METRES
+  const reach = MAINLAND_REACH_METRES
   const reachBox: Point[] = [[-reach, -reach], [reach, -reach], [reach, reach], [-reach, reach]]
   return polygonClipping.intersection([ring], [closedRing(reachBox)])
 }

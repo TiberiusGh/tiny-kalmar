@@ -6,12 +6,14 @@ import { constantHeight, parapetedRoof, prism, pyramidRoof, surfacePoint, wallBa
 import type { BuildingStyle } from './palette'
 import type { TriangleSoup } from './triangleSoup'
 
+type RoofShape = 'gable' | 'pyramid' | 'flat'
+
 export interface HouseOptions {
   hasChimney: boolean
   hasDoor: boolean
+  roofShape?: RoofShape
+  streetFacing?: UnitPoint
 }
-
-type RoofShape = 'gable' | 'pyramid' | 'flat'
 
 const SINK_DEPTH = 0.3
 const PLINTH_HEIGHT = 0.25
@@ -26,6 +28,7 @@ const ROUND_MAXIMUM_RADIUS_RATIO = 1.25
 const NEAR_DUPLICATE_DISTANCE = 0.05
 const MINIMUM_FACADE_LENGTH = 0.9
 const LONG_SIDE_ALIGNMENT = 0.8
+const STREET_FACING_MINIMUM = 0.7
 const LEVEL_HEIGHT = 0.45
 const GROUND_LEVEL_BASE = 0.5
 const HOUSE_WINDOW_ROW = { width: 0.2, height: 0.26, spacing: 0.55 }
@@ -119,11 +122,18 @@ function levelCount(wallHeight: number) {
   return Math.max(1, Math.round((wallHeight - GROUND_LEVEL_BASE) / LEVEL_HEIGHT))
 }
 
-function facadeEdgeIndices(ring: UnitPoint[], frame: OrientedFrame, longSidesOnly: boolean) {
+function facesStreet(start: UnitPoint, end: UnitPoint, length: number, streetFacing: UnitPoint) {
+  const outwardEast = (end[1] - start[1]) / length
+  const outwardNorth = -(end[0] - start[0]) / length
+  return outwardEast * streetFacing[0] + outwardNorth * streetFacing[1] > STREET_FACING_MINIMUM
+}
+
+function facadeEdgeIndices(ring: UnitPoint[], frame: OrientedFrame, longSidesOnly: boolean, streetFacing?: UnitPoint) {
   return ring.flatMap((start, index) => {
     const end = ring[(index + 1) % ring.length]
     const length = Math.hypot(end[0] - start[0], end[1] - start[1])
     if (length < MINIMUM_FACADE_LENGTH) return []
+    if (streetFacing) return facesStreet(start, end, length, streetFacing) ? [index] : []
     const alignment = Math.abs(((end[0] - start[0]) * frame.alongAxis[0] + (end[1] - start[1]) * frame.alongAxis[1]) / length)
     if (longSidesOnly && alignment < LONG_SIDE_ALIGNMENT) return []
     return [index]
@@ -131,7 +141,7 @@ function facadeEdgeIndices(ring: UnitPoint[], frame: OrientedFrame, longSidesOnl
 }
 
 function addFacadeDetails(soup: TriangleSoup, ring: UnitPoint[], frame: OrientedFrame, style: BuildingStyle, options: HouseOptions, longSidesOnly: boolean) {
-  const edgeIndices = facadeEdgeIndices(ring, frame, longSidesOnly)
+  const edgeIndices = facadeEdgeIndices(ring, frame, longSidesOnly, options.streetFacing)
   if (edgeIndices.length === 0) return
   const doorEdgeIndex = edgeIndices[style.seed % edgeIndices.length]
   const levels = levelCount(style.wallHeight)
@@ -153,7 +163,7 @@ function addFacadeDetails(soup: TriangleSoup, ring: UnitPoint[], frame: Oriented
 export function addHouse(structure: TriangleSoup, details: TriangleSoup, outline: UnitPoint[], style: BuildingStyle, options: HouseOptions) {
   const ring = withoutNearDuplicates(outline, NEAR_DUPLICATE_DISTANCE)
   const frame = orientedFrame(ring)
-  const shape = roofShape(ring, frame)
+  const shape = options.roofShape ?? roofShape(ring, frame)
   if (shape === 'gable') {
     addBaseWalls(structure, withRidgeCrossings(ring, frame), gableHeightAt(frame, style.wallHeight), style)
     addGableRoof(structure, ring, frame, style)

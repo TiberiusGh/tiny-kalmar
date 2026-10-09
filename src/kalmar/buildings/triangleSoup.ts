@@ -55,6 +55,10 @@ export class TriangleSoup {
     this.addOutwardTriangle(a, c, b, color)
   }
 
+  isEmpty() {
+    return this.positions.length === 0
+  }
+
   toGeometry() {
     const geometry = new BufferGeometry()
     geometry.setAttribute('position', new Float32BufferAttribute(this.positions, 3))

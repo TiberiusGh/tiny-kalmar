@@ -1,6 +1,7 @@
 import { Color, ShapeUtils, Vector2, type Vector3 } from 'three'
-import { LAND_TOP_RADIUS, unitsToDirection } from '../projection'
+import { LAND_TOP_RADIUS } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
+import { surfaceDirection } from '../surfaceMapping'
 import { circleRing, outsetRing, pointFromFrame, rectangleRing, reversedRing, ringCentroid, type OrientedFrame } from './orientedFrame'
 import type { TriangleSoup } from './triangleSoup'
 
@@ -16,7 +17,7 @@ export function constantHeight(height: number): HeightAt {
 }
 
 export function surfacePoint(point: UnitPoint, height: number) {
-  return unitsToDirection(point[0], point[1]).multiplyScalar(LAND_TOP_RADIUS + height)
+  return surfaceDirection(point).multiplyScalar(LAND_TOP_RADIUS + height)
 }
 
 export function wallBand(soup: TriangleSoup, ring: UnitPoint[], bottomHeightAt: HeightAt, topHeightAt: HeightAt, color: Color) {

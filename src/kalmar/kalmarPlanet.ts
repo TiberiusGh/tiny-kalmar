@@ -5,7 +5,7 @@ import { toonMaterial } from '../render/toonMaterial'
 import { LAND_TOP_RADIUS, SEA_FLOOR_RADIUS, SEA_RADIUS, localToDirection } from './projection'
 import { paintedGeometry, withoutColors } from './meshParts'
 import { capGeometry, polygonToUnits } from './sphericalGeometry'
-import { countrysideGeometry, TOWN_GROUND_COLOR } from './ground/countrysideMesh'
+import { cityGroundGeometry, TOWN_GROUND_COLOR } from './ground/cityGroundMesh'
 import { shoreGeometry } from './ground/shoreline'
 import { terrainRadiusAt } from './ground/terrain'
 import { kalmarWorld } from './worldData'
@@ -43,10 +43,10 @@ export function createKalmarPlanet(): Planet {
   townSlab.receiveShadow = true
   townSlab.castShadow = true
 
-  const countrysideGeometryWithColors = countrysideGeometry()
-  const countryside = new Mesh(countrysideGeometryWithColors, toonMaterial({ vertexColors: true }))
-  countryside.name = 'kalmar-countryside'
-  countryside.receiveShadow = true
+  const cityGroundWithColors = cityGroundGeometry()
+  const cityGround = new Mesh(cityGroundWithColors, toonMaterial({ vertexColors: true }))
+  cityGround.name = 'kalmar-city-ground'
+  cityGround.receiveShadow = true
 
   const water = new Mesh(waterSurfaceGeometry(), toonMaterial({ color: WATER_COLOR }))
   water.name = 'water'
@@ -54,11 +54,11 @@ export function createKalmarPlanet(): Planet {
 
   const group = new Group()
   group.name = 'kalmar-planet'
-  group.add(countryside, townSlab, water)
+  group.add(cityGround, townSlab, water)
 
   return {
     group,
-    collisionGeometry: mergeGeometries(withoutColors([slabGeometry, countrysideGeometryWithColors])),
+    collisionGeometry: mergeGeometries(withoutColors([slabGeometry, cityGroundWithColors])),
     radius: SEA_RADIUS,
     waterRadius: SEA_RADIUS,
     spawnDirection: localToDirection(kalmarWorld.spawn),
