@@ -116,3 +116,15 @@ Feedback: the radius-90 world was too big and not fun. Changes:
   - Outlines fade out by 48 units, before the fog hides geometry.
   - Tree crowns are added to the collider.
 - **Preview:** `python3 scripts/preview-kalmar.py docs/kalmar-map-preview.png` regenerates the map preview.
+
+## Connected world and Kalmar quests (2026-10-10)
+
+- **Connected world** (`c67ddaa`):
+  - Water exists only inside the hand-authored `harbourArea` (overrides), minus all real land (the full relocated mainland plus the town land).
+  - The rest of the planet is countryside (`src/kalmar/ground/terrain.ts`, `countrysideMesh.ts`): flat near town, rolling up to +1.2 further out, with 1.5-unit beaches down to the sea floor.
+  - Town slabs keep quay walls only where they face water.
+  - Extra bridges (Östra, Norra and Södra bron) come from the overrides. Dirt paths, fields, forests and falu-red cottages are seeded.
+- **Quests** (`02031c0`):
+  - NPCs are defined by `{ place, offset }` against `kalmarWorld.places` (or `{ localPoint }`).
+  - There are 9 Swedish NPCs and 4 three-step quests: "Kungens brev", "Glass till fiskaren", "Den vilsna turisten" and "Nyckeln i flaskan", all in sv and en.
+- **Next:** a bigger, walkable castle (courtyard, open hall with a throne, a ramp to the ramparts) and tighter building footprints for NPC placement.
