@@ -175,7 +175,7 @@ export const questDefinitions: QuestDefinition[] = [
         lines: [
           { sv: 'Halt! Vem där? ...Åh, en budbärare med kunglig post.', en: 'Halt! Who goes there? ...Oh, a messenger with royal mail.' },
           { sv: 'Tre kronor på sigillet. Det ser äkta ut. Eller så är det en chokladkaka.', en: 'Three crowns on the seal. Looks genuine. Or it is a chocolate bar.' },
-          { sv: 'Gå in. Drottningen står i borggården och ser dramatisk ut.', en: 'Go in. The queen is in the courtyard looking dramatic.' },
+          { sv: 'Gå in. Drottningen sitter i Rikssalen och ser dramatisk ut.', en: 'Go in. The queen is in the great hall looking dramatic.' },
         ],
       },
       {

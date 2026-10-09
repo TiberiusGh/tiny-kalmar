@@ -30,6 +30,7 @@ interface Overrides {
   squares: { name: string; ring: Point[] }[]
   landmarks: Record<string, { landmark: string; levels: number; footprintScale: number }>
   extraLand: Point[][]
+  droppedWallAreas: Point[][]
   removedBand: Point[]
   southPod: Point[]
   southPodShift: Point
@@ -721,7 +722,8 @@ function wallPiecesWithGates(wall: Point[], roads: { points: Point[]; kind: stri
 function collectWalls(land: MultiPolygon, roads: { points: Point[]; kind: string; bridge?: boolean }[]) {
   const wallElements = wayElements().filter((element) => element.tags?.barrier === 'city_wall' && !overrides.castleComplex.removedWallWayIds.includes(element.id))
   const wallRuns = wallElements.flatMap((element) => splitAlongLand(element.geometry!.map(toWorldMetres), land, false))
-  return wallRuns.flatMap((run) => wallPiecesWithGates(run, roads))
+  const pieces = wallRuns.flatMap((run) => wallPiecesWithGates(run, roads))
+  return pieces.filter((piece) => !overrides.droppedWallAreas.some((area) => piece.every((point) => isInsideBox(point, area))))
 }
 
 function collectTrees(landWithoutIslet: MultiPolygon) {
