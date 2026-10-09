@@ -94,6 +94,7 @@ const controller = createCharacterController({
   spawnPosition: planet.surfacePosition(planet.spawnDirection),
   capsuleRadius: CAPSULE_RADIUS,
   capsuleHeight: CAPSULE_HEIGHT,
+  waterSurfaceRadius: planet.waterRadius,
 })
 
 let outfit = loadOutfit()

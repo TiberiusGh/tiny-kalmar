@@ -18,6 +18,7 @@ const MOVE_ACCELERATION = 0.005
 const SPRINT_MULTIPLIER = 1.3
 const GRAVITY = -0.00981
 const JUMP_IMPULSE = 0.15
+const WATER_JUMP_IMPULSE = 0.19
 const JUMP_GROUND_IGNORE_TICKS = 12
 const MOVING_DAMPING = 0.92
 const IDLE_DAMPING = 0.65
@@ -54,8 +55,10 @@ export function createCharacterController(options: {
   spawnPosition: Vector3
   capsuleRadius: number
   capsuleHeight: number
+  waterSurfaceRadius?: number
 }) {
   const { collider, capsuleRadius, capsuleHeight } = options
+  const waterSurfaceRadius = options.waterSurfaceRadius ?? 0
   const spawnPosition = options.spawnPosition.clone()
 
   const position = spawnPosition.clone()
@@ -70,6 +73,7 @@ export function createCharacterController(options: {
   let tickAccumulator = 0
   let horizontalSpeed = 0
   let jumpPending = false
+  let touchedWallLastTick = false
 
   const state: CharacterState = {
     position: position.clone(),
@@ -149,6 +153,17 @@ export function createCharacterController(options: {
     if (intoSurface < 0) velocity.addScaledVector(contactNormal, -intoSurface)
   }
 
+  function isWallContact(correction: Vector3) {
+    if (correction.lengthSq() < 1e-10) return false
+    return Math.abs(correction.clone().normalize().dot(up)) < FLOOR_MIN_UPWARDNESS
+  }
+
+  function wantsToLeaveWater(isMoving: boolean) {
+    if (position.length() >= waterSurfaceRadius) return false
+    if (groundIgnoreTicks > 0) return false
+    return jumpPending || (isMoving && touchedWallLastTick)
+  }
+
   function probeGround() {
     if (groundIgnoreTicks > 0) return false
     const probeOrigin = position.clone().addScaledVector(up, GROUND_PROBE_START)
@@ -173,6 +188,11 @@ export function createCharacterController(options: {
     const acceleration = movement.clone().multiplyScalar(MOVE_ACCELERATION)
     if (!onFloor) acceleration.addScaledVector(up, GRAVITY)
 
+    if (wantsToLeaveWater(isMoving)) {
+      velocity.addScaledVector(up, WATER_JUMP_IMPULSE - Math.max(0, velocity.dot(up)))
+      groundIgnoreTicks = JUMP_GROUND_IGNORE_TICKS
+      onFloor = false
+    }
     if (jumpPending && onFloor) {
       velocity.addScaledVector(up, JUMP_IMPULSE)
       groundIgnoreTicks = JUMP_GROUND_IGNORE_TICKS
@@ -186,9 +206,12 @@ export function createCharacterController(options: {
     velocity.multiplyScalar(IDLE_DAMPING + (MOVING_DAMPING - IDLE_DAMPING) * idleDampingBlend)
     velocity.clampLength(0, capsuleRadius * 0.9 * SUBSTEPS)
 
+    touchedWallLastTick = false
     for (let substep = 0; substep < SUBSTEPS; substep++) {
       position.addScaledVector(velocity, 1 / SUBSTEPS)
-      slideAlongContact(pushCapsuleOutOfGeometry())
+      const correction = pushCapsuleOutOfGeometry()
+      if (isWallContact(correction)) touchedWallLastTick = true
+      slideAlongContact(correction)
     }
 
     groundIgnoreTicks = Math.max(0, groundIgnoreTicks - 1)
