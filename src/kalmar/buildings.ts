@@ -1,40 +1,60 @@
-import type { Footprint } from '../world/props'
+import type { Vector3 } from 'three'
 import { addCastle } from './buildings/castle'
+import { isInsideHall } from './buildings/castleHall'
+import { castleLayout } from './buildings/castleLayout'
 import { addCathedral } from './buildings/cathedral'
+import { buildingFootprints, castleFootprints } from './buildings/footprints'
 import { addHouse } from './buildings/houses'
 import { buildingStyles } from './buildings/palette'
 import { TriangleSoup } from './buildings/triangleSoup'
 import { mergedMesh } from './meshParts'
-import { LAND_TOP_RADIUS, localToDirection, unitsToLocal } from './projection'
-import { polygonToUnits, type UnitPoint } from './sphericalGeometry'
+import { polygonToUnits } from './sphericalGeometry'
 import { kalmarWorld, type KalmarBuilding } from './worldData'
 
-function addBuilding(structure: TriangleSoup, details: TriangleSoup, building: KalmarBuilding, style: ReturnType<typeof buildingStyles>[number]) {
-  const { outer } = polygonToUnits(building.polygon)
-  if (building.landmark === 'castle') return addCastle(structure, details, outer)
-  if (building.landmark === 'cathedral') return addCathedral(structure, details, outer)
-  addHouse(structure, details, outer, style, { hasChimney: stableChance(building.id, 0.5), hasDoor: true })
+interface BuildingParts {
+  structure: TriangleSoup
+  details: TriangleSoup
+  hallRoof: TriangleSoup
+}
+
+function outlineOf(building: KalmarBuilding) {
+  return polygonToUnits(building.polygon).outer
+}
+
+function addBuilding(parts: BuildingParts, building: KalmarBuilding, style: ReturnType<typeof buildingStyles>[number]) {
+  const outline = outlineOf(building)
+  if (building.landmark === 'castle') return addCastle(parts.structure, parts.details, parts.hallRoof, outline)
+  if (building.landmark === 'cathedral') return addCathedral(parts.structure, parts.details, outline)
+  addHouse(parts.structure, parts.details, outline, style, { hasChimney: stableChance(building.id, 0.5), hasDoor: true })
 }
 
 function stableChance(seed: number, probability: number) {
   return Math.sin(seed * 78.233) * 0.5 + 0.5 < probability
 }
 
-function footprintOf(building: KalmarBuilding): Footprint {
-  const { outer } = polygonToUnits(building.polygon)
-  const centre = outer.reduce((sum, point): UnitPoint => [sum[0] + point[0] / outer.length, sum[1] + point[1] / outer.length], [0, 0])
-  const radius = Math.max(...outer.map((point) => Math.hypot(point[0] - centre[0], point[1] - centre[1])))
-  return { position: localToDirection(unitsToLocal(centre[0], centre[1])).multiplyScalar(LAND_TOP_RADIUS), radius }
+function castleBuilding() {
+  const castle = kalmarWorld.buildings.find((building) => building.landmark === 'castle')
+  if (!castle) throw new Error('Kalmar world has no castle')
+  return castle
+}
+
+function footprintsOf(building: KalmarBuilding) {
+  if (building.landmark === 'castle') return castleFootprints(castleLayout(outlineOf(building)))
+  return buildingFootprints(outlineOf(building))
 }
 
 export function createBuildings() {
-  const structure = new TriangleSoup()
-  const details = new TriangleSoup()
+  const parts: BuildingParts = { structure: new TriangleSoup(), details: new TriangleSoup(), hallRoof: new TriangleSoup() }
   const styles = buildingStyles(kalmarWorld.buildings)
-  kalmarWorld.buildings.forEach((building, index) => addBuilding(structure, details, building, styles[index]))
+  kalmarWorld.buildings.forEach((building, index) => addBuilding(parts, building, styles[index]))
+  const hallRoofMesh = mergedMesh('kalmar-castle-hall-roof', [parts.hallRoof.toGeometry()], true)
+  const hallFrame = castleLayout(outlineOf(castleBuilding())).hall.frame
   return {
-    meshes: [mergedMesh('kalmar-buildings', [structure.toGeometry(), details.toGeometry()], true)],
-    collisionGeometries: [structure.toCollisionGeometry()],
-    footprints: kalmarWorld.buildings.map(footprintOf),
+    meshes: [mergedMesh('kalmar-buildings', [parts.structure.toGeometry(), parts.details.toGeometry()], true), hallRoofMesh],
+    collisionGeometries: [parts.structure.toCollisionGeometry()],
+    footprints: kalmarWorld.buildings.flatMap(footprintsOf),
+    update: (frame: { characterPosition: Vector3 }) => {
+      hallRoofMesh.visible = !isInsideHall(hallFrame, frame.characterPosition)
+    },
   }
 }

@@ -14,6 +14,9 @@ export function createKalmarTown() {
     group,
     collisionGeometries: [...buildings.collisionGeometries, ...ground.collisionGeometries],
     footprints: buildings.footprints,
-    update: (frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) => ground.update(frame),
+    update: (frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) => {
+      ground.update(frame)
+      buildings.update(frame)
+    },
   }
 }

@@ -1,0 +1,128 @@
+import { Color, type Vector3 } from 'three'
+import { addWindowRow, type WindowRow } from './facade'
+import { archedWall, block, doubleSidedQuad, type ArchOpening } from './castleBlocks'
+import { addBanner } from './castleProps'
+import type { CastleLayout } from './castleLayout'
+import { WALKWAY_COLOR, WALL_COLOR } from './castleRampart'
+import { directionToUnits, LAND_TOP_RADIUS } from '../projection'
+import { pointFromFrame, pointInFrame, type OrientedFrame } from './orientedFrame'
+import { lathe, surfacePoint } from './primitives'
+import type { TriangleSoup } from './triangleSoup'
+
+export const HALL_HEIGHT = 2.3
+const BACK_WALL_THICKNESS = 0.3
+const ARCADE_THICKNESS = 0.28
+const FLOOR_HEIGHT = 0.06
+const ARCH_SPRING_HEIGHT = 1.1
+const ARCH_COUNT = 3
+const PIER_WIDTH = 0.36
+const SINK_DEPTH = 0.3
+const ROOF_OVERHANG = 0.12
+const ROOF_RISE_PER_SPAN = Math.tan((35 * Math.PI) / 180)
+const FLOOR_COLOR = new Color('#b5835a')
+const FLOOR_EDGE_COLOR = new Color('#8c6a48')
+const CARPET_COLOR = new Color('#a63b3b')
+const DAIS_COLOR = new Color('#8c7a63')
+const DAIS_TOP_COLOR = new Color('#a8957a')
+const WOOD_COLOR = new Color('#7b4a2e')
+const CUSHION_COLOR = new Color('#a63b3b')
+const THRONE_BACK_COLOR = new Color('#2f5fa8')
+const GOLD_COLOR = new Color('#f2c54a')
+const CLOTH_COLOR = new Color('#f4efe2')
+const CLOTH_TOP_COLOR = new Color('#e3d6b6')
+const PEWTER_COLOR = new Color('#9aa3ab')
+const ROOF_COLOR = new Color('#6e9a86')
+const OUTER_WINDOW_ROW: WindowRow = { bottomHeight: 1.0, width: 0.3, height: 0.7, spacing: 1.1 }
+const TABLE_HALF_LENGTH = 1.5
+const TABLE_ACROSS: [number, number] = [-0.05, 0.32]
+const TABLE_HEIGHT = 0.5
+const MUG_ALONG_OFFSETS = [-1.1, -0.2, 0.7, 1.2]
+const BANNER_ALONG_OFFSETS = [-2.1, -1.3, 1.3, 2.1]
+const INSIDE_MARGIN = 0.3
+const INSIDE_MAXIMUM_HEIGHT = HALL_HEIGHT + 1
+
+function archOpenings(halfLength: number): ArchOpening[] {
+  const pitch = (halfLength * 2) / ARCH_COUNT
+  return Array.from({ length: ARCH_COUNT }, (_, index) => ({ centre: (index + 0.5 - ARCH_COUNT / 2) * pitch, halfWidth: (pitch - PIER_WIDTH) / 2 }))
+}
+
+function addShell(structure: TriangleSoup, frame: OrientedFrame) {
+  const { halfLength, halfWidth } = frame
+  block(structure, frame, [-halfLength, halfLength], [-halfWidth, -halfWidth + BACK_WALL_THICKNESS], [-SINK_DEPTH, HALL_HEIGHT], WALL_COLOR, WALKWAY_COLOR)
+  block(structure, frame, [-halfLength, halfLength], [-halfWidth + BACK_WALL_THICKNESS, halfWidth], [-0.2, FLOOR_HEIGHT], FLOOR_EDGE_COLOR, FLOOR_COLOR)
+  archedWall(structure, frame, [halfWidth - ARCADE_THICKNESS, halfWidth], archOpenings(halfLength), ARCH_SPRING_HEIGHT, HALL_HEIGHT, WALL_COLOR, WALKWAY_COLOR)
+}
+
+function addThrone(structure: TriangleSoup, frame: OrientedFrame) {
+  const wallFace = -frame.halfWidth + BACK_WALL_THICKNESS
+  const seatHeight = FLOOR_HEIGHT + 0.14
+  block(structure, frame, [-0.6, 0.6], [wallFace, wallFace + 0.5], [FLOOR_HEIGHT, seatHeight], DAIS_COLOR, DAIS_TOP_COLOR)
+  block(structure, frame, [-0.27, 0.27], [wallFace + 0.08, wallFace + 0.4], [seatHeight, seatHeight + 0.36], WOOD_COLOR, CUSHION_COLOR)
+  block(structure, frame, [-0.3, 0.3], [wallFace, wallFace + 0.1], [seatHeight, seatHeight + 1.36], THRONE_BACK_COLOR, GOLD_COLOR)
+  for (const side of [-1, 1]) {
+    block(structure, frame, [side * 0.28 - 0.03, side * 0.28 + 0.03], [wallFace + 0.1, wallFace + 0.4], [seatHeight, seatHeight + 0.55], WOOD_COLOR, GOLD_COLOR)
+  }
+}
+
+function addTable(structure: TriangleSoup, details: TriangleSoup, frame: OrientedFrame) {
+  block(structure, frame, [-TABLE_HALF_LENGTH, TABLE_HALF_LENGTH], TABLE_ACROSS, [FLOOR_HEIGHT, TABLE_HEIGHT], CLOTH_COLOR, CLOTH_TOP_COLOR)
+  const mugAcross = (TABLE_ACROSS[0] + TABLE_ACROSS[1]) / 2
+  for (const along of MUG_ALONG_OFFSETS) {
+    const mugCentre = pointFromFrame(frame, along, mugAcross)
+    lathe(details, mugCentre, [{ radius: 0.045, height: TABLE_HEIGHT }, { radius: 0.045, height: TABLE_HEIGHT + 0.08 }], 6, PEWTER_COLOR)
+  }
+}
+
+function addCarpet(details: TriangleSoup, frame: OrientedFrame) {
+  const height = FLOOR_HEIGHT + 0.012
+  const corner = (along: number, across: number) => surfacePoint(pointFromFrame(frame, along, across), height)
+  const start = -frame.halfWidth + BACK_WALL_THICKNESS + 0.5
+  details.addOutwardTriangle(corner(-0.35, start), corner(0.35, start), corner(0.35, frame.halfWidth), CARPET_COLOR)
+  details.addOutwardTriangle(corner(-0.35, start), corner(0.35, frame.halfWidth), corner(-0.35, frame.halfWidth), CARPET_COLOR)
+}
+
+function addBanners(details: TriangleSoup, frame: OrientedFrame) {
+  const wallFace = -frame.halfWidth + BACK_WALL_THICKNESS
+  for (const along of BANNER_ALONG_OFFSETS) addBanner(details, frame, along, wallFace, 0.9, 1.95)
+}
+
+function addOuterWindows(details: TriangleSoup, frame: OrientedFrame) {
+  const start = pointFromFrame(frame, -frame.halfLength, -frame.halfWidth)
+  const end = pointFromFrame(frame, frame.halfLength, -frame.halfWidth)
+  addWindowRow(details, start, end, OUTER_WINDOW_ROW)
+}
+
+function addRoof(hallRoof: TriangleSoup, frame: OrientedFrame) {
+  const length = frame.halfLength + ROOF_OVERHANG
+  const width = frame.halfWidth + ROOF_OVERHANG
+  const rise = frame.halfWidth * ROOF_RISE_PER_SPAN
+  const point = (along: number, across: number, height: number) => surfacePoint(pointFromFrame(frame, along, across), height)
+  const eave = HALL_HEIGHT - ROOF_OVERHANG * ROOF_RISE_PER_SPAN
+  const ridge = HALL_HEIGHT + rise
+  for (const side of [-1, 1]) {
+    doubleSidedQuad(hallRoof, point(-length, side * width, eave), point(length, side * width, eave), point(length, 0, ridge), point(-length, 0, ridge), ROOF_COLOR)
+  }
+  for (const end of [-1, 1]) {
+    const corners = [point(end * frame.halfLength, -frame.halfWidth, HALL_HEIGHT), point(end * frame.halfLength, frame.halfWidth, HALL_HEIGHT), point(end * frame.halfLength, 0, ridge)]
+    hallRoof.addTriangle(corners[0], corners[1], corners[2], WALL_COLOR)
+    hallRoof.addTriangle(corners[0], corners[2], corners[1], WALL_COLOR)
+  }
+}
+
+export function addHall(structure: TriangleSoup, details: TriangleSoup, hallRoof: TriangleSoup, layout: CastleLayout) {
+  const { frame } = layout.hall
+  addShell(structure, frame)
+  addThrone(structure, frame)
+  addTable(structure, details, frame)
+  addCarpet(details, frame)
+  addBanners(details, frame)
+  addOuterWindows(details, frame)
+  addRoof(hallRoof, frame)
+}
+
+export function isInsideHall(frame: OrientedFrame, characterPosition: Vector3) {
+  const [along, across] = pointInFrame(frame, directionToUnits(characterPosition))
+  if (Math.abs(along) > frame.halfLength + INSIDE_MARGIN) return false
+  if (Math.abs(across) > frame.halfWidth + INSIDE_MARGIN) return false
+  return characterPosition.length() - LAND_TOP_RADIUS < INSIDE_MAXIMUM_HEIGHT
+}

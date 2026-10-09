@@ -42,6 +42,7 @@ interface Overrides {
   gravelZones: Point[][]
   harbourArea: Point[]
   extraBridges: { name: string; kind: string; widthMetres: number; points: Point[] }[]
+  castleComplex: { sourceRegion: Point[]; centre: Point; shift: Point; scale: number; rotationDegrees: number; moatWidthMetres: number; removedBuildingIds: number[]; removedWallWayIds: number[] }
 }
 
 const RAW_PATH = 'data/osm/kalmar-raw.json'
@@ -122,8 +123,24 @@ function relocated(point: Point): Point {
   return [point[0] + overrides.southPodShift[0], point[1] + overrides.southPodShift[1]]
 }
 
+function isInsideCastleSource(point: Point) {
+  return isPointInRing(point, overrides.castleComplex.sourceRegion)
+}
+
+function enlargedCastlePoint(point: Point): Point {
+  const { centre, shift, scale, rotationDegrees } = overrides.castleComplex
+  const rotated = rotatedPoint([(point[0] - centre[0]) * scale, (point[1] - centre[1]) * scale], (rotationDegrees * Math.PI) / 180)
+  return [centre[0] + shift[0] + rotated[0], centre[1] + shift[1] + rotated[1]]
+}
+
+function relocatedWithCastle(point: Point): Point {
+  const relocatedPoint = relocated(point)
+  if (!isInsideCastleSource(relocatedPoint)) return relocatedPoint
+  return enlargedCastlePoint(relocatedPoint)
+}
+
 function toWorldMetres(point: OsmGeometryPoint): Point {
-  return relocated(toLocalMetres(point))
+  return relocatedWithCastle(toLocalMetres(point))
 }
 
 function rounded(point: Point): Point {
@@ -466,15 +483,23 @@ function standaloneFootprint(polygon: Polygon, landmarkScale: number | undefined
   return scaledPolygon(polygon, Math.max(1, overrides.standaloneMinimumSizeMetres / size))
 }
 
-function collectStandaloneBuildings(land: MultiPolygon, blocks: ReturnType<typeof cityBlocks>) {
+function belongsToCastleComplex(element: OsmElement) {
+  const geometry = element.geometry ?? element.members?.find((member) => member.geometry)?.geometry
+  if (!geometry) return false
+  return isInsideCastleSource(relocated(toLocalMetres(geometry[0])))
+}
+
+function collectStandaloneBuildings(landWithoutIslet: MultiPolygon, castleLand: MultiPolygon, blocks: ReturnType<typeof cityBlocks>) {
   const blockPolygons: MultiPolygon = blocks.map(({ polygon }) => polygon)
   const buildingElements = elements.filter((element) => element.tags?.building && (element.type === 'way' || element.type === 'relation'))
   const candidates = buildingElements.flatMap((element) => {
     const tags = element.tags!
     const landmarkOverride = tags.name ? overrides.landmarks[tags.name] : undefined
+    if (overrides.castleComplex.removedBuildingIds.includes(element.id)) return []
     return buildingPolygons(element).flatMap((polygon) => {
       const area = polygonArea(polygon)
       const centre = centroid(polygon[0] as Point[])
+      const land = belongsToCastleComplex(element) ? castleLand : landWithoutIslet
       if (!isPointInMultiPolygon(centre, land)) return []
       if (!landmarkOverride && isPointInMultiPolygon(centre, blockPolygons)) return []
       if (!landmarkOverride && area < overrides.minimumStandaloneAreaSquareMetres) return []
@@ -565,6 +590,8 @@ function collectRoads(land: MultiPolygon, region: MultiPolygon) {
   return roadElements.flatMap((element) => {
     const tags = element.tags!
     const isBridge = Boolean(tags.bridge) && tags.bridge !== 'no'
+    const isInCastleComplex = element.geometry!.map((point) => relocated(toLocalMetres(point))).some(isInsideCastleSource)
+    if (isInCastleComplex) return []
     const points = element.geometry!.map(toWorldMetres)
     const isInsideRegion = points.some((point) => isPointInMultiPolygon(point, region))
     if (!isInsideRegion) return []
@@ -692,14 +719,15 @@ function wallPiecesWithGates(wall: Point[], roads: { points: Point[]; kind: stri
 }
 
 function collectWalls(land: MultiPolygon, roads: { points: Point[]; kind: string; bridge?: boolean }[]) {
-  const wallElements = wayElements().filter((element) => element.tags?.barrier === 'city_wall')
+  const wallElements = wayElements().filter((element) => element.tags?.barrier === 'city_wall' && !overrides.castleComplex.removedWallWayIds.includes(element.id))
   const wallRuns = wallElements.flatMap((element) => splitAlongLand(element.geometry!.map(toWorldMetres), land, false))
   return wallRuns.flatMap((run) => wallPiecesWithGates(run, roads))
 }
 
-function collectTrees(land: MultiPolygon) {
+function collectTrees(landWithoutIslet: MultiPolygon) {
   const treeNodes = elements.filter((element) => element.type === 'node' && element.tags?.natural === 'tree')
-  return treeNodes.map((node) => toWorldMetres({ lat: node.lat!, lon: node.lon! })).filter((point) => isPointInMultiPolygon(point, land)).map(rounded)
+  const treeSources = treeNodes.map((node) => relocated(toLocalMetres({ lat: node.lat!, lon: node.lon! })))
+  return treeSources.filter((point) => !isInsideCastleSource(point) && isPointInMultiPolygon(point, landWithoutIslet)).map(rounded)
 }
 
 function collectPlaces(land: MultiPolygon, buildings: ReturnType<typeof collectBuildings>, squares: ReturnType<typeof collectSquares>) {
@@ -894,18 +922,28 @@ function withoutRoadBlockingBuildings<Building extends { polygon: Polygon; landm
   })
 }
 
+function castleIslet(): MultiPolygon {
+  return [[roundedShape(overrides.castleComplex.sourceRegion.map(enlargedCastlePoint))]]
+}
+
+function withoutCastleMoat(land: MultiPolygon): MultiPolygon {
+  return polygonClipping.difference(land, bufferedAreas(castleIslet(), overrides.castleComplex.moatWidthMetres))
+}
+
 function buildWorld() {
   const region: MultiPolygon = [[closedRing(overrides.regionBox)]]
   const extraLand: MultiPolygon = overrides.extraLand.map((ring) => [roundedShape(ring)])
-  const land = smoothedCoast(polygonClipping.union(relocatedLand(polygonClipping.union(islandPolygons(), mainlandPolygon())), extraLand))
+  const townLand = polygonClipping.union(relocatedLand(polygonClipping.union(islandPolygons(), mainlandPolygon())), extraLand)
+  const landWithoutIslet = smoothedCoast(withoutCastleMoat(townLand))
+  const land = smoothedCoast(polygonClipping.union(withoutCastleMoat(townLand), castleIslet()))
   const allLand = polygonClipping.union(land, smoothedCoast(relocatedMainland()))
   const harbour = roundedShape(overrides.harbourArea)
   const water = polygonClipping.difference([harbour], allLand)
-  const blocks = cityBlocks(land)
-  const roads = [...collectRoads(land, region), ...extraBridgeRoads()]
-  const buildings = [...collectBlockHouses(blocks), ...withoutRoadBlockingBuildings(collectStandaloneBuildings(land, blocks), roads)]
-  const squares = collectSquares(land)
-  const parks = collectAreas(land, (tags) => ['park', 'garden'].includes(tags.leisure) || ['grass', 'village_green'].includes(tags.landuse))
+  const blocks = cityBlocks(landWithoutIslet)
+  const roads = [...collectRoads(landWithoutIslet, region), ...extraBridgeRoads()]
+  const buildings = [...collectBlockHouses(blocks), ...withoutRoadBlockingBuildings(collectStandaloneBuildings(landWithoutIslet, land, blocks), roads)]
+  const squares = collectSquares(landWithoutIslet)
+  const parks = collectAreas(landWithoutIslet, (tags) => ['park', 'garden'].includes(tags.leisure) || ['grass', 'village_green'].includes(tags.landuse))
   const paving = buildPaving(land, roads, squares, parks, buildings)
   const shallowWater = buildShallowWater(land, water)
   return {
@@ -920,8 +958,8 @@ function buildWorld() {
     squares,
     parks,
     walls: collectWalls(land, roads),
-    trees: collectTrees(land),
-    places: collectPlaces(land, buildings, squares),
+    trees: collectTrees(landWithoutIslet),
+    places: collectPlaces(landWithoutIslet, buildings, squares),
     streets: paving.streets.map(roundedPolygon),
     kerbs: paving.kerbs.map(roundedPolygon),
     gravel: paving.gravel.map(roundedPolygon),

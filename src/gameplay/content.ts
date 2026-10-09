@@ -35,7 +35,7 @@ export const npcDefinitions: NpcDefinition[] = [
     name: 'Sexton Sten',
     color: '#6d597a',
     voicePitch: 180,
-    location: { place: 'Kalmar domkyrka', offset: [-80, 55] },
+    location: { place: 'Kalmar domkyrka', offset: [-63, -3] },
     facingYaw: 2.4,
     idleLines: [
       { sv: 'Psst. Domkyrkan har bra akustik. Även för viskningar.', en: 'Psst. The cathedral has great acoustics. Even for whispers.' },
@@ -87,8 +87,8 @@ export const npcDefinitions: NpcDefinition[] = [
     name: 'Slottsvakt Sture',
     color: '#b5483a',
     voicePitch: 150,
-    location: { place: 'Kalmar slott', offset: [-30, 100] },
-    facingYaw: 3.0,
+    location: { place: 'Kalmar slott', offset: [-4, 105] },
+    facingYaw: 2.28,
     idleLines: [
       { sv: 'Halt! ...Nej, skämt. Gå på.', en: 'Halt! ...Just kidding. Carry on.' },
       { sv: 'Jag har stått här sedan 1100-talet. Känns det som.', en: 'I have stood here since the 1100s. Feels like it.' },
@@ -100,8 +100,8 @@ export const npcDefinitions: NpcDefinition[] = [
     name: 'Drottning Margareta',
     color: '#7b2d8e',
     voicePitch: 280,
-    location: { place: 'Kalmar slott', offset: [0, -45] },
-    facingYaw: -2.0,
+    location: { place: 'Kalmar slott', offset: [17, -64] },
+    facingYaw: 2.03,
     idleLines: [
       { sv: 'Jag förenade Norden. Sedan blev jag trött.', en: 'I united the North. Then I got tired.' },
       { sv: 'Ja, kronan är tung. Nej, jag lånar inte ut den.', en: 'Yes, the crown is heavy. No, I will not lend it.' },
@@ -113,7 +113,7 @@ export const npcDefinitions: NpcDefinition[] = [
     name: 'Turisten Tom',
     color: '#e9c46a',
     voicePitch: 230,
-    location: { place: 'Stortorget', offset: [90, -70] },
+    location: { place: 'Stortorget', offset: [70, 0] },
     facingYaw: -0.4,
     idleLines: [
       { sv: 'Kartan säger att jag står i havet.', en: 'The map says I am standing in the sea.' },

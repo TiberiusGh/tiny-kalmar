@@ -177,7 +177,7 @@
     "Kalmar slott": {
       "landmark": "castle",
       "levels": 5,
-      "footprintScale": 1.0
+      "footprintScale": 1.12
     },
     "Kalmar domkyrka": {
       "landmark": "cathedral",
@@ -382,15 +382,15 @@
     ],
     [
       -120,
-      -380
+      -570
     ],
     [
       -300,
-      -440
+      -620
     ],
     [
       -480,
-      -440
+      -620
     ],
     [
       -600,
@@ -518,6 +518,89 @@
           -470
         ]
       ]
+    },
+    {
+      "name": "V\u00e4stra slottsbron",
+      "kind": "pedestrian",
+      "widthMetres": 9,
+      "points": [
+        [
+          -512,
+          -297.8
+        ],
+        [
+          -336.1,
+          -297.8
+        ]
+      ]
+    },
+    {
+      "name": "Norra slottsbron",
+      "kind": "pedestrian",
+      "widthMetres": 9,
+      "points": [
+        [
+          -239.6,
+          -18
+        ],
+        [
+          -239.6,
+          -195.5
+        ]
+      ]
     }
-  ]
+  ],
+  "castleComplex": {
+    "sourceRegion": [
+      [
+        -525.1,
+        -244
+      ],
+      [
+        -510.8,
+        -266
+      ],
+      [
+        -387,
+        -299.2
+      ],
+      [
+        -364.6,
+        -288.9
+      ],
+      [
+        -288.2,
+        -162.1
+      ],
+      [
+        -300.7,
+        -135.8
+      ],
+      [
+        -386.7,
+        -96.4
+      ],
+      [
+        -471.5,
+        -151.5
+      ]
+    ],
+    "centre": [
+      -405,
+      -200
+    ],
+    "shift": [
+      145,
+      -109
+    ],
+    "scale": 1.8,
+    "moatWidthMetres": 52,
+    "rotationDegrees": -50.9,
+    "removedBuildingIds": [
+      91222187
+    ],
+    "removedWallWayIds": [
+      90613964
+    ]
+  }
 }
