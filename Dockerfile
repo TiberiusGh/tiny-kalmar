@@ -25,7 +25,6 @@ ENV HOST=0.0.0.0
 
 EXPOSE 3005
 
-RUN addgroup -g 1000 node && adduser -D -u 1000 -G node node
 USER node
 
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
