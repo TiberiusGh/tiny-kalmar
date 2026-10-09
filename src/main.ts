@@ -1,0 +1,168 @@
+import {
+  Color,
+  DirectionalLight,
+  Fog,
+  HemisphereLight,
+  PCFShadowMap,
+  PerspectiveCamera,
+  Scene,
+  Timer,
+  Vector3,
+  WebGLRenderer,
+} from 'three'
+import { createPlanet } from './planet/planet'
+import { createCollider } from './physics/collider'
+import { createCharacterController, type CharacterState } from './character/controller'
+import { createAvatar } from './character/avatar'
+import { createOutfitMenu, loadOutfit, saveOutfit } from './character/outfit'
+import { createFollowCamera } from './camera/followCamera'
+import { createKeyboard, idleMovement } from './input/keyboard'
+import { createProps } from './world/props'
+import { createGrass } from './world/grass'
+import { createToonPipeline } from './render/toonPipeline'
+import { createMultiplayer } from './network/multiplayer'
+import { createGameplay } from './gameplay/gameplay'
+
+const SKY_COLOR = new Color('#8fd3c8')
+const SUN_OFFSET_IN_LOCAL_FRAME = new Vector3(0.45, 1, 0.35).normalize()
+const SUN_DISTANCE = 30
+const CAPSULE_RADIUS = 0.22
+const CAPSULE_HEIGHT = 1.1
+const EMOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5']
+
+function serverUrl() {
+  const override = new URLSearchParams(location.search).get('server')
+  if (override) return override
+  return `ws://${location.hostname}:3005`
+}
+
+function createRenderer(container: HTMLElement) {
+  const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
+  renderer.setSize(window.innerWidth, window.innerHeight)
+  renderer.shadowMap.enabled = true
+  renderer.shadowMap.type = PCFShadowMap
+  container.appendChild(renderer.domElement)
+  return renderer
+}
+
+function createSun(scene: Scene) {
+  const sun = new DirectionalLight('#fff4e0', 2.4)
+  sun.castShadow = true
+  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.camera.left = -14
+  sun.shadow.camera.right = 14
+  sun.shadow.camera.top = 14
+  sun.shadow.camera.bottom = -14
+  sun.shadow.camera.near = 1
+  sun.shadow.camera.far = 70
+  sun.shadow.bias = -0.0004
+  sun.shadow.normalBias = 0.04
+  scene.add(sun, sun.target)
+  scene.add(new HemisphereLight('#dff6ff', '#6b8f5e', 1.3))
+  return sun
+}
+
+function isLineOfSightBlocked(from: Vector3, to: Vector3) {
+  const offset = to.clone().sub(from)
+  const distance = offset.length()
+  return collider.raycastFirst(from, offset.normalize(), distance - 0.3) !== null
+}
+
+function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState) {
+  const sunDirection = SUN_OFFSET_IN_LOCAL_FRAME.clone().applyQuaternion(character.quaternion)
+  sun.target.position.copy(character.position)
+  sun.position.copy(character.position).addScaledVector(sunDirection, SUN_DISTANCE)
+}
+
+const container = document.getElementById('app')!
+const renderer = createRenderer(container)
+const scene = new Scene()
+scene.background = SKY_COLOR
+scene.fog = new Fog(SKY_COLOR, 28, 70)
+const camera = new PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 200)
+const sun = createSun(scene)
+
+const planet = createPlanet()
+scene.add(planet.group)
+const props = createProps({ planet })
+scene.add(props.group)
+const grass = createGrass({ planet, footprints: props.footprints })
+scene.add(grass.object)
+const collider = createCollider([planet.collisionGeometry, ...props.collisionGeometries])
+
+const controller = createCharacterController({
+  collider,
+  spawnPosition: planet.surfacePosition(planet.spawnDirection),
+  capsuleRadius: CAPSULE_RADIUS,
+  capsuleHeight: CAPSULE_HEIGHT,
+})
+
+let outfit = loadOutfit()
+const avatar = createAvatar(outfit)
+scene.add(avatar.object)
+
+const multiplayer = createMultiplayer({ scene, createAvatar, serverUrl: serverUrl(), localAvatar: avatar })
+const outfitMenu = createOutfitMenu({
+  initialOutfit: outfit,
+  onChange: (changedOutfit) => {
+    outfit = changedOutfit
+    avatar.setOutfit(changedOutfit)
+    saveOutfit(changedOutfit)
+  },
+})
+const gameplay = createGameplay({
+  scene,
+  camera,
+  planet,
+  footprints: props.footprints,
+  createAvatar,
+  isLineOfSightBlocked,
+})
+
+const keyboard = createKeyboard()
+const followCamera = createFollowCamera(camera, collider, renderer.domElement)
+const pipeline = createToonPipeline({ renderer, scene, camera })
+
+window.addEventListener('keydown', (event) => {
+  if (gameplay.isDialogOpen() || outfitMenu.isOpen()) return
+  const emoteIndex = EMOTE_KEYS.indexOf(event.code)
+  if (emoteIndex >= 0) multiplayer.emote(emoteIndex)
+})
+
+if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, controller, planet } })
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight
+  camera.updateProjectionMatrix()
+  renderer.setSize(window.innerWidth, window.innerHeight)
+  pipeline.setSize(window.innerWidth, window.innerHeight, renderer.getPixelRatio())
+})
+
+const timer = new Timer()
+timer.connect(document)
+
+function frame(timestamp: number) {
+  timer.update(timestamp)
+  const deltaSeconds = Math.min(timer.getDelta(), 0.1)
+  const elapsedSeconds = timer.getElapsed()
+  const isInputBlocked = gameplay.isDialogOpen() || outfitMenu.isOpen()
+  const movement = isInputBlocked ? idleMovement : keyboard.readMovement()
+
+  const character = controller.update(deltaSeconds, movement, followCamera.forward())
+  avatar.object.position.copy(character.position)
+  avatar.object.quaternion.copy(character.quaternion)
+  avatar.update({ deltaSeconds, horizontalSpeed: character.horizontalSpeed, inAir: character.inAir })
+
+  followCamera.update(character, deltaSeconds)
+  keepSunAbovePlayer(sun, character)
+  props.update({ elapsedSeconds, characterPosition: character.position })
+  grass.update({ elapsedSeconds, characterPosition: character.position, characterSpeed: character.horizontalSpeed })
+  gameplay.update({ deltaSeconds, elapsedSeconds, playerPosition: character.position })
+  multiplayer.update({ deltaSeconds, elapsedSeconds, local: { ...character, outfit } })
+
+  pipeline.render()
+  requestAnimationFrame(frame)
+}
+
+requestAnimationFrame(frame)

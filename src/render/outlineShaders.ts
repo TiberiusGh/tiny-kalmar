@@ -1,0 +1,150 @@
+export const normalIdVertexShader = /* glsl */ `
+#include <common>
+#include <morphtarget_pars_vertex>
+#include <skinning_pars_vertex>
+
+varying vec3 vViewNormal;
+
+void main() {
+  #include <beginnormal_vertex>
+  #include <morphinstance_vertex>
+  #include <morphnormal_vertex>
+  #include <skinbase_vertex>
+  #include <skinnormal_vertex>
+  #include <defaultnormal_vertex>
+  #include <begin_vertex>
+  #include <morphtarget_vertex>
+  #include <skinning_vertex>
+  #include <project_vertex>
+
+  vViewNormal = normalize(transformedNormal);
+}
+`
+
+export const normalIdFragmentShader = /* glsl */ `
+uniform float objectId;
+
+varying vec3 vViewNormal;
+
+void main() {
+  vec3 viewNormal = normalize(vViewNormal);
+  if (!gl_FrontFacing) viewNormal = -viewNormal;
+  gl_FragColor = vec4(viewNormal * 0.5 + 0.5, objectId);
+}
+`
+
+export const compositeVertexShader = /* glsl */ `
+varying vec2 vUv;
+
+void main() {
+  vUv = uv;
+  gl_Position = vec4(position.xy, 0.0, 1.0);
+}
+`
+
+export const compositeFragmentShader = /* glsl */ `
+uniform sampler2D colorTexture;
+uniform sampler2D normalIdTexture;
+uniform sampler2D depthTexture;
+uniform vec2 resolution;
+uniform float cameraNear;
+uniform float cameraFar;
+uniform float lineWidth;
+uniform vec3 outlineColor;
+
+varying vec2 vUv;
+
+const float FADE_START_DISTANCE = 5.0;
+const float FADE_END_DISTANCE = 80.0;
+
+float hash(vec2 cell) {
+  return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float valueNoise(vec2 point) {
+  vec2 cell = floor(point);
+  vec2 blend = smoothstep(0.0, 1.0, fract(point));
+  float bottom = mix(hash(cell), hash(cell + vec2(1.0, 0.0)), blend.x);
+  float top = mix(hash(cell + vec2(0.0, 1.0)), hash(cell + vec2(1.0, 1.0)), blend.x);
+  return mix(bottom, top, blend.y);
+}
+
+float linearDistance(float depth) {
+  float ndc = depth * 2.0 - 1.0;
+  return 2.0 * cameraNear * cameraFar / (cameraFar + cameraNear - ndc * (cameraFar - cameraNear));
+}
+
+vec3 decodeNormal(vec4 normalId) {
+  return normalize(normalId.rgb * 2.0 - 1.0);
+}
+
+float depthEdge(float center, float left, float right, float up, float down) {
+  float curvature = abs(left + right - 2.0 * center) + abs(up + down - 2.0 * center);
+  return smoothstep(0.01, 0.04, curvature / center);
+}
+
+float normalEdge(vec3 center, vec3 left, vec3 right, vec3 up, vec3 down) {
+  float difference = (1.0 - dot(center, left)) + (1.0 - dot(center, right)) + (1.0 - dot(center, up)) + (1.0 - dot(center, down));
+  return smoothstep(0.5, 1.2, difference);
+}
+
+float idEdge(float center, float left, float right, float up, float down) {
+  float difference = abs(center - left) + abs(center - right) + abs(center - up) + abs(center - down);
+  return smoothstep(0.02, 0.06, difference);
+}
+
+float outlineStrength(vec2 uv) {
+  float centerDepth = texture2D(depthTexture, uv).r;
+  if (centerDepth >= 1.0) return 0.0;
+
+  vec2 pixel = uv * resolution;
+  float breakup = valueNoise(pixel / 5.0);
+  vec2 offset = vec2(lineWidth * (0.8 + 0.5 * breakup)) / resolution;
+  vec2 leftUv = uv - vec2(offset.x, 0.0);
+  vec2 rightUv = uv + vec2(offset.x, 0.0);
+  vec2 upUv = uv + vec2(0.0, offset.y);
+  vec2 downUv = uv - vec2(0.0, offset.y);
+
+  float centerDistance = linearDistance(centerDepth);
+  float depthSum = depthEdge(
+    centerDistance,
+    linearDistance(texture2D(depthTexture, leftUv).r),
+    linearDistance(texture2D(depthTexture, rightUv).r),
+    linearDistance(texture2D(depthTexture, upUv).r),
+    linearDistance(texture2D(depthTexture, downUv).r)
+  );
+
+  vec4 center = texture2D(normalIdTexture, uv);
+  vec4 left = texture2D(normalIdTexture, leftUv);
+  vec4 right = texture2D(normalIdTexture, rightUv);
+  vec4 up = texture2D(normalIdTexture, upUv);
+  vec4 down = texture2D(normalIdTexture, downUv);
+
+  float normalSum = normalEdge(decodeNormal(center), decodeNormal(left), decodeNormal(right), decodeNormal(up), decodeNormal(down));
+  float idSum = idEdge(center.a, left.a, right.a, up.a, down.a);
+
+  float combined = clamp(depthSum + normalSum + idSum, 0.0, 1.0);
+  float inked = smoothstep(0.25, 0.75, combined * (0.7 + 0.6 * breakup));
+  float distanceFade = 1.0 - smoothstep(FADE_START_DISTANCE, FADE_END_DISTANCE, centerDistance);
+  return inked * distanceFade;
+}
+
+vec3 colorGrade(vec3 color) {
+  float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
+  color = mix(vec3(luma), color, 1.1);
+
+  float shadowAmount = 1.0 - smoothstep(0.0, 0.5, luma);
+  float highlightAmount = smoothstep(0.5, 1.0, luma);
+  color += vec3(-0.02, 0.03, 0.04) * shadowAmount;
+  color += vec3(0.04, 0.02, -0.03) * highlightAmount;
+
+  color = (color - 0.5) * 1.06 + 0.5;
+  return clamp(color, 0.0, 1.0);
+}
+
+void main() {
+  vec4 sceneColor = linearToOutputTexel(texture2D(colorTexture, vUv));
+  vec3 inkedColor = mix(sceneColor.rgb, outlineColor, outlineStrength(vUv));
+  gl_FragColor = vec4(colorGrade(inkedColor), 1.0);
+}
+`

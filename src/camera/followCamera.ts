@@ -1,0 +1,121 @@
+import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
+import type { Collider } from '../physics/collider'
+import type { CharacterState } from '../character/controller'
+
+const TARGET_HEIGHT = 1.1
+const DEFAULT_RADIUS = 5
+const MIN_RADIUS = 2.5
+const MAX_RADIUS = 9
+const DEFAULT_PITCH = 0.32
+const MIN_PITCH = -0.15
+const MAX_PITCH = 1.2
+const DRAG_SENSITIVITY = 0.005
+const AUTO_CENTER_DELAY_SECONDS = 1.5
+const AUTO_CENTER_RATE = 0.025
+const POSITION_SMOOTHING = 0.18
+const UP_SMOOTHING = 0.1
+const COLLISION_MARGIN = 0.85
+
+function frameRateIndependent(rate: number, deltaSeconds: number) {
+  return 1 - Math.pow(1 - rate, deltaSeconds * 60)
+}
+
+function reprojectOntoTangentPlane(vector: Vector3, up: Vector3) {
+  const projected = vector.clone().addScaledVector(up, -vector.dot(up))
+  if (projected.lengthSq() < 1e-8) return null
+  return projected.normalize()
+}
+
+export function createFollowCamera(camera: PerspectiveCamera, collider: Collider, element: HTMLElement) {
+  let cameraBack = new Vector3(0, 0, 1)
+  let pitch = DEFAULT_PITCH
+  let desiredRadius = DEFAULT_RADIUS
+  let secondsSinceDrag = Infinity
+  let isDragging = false
+  let hasInitialized = false
+  const smoothedPosition = new Vector3()
+  const smoothedUp = new Vector3(0, 1, 0)
+  const target = new Vector3()
+
+  let pendingYaw = 0
+  let pendingPitch = 0
+
+  element.addEventListener('pointerdown', (event) => {
+    isDragging = true
+    element.setPointerCapture(event.pointerId)
+  })
+  element.addEventListener('pointerup', (event) => {
+    isDragging = false
+    element.releasePointerCapture(event.pointerId)
+  })
+  element.addEventListener('pointermove', (event) => {
+    if (!isDragging) return
+    pendingYaw -= event.movementX * DRAG_SENSITIVITY
+    pendingPitch += event.movementY * DRAG_SENSITIVITY
+    secondsSinceDrag = 0
+  })
+  element.addEventListener(
+    'wheel',
+    (event) => {
+      desiredRadius = MathUtils.clamp(desiredRadius + event.deltaY * 0.005, MIN_RADIUS, MAX_RADIUS)
+    },
+    { passive: true },
+  )
+
+  function characterFacing(character: CharacterState) {
+    return new Vector3(0, 0, -1).applyQuaternion(character.quaternion)
+  }
+
+  function applyDragAndAutoCenter(character: CharacterState, deltaSeconds: number) {
+    cameraBack.applyAxisAngle(character.up, pendingYaw)
+    pitch = MathUtils.clamp(pitch + pendingPitch, MIN_PITCH, MAX_PITCH)
+    pendingYaw = 0
+    pendingPitch = 0
+    secondsSinceDrag += deltaSeconds
+
+    const isMoving = character.horizontalSpeed > 0.5
+    if (!isMoving || secondsSinceDrag < AUTO_CENTER_DELAY_SECONDS) return
+    const behindCharacter = characterFacing(character).negate()
+    cameraBack.lerp(behindCharacter, frameRateIndependent(AUTO_CENTER_RATE, deltaSeconds))
+    pitch = MathUtils.lerp(pitch, DEFAULT_PITCH, frameRateIndependent(AUTO_CENTER_RATE, deltaSeconds))
+  }
+
+  function collisionLimitedRadius(desiredDirection: Vector3) {
+    const hit = collider.raycastFirst(target, desiredDirection, desiredRadius)
+    if (!hit) return desiredRadius
+    return Math.max(0.6, hit.distance * COLLISION_MARGIN)
+  }
+
+  function update(character: CharacterState, deltaSeconds: number) {
+    if (!hasInitialized) cameraBack = characterFacing(character).negate()
+    cameraBack = reprojectOntoTangentPlane(cameraBack, character.up) ?? cameraBack
+    applyDragAndAutoCenter(character, deltaSeconds)
+    cameraBack = reprojectOntoTangentPlane(cameraBack, character.up) ?? cameraBack
+
+    target.copy(character.position).addScaledVector(character.up, TARGET_HEIGHT)
+    const direction = cameraBack
+      .clone()
+      .multiplyScalar(Math.cos(pitch))
+      .addScaledVector(character.up, Math.sin(pitch))
+      .normalize()
+    const desiredPosition = target.clone().addScaledVector(direction, collisionLimitedRadius(direction))
+
+    if (!hasInitialized) {
+      smoothedPosition.copy(desiredPosition)
+      smoothedUp.copy(character.up)
+      hasInitialized = true
+    }
+    smoothedPosition.lerp(desiredPosition, frameRateIndependent(POSITION_SMOOTHING, deltaSeconds))
+    smoothedUp.lerp(character.up, frameRateIndependent(UP_SMOOTHING, deltaSeconds)).normalize()
+
+    camera.position.copy(smoothedPosition)
+    camera.up.copy(smoothedUp)
+    camera.lookAt(target)
+  }
+
+  function forward() {
+    return target.clone().sub(camera.position).normalize()
+  }
+
+  return { update, forward }
+}
