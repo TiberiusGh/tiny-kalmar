@@ -24,7 +24,7 @@ import { createMultiplayer } from './network/multiplayer'
 import { createGameplay } from './gameplay/gameplay'
 
 const SKY_COLOR = new Color('#8fd3c8')
-const SUN_OFFSET_IN_LOCAL_FRAME = new Vector3(0.45, 1, 0.35).normalize()
+const SUN_OFFSET_IN_LOCAL_FRAME = new Vector3(0.3, 1, 0.22).normalize()
 const SUN_DISTANCE = 30
 const CAPSULE_RADIUS = 0.22
 const CAPSULE_HEIGHT = 1.1
@@ -79,7 +79,7 @@ const container = document.getElementById('app')!
 const renderer = createRenderer(container)
 const scene = new Scene()
 scene.background = SKY_COLOR
-scene.fog = new Fog(SKY_COLOR, 45, 150)
+scene.fog = new Fog(SKY_COLOR, 32, 90)
 const camera = new PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 500)
 const sun = createSun(scene)
 

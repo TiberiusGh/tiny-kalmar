@@ -54,8 +54,8 @@ uniform vec3 outlineColor;
 
 varying vec2 vUv;
 
-const float FADE_START_DISTANCE = 5.0;
-const float FADE_END_DISTANCE = 80.0;
+const float FADE_START_DISTANCE = 18.0;
+const float FADE_END_DISTANCE = 48.0;
 
 float hash(vec2 cell) {
   return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);

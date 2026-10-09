@@ -3,10 +3,10 @@ import type { Collider } from '../physics/collider'
 import type { CharacterState } from '../character/controller'
 
 const TARGET_HEIGHT = 1.1
-const DEFAULT_RADIUS = 5
+const DEFAULT_RADIUS = 5.5
 const MIN_RADIUS = 2.5
 const MAX_RADIUS = 9
-const DEFAULT_PITCH = 0.32
+const DEFAULT_PITCH = 0.45
 const MIN_PITCH = -0.15
 const MAX_PITCH = 1.2
 const DRAG_SENSITIVITY = 0.005
@@ -86,6 +86,30 @@ export function createFollowCamera(camera: PerspectiveCamera, collider: Collider
     return Math.max(0.6, hit.distance * COLLISION_MARGIN)
   }
 
+  function orbitDirection(up: Vector3, orbitPitch: number) {
+    return cameraBack.clone().multiplyScalar(Math.cos(orbitPitch)).addScaledVector(up, Math.sin(orbitPitch)).normalize()
+  }
+
+  function unobstructedCameraPosition(up: Vector3) {
+    const candidatePitches = [pitch, pitch + 0.35, pitch + 0.7].map((candidate) => Math.min(candidate, MAX_PITCH))
+    const candidates = candidatePitches.map((candidatePitch) => {
+      const direction = orbitDirection(up, candidatePitch)
+      return { direction, radius: collisionLimitedRadius(direction) }
+    })
+    const firstClearView = candidates.find((candidate) => candidate.radius >= desiredRadius * 0.7)
+    const chosen = firstClearView ?? candidates.reduce((best, candidate) => (candidate.radius > best.radius ? candidate : best))
+    return target.clone().addScaledVector(chosen.direction, chosen.radius)
+  }
+
+  function pullInFrontOfObstacles() {
+    const offset = smoothedPosition.clone().sub(target)
+    const distance = offset.length()
+    if (distance < 1e-4) return
+    const hit = collider.raycastFirst(target, offset.divideScalar(distance), distance)
+    if (!hit) return
+    smoothedPosition.copy(target).addScaledVector(offset, Math.max(0.6, hit.distance * COLLISION_MARGIN))
+  }
+
   function update(character: CharacterState, deltaSeconds: number) {
     if (!hasInitialized) cameraBack = characterFacing(character).negate()
     cameraBack = reprojectOntoTangentPlane(cameraBack, character.up) ?? cameraBack
@@ -93,12 +117,7 @@ export function createFollowCamera(camera: PerspectiveCamera, collider: Collider
     cameraBack = reprojectOntoTangentPlane(cameraBack, character.up) ?? cameraBack
 
     target.copy(character.position).addScaledVector(character.up, TARGET_HEIGHT)
-    const direction = cameraBack
-      .clone()
-      .multiplyScalar(Math.cos(pitch))
-      .addScaledVector(character.up, Math.sin(pitch))
-      .normalize()
-    const desiredPosition = target.clone().addScaledVector(direction, collisionLimitedRadius(direction))
+    const desiredPosition = unobstructedCameraPosition(character.up)
 
     if (!hasInitialized) {
       smoothedPosition.copy(desiredPosition)
@@ -107,6 +126,7 @@ export function createFollowCamera(camera: PerspectiveCamera, collider: Collider
     }
     smoothedPosition.lerp(desiredPosition, frameRateIndependent(POSITION_SMOOTHING, deltaSeconds))
     smoothedUp.lerp(character.up, frameRateIndependent(UP_SMOOTHING, deltaSeconds)).normalize()
+    pullInFrontOfObstacles()
 
     camera.position.copy(smoothedPosition)
     camera.up.copy(smoothedUp)

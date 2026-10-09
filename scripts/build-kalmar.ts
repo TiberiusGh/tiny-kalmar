@@ -26,10 +26,19 @@ interface Overrides {
   kvarnholmenCrop: Point[]
   mainlandCorridor: Point[]
   spawn: Point
-  buildingInsetMetres: number
   maximumBuildingAreaSquareMetres: number
   squares: { name: string; ring: Point[] }[]
-  landmarks: Record<string, { landmark: string; levels: number }>
+  landmarks: Record<string, { landmark: string; levels: number; footprintScale: number }>
+  extraLand: Point[][]
+  removedBand: Point[]
+  southPod: Point[]
+  southPodShift: Point
+  blockInsetMetres: number
+  houseSliceLengthMetres: number
+  houseRowDepthMetres: number
+  houseGapMetres: number
+  minimumStandaloneAreaSquareMetres: number
+  standaloneMinimumSizeMetres: number
 }
 
 const RAW_PATH = 'data/osm/kalmar-raw.json'
@@ -69,6 +78,21 @@ function toLocalMetres(point: OsmGeometryPoint): Point {
     (point.lon - overrides.origin.longitude) * longitudeScale,
     (point.lat - overrides.origin.latitude) * METRES_PER_DEGREE_LATITUDE,
   ]
+}
+
+function isInsideBox(point: Point, box: Point[]) {
+  const xs = box.map((corner) => corner[0])
+  const ys = box.map((corner) => corner[1])
+  return point[0] >= Math.min(...xs) && point[0] <= Math.max(...xs) && point[1] >= Math.min(...ys) && point[1] <= Math.max(...ys)
+}
+
+function relocated(point: Point): Point {
+  if (!isInsideBox(point, overrides.southPod)) return point
+  return [point[0] + overrides.southPodShift[0], point[1] + overrides.southPodShift[1]]
+}
+
+function toWorldMetres(point: OsmGeometryPoint): Point {
+  return relocated(toLocalMetres(point))
 }
 
 function rounded(point: Point): Point {
@@ -119,6 +143,10 @@ function centroid(ring: Point[]): Point {
 }
 
 function ringFromGeometry(geometry: OsmGeometryPoint[]) {
+  return closedRing(geometry.map(toWorldMetres))
+}
+
+function rawRingFromGeometry(geometry: OsmGeometryPoint[]) {
   return closedRing(geometry.map(toLocalMetres))
 }
 
@@ -144,12 +172,24 @@ function mainlandPolygon(): MultiPolygon {
 
 function islandPolygons(): MultiPolygon {
   const closedCoastlines = wayElements().filter((element) => element.tags?.natural === 'coastline' && isClosedWay(element))
-  const islands = closedCoastlines.map((element) => [ringFromGeometry(element.geometry!)] as Polygon)
+  const islands = closedCoastlines.map((element) => [rawRingFromGeometry(element.geometry!)] as Polygon)
   const largestIsland = islands.reduce((largest, island) => (polygonArea(island) > polygonArea(largest) ? island : largest))
   const kvarnholmen = polygonClipping.intersection(largestIsland, [closedRing(overrides.kvarnholmenCrop)])
   const smallerIslands = islands.filter((island) => island !== largestIsland)
   const croppedSmallerIslands = smallerIslands.flatMap((island) => polygonClipping.intersection(island, [closedRing(overrides.regionBox)]))
   return [...kvarnholmen, ...croppedSmallerIslands]
+}
+
+function translatedMultiPolygon(multiPolygon: MultiPolygon, shift: Point): MultiPolygon {
+  return multiPolygon.map((polygon) => polygon.map((ring) => ring.map((point) => [point[0] + shift[0], point[1] + shift[1]] as Point)))
+}
+
+function relocatedLand(rawLand: MultiPolygon) {
+  const band: Polygon = [closedRing(overrides.removedBand)]
+  const pod: Polygon = [closedRing(overrides.southPod)]
+  const keptLand = polygonClipping.difference(rawLand, band, pod)
+  const podLand = translatedMultiPolygon(polygonClipping.intersection(rawLand, pod), overrides.southPodShift)
+  return polygonClipping.union(keptLand, podLand)
 }
 
 function buildingKind(tags: Record<string, string>) {
@@ -225,29 +265,161 @@ function roundedPolygon(polygon: Polygon) {
   return polygon.map((ring) => ring.map((point) => rounded(point as Point)))
 }
 
-function collectBuildings(land: MultiPolygon) {
+function scaledPolygon(polygon: Polygon, factor: number): Polygon {
+  const centre = centroid(polygon[0] as Point[])
+  return polygon.map((ring) => ring.map((point): Point => [centre[0] + (point[0] - centre[0]) * factor, centre[1] + (point[1] - centre[1]) * factor]))
+}
+
+function rotatedPoint(point: Point, angle: number): Point {
+  const cosine = Math.cos(angle)
+  const sine = Math.sin(angle)
+  return [point[0] * cosine - point[1] * sine, point[0] * sine + point[1] * cosine]
+}
+
+function longestEdgeAngle(ring: Point[]) {
+  let longestLength = 0
+  let angle = 0
+  for (let index = 0; index < ring.length - 1; index++) {
+    const deltaX = ring[index + 1][0] - ring[index][0]
+    const deltaY = ring[index + 1][1] - ring[index][1]
+    const length = Math.hypot(deltaX, deltaY)
+    if (length <= longestLength) continue
+    longestLength = length
+    angle = Math.atan2(deltaY, deltaX)
+  }
+  return angle
+}
+
+function houseRows(minimumY: number, maximumY: number): [number, number][] {
+  const rowDepth = overrides.houseRowDepthMetres
+  if (maximumY - minimumY < rowDepth * 2.5) return [[minimumY - 1, maximumY + 1]]
+  return [
+    [minimumY - 1, minimumY + rowDepth],
+    [maximumY - rowDepth, maximumY + 1],
+  ]
+}
+
+function houseStrips(block: Polygon): Polygon[] {
+  const angle = longestEdgeAngle(block[0] as Point[])
+  const aligned = (block[0] as Point[]).map((point) => rotatedPoint(point, -angle))
+  const minimumX = Math.min(...aligned.map((point) => point[0]))
+  const maximumX = Math.max(...aligned.map((point) => point[0]))
+  const minimumY = Math.min(...aligned.map((point) => point[1]))
+  const maximumY = Math.max(...aligned.map((point) => point[1]))
+  const sliceCount = Math.max(1, Math.round((maximumX - minimumX) / overrides.houseSliceLengthMetres))
+  const sliceLength = (maximumX - minimumX) / sliceCount
+  const halfGap = overrides.houseGapMetres / 2
+
+  return houseRows(minimumY, maximumY).flatMap(([rowStart, rowEnd]) =>
+    Array.from({ length: sliceCount }, (_, sliceIndex) => {
+      const sliceStart = minimumX + sliceIndex * sliceLength + halfGap
+      const sliceEnd = minimumX + (sliceIndex + 1) * sliceLength - halfGap
+      const corners: Point[] = [
+        [sliceStart, rowStart],
+        [sliceEnd, rowStart],
+        [sliceEnd, rowEnd],
+        [sliceStart, rowEnd],
+      ]
+      const slice = closedRing(corners.map((corner) => rotatedPoint(corner, angle)))
+      return polygonClipping.intersection(block, [slice])
+    }).flat(),
+  ).filter((house) => polygonArea(house) > 40)
+}
+
+function shrunkenBlock(block: Polygon): Polygon {
+  const inset = insetPolygon(block, overrides.blockInsetMetres)
+  if (inset && inset !== block) return inset
+  return scaledPolygon(block, 0.6)
+}
+
+function cityBlocks(land: MultiPolygon) {
+  const blockElements = wayElements().filter((element) => element.tags?.place === 'city_block' && isClosedWay(element))
+  return blockElements.flatMap((element) =>
+    polygonClipping.intersection([ringFromGeometry(element.geometry!)], land).map((polygon) => ({ element, polygon })),
+  )
+}
+
+function collectBlockHouses(blocks: ReturnType<typeof cityBlocks>) {
+  return blocks.flatMap(({ element, polygon }, blockIndex) =>
+    houseStrips(shrunkenBlock(polygon)).map((house, houseIndex) => {
+      const id = element.id * 100 + blockIndex * 10 + houseIndex
+      return {
+        id,
+        polygon: roundedPolygon(house),
+        kind: 'house',
+        levels: 2 + Math.floor(stableRandom(id) * 3),
+        ...(element.tags?.name ? { block: element.tags.name } : {}),
+      }
+    }),
+  )
+}
+
+function boundingBox(polygon: Polygon) {
+  const points = polygon[0] as Point[]
+  return {
+    minimumX: Math.min(...points.map((point) => point[0])),
+    maximumX: Math.max(...points.map((point) => point[0])),
+    minimumY: Math.min(...points.map((point) => point[1])),
+    maximumY: Math.max(...points.map((point) => point[1])),
+  }
+}
+
+function overlaps(first: Polygon, second: Polygon) {
+  const a = boundingBox(first)
+  const b = boundingBox(second)
+  const boxesTouch = a.minimumX < b.maximumX && b.minimumX < a.maximumX && a.minimumY < b.maximumY && b.minimumY < a.maximumY
+  if (!boxesTouch) return false
+  return polygonClipping.intersection(first, second).length > 0
+}
+
+function standaloneFootprint(polygon: Polygon, landmarkScale: number | undefined) {
+  if (landmarkScale) return scaledPolygon(polygon, landmarkScale)
+  const size = Math.sqrt(polygonArea(polygon))
+  return scaledPolygon(polygon, Math.max(1, overrides.standaloneMinimumSizeMetres / size))
+}
+
+function collectStandaloneBuildings(land: MultiPolygon, blocks: ReturnType<typeof cityBlocks>) {
+  const blockPolygons: MultiPolygon = blocks.map(({ polygon }) => polygon)
   const buildingElements = elements.filter((element) => element.tags?.building && (element.type === 'way' || element.type === 'relation'))
-  return buildingElements.flatMap((element) => {
+  const candidates = buildingElements.flatMap((element) => {
     const tags = element.tags!
     const landmarkOverride = tags.name ? overrides.landmarks[tags.name] : undefined
-    const kind = buildingKind(tags)
     return buildingPolygons(element).flatMap((polygon) => {
       const area = polygonArea(polygon)
-      if (!isPointInMultiPolygon(centroid(polygon[0] as Point[]), land)) return []
+      const centre = centroid(polygon[0] as Point[])
+      if (!isPointInMultiPolygon(centre, land)) return []
+      if (!landmarkOverride && isPointInMultiPolygon(centre, blockPolygons)) return []
+      if (!landmarkOverride && area < overrides.minimumStandaloneAreaSquareMetres) return []
       if (!landmarkOverride && area > overrides.maximumBuildingAreaSquareMetres) return []
-      const shaped = landmarkOverride ? polygon : insetPolygon(polygon, overrides.buildingInsetMetres)
-      if (!shaped) return []
+      const kind = buildingKind(tags)
       return [
         {
           id: element.id,
-          polygon: roundedPolygon(shaped),
+          polygon: standaloneFootprint(polygon, landmarkOverride?.footprintScale),
           kind,
-          levels: landmarkOverride?.levels ?? buildingLevels(tags, kind, element.id),
+          levels: landmarkOverride?.levels ?? Math.min(4, buildingLevels(tags, kind, element.id)),
+          isLandmark: Boolean(landmarkOverride),
+          area,
           ...(tags.name ? { name: tags.name } : {}),
           ...(landmarkOverride ? { landmark: landmarkOverride.landmark } : {}),
         },
       ]
     })
+  })
+  const byPriority = [...candidates].sort((first, second) => Number(second.isLandmark) - Number(first.isLandmark) || second.area - first.area)
+  const accepted: typeof candidates = []
+  for (const candidate of byPriority) {
+    if (accepted.some((existing) => overlaps(existing.polygon, candidate.polygon))) continue
+    accepted.push(candidate)
+  }
+  return accepted.map(({ isLandmark: _isLandmark, area: _area, polygon, ...building }) => ({ ...building, polygon: roundedPolygon(polygon) }))
+}
+
+function isSegmentOnLand(start: Point, end: Point, land: MultiPolygon) {
+  const sampleFractions = [0.2, 0.4, 0.6, 0.8]
+  return sampleFractions.every((fraction) => {
+    const sample: Point = [start[0] + (end[0] - start[0]) * fraction, start[1] + (end[1] - start[1]) * fraction]
+    return isPointInMultiPolygon(sample, land)
   })
 }
 
@@ -258,8 +430,7 @@ function splitAlongLand(points: Point[], land: MultiPolygon, isBridge: boolean) 
   for (let index = 0; index < points.length - 1; index++) {
     const start = points[index]
     const end = points[index + 1]
-    const middle: Point = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2]
-    if (isPointInMultiPolygon(middle, land)) {
+    if (isSegmentOnLand(start, end, land)) {
       if (currentRun.length === 0) currentRun.push(start)
       currentRun.push(end)
       continue
@@ -287,6 +458,16 @@ function connectsLandAtBothEnds(points: Point[], land: MultiPolygon) {
   return isNearLand(points[0], land, bridgeLandingRadius) && isNearLand(points[points.length - 1], land, bridgeLandingRadius)
 }
 
+function splitAtRelocationSeam(rawPoints: Point[], points: Point[]) {
+  const runs: Point[][] = [[points[0]]]
+  for (let index = 1; index < points.length; index++) {
+    const crossesSeam = isInsideBox(rawPoints[index - 1], overrides.southPod) !== isInsideBox(rawPoints[index], overrides.southPod)
+    if (crossesSeam) runs.push([])
+    runs[runs.length - 1].push(points[index])
+  }
+  return runs.filter((run) => run.length > 1)
+}
+
 function collectRoads(land: MultiPolygon, region: MultiPolygon) {
   const roadElements = wayElements().filter((element) => {
     const highway = element.tags?.highway
@@ -296,11 +477,12 @@ function collectRoads(land: MultiPolygon, region: MultiPolygon) {
   return roadElements.flatMap((element) => {
     const tags = element.tags!
     const isBridge = Boolean(tags.bridge) && tags.bridge !== 'no'
-    const points = element.geometry!.map(toLocalMetres)
+    const points = element.geometry!.map(toWorldMetres)
     const isInsideRegion = points.some((point) => isPointInMultiPolygon(point, region))
     if (!isInsideRegion) return []
     if (isBridge && !connectsLandAtBothEnds(points, land)) return []
-    return splitAlongLand(points, land, isBridge).map((run) => ({
+    const continuousRuns = splitAtRelocationSeam(element.geometry!.map(toLocalMetres), points)
+    return continuousRuns.flatMap((run) => splitAlongLand(run, land, isBridge)).map((run) => ({
       points: run.map(rounded),
       widthMetres: ROAD_WIDTHS_METRES[tags.highway],
       kind: tags.highway,
@@ -326,12 +508,12 @@ function collectSquares(land: MultiPolygon) {
 
 function collectWalls(land: MultiPolygon) {
   const wallElements = wayElements().filter((element) => element.tags?.barrier === 'city_wall')
-  return wallElements.flatMap((element) => splitAlongLand(element.geometry!.map(toLocalMetres), land, false).map((run) => run.map(rounded)))
+  return wallElements.flatMap((element) => splitAlongLand(element.geometry!.map(toWorldMetres), land, false).map((run) => run.map(rounded)))
 }
 
 function collectTrees(land: MultiPolygon) {
   const treeNodes = elements.filter((element) => element.type === 'node' && element.tags?.natural === 'tree')
-  return treeNodes.map((node) => toLocalMetres({ lat: node.lat!, lon: node.lon! })).filter((point) => isPointInMultiPolygon(point, land)).map(rounded)
+  return treeNodes.map((node) => toWorldMetres({ lat: node.lat!, lon: node.lon! })).filter((point) => isPointInMultiPolygon(point, land)).map(rounded)
 }
 
 function collectPlaces(land: MultiPolygon, buildings: ReturnType<typeof collectBuildings>, squares: ReturnType<typeof collectSquares>) {
@@ -343,15 +525,17 @@ function collectPlaces(land: MultiPolygon, buildings: ReturnType<typeof collectB
   const namedSquares = squares.filter((square) => square.name).map((square) => ({ name: square.name!, kind: 'square', position: rounded(centroid(square.polygon[0] as Point[])) }))
   const pointsOfInterest = elements
     .filter((element) => element.type === 'node' && element.tags?.name && (element.tags.tourism || element.tags.historic))
-    .map((node) => ({ name: node.tags!.name, kind: node.tags!.historic ?? node.tags!.tourism, position: rounded(toLocalMetres({ lat: node.lat!, lon: node.lon! })) }))
+    .map((node) => ({ name: node.tags!.name, kind: node.tags!.historic ?? node.tags!.tourism, position: rounded(toWorldMetres({ lat: node.lat!, lon: node.lon! })) }))
     .filter((place) => isPointInMultiPolygon(place.position, land))
   return [...namedBuildings, ...namedSquares, ...pointsOfInterest]
 }
 
 function buildWorld() {
   const region: MultiPolygon = [[closedRing(overrides.regionBox)]]
-  const land = polygonClipping.union(islandPolygons(), mainlandPolygon())
-  const buildings = collectBuildings(land)
+  const extraLand: MultiPolygon = overrides.extraLand.map((ring) => [closedRing(ring)])
+  const land = polygonClipping.union(relocatedLand(polygonClipping.union(islandPolygons(), mainlandPolygon())), extraLand)
+  const blocks = cityBlocks(land)
+  const buildings = [...collectBlockHouses(blocks), ...collectStandaloneBuildings(land, blocks)]
   const squares = collectSquares(land)
   return {
     attribution: '© OpenStreetMap contributors (ODbL)',

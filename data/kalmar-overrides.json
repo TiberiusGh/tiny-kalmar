@@ -5,7 +5,7 @@
   },
   "regionBox": [
     [
-      -620,
+      -580,
       -520
     ],
     [
@@ -17,7 +17,7 @@
       640
     ],
     [
-      -620,
+      -580,
       640
     ]
   ],
@@ -41,7 +41,7 @@
   ],
   "mainlandCorridor": [
     [
-      -620,
+      -570,
       -520
     ],
     [
@@ -53,39 +53,46 @@
       240
     ],
     [
-      -620,
+      -480,
       240
+    ],
+    [
+      -480,
+      -240
+    ],
+    [
+      -570,
+      -240
     ]
   ],
   "spawn": [
-    215,
-    300
+    225,
+    272
   ],
-  "buildingInsetMetres": 1.8,
   "maximumBuildingAreaSquareMetres": 6000,
   "squares": [
     {
       "name": "Stortorget",
       "ring": [
         [
-          165,
-          335
+          150,
+          300
         ],
         [
-          205,
-          376
+          200,
+          392
         ],
         [
-          262,
+          278,
           352
         ],
         [
-          252,
-          286
+          264,
+          262
         ],
         [
-          185,
-          286
+          175,
+          262
         ]
       ]
     }
@@ -93,11 +100,79 @@
   "landmarks": {
     "Kalmar slott": {
       "landmark": "castle",
-      "levels": 5
+      "levels": 5,
+      "footprintScale": 1.0
     },
     "Kalmar domkyrka": {
       "landmark": "cathedral",
-      "levels": 7
+      "levels": 7,
+      "footprintScale": 1.8
     }
-  }
+  },
+  "removedBand": [
+    [
+      -700,
+      -240
+    ],
+    [
+      -150,
+      -240
+    ],
+    [
+      -150,
+      -40
+    ],
+    [
+      -700,
+      -40
+    ]
+  ],
+  "southPod": [
+    [
+      -700,
+      -700
+    ],
+    [
+      -150,
+      -700
+    ],
+    [
+      -150,
+      -240
+    ],
+    [
+      -700,
+      -240
+    ]
+  ],
+  "southPodShift": [
+    0,
+    200
+  ],
+  "blockInsetMetres": 18,
+  "houseSliceLengthMetres": 42,
+  "houseRowDepthMetres": 22,
+  "houseGapMetres": 2.5,
+  "minimumStandaloneAreaSquareMetres": 80,
+  "standaloneMinimumSizeMetres": 22,
+  "extraLand": [
+    [
+      [
+        -530,
+        -90
+      ],
+      [
+        -430,
+        -90
+      ],
+      [
+        -430,
+        -20
+      ],
+      [
+        -530,
+        -20
+      ]
+    ]
+  ]
 }

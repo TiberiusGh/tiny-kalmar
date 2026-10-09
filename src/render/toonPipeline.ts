@@ -1,7 +1,7 @@
 import {
   Color,
   DepthTexture,
-  DoubleSide,
+  FrontSide,
   HalfFloatType,
   Mesh,
   NearestFilter,
@@ -69,7 +69,7 @@ function createNormalIdMaterial() {
     uniforms: { objectId: { value: 0 } },
     vertexShader: normalIdVertexShader,
     fragmentShader: normalIdFragmentShader,
-    side: DoubleSide,
+    side: FrontSide,
   })
 }
 

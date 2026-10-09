@@ -100,3 +100,19 @@ Known issues, to pick up in phases 2–4:
 - **NPCs and quests:** still placed relative to the old radius-20 planet (phase 4).
 - **Camera:** feels cramped in narrow streets. Try a shorter radius or higher pitch in town.
 - **Shadow striping:** some façades showed it. The normal bias was raised to 0.12; check again after the styling pass.
+
+## Rescale to a friendlier, Messenger-like world (2026-10-09)
+
+Feedback: the radius-90 world was too big and not fun. Changes:
+- **Scale:** 1 unit = 20 m and sea radius 38, so the town is about 60 units across, roughly a 15-second walk.
+- **Toy blocks:** each of Kvarnholmen's ~40 OSM city blocks (`place=city_block`) is inset by 18 m, which widens the streets to about 2.4 units. Blocks are then sliced into rows of chunky houses (`houseStrips` in the build script).
+- **Heights:** in toy units rather than metres: `0.5 + 0.45 × levels`.
+- **Layout squeeze:** the empty middle of the Slottsvägen strip (`removedBand`) is cut out and the castle end (`southPod`) moved 200 m north. The castle stays full size and close to town.
+- **Other buildings:** they get a minimum toy size and are de-overlapped. The cathedral is enlarged 1.8×.
+- **Footpaths:** only real streets and bridges are drawn; footpaths are hidden.
+- **Camera:** rises over obstacles before pulling in, and starts higher (pitch 0.45, radius 5.5).
+- **Rendering fixes:**
+  - The outline normal pass now uses front faces only; double-sided drawing produced ghost lines.
+  - Outlines fade out by 48 units, before the fog hides geometry.
+  - Tree crowns are added to the collider.
+- **Preview:** `python3 scripts/preview-kalmar.py docs/kalmar-map-preview.png` regenerates the map preview.

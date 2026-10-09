@@ -27,8 +27,8 @@ const BRIDGE_COLOR = new Color('#8b7b66')
 const SQUARE_COLOR = new Color('#cdbf9f')
 const PARK_COLOR = new Color('#8fbf6a')
 const WALL_COLOR = new Color('#a59a86')
-const CITY_WALL_HEIGHT = 1.4
-const CITY_WALL_THICKNESS = 1.1
+const CITY_WALL_HEIGHT = 1.2
+const CITY_WALL_THICKNESS = 0.8
 const TRUNK_COLOR = new Color('#7a5a3c')
 const LEAF_COLOR = new Color('#5f9d58')
 
@@ -153,7 +153,7 @@ function withoutColors(geometries: BufferGeometry[]) {
 export function createKalmarTown() {
   const buildingParts = kalmarWorld.buildings.flatMap(buildingGeometries)
   const bridgeParts = kalmarWorld.roads.filter((road) => road.bridge).map(roadGeometry)
-  const roadParts = kalmarWorld.roads.filter((road) => !road.bridge).map(roadGeometry)
+  const roadParts = kalmarWorld.roads.filter((road) => !road.bridge && MAJOR_ROAD_KINDS.includes(road.kind)).map(roadGeometry)
   const groundParts = [
     ...areaGeometries(kalmarWorld.parks, 0.02, PARK_COLOR),
     ...areaGeometries(kalmarWorld.squares, 0.035, SQUARE_COLOR),
@@ -174,7 +174,7 @@ export function createKalmarTown() {
 
   return {
     group,
-    collisionGeometries: withoutColors([...buildingParts, ...bridgeParts, ...cityWallParts]),
+    collisionGeometries: withoutColors([...buildingParts, ...bridgeParts, ...cityWallParts, ...treeParts]),
     footprints: kalmarWorld.buildings.map(footprintOf),
     update: (_frame: { elapsedSeconds: number; characterPosition: Vector3 }) => {},
   }

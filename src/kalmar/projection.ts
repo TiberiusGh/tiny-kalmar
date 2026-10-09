@@ -1,14 +1,12 @@
 import { Vector3 } from 'three'
 import type { LocalPoint } from './worldData'
 
-export const METRES_PER_UNIT = 7
-export const HEIGHT_EXAGGERATION = 1.7
-export const METRES_PER_LEVEL = 3
-export const SEA_RADIUS = 90
+export const METRES_PER_UNIT = 20
+export const SEA_RADIUS = 38
 export const LAND_TOP_RADIUS = SEA_RADIUS + 0.6
 export const SEA_FLOOR_RADIUS = SEA_RADIUS - 0.3
 
-const PROJECTION_CENTRE: LocalPoint = [50, 60]
+const PROJECTION_CENTRE: LocalPoint = [70, 165]
 
 export function localToUnits(point: LocalPoint): [number, number] {
   return [(point[0] - PROJECTION_CENTRE[0]) / METRES_PER_UNIT, (point[1] - PROJECTION_CENTRE[1]) / METRES_PER_UNIT]
@@ -46,5 +44,5 @@ export function directionToLocal(direction: Vector3): LocalPoint {
 }
 
 export function levelsToHeight(levels: number) {
-  return (levels * METRES_PER_LEVEL * HEIGHT_EXAGGERATION) / METRES_PER_UNIT
+  return 0.5 + levels * 0.45
 }
