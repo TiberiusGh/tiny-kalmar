@@ -1,0 +1,63 @@
+import { BoxGeometry, Color } from 'three'
+import { paintedGeometry } from '../meshParts'
+import { LAND_TOP_RADIUS, METRES_PER_UNIT, SEA_RADIUS } from '../projection'
+import { lineToUnits, ribbonGeometry, type UnitPoint } from '../sphericalGeometry'
+import { kalmarWorld, type KalmarRoad } from '../worldData'
+import { offsetPolyline, samplesAlong, solidBand, surfacePlacement } from './solidBand'
+
+const DECK_HEIGHT = 0.1
+const MINIMUM_FOOTBRIDGE_WIDTH = 1
+const MINIMUM_ROAD_BRIDGE_WIDTH = 1.6
+const RAIL_THICKNESS = 0.14
+const RAIL_HEIGHT = 0.42
+const RAIL_DEPTH_BELOW_SEA = 0.2
+const POST_SPACING = 1.3
+const POST_SIZE = 0.22
+const POST_HEIGHT = 0.62
+const ROAD_BRIDGE_KINDS = ['secondary', 'tertiary', 'residential', 'unclassified', 'pedestrian', 'living_street']
+
+function isRoadBridge(road: KalmarRoad) {
+  return ROAD_BRIDGE_KINDS.includes(road.kind)
+}
+
+function bridgeWidth(road: KalmarRoad) {
+  const minimumWidth = isRoadBridge(road) ? MINIMUM_ROAD_BRIDGE_WIDTH : MINIMUM_FOOTBRIDGE_WIDTH
+  return Math.max(road.widthMetres / METRES_PER_UNIT, minimumWidth)
+}
+
+function bridgeColors(road: KalmarRoad) {
+  if (isRoadBridge(road)) return { deck: new Color('#bdb19b'), rail: new Color('#968a76'), railTop: new Color('#cfc4ad'), post: new Color('#d9cfba') }
+  return { deck: new Color('#b98558'), rail: new Color('#8a5d3b'), railTop: new Color('#a97650'), post: new Color('#c99a6c') }
+}
+
+function postGeometries(edge: UnitPoint[], postColor: Color) {
+  return samplesAlong(edge, POST_SPACING).map((sample) => {
+    const placement = surfacePlacement(sample.point, sample.forward, LAND_TOP_RADIUS + DECK_HEIGHT)
+    const post = new BoxGeometry(POST_SIZE, POST_HEIGHT, POST_SIZE).toNonIndexed().translate(0, POST_HEIGHT / 2, 0)
+    post.deleteAttribute('uv')
+    return paintedGeometry(post.applyMatrix4(placement), postColor)
+  })
+}
+
+function bridgeGeometries(road: KalmarRoad) {
+  const line = lineToUnits(road.points)
+  const width = bridgeWidth(road)
+  const colors = bridgeColors(road)
+  const deck = paintedGeometry(ribbonGeometry(line, width, LAND_TOP_RADIUS + DECK_HEIGHT, 2), colors.deck)
+  const railEdges = [-1, 1].map((side) => offsetPolyline(line, side * (width / 2 - RAIL_THICKNESS / 2)))
+  const rails = railEdges.flatMap((edge) =>
+    solidBand(edge, {
+      thickness: RAIL_THICKNESS,
+      bottomRadius: SEA_RADIUS - RAIL_DEPTH_BELOW_SEA,
+      topRadius: LAND_TOP_RADIUS + DECK_HEIGHT + RAIL_HEIGHT,
+      sideColor: colors.rail,
+      topColor: colors.railTop,
+    }),
+  )
+  const posts = railEdges.flatMap((edge) => postGeometries(edge, colors.post))
+  return [deck, ...rails, ...posts]
+}
+
+export function allBridgeGeometries() {
+  return kalmarWorld.roads.filter((road) => road.bridge).flatMap(bridgeGeometries)
+}

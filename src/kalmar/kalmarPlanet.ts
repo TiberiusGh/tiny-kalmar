@@ -4,39 +4,24 @@ import type { Planet } from '../planet/planet'
 import { toonMaterial } from '../render/toonMaterial'
 import { LAND_TOP_RADIUS, SEA_FLOOR_RADIUS, SEA_RADIUS, directionToLocal, localToDirection } from './projection'
 import { paintedGeometry } from './meshParts'
-import { capGeometry, polygonToUnits, wallGeometry } from './sphericalGeometry'
-import { kalmarWorld, type LocalPoint, type LocalRing } from './worldData'
+import { capGeometry, polygonToUnits } from './sphericalGeometry'
+import { isInsidePolygon } from './ground/localGeometry'
+import { shoreGeometry } from './ground/shoreline'
+import { kalmarWorld, type LocalPoint } from './worldData'
 
-const LAND_COLOR = new Color('#d6ccb4')
-const SHORE_COLOR = new Color('#9c9480')
+const LAND_COLOR = new Color('#f0e8d4')
 const WATER_COLOR = new Color('#4fa3a5')
 const CAP_MAX_EDGE = 2.5
-const SHORE_MAX_SEGMENT = 2
-
-function isPointInRing(point: LocalPoint, ring: LocalRing) {
-  let inside = false
-  for (let index = 0, previous = ring.length - 1; index < ring.length; previous = index++) {
-    const [currentX, currentY] = ring[index]
-    const [previousX, previousY] = ring[previous]
-    const crossesHorizontal = currentY > point[1] !== previousY > point[1]
-    if (!crossesHorizontal) continue
-    const crossingX = ((previousX - currentX) * (point[1] - currentY)) / (previousY - currentY) + currentX
-    if (point[0] < crossingX) inside = !inside
-  }
-  return inside
-}
 
 export function isLand(point: LocalPoint) {
-  return kalmarWorld.land.some(([outer, ...holes]) => isPointInRing(point, outer) && !holes.some((hole) => isPointInRing(point, hole)))
+  return kalmarWorld.land.some((polygon) => isInsidePolygon(point, polygon))
 }
 
 function landGeometries() {
   return kalmarWorld.land.flatMap((polygon) => {
     const { outer, holes } = polygonToUnits(polygon)
     const top = paintedGeometry(capGeometry(outer, holes, LAND_TOP_RADIUS, CAP_MAX_EDGE), LAND_COLOR)
-    const shores = [outer, ...holes].map((ring) =>
-      paintedGeometry(wallGeometry(ring, SEA_FLOOR_RADIUS - 0.5, LAND_TOP_RADIUS, SHORE_MAX_SEGMENT), SHORE_COLOR),
-    )
+    const shores = [outer, ...holes].map((ring) => shoreGeometry(ring, SEA_FLOOR_RADIUS - 0.5, LAND_TOP_RADIUS))
     return [top, ...shores]
   })
 }

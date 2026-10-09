@@ -39,6 +39,7 @@ interface Overrides {
   houseGapMetres: number
   minimumStandaloneAreaSquareMetres: number
   standaloneMinimumSizeMetres: number
+  gravelZones: Point[][]
 }
 
 const RAW_PATH = 'data/osm/kalmar-raw.json'
@@ -60,6 +61,27 @@ const ROAD_WIDTHS_METRES: Record<string, number> = {
   path: 3,
   steps: 3,
 }
+
+const STREET_KINDS = ['secondary', 'tertiary', 'residential', 'unclassified', 'pedestrian', 'living_street']
+const PATH_KINDS = ['footway', 'cycleway', 'path', 'steps']
+const STREET_MINIMUM_WIDTH_METRES = 28
+const KERB_WIDTH_METRES = 3.5
+const PATH_RADIUS_METRES = 3.5
+const PARK_EDGE_METRES = 3
+const SHALLOW_OUTER_METRES = 34
+const SHALLOW_INNER_METRES = 16
+const FOAM_METRES = 6
+const GATE_HALF_WIDTH_METRES = 14
+const GATE_NEAR_MISS_METRES = 6
+const MINIMUM_GATE_ROAD_METRES = 35
+const COAST_SMOOTHING_ITERATIONS = 2
+const SHAPE_SMOOTHING_ITERATIONS = 3
+const BUFFER_CIRCLE_SEGMENTS = 8
+const BUFFER_MINIMUM_SPACING_METRES = 6
+const UNION_CHUNK_SIZE = 100
+const UNION_RETRIES = 4
+const MINIMUM_WALL_PIECE_METRES = 20
+const BUILDING_GRASS_MARGIN_METRES = 4
 
 const DEFAULT_LEVELS_BY_KIND: Record<string, [number, number]> = {
   house: [2, 3],
@@ -97,6 +119,37 @@ function toWorldMetres(point: OsmGeometryPoint): Point {
 
 function rounded(point: Point): Point {
   return [Math.round(point[0] * 10) / 10, Math.round(point[1] * 10) / 10]
+}
+
+function smoothedLoop(points: Point[], iterations: number): Point[] {
+  let loop = points
+  for (let iteration = 0; iteration < iterations; iteration++) {
+    const current = loop
+    loop = current.flatMap((point, index) => {
+      const next = current[(index + 1) % current.length]
+      return [
+        [point[0] * 0.75 + next[0] * 0.25, point[1] * 0.75 + next[1] * 0.25] as Point,
+        [point[0] * 0.25 + next[0] * 0.75, point[1] * 0.25 + next[1] * 0.75] as Point,
+      ]
+    })
+  }
+  return loop
+}
+
+function openRing(ring: Point[]) {
+  const first = ring[0]
+  const last = ring[ring.length - 1]
+  if (first[0] === last[0] && first[1] === last[1]) return ring.slice(0, -1)
+  return ring
+}
+
+function roundedShape(ring: Point[]): Ring {
+  return closedRing(smoothedLoop(openRing(ring), SHAPE_SMOOTHING_ITERATIONS))
+}
+
+function smoothedCoast(land: MultiPolygon): MultiPolygon {
+  const smoothed = land.map((polygon) => polygon.map((ring) => closedRing(smoothedLoop(openRing(ring as Point[]), COAST_SMOOTHING_ITERATIONS))))
+  return polygonClipping.union(smoothed)
 }
 
 function closedRing(points: Point[]): Ring {
@@ -167,14 +220,14 @@ function mainlandPolygon(): MultiPolygon {
   const end = coast[coast.length - 1]
   const farWest = -10000
   const ring = closedRing([...coast, [farWest, end[1]], [farWest, start[1]]])
-  return polygonClipping.intersection([ring], [closedRing(overrides.mainlandCorridor)])
+  return polygonClipping.intersection([ring], [roundedShape(overrides.mainlandCorridor)])
 }
 
 function islandPolygons(): MultiPolygon {
   const closedCoastlines = wayElements().filter((element) => element.tags?.natural === 'coastline' && isClosedWay(element))
   const islands = closedCoastlines.map((element) => [rawRingFromGeometry(element.geometry!)] as Polygon)
   const largestIsland = islands.reduce((largest, island) => (polygonArea(island) > polygonArea(largest) ? island : largest))
-  const kvarnholmen = polygonClipping.intersection(largestIsland, [closedRing(overrides.kvarnholmenCrop)])
+  const kvarnholmen = polygonClipping.intersection(largestIsland, [roundedShape(overrides.kvarnholmenCrop)])
   const smallerIslands = islands.filter((island) => island !== largestIsland)
   const croppedSmallerIslands = smallerIslands.flatMap((island) => polygonClipping.intersection(island, [closedRing(overrides.regionBox)]))
   return [...kvarnholmen, ...croppedSmallerIslands]
@@ -506,9 +559,106 @@ function collectSquares(land: MultiPolygon) {
   return [...fromOsm, ...fromOverrides]
 }
 
-function collectWalls(land: MultiPolygon) {
+function polylineLengths(points: Point[]) {
+  const cumulative = [0]
+  for (let index = 1; index < points.length; index++) {
+    cumulative.push(cumulative[index - 1] + Math.hypot(points[index][0] - points[index - 1][0], points[index][1] - points[index - 1][1]))
+  }
+  return cumulative
+}
+
+function segmentCrossingFraction(start: Point, end: Point, otherStart: Point, otherEnd: Point) {
+  const directionX = end[0] - start[0]
+  const directionY = end[1] - start[1]
+  const otherX = otherEnd[0] - otherStart[0]
+  const otherY = otherEnd[1] - otherStart[1]
+  const denominator = directionX * otherY - directionY * otherX
+  if (Math.abs(denominator) < 1e-9) return null
+  const offsetX = otherStart[0] - start[0]
+  const offsetY = otherStart[1] - start[1]
+  const fraction = (offsetX * otherY - offsetY * otherX) / denominator
+  const otherFraction = (offsetX * directionY - offsetY * directionX) / denominator
+  if (fraction < 0 || fraction > 1 || otherFraction < 0 || otherFraction > 1) return null
+  return fraction
+}
+
+function nearestDistanceAlong(points: Point[], cumulative: number[], target: Point) {
+  let best = { gap: Infinity, along: 0 }
+  for (let index = 0; index < points.length - 1; index++) {
+    const start = points[index]
+    const deltaX = points[index + 1][0] - start[0]
+    const deltaY = points[index + 1][1] - start[1]
+    const lengthSquared = deltaX * deltaX + deltaY * deltaY || 1
+    const fraction = Math.min(1, Math.max(0, ((target[0] - start[0]) * deltaX + (target[1] - start[1]) * deltaY) / lengthSquared))
+    const gap = Math.hypot(start[0] + deltaX * fraction - target[0], start[1] + deltaY * fraction - target[1])
+    if (gap < best.gap) best = { gap, along: cumulative[index] + Math.sqrt(lengthSquared) * fraction }
+  }
+  return best
+}
+
+function gateDistancesAlong(wall: Point[], cumulative: number[], roads: { points: Point[]; kind: string }[]) {
+  const distances: number[] = []
+  const throughRoads = roads.filter((road) => polylineLengths(road.points).at(-1)! >= MINIMUM_GATE_ROAD_METRES)
+  for (const road of throughRoads) {
+    for (let roadIndex = 0; roadIndex < road.points.length - 1; roadIndex++) {
+      for (let wallIndex = 0; wallIndex < wall.length - 1; wallIndex++) {
+        const fraction = segmentCrossingFraction(wall[wallIndex], wall[wallIndex + 1], road.points[roadIndex], road.points[roadIndex + 1])
+        if (fraction === null) continue
+        distances.push(cumulative[wallIndex] + (cumulative[wallIndex + 1] - cumulative[wallIndex]) * fraction)
+      }
+    }
+    if (!STREET_KINDS.includes(road.kind)) continue
+    for (const endpoint of [road.points[0], road.points[road.points.length - 1]]) {
+      const nearest = nearestDistanceAlong(wall, cumulative, endpoint)
+      if (nearest.gap < GATE_NEAR_MISS_METRES) distances.push(nearest.along)
+    }
+  }
+  return distances
+}
+
+function mergedGaps(distances: number[]) {
+  const gaps: [number, number][] = []
+  for (const distance of [...distances].sort((first, second) => first - second)) {
+    const gap: [number, number] = [distance - GATE_HALF_WIDTH_METRES, distance + GATE_HALF_WIDTH_METRES]
+    const previous = gaps[gaps.length - 1]
+    if (previous && gap[0] <= previous[1]) previous[1] = gap[1]
+    else gaps.push(gap)
+  }
+  return gaps
+}
+
+function pointAtDistance(points: Point[], cumulative: number[], distance: number): Point {
+  const segmentIndex = Math.max(0, cumulative.findIndex((value) => value >= distance) - 1)
+  const length = cumulative[segmentIndex + 1] - cumulative[segmentIndex] || 1
+  const fraction = (distance - cumulative[segmentIndex]) / length
+  const start = points[segmentIndex]
+  const end = points[segmentIndex + 1]
+  return [start[0] + (end[0] - start[0]) * fraction, start[1] + (end[1] - start[1]) * fraction]
+}
+
+function polylineBetween(points: Point[], cumulative: number[], from: number, to: number): Point[] {
+  const interior = points.filter((_, index) => cumulative[index] > from && cumulative[index] < to)
+  return [pointAtDistance(points, cumulative, from), ...interior, pointAtDistance(points, cumulative, to)]
+}
+
+function wallPiecesWithGates(wall: Point[], roads: { points: Point[]; kind: string }[]) {
+  const cumulative = polylineLengths(wall)
+  const totalLength = cumulative[cumulative.length - 1]
+  const gaps = mergedGaps(gateDistancesAlong(wall, cumulative, roads))
+  const pieceBounds: [number, number][] = []
+  let pieceStart = 0
+  for (const [gapStart, gapEnd] of gaps) {
+    if (gapStart > pieceStart) pieceBounds.push([pieceStart, Math.min(gapStart, totalLength)])
+    pieceStart = Math.max(pieceStart, gapEnd)
+  }
+  if (pieceStart < totalLength) pieceBounds.push([pieceStart, totalLength])
+  return pieceBounds.filter(([from, to]) => to - from > MINIMUM_WALL_PIECE_METRES).map(([from, to]) => polylineBetween(wall, cumulative, from, to).map(rounded))
+}
+
+function collectWalls(land: MultiPolygon, roads: { points: Point[]; kind: string }[]) {
   const wallElements = wayElements().filter((element) => element.tags?.barrier === 'city_wall')
-  return wallElements.flatMap((element) => splitAlongLand(element.geometry!.map(toWorldMetres), land, false).map((run) => run.map(rounded)))
+  const wallRuns = wallElements.flatMap((element) => splitAlongLand(element.geometry!.map(toWorldMetres), land, false))
+  return wallRuns.flatMap((run) => wallPiecesWithGates(run, roads))
 }
 
 function collectTrees(land: MultiPolygon) {
@@ -530,25 +680,167 @@ function collectPlaces(land: MultiPolygon, buildings: ReturnType<typeof collectB
   return [...namedBuildings, ...namedSquares, ...pointsOfInterest]
 }
 
+function circlePolygon(centre: Point, radius: number): Polygon {
+  const corners = Array.from({ length: BUFFER_CIRCLE_SEGMENTS }, (_, step): Point => {
+    const angle = (step / BUFFER_CIRCLE_SEGMENTS) * Math.PI * 2
+    return [centre[0] + Math.cos(angle) * radius, centre[1] + Math.sin(angle) * radius]
+  })
+  return [closedRing(corners)]
+}
+
+function segmentPolygon(start: Point, end: Point, radius: number): Polygon {
+  const length = Math.hypot(end[0] - start[0], end[1] - start[1]) || 1
+  const normalX = (-(end[1] - start[1]) / length) * radius
+  const normalY = ((end[0] - start[0]) / length) * radius
+  return [
+    closedRing([
+      [start[0] + normalX, start[1] + normalY],
+      [end[0] + normalX, end[1] + normalY],
+      [end[0] - normalX, end[1] - normalY],
+      [start[0] - normalX, start[1] - normalY],
+    ]),
+  ]
+}
+
+function jitteredPolygon(polygon: Polygon, attempt: number): Polygon {
+  const offsetX = Math.sin(attempt * 12.9898) * 0.37
+  const offsetY = Math.cos(attempt * 78.233) * 0.37
+  return polygon.map((ring) => ring.map((point) => [point[0] + offsetX, point[1] + offsetY] as Point))
+}
+
+function unionRetryingWithJitter(merged: MultiPolygon, polygon: Polygon): MultiPolygon {
+  for (let attempt = 0; attempt < UNION_RETRIES; attempt++) {
+    try {
+      return polygonClipping.union(merged, attempt === 0 ? polygon : jitteredPolygon(polygon, attempt))
+    } catch {
+      continue
+    }
+  }
+  return merged
+}
+
+function unionChunk(merged: MultiPolygon, chunk: Polygon[]): MultiPolygon {
+  try {
+    return polygonClipping.union(merged, ...chunk)
+  } catch {
+    return chunk.reduce(unionRetryingWithJitter, merged)
+  }
+}
+
+function unionAll(polygons: Polygon[]): MultiPolygon {
+  let merged: MultiPolygon = []
+  for (let chunkStart = 0; chunkStart < polygons.length; chunkStart += UNION_CHUNK_SIZE) {
+    merged = unionChunk(merged, polygons.slice(chunkStart, chunkStart + UNION_CHUNK_SIZE))
+  }
+  return merged
+}
+
+function spacedPoints(points: Point[]) {
+  const kept = [points[0]]
+  for (const point of points.slice(1)) {
+    const last = kept[kept.length - 1]
+    if (Math.hypot(point[0] - last[0], point[1] - last[1]) >= BUFFER_MINIMUM_SPACING_METRES) kept.push(point)
+  }
+  if (kept.length === 1) return [points[0], points[points.length - 1]]
+  return kept
+}
+
+function snappedPolygon(polygon: Polygon): Polygon {
+  return polygon.map((ring) => ring.map((point) => [Math.round(point[0] * 4) / 4, Math.round(point[1] * 4) / 4] as Point))
+}
+
+function bufferedLinePolygons(points: Point[], radius: number): Polygon[] {
+  return rawBufferedLinePolygons(points, radius).map(snappedPolygon)
+}
+
+function rawBufferedLinePolygons(points: Point[], radius: number): Polygon[] {
+  const spaced = spacedPoints(points)
+  const capsules = spaced.slice(0, -1).map((start, index) => segmentPolygon(start, spaced[index + 1], radius))
+  return [...capsules, ...spaced.map((point) => circlePolygon(point, radius))]
+}
+
+function bufferedLines(lines: Point[][], radius: number) {
+  return unionAll(lines.flatMap((line) => bufferedLinePolygons(line, radius)))
+}
+
+function bufferedAreas(areas: MultiPolygon, radius: number): MultiPolygon {
+  const outlines = areas.flatMap((polygon) => polygon.map((ring) => ring as Point[]))
+  return polygonClipping.union(areas, bufferedLines(outlines, radius))
+}
+
+function streetWidthMetres(kind: string) {
+  return Math.max(ROAD_WIDTHS_METRES[kind], STREET_MINIMUM_WIDTH_METRES)
+}
+
+function buildPaving(
+  land: MultiPolygon,
+  roads: ReturnType<typeof collectRoads>,
+  squares: ReturnType<typeof collectSquares>,
+  parks: ReturnType<typeof collectAreas>,
+  buildings: { polygon: Polygon }[],
+) {
+  const streetRoads = roads.filter((road) => !road.bridge && STREET_KINDS.includes(road.kind))
+  const squareAreas: MultiPolygon = squares.map((square) => square.polygon)
+  const parkAreas: MultiPolygon = parks.map((park) => park.polygon)
+  const streetLanes = unionAll(streetRoads.flatMap((road) => bufferedLinePolygons(road.points, streetWidthMetres(road.kind) / 2)))
+  const streetKerbs = unionAll(streetRoads.flatMap((road) => bufferedLinePolygons(road.points, streetWidthMetres(road.kind) / 2 + KERB_WIDTH_METRES)))
+  const gravelZones: MultiPolygon = overrides.gravelZones.map((ring) => [closedRing(ring)])
+  const gravelAreas = polygonClipping.union(parkAreas, gravelZones)
+  const pathLines = roads.filter((road) => !road.bridge && PATH_KINDS.includes(road.kind)).map((road) => road.points)
+  const kerbs = polygonClipping.intersection(polygonClipping.union(streetKerbs, bufferedAreas(squareAreas, KERB_WIDTH_METRES)), land)
+  const gravel = polygonClipping.intersection(bufferedLines(pathLines, PATH_RADIUS_METRES), gravelAreas, land)
+  const buildingAreas: MultiPolygon = buildings.map((building) => building.polygon as Polygon)
+  const grassBlockers = polygonClipping.union(kerbs, gravel, bufferedAreas(buildingAreas, BUILDING_GRASS_MARGIN_METRES))
+  return {
+    streets: polygonClipping.intersection(polygonClipping.difference(streetLanes, squareAreas), land),
+    kerbs,
+    gravel,
+    grassAreas: polygonClipping.difference(polygonClipping.intersection(parkAreas, land), grassBlockers),
+    parkEdges: polygonClipping.intersection(bufferedAreas(parkAreas, PARK_EDGE_METRES), land),
+  }
+}
+
+function buildShallowWater(land: MultiPolygon) {
+  return {
+    outer: bufferedAreas(land, SHALLOW_OUTER_METRES),
+    inner: bufferedAreas(land, SHALLOW_INNER_METRES),
+    foam: bufferedAreas(land, FOAM_METRES),
+  }
+}
+
 function buildWorld() {
   const region: MultiPolygon = [[closedRing(overrides.regionBox)]]
-  const extraLand: MultiPolygon = overrides.extraLand.map((ring) => [closedRing(ring)])
-  const land = polygonClipping.union(relocatedLand(polygonClipping.union(islandPolygons(), mainlandPolygon())), extraLand)
+  const extraLand: MultiPolygon = overrides.extraLand.map((ring) => [roundedShape(ring)])
+  const land = smoothedCoast(polygonClipping.union(relocatedLand(polygonClipping.union(islandPolygons(), mainlandPolygon())), extraLand))
   const blocks = cityBlocks(land)
   const buildings = [...collectBlockHouses(blocks), ...collectStandaloneBuildings(land, blocks)]
   const squares = collectSquares(land)
+  const roads = collectRoads(land, region)
+  const parks = collectAreas(land, (tags) => ['park', 'garden'].includes(tags.leisure) || ['grass', 'village_green'].includes(tags.landuse))
+  const paving = buildPaving(land, roads, squares, parks, buildings)
+  const shallowWater = buildShallowWater(land)
   return {
     attribution: '© OpenStreetMap contributors (ODbL)',
     snapshot: JSON.parse(readFileSync(RAW_PATH, 'utf8')).osm3s.timestamp_osm_base,
     spawn: overrides.spawn,
     land: land.map(roundedPolygon),
     buildings,
-    roads: collectRoads(land, region),
+    roads,
     squares,
-    parks: collectAreas(land, (tags) => ['park', 'garden'].includes(tags.leisure) || ['grass', 'village_green'].includes(tags.landuse)),
-    walls: collectWalls(land),
+    parks,
+    walls: collectWalls(land, roads),
     trees: collectTrees(land),
     places: collectPlaces(land, buildings, squares),
+    streets: paving.streets.map(roundedPolygon),
+    kerbs: paving.kerbs.map(roundedPolygon),
+    gravel: paving.gravel.map(roundedPolygon),
+    grassAreas: paving.grassAreas.map(roundedPolygon),
+    parkEdges: paving.parkEdges.map(roundedPolygon),
+    shallowWater: {
+      outer: shallowWater.outer.map(roundedPolygon),
+      inner: shallowWater.inner.map(roundedPolygon),
+      foam: shallowWater.foam.map(roundedPolygon),
+    },
   }
 }
 

@@ -32,6 +32,12 @@ export interface KalmarPlace {
   position: LocalPoint
 }
 
+export interface KalmarShallowWater {
+  outer: LocalPolygon[]
+  inner: LocalPolygon[]
+  foam: LocalPolygon[]
+}
+
 export interface KalmarWorld {
   attribution: string
   snapshot: string
@@ -44,6 +50,12 @@ export interface KalmarWorld {
   walls: LocalPoint[][]
   trees: LocalPoint[]
   places: KalmarPlace[]
+  streets: LocalPolygon[]
+  kerbs: LocalPolygon[]
+  gravel: LocalPolygon[]
+  grassAreas: LocalPolygon[]
+  parkEdges: LocalPolygon[]
+  shallowWater: KalmarShallowWater
 }
 
 export const kalmarWorld = rawWorld as KalmarWorld

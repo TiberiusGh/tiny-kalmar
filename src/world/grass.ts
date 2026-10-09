@@ -10,11 +10,13 @@ import {
   Vector3,
   type WebGLProgramParametersWithUniforms,
 } from 'three'
-import type { Planet } from '../planet/planet'
 import { toonMaterial } from '../render/toonMaterial'
-import type { Footprint } from './props'
-import { landSurfaceAt } from './landSurface'
-import { createSeededRandom, randomUnitDirection, type SeededRandom } from './seededRandom'
+import { createSeededRandom, type SeededRandom } from './seededRandom'
+
+export interface GrassRoot {
+  position: Vector3
+  up: Vector3
+}
 
 interface GrassBlade {
   root: Vector3
@@ -28,69 +30,39 @@ interface GrassPatch {
 }
 
 const GRASS_SEED = 7771
-const TARGET_BLADE_COUNT = 50000
-const SAMPLE_ATTEMPTS_PER_BLADE = 8
-const PATCH_COUNT = 60
-const MINIMUM_HEIGHT_ABOVE_WATER = 0.35
-const MINIMUM_UPWARDNESS = 0.85
+const PATCH_CELL_SIZE = 8
 const BLADE_WIDTH = 0.1
 const BLADE_HEIGHT = 0.26
-const VISIBLE_DISTANCE = 25
+const VISIBLE_DISTANCE = 22
 const SPRINT_SPEED = 4.5
 const MINIMUM_PUSH_RADIUS = 0.5
 const MAXIMUM_PUSH_RADIUS = 1.2
 const MAXIMUM_PUSH_STRENGTH = 0.3
 
-function isInsideFootprint(position: Vector3, footprints: Footprint[]) {
-  return footprints.some((footprint) => position.distanceTo(footprint.position) < footprint.radius)
+function bladesFromRoots(roots: GrassRoot[], random: SeededRandom): GrassBlade[] {
+  return roots.map((grassRoot) => ({
+    root: grassRoot.position,
+    up: grassRoot.up,
+    random: [random.next(), random.next(), random.next(), random.next()],
+  }))
 }
 
-function sampleBlades(planet: Planet, footprints: Footprint[], random: SeededRandom) {
-  const blades: GrassBlade[] = []
-  const maximumAttempts = TARGET_BLADE_COUNT * SAMPLE_ATTEMPTS_PER_BLADE
-
-  for (let attempt = 0; attempt < maximumAttempts && blades.length < TARGET_BLADE_COUNT; attempt++) {
-    const surface = landSurfaceAt(planet, randomUnitDirection(random), MINIMUM_HEIGHT_ABOVE_WATER)
-    if (!surface) continue
-    if (surface.upwardness < MINIMUM_UPWARDNESS) continue
-    if (isInsideFootprint(surface.position, footprints)) continue
-    blades.push({
-      root: surface.position,
-      up: surface.up,
-      random: [random.next(), random.next(), random.next(), random.next()],
-    })
-  }
-  return blades
-}
-
-function fibonacciSphereCenters(count: number) {
-  const goldenAngle = Math.PI * (3 - Math.sqrt(5))
-  return Array.from({ length: count }, (_, index) => {
-    const height = 1 - ((index + 0.5) / count) * 2
-    const ringRadius = Math.sqrt(1 - height * height)
-    const angle = index * goldenAngle
-    return new Vector3(Math.cos(angle) * ringRadius, height, Math.sin(angle) * ringRadius)
-  })
+function cellKey(position: Vector3) {
+  const cellX = Math.floor(position.x / PATCH_CELL_SIZE)
+  const cellY = Math.floor(position.y / PATCH_CELL_SIZE)
+  const cellZ = Math.floor(position.z / PATCH_CELL_SIZE)
+  return `${cellX},${cellY},${cellZ}`
 }
 
 function groupBladesIntoPatches(blades: GrassBlade[]) {
-  const centers = fibonacciSphereCenters(PATCH_COUNT)
-  const bladesPerPatch: GrassBlade[][] = centers.map(() => [])
-  const direction = new Vector3()
-
+  const bladesPerCell = new Map<string, GrassBlade[]>()
   for (const blade of blades) {
-    direction.copy(blade.root).normalize()
-    let nearestPatchIndex = 0
-    let nearestAlignment = -Infinity
-    centers.forEach((center, patchIndex) => {
-      const alignment = center.dot(direction)
-      if (alignment <= nearestAlignment) return
-      nearestAlignment = alignment
-      nearestPatchIndex = patchIndex
-    })
-    bladesPerPatch[nearestPatchIndex].push(blade)
+    const key = cellKey(blade.root)
+    const cellBlades = bladesPerCell.get(key) ?? []
+    cellBlades.push(blade)
+    bladesPerCell.set(key, cellBlades)
   }
-  return bladesPerPatch.filter((patchBlades) => patchBlades.length > 0)
+  return [...bladesPerCell.values()]
 }
 
 function boundingSphereOf(blades: GrassBlade[]) {
@@ -218,9 +190,9 @@ function createPatch(blades: GrassBlade[], quad: PlaneGeometry, material: Return
   return { mesh, boundingSphere }
 }
 
-export function createGrass(options: { planet: Planet; footprints: Footprint[] }) {
+export function createGrass(options: { roots: GrassRoot[] }) {
   const random = createSeededRandom(GRASS_SEED)
-  const blades = sampleBlades(options.planet, options.footprints, random)
+  const blades = bladesFromRoots(options.roots, random)
   const { material, uniforms } = grassMaterial()
   const quad = bladeQuadGeometry()
   const patches = groupBladesIntoPatches(blades).map((patchBlades) => createPatch(patchBlades, quad, material))
@@ -246,5 +218,5 @@ export function createGrass(options: { planet: Planet; footprints: Footprint[] }
     hideDistantPatches(frame.characterPosition)
   }
 
-  return { object, update }
+  return { object, update, bladeCount: blades.length, patchCount: patches.length }
 }
