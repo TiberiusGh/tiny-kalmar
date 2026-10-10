@@ -3,8 +3,9 @@ import { addDoor } from '../../buildings/facade'
 import { rectangleRing } from '../../buildings/orientedFrame'
 import { hippedRoof, lathe, prism } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
-import { addMeadowGrass, addPad, addTrees, frameAt, SAND_LIFT } from '../decor'
+import { addPad, frameAt, SAND_LIFT } from '../decor'
 import type { PocketKit, PocketParts } from '../pocketKit'
+import { addSeaside } from './beach/seaside'
 
 const PIER_START = 0.4
 const PIER_END = 10
@@ -32,9 +33,12 @@ const COLORS = {
 }
 const TOWEL_COLORS = ['#f06a8b', '#4fa7d9', '#f5c542', '#7cc576']
 const UMBRELLAS: { point: UnitPoint; color: Color }[] = [
-  { point: [-1.2, -2.6], color: new Color('#d9544c') },
-  { point: [-1.4, 1.4], color: new Color('#4fa7d9') },
-  { point: [-0.6, -5.2], color: new Color('#f5c542') },
+  { point: [-2, -2.6], color: new Color('#d9544c') },
+  { point: [-1.8, 2.2], color: new Color('#4fa7d9') },
+  { point: [-2.6, -5.8], color: new Color('#f5c542') },
+  { point: [1.8, 2.4], color: new Color('#7cc576') },
+  { point: [2, -2.4], color: new Color('#f06a8b') },
+  { point: [-3, 0.2], color: new Color('#b58be0') },
 ]
 
 function addPier(parts: PocketParts) {
@@ -73,23 +77,22 @@ function addUmbrellas(parts: PocketParts) {
 }
 
 function addTowels(parts: PocketParts) {
-  const spots: UnitPoint[] = [[-0.2, -3.4], [-0.5, 2.2], [0.2, -5.8], [-2.4, 0.2]]
+  const spots: UnitPoint[] = [[-1.2, -3.2], [-0.4, 2.8], [-1.9, -6.6], [2.6, -1.2], [1.4, 4.2], [2.8, -3.8]]
   spots.forEach((spot, index) => addPad(parts.details, frameAt(spot, 0.5, 0.28, (index * 37) % 90), SAND_LIFT + 0.01, new Color(TOWEL_COLORS[index % TOWEL_COLORS.length])))
 }
 
 function build(parts: PocketParts) {
-  addPad(parts.details, frameAt([-2.6, 0], 3.4, 7.5), SAND_LIFT, COLORS.sand)
+  addPad(parts.details, frameAt([-1, 0], 5, 7.5), SAND_LIFT, COLORS.sand)
   addPier(parts)
   addBathHouse(parts)
   addUmbrellas(parts)
   addTowels(parts)
-  addTrees(parts, [[-8, 2], [-7.4, -6.5], [-8.6, 9.5], [-5, 11.5]], 9100)
-  addMeadowGrass(parts, frameAt([-8, 3], 4, 9), 90, 9201)
+  addSeaside(parts)
 }
 
 export const beach: PocketKit = {
   build,
   flatRadius: 12,
   places: {},
-  waterBodies: [{ points: [[8.6, -4], [9, 4.5]], radii: [7, 7] }],
+  waterBodies: [{ points: [[11, -1], [11.5, 5]], radii: [7, 6.5] }],
 }

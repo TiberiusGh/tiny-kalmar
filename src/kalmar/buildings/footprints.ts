@@ -1,5 +1,6 @@
 import type { Footprint } from '../../world/props'
 import type { UnitPoint } from '../sphericalGeometry'
+import { wellCentre } from './castleCourtyard'
 import { GATE_HALF_WIDTH } from './castleRampart'
 import { TOWER_RADIUS, type CastleLayout } from './castleLayout'
 import { pointFromFrame, ringCentroid, type OrientedFrame } from './orientedFrame'
@@ -90,6 +91,6 @@ function wingCircles(frame: OrientedFrame, hasGate: boolean): Circle[] {
 export function castleFootprints(layout: CastleLayout): Footprint[] {
   const wings = layout.rampartWings.flatMap((wing) => wingCircles(wing.frame, wing.hasGate))
   const towers = layout.towerCentres.map((centre): Circle => ({ centre, radius: TOWER_RADIUS }))
-  const well: Circle = { centre: layout.courtyard.centre, radius: WELL_RADIUS }
+  const well: Circle = { centre: wellCentre(layout.courtyard), radius: WELL_RADIUS }
   return [...wings, ...towers, well].map(toFootprint)
 }

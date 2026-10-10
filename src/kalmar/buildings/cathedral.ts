@@ -1,71 +1,93 @@
 import { Color } from 'three'
-import type { UnitPoint } from '../sphericalGeometry'
 import { addDoor, addWindowRow } from './facade'
-import { orientedFrame, rectangleRing, subFrame, type OrientedFrame } from './orientedFrame'
-import { constantHeight, hippedRoof, lathe, prism, wallBand, type LatheStep } from './primitives'
+import { rectangleRing, subFrame, type OrientedFrame } from './orientedFrame'
+import { constantHeight, hippedRoof, lathe, prism, pyramidRoof, wallBand, type LatheStep } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
 
-const STUCCO = new Color('#f1e8d0')
-const PLINTH = new Color('#cdbf9f')
-const BELT = new Color('#e0d2b0')
-const COPPER = new Color('#6e8f7d')
+const STUCCO = new Color('#f4ead2')
+const PLINTH = new Color('#d2c3a0')
+const BELT = new Color('#e4d4ae')
+const COPPER = new Color('#6e9a86')
+const GOLD = new Color('#e8c25a')
 const DOOR = new Color('#5b3b2b')
-const BODY_HEIGHT = 2.2
-const PLINTH_HEIGHT = 0.3
+const BODY_HEIGHT = 3
+const PLINTH_HEIGHT = 0.35
 const SINK_DEPTH = 0.3
-const ROOF_RISE = 1.35
-const ROOF_OVERHANG = 0.12
-const TOWER_HALF_SIZE = 0.45
-const TOWER_HEIGHT = 3.95
-const TOWER_SLIT_ROW = { bottomHeight: 2.7, width: 0.16, height: 0.55, spacing: 0.7 }
-const BODY_WINDOW_ROW = { bottomHeight: 0.75, width: 0.26, height: 0.95, spacing: 0.75 }
+const ROOF_RISE = 1.5
+const ROOF_OVERHANG = 0.14
+const TOWER_HALF_SIZE = 0.55
+const FRONT_TOWER_HEIGHT = 5.6
+const BACK_TOWER_HEIGHT = 4.2
 const DRUM_SEGMENTS = 8
 const DRUM_START_ANGLE = Math.PI / 8
+const PORCH = { halfLength: 0.9, halfWidth: 0.3, height: 1.7 }
+const BODY_WINDOWS = { bottomHeight: 0.9, width: 0.3, height: 1.4, spacing: 0.9 }
+const TOWER_SLITS = { bottomHeight: 2.6, width: 0.16, height: 0.7, spacing: 0.6 }
 
-const DRUM_PROFILE: LatheStep[] = [
-  { radius: 0.38, height: TOWER_HEIGHT },
-  { radius: 0.38, height: 4.5 },
-]
-const DOME_PROFILE: LatheStep[] = [
-  { radius: 0.5, height: 4.5 },
-  { radius: 0.5, height: 4.58 },
-  { radius: 0.42, height: 4.7 },
-  { radius: 0.32, height: 4.95 },
-  { radius: 0.18, height: 5.15 },
-  { radius: 0.14, height: 5.2 },
-  { radius: 0.14, height: 5.45 },
-  { radius: 0.2, height: 5.5 },
-  { radius: 0.2, height: 5.58 },
-  { radius: 0.07, height: 5.7 },
-  { radius: 0.05, height: 5.75 },
-  { radius: 0, height: 6.15 },
+const DOME_STEPS = [
+  { radius: 0.62, rise: 0 },
+  { radius: 0.66, rise: 0.1 },
+  { radius: 0.56, rise: 0.3 },
+  { radius: 0.4, rise: 0.62 },
+  { radius: 0.22, rise: 0.95 },
+  { radius: 0.16, rise: 1.05 },
+  { radius: 0.16, rise: 1.4 },
+  { radius: 0.24, rise: 1.46 },
+  { radius: 0.06, rise: 1.7 },
+  { radius: 0, rise: 2.3 },
 ]
 
-function addCornerTower(structure: TriangleSoup, details: TriangleSoup, frame: OrientedFrame, along: number, across: number) {
-  const tower = subFrame(frame, [along, across], [TOWER_HALF_SIZE, TOWER_HALF_SIZE])
-  const cornice = subFrame(frame, [along, across], [TOWER_HALF_SIZE + 0.05, TOWER_HALF_SIZE + 0.05])
-  prism(structure, tower, -SINK_DEPTH, TOWER_HEIGHT, STUCCO, STUCCO)
-  prism(structure, cornice, TOWER_HEIGHT - 0.12, TOWER_HEIGHT, BELT, BELT)
-  const towerRing = rectangleRing(tower)
-  towerRing.forEach((start, index) => addWindowRow(details, start, towerRing[(index + 1) % towerRing.length], TOWER_SLIT_ROW))
-  const centre = tower.centre
-  lathe(structure, centre, DRUM_PROFILE, DRUM_SEGMENTS, STUCCO, DRUM_START_ANGLE)
-  lathe(structure, centre, DOME_PROFILE, DRUM_SEGMENTS, COPPER, DRUM_START_ANGLE)
+function domeProfile(baseHeight: number, sizeScale: number): LatheStep[] {
+  return DOME_STEPS.map((step) => ({ radius: step.radius * sizeScale, height: baseHeight + step.rise * sizeScale }))
 }
 
-export function addCathedral(structure: TriangleSoup, details: TriangleSoup, outline: UnitPoint[]) {
-  const frame = orientedFrame(outline)
-  const bodyRing = rectangleRing(frame)
+function addLanternDome(structure: TriangleSoup, frame: OrientedFrame, baseHeight: number, sizeScale: number) {
+  const drumProfile = [{ radius: 0.5 * sizeScale, height: baseHeight - 0.8 * sizeScale }, { radius: 0.5 * sizeScale, height: baseHeight }]
+  lathe(structure, frame.centre, drumProfile, DRUM_SEGMENTS, STUCCO, DRUM_START_ANGLE)
+  lathe(structure, frame.centre, domeProfile(baseHeight, sizeScale), DRUM_SEGMENTS, COPPER, DRUM_START_ANGLE)
+  lathe(structure, frame.centre, [{ radius: 0.2 * sizeScale, height: baseHeight + 1.44 * sizeScale }, { radius: 0.2 * sizeScale, height: baseHeight + 1.5 * sizeScale }], DRUM_SEGMENTS, GOLD, DRUM_START_ANGLE)
+}
+
+function addCornerTower(structure: TriangleSoup, details: TriangleSoup, bodyFrame: OrientedFrame, along: number, across: number, height: number) {
+  const tower = subFrame(bodyFrame, [along, across], [TOWER_HALF_SIZE, TOWER_HALF_SIZE])
+  const cornice = subFrame(bodyFrame, [along, across], [TOWER_HALF_SIZE + 0.07, TOWER_HALF_SIZE + 0.07])
+  prism(structure, tower, -SINK_DEPTH, height, STUCCO, STUCCO)
+  prism(structure, cornice, height - 0.14, height, BELT, BELT)
+  prism(structure, cornice, BODY_HEIGHT - 0.1, BODY_HEIGHT + 0.05, BELT, BELT)
+  const ring = rectangleRing(tower)
+  ring.forEach((start, index) => addWindowRow(details, start, ring[(index + 1) % ring.length], TOWER_SLITS))
+  addLanternDome(structure, tower, height + 0.8 * (height / FRONT_TOWER_HEIGHT), height / FRONT_TOWER_HEIGHT)
+}
+
+function addPorch(structure: TriangleSoup, details: TriangleSoup, bodyFrame: OrientedFrame) {
+  const porch = subFrame(bodyFrame, [0, -bodyFrame.halfWidth - PORCH.halfWidth + 0.05], [PORCH.halfLength, PORCH.halfWidth])
+  prism(structure, porch, -SINK_DEPTH, PORCH.height, STUCCO, STUCCO)
+  pyramidRoof(structure, rectangleRing(porch), PORCH.height, 0.6, 0.1, COPPER)
+  const porchRing = rectangleRing(porch)
+  addDoor(details, porchRing[0], porchRing[1], 0.5, 0.75, 1.15, DOOR)
+}
+
+function addCentralCupola(structure: TriangleSoup, bodyFrame: OrientedFrame) {
+  const cupola = subFrame(bodyFrame, [0, 0], [0.8, 0.8])
+  const roofPeak = BODY_HEIGHT + ROOF_RISE
+  lathe(structure, cupola.centre, [{ radius: 0.8, height: roofPeak - 0.4 }, { radius: 0.8, height: roofPeak + 0.5 }], DRUM_SEGMENTS, STUCCO, DRUM_START_ANGLE)
+  addLanternDome(structure, cupola, roofPeak + 0.5, 1.1)
+}
+
+export function addCathedral(structure: TriangleSoup, details: TriangleSoup, bodyFrame: OrientedFrame) {
+  const bodyRing = rectangleRing(bodyFrame)
   wallBand(structure, bodyRing, constantHeight(-SINK_DEPTH), constantHeight(PLINTH_HEIGHT), PLINTH)
   wallBand(structure, bodyRing, constantHeight(PLINTH_HEIGHT), constantHeight(BODY_HEIGHT), STUCCO)
-  hippedRoof(structure, frame, BODY_HEIGHT, ROOF_RISE, ROOF_OVERHANG, COPPER)
-  addWindowRow(details, bodyRing[0], bodyRing[1], BODY_WINDOW_ROW)
-  addWindowRow(details, bodyRing[2], bodyRing[3], BODY_WINDOW_ROW)
-  addDoor(details, bodyRing[3], bodyRing[0], 0.5, 0.45, 0.8, DOOR)
-  addDoor(details, bodyRing[1], bodyRing[2], 0.5, 0.45, 0.8, DOOR)
+  hippedRoof(structure, bodyFrame, BODY_HEIGHT, ROOF_RISE, ROOF_OVERHANG, COPPER)
+  addCentralCupola(structure, bodyFrame)
+  addWindowRow(details, bodyRing[2], bodyRing[3], BODY_WINDOWS)
+  addWindowRow(details, bodyRing[1], bodyRing[2], BODY_WINDOWS)
+  addWindowRow(details, bodyRing[3], bodyRing[0], BODY_WINDOWS)
+  addPorch(structure, details, bodyFrame)
+  const alongOffset = bodyFrame.halfLength - TOWER_HALF_SIZE
+  const acrossOffset = bodyFrame.halfWidth - TOWER_HALF_SIZE
   for (const alongSign of [-1, 1]) {
-    for (const acrossSign of [-1, 1]) {
-      addCornerTower(structure, details, frame, alongSign * (frame.halfLength - TOWER_HALF_SIZE), acrossSign * (frame.halfWidth - TOWER_HALF_SIZE))
-    }
+    addCornerTower(structure, details, bodyFrame, alongSign * alongOffset, -acrossOffset, FRONT_TOWER_HEIGHT)
+    addCornerTower(structure, details, bodyFrame, alongSign * alongOffset, acrossOffset, BACK_TOWER_HEIGHT)
   }
 }

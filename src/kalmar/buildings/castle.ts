@@ -3,7 +3,7 @@ import type { UnitPoint } from '../sphericalGeometry'
 import { addWindowRow } from './facade'
 import { addCourtyard } from './castleCourtyard'
 import { addHall } from './castleHall'
-import { castleLayout, TOWER_RADIUS, type CastleLayout } from './castleLayout'
+import { castleLayout, TOWER_RADIUS, type CastleLayout, type CastleOrientation } from './castleLayout'
 import { addFlagPole } from './castleProps'
 import { addRamp, addRampartWing, GATE_HALF_WIDTH, WALL_COLOR } from './castleRampart'
 import { circleRing, pointFromFrame } from './orientedFrame'
@@ -55,12 +55,13 @@ function addGateFlags(details: TriangleSoup, layout: CastleLayout) {
   }
 }
 
-export function addCastle(structure: TriangleSoup, details: TriangleSoup, hallRoof: TriangleSoup, outline: UnitPoint[]) {
-  const layout = castleLayout(outline)
+export function addCastle(structure: TriangleSoup, details: TriangleSoup, hallRoof: TriangleSoup, outline: UnitPoint[], orientation: CastleOrientation): CastleLayout {
+  const layout = castleLayout(outline, orientation)
   layout.rampartWings.forEach((wing) => addRampartWing(structure, details, layout, wing))
   addRamp(structure, details, layout.ramp)
   addHall(structure, details, hallRoof, layout)
   addCourtyard(structure, details, layout)
   layout.towerCentres.forEach((centre) => addCornerTower(structure, details, centre))
   addGateFlags(details, layout)
+  return layout
 }

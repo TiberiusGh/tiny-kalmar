@@ -7,6 +7,7 @@ import { SEA_RADIUS } from '../projection'
 import { withSurfaceMapping } from '../surfaceMapping'
 import { placementMapping } from './globe'
 import { pockets, type Pocket } from './layout'
+import { meadowTreeGeometries } from './meadow'
 import { pathGeometries } from './paths'
 import { emptyPocketParts, type PocketParts } from './pocketKit'
 import { foamGeometries, shallowGeometries } from './waterMeshes'
@@ -65,13 +66,14 @@ export function createKalmarWorld() {
   const entries = Object.entries<Pocket>(pockets).map(([name, pocket]) => ({ name, parts: builtParts(pocket) }))
   const chunks = entries.map(({ name, parts }) => chunkOf(name, parts))
   const interiorRoofs = entries.flatMap(({ name, parts }) => interiorRoofMeshes(name, parts))
+  const meadowTrees = meadowTreeGeometries()
   const grass = createGrass({ roots: entries.flatMap(({ parts }) => parts.grassRoots) })
   const foam = foamMesh()
   const foamMaterial = foam.material as ReturnType<typeof toonMaterial>
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.map((chunk) => chunk.mesh), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
+  group.add(...chunks.map((chunk) => chunk.mesh), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false), mergedMesh('meadow-trees', meadowTrees.flatMap((tree) => [tree.trunk, ...tree.crowns]), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2
@@ -90,7 +92,7 @@ export function createKalmarWorld() {
 
   return {
     group,
-    collisionGeometries: entries.flatMap(({ parts }) => collisionOf(parts)),
+    collisionGeometries: [...entries.flatMap(({ parts }) => collisionOf(parts)), ...withoutColors(meadowTrees.map((tree) => tree.trunk))],
     footprints: entries.flatMap(({ parts }) => parts.footprints),
     update(frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) {
       grass.update(frame)

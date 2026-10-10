@@ -6,11 +6,13 @@ import { PLINTH_DARKNESS, type BuildingStyle } from '../../buildings/palette'
 import { lathe } from '../../buildings/primitives'
 import { levelsToHeight } from '../../projection'
 import type { UnitPoint } from '../../sphericalGeometry'
-import { addBench, addBlossomTree, addFlowerBed, addHedge, addMeadowGrass, addPad, addTree, frameAt, LAWN_LIFT, PLAZA_LIFT, SAND_LIFT } from '../decor'
+import { addBench, addFlowerBed, addHedge, addPad, frameAt, LAWN_LIFT, PLAZA_LIFT, SAND_LIFT } from '../decor'
 import type { PocketKit, PocketParts } from '../pocketKit'
+import { addManorNeighbourhood, SIDE_GATE_NORTH } from './manor/neighbourhood'
 
 const GARDEN_HALF_WIDTH = 5.2
-const GARDEN_FRONT = -9.5
+const GARDEN_FRONT = -8.6
+const SIDE_GATE_HALF_WIDTH = 0.9
 const GATE_HALF_WIDTH = 1
 const HEDGE_HALF_THICKNESS = 0.18
 const BED_INSET = 0.9
@@ -50,8 +52,10 @@ function addHedgeRun(parts: PocketParts, from: UnitPoint, to: UnitPoint) {
 function addGardenBoundary(parts: PocketParts) {
   const west = -GARDEN_HALF_WIDTH
   const east = GARDEN_HALF_WIDTH
-  addHedgeRun(parts, [west, GARDEN_FRONT], [west, -1.9])
-  addHedgeRun(parts, [east, GARDEN_FRONT], [east, -1.9])
+  for (const side of [west, east]) {
+    addHedgeRun(parts, [side, GARDEN_FRONT], [side, SIDE_GATE_NORTH - SIDE_GATE_HALF_WIDTH])
+    addHedgeRun(parts, [side, SIDE_GATE_NORTH + SIDE_GATE_HALF_WIDTH], [side, -1.9])
+  }
   addHedgeRun(parts, [west, GARDEN_FRONT], [-GATE_HALF_WIDTH, GARDEN_FRONT])
   addHedgeRun(parts, [GATE_HALF_WIDTH, GARDEN_FRONT], [east, GARDEN_FRONT])
   addHedgeRun(parts, [west, -1.9], [-4.4, -1.9])
@@ -84,11 +88,6 @@ function addGardenPaths(parts: PocketParts) {
   addPad(parts.details, frameAt([0, 0.2], 3.5, 0.9), SAND_LIFT, COLORS.gravel)
 }
 
-function addAppleTrees(parts: PocketParts) {
-  const spots: UnitPoint[] = [[-7.6, -3.2], [-8.4, -7], [7.6, -3.4], [8.2, -7.2], [-6.8, 5], [6.6, 5.2], [0, 6.8]]
-  spots.forEach((spot, index) => (index % 3 === 1 ? addBlossomTree(parts, spot, 8200 + index * 11) : addTree(parts, spot, 8200 + index * 11)))
-}
-
 function build(parts: PocketParts) {
   addManorHouse(parts)
   addGardenBoundary(parts)
@@ -97,8 +96,7 @@ function build(parts: PocketParts) {
   addSundial(parts)
   addBench(parts.structure, [-4.2, -6.8], 90)
   addBench(parts.structure, [4.2, -6.8], 270)
-  addAppleTrees(parts)
-  addMeadowGrass(parts, frameAt([0, -2], 10, 9), 140, 8301)
+  addManorNeighbourhood(parts)
 }
 
 export const manor: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }

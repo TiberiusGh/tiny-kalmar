@@ -1,40 +1,25 @@
 import { Color } from 'three'
-import type { UnitPoint } from '../../sphericalGeometry'
+import { addDiscPad, addMeadowGrass, addTrees, frameAt, PLAZA_LIFT } from '../decor'
+import { addBoat, addFlagPole, addSignpost } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
-import { addSlantedBox } from '../slantedBox'
+import { addDeck, addParapets, addPiers } from './olandsBridge/deck'
+import { addGates, addLamps } from './olandsBridge/gates'
 
-const HALF_LENGTH = 6.2
-const HALF_WIDTH = 1.2
-const TOP_HEIGHT = 1.6
-const DECK_COLOR = new Color('#9a9fa8')
-const SIDE_COLOR = new Color('#e4dfd0')
-
-function deckHeightAt(point: UnitPoint) {
-  const progress = 1 - Math.abs(point[1]) / HALF_LENGTH
-  return 0.05 + TOP_HEIGHT * Math.sin((Math.PI / 2) * Math.min(1, progress * 1.6))
-}
-
-const STATION_COUNT = 14
-
-function stationAt(index: number): UnitPoint {
-  return [0, -HALF_LENGTH + (index / STATION_COUNT) * HALF_LENGTH * 2]
-}
+const GRAVEL_COLOR = new Color('#ecdcb4')
+const SAILBOAT_COLOR = new Color('#f4f1e8')
 
 function build(parts: PocketParts) {
-  for (let index = 0; index < STATION_COUNT; index++) addDeckSegment(parts, stationAt(index), stationAt(index + 1))
+  addDeck(parts.structure)
+  addParapets(parts.structure)
+  addPiers(parts.structure)
+  addGates(parts.structure)
+  addLamps(parts.structure)
+  addDiscPad(parts.details, [0, 6.7], 1.7, PLAZA_LIFT, GRAVEL_COLOR)
+  addSignpost(parts.structure, [1.8, 6.4], 20)
+  addFlagPole(parts.structure, [-1.8, 6.4])
+  addBoat(parts.structure, [2.6, 0.6], 80, 1.6, SAILBOAT_COLOR)
+  addTrees(parts, [[-3.4, 6.3], [3.8, 6.6]], 4200)
+  addMeadowGrass(parts, frameAt([0, 6.4], 4, 1), 40, 4301)
 }
 
-function addDeckSegment(parts: PocketParts, start: UnitPoint, end: UnitPoint) {
-  addSlantedBox(parts.structure, {
-    start,
-    end,
-    halfWidth: HALF_WIDTH,
-    bottomHeightAt: (point) => deckHeightAt(point) - 0.4,
-    topHeightAt: deckHeightAt,
-    sideColor: SIDE_COLOR,
-    topColor: DECK_COLOR,
-    hasEndCaps: false,
-  })
-}
-
-export const olandsBridge: PocketKit = { build, flatRadius: 2, waterBodies: [], places: {} }
+export const olandsBridge: PocketKit = { build, flatRadius: 7, waterBodies: [], places: {} }

@@ -4,9 +4,9 @@ import { rectangleRing } from '../../buildings/orientedFrame'
 import { hippedRoof, prism, pyramidRoof } from '../../buildings/primitives'
 import type { TriangleSoup } from '../../buildings/triangleSoup'
 import type { UnitPoint } from '../../sphericalGeometry'
-import { addBench, addLampPost, addMeadowGrass, addPad, addTrees, frameAt, PLAZA_LIFT, SAND_LIFT } from '../decor'
-import { addHouseRow } from '../houseRows'
+import { addPad, frameAt, SAND_LIFT } from '../decor'
 import type { PocketKit, PocketParts } from '../pocketKit'
+import { addStationNeighbourhood } from './station/neighbourhood'
 
 const BUILDING_CENTRE: UnitPoint = [0, -3]
 const BUILDING_HALF_LENGTH = 5
@@ -35,7 +35,6 @@ const COLORS = {
   ballast: new Color('#b7ac97'),
   rail: new Color('#5b6068'),
   sleeper: new Color('#7a5a3c'),
-  plaza: new Color('#eadcbd'),
   buffer: new Color('#c8353a'),
   trainBody: new Color('#c9353b'),
   trainSkirt: new Color('#3e434b'),
@@ -106,28 +105,13 @@ function addCar(parts: PocketParts, centreAlong: number) {
   addWindowRow(parts.details, ring[2], ring[3], TRAIN_WINDOWS)
 }
 
-function addForecourt(parts: PocketParts) {
-  addPad(parts.details, frameAt([0, -6.4], 6.4, 1.9), PLAZA_LIFT, COLORS.plaza)
-  addBench(parts.structure, [-3.2, -5.2])
-  addBench(parts.structure, [3.2, -5.2])
-  for (const along of [-5.6, -1.9, 1.9, 5.6]) addLampPost(parts.structure, [along, -7.7])
-}
-
-function addStreetHouses(parts: PocketParts) {
-  addHouseRow(parts, { start: [-10.4, -8.3], headingDegrees: 0, widths: [2.2, 1.8], depth: 1.6, levels: [3, 2], palette: 'pastel' })
-  addHouseRow(parts, { start: [4, -11.9], headingDegrees: 180, widths: [2, 2.3, 1.7, 2.2, 1.9, 2.1], depth: 1.6, levels: [2, 3, 2, 2, 3, 2], palette: 'falu' })
-}
-
 function build(parts: PocketParts) {
   addStationBuilding(parts)
   addClockTower(parts)
   addPlatformAndCanopy(parts)
   addTracks(parts)
   CAR_CENTRES.forEach((centre) => addCar(parts, centre))
-  addForecourt(parts)
-  addStreetHouses(parts)
-  addTrees(parts, [[8.5, -5.5], [-8.5, -5.4], [12, 0], [12.4, 7.5], [-8.8, 7.2]], 5100)
-  addMeadowGrass(parts, frameAt([2, 9], 12, 4), 120, 5201)
+  addStationNeighbourhood(parts)
 }
 
 export const station: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }

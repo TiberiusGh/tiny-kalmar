@@ -4,6 +4,7 @@ import { pointFromFrame, type OrientedFrame } from '../buildings/orientedFrame'
 import { lathe, prism, surfacePoint } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import { pick } from '../meshParts'
+import { box, localSpace } from './propShapes'
 import { BLOSSOM_COLOR, LEAF_COLORS, treeGeometriesAtDirection } from '../ground/trees'
 import { LAND_TOP_RADIUS } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
@@ -87,16 +88,20 @@ export function addMeadowGrass(parts: PocketParts, frame: OrientedFrame, bladeCo
 }
 
 export function addBench(structure: TriangleSoup, centre: UnitPoint, headingDegrees = 0) {
-  const seat = frameAt(centre, 0.3, 0.1, headingDegrees)
-  const back = frameAt(pointFromFrame(seat, 0, 0.1), 0.3, 0.025, headingDegrees)
-  prism(structure, seat, 0.14, 0.2, BENCH_SEAT_COLOR, BENCH_SEAT_COLOR)
-  prism(structure, back, 0.2, 0.42, BENCH_SEAT_COLOR, BENCH_SEAT_COLOR)
-  for (const side of [-1, 1]) prism(structure, frameAt(pointFromFrame(seat, side * 0.23, 0), 0.03, 0.08, headingDegrees), 0, 0.14, BENCH_FRAME_COLOR, BENCH_FRAME_COLOR)
+  const space = localSpace(centre, headingDegrees)
+  for (const across of [-0.03, 0.07]) box(structure, space, { along: 0, across, halfLength: 0.34, halfWidth: 0.045, bottom: 0.2, top: 0.25 }, BENCH_SEAT_COLOR)
+  for (const bottom of [0.32, 0.42]) box(structure, space, { along: 0, across: -0.12, halfLength: 0.34, halfWidth: 0.02, bottom, top: bottom + 0.07 }, BENCH_SEAT_COLOR)
+  for (const side of [-1, 1]) {
+    box(structure, space, { along: side * 0.28, across: -0.02, halfLength: 0.03, halfWidth: 0.1, bottom: 0, top: 0.2 }, BENCH_FRAME_COLOR)
+    box(structure, space, { along: side * 0.28, across: -0.12, halfLength: 0.03, halfWidth: 0.02, bottom: 0.2, top: 0.5 }, BENCH_FRAME_COLOR)
+  }
 }
 
 export function addLampPost(structure: TriangleSoup, point: UnitPoint) {
-  lathe(structure, point, [{ radius: 0.06, height: 0 }, { radius: 0.05, height: 1.5 }], 6, LAMP_POLE_COLOR)
-  lathe(structure, point, [{ radius: 0.05, height: 1.5 }, { radius: 0.17, height: 1.62 }, { radius: 0.17, height: 1.82 }, { radius: 0, height: 1.95 }], 8, LAMP_GLASS_COLOR)
+  lathe(structure, point, [{ radius: 0.13, height: 0 }, { radius: 0.09, height: 0.18 }, { radius: 0.05, height: 0.3 }, { radius: 0.04, height: 1.5 }], 6, LAMP_POLE_COLOR)
+  lathe(structure, point, [{ radius: 0.14, height: 1.5 }, { radius: 0.2, height: 1.56 }, { radius: 0.2, height: 1.62 }], 6, LAMP_POLE_COLOR)
+  lathe(structure, point, [{ radius: 0.15, height: 1.62 }, { radius: 0.17, height: 1.78 }, { radius: 0.13, height: 1.88 }], 6, LAMP_GLASS_COLOR)
+  lathe(structure, point, [{ radius: 0.21, height: 1.88 }, { radius: 0.1, height: 2.02 }, { radius: 0, height: 2.1 }], 6, LAMP_POLE_COLOR)
 }
 
 export function addHedge(structure: TriangleSoup, frame: OrientedFrame, height = 0.55) {

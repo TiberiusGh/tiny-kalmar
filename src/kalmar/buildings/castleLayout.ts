@@ -1,16 +1,15 @@
-import { lineToUnits, type UnitPoint } from '../sphericalGeometry'
-import { kalmarWorld } from '../worldData'
+import type { UnitPoint } from '../sphericalGeometry'
 import { orientedFrame, pointFromFrame, pointInFrame, type OrientedFrame } from './orientedFrame'
 
-export const WING_THICKNESS = 1.2
-export const HALL_THICKNESS = 2.3
-export const RAMP_WIDTH = 1.2
+export const WING_THICKNESS = 1
+export const HALL_THICKNESS = 2
+export const RAMP_WIDTH = 1
 export const RAMPART_HEIGHT = 1.6
-const RAMP_RUN = 3.7
-export const TOWER_RADIUS = 0.85
+const RAMP_RUN = 3.4
+export const TOWER_RADIUS = 0.7
 const OUTLINE_INSET = 0.1
-const TOWER_OUTWARD_PUSH = 0.3
-const GATE_REACH = 2
+const TOWER_OUTWARD_PUSH = 0.1
+const GATE_REACH = 1.5
 
 export interface CastleWing {
   frame: OrientedFrame
@@ -23,6 +22,11 @@ export interface CastleRamp {
   rampartAlong: number
   landingWing: CastleWing
   landingGap: [number, number]
+}
+
+export interface CastleOrientation {
+  gatePoint: UnitPoint
+  hallPoint: UnitPoint
 }
 
 export interface CastleLayout {
@@ -56,14 +60,16 @@ function shortWingFrame(frame: OrientedFrame, side: Side, thickness: number): Or
   return wingFrame(centre, scaled(frame.alongAxis, -side), frame.halfWidth - WING_THICKNESS, thickness / 2)
 }
 
-const BRIDGE_POINTS = kalmarWorld.roads.filter((road) => road.bridge).flatMap((road) => lineToUnits(road.points))
-
-function distanceToNearestBridge(point: UnitPoint) {
-  return Math.min(...BRIDGE_POINTS.map((bridgePoint) => Math.hypot(bridgePoint[0] - point[0], bridgePoint[1] - point[1])))
+function distanceBetween(first: UnitPoint, second: UnitPoint) {
+  return Math.hypot(first[0] - second[0], first[1] - second[1])
 }
 
-function farthestFromBridges(sides: Side[], outerCentreOf: (side: Side) => UnitPoint) {
-  return sides.reduce((farthest, side) => (distanceToNearestBridge(outerCentreOf(side)) > distanceToNearestBridge(outerCentreOf(farthest)) ? side : farthest))
+function nearestTo(target: UnitPoint, sides: Side[], outerCentreOf: (side: Side) => UnitPoint) {
+  return sides.reduce((nearest, side) => (distanceBetween(outerCentreOf(side), target) < distanceBetween(outerCentreOf(nearest), target) ? side : nearest))
+}
+
+function farthestFrom(target: UnitPoint, sides: Side[], outerCentreOf: (side: Side) => UnitPoint) {
+  return sides.reduce((farthest, side) => (distanceBetween(outerCentreOf(side), target) > distanceBetween(outerCentreOf(farthest), target) ? side : farthest))
 }
 
 function shortWingThickness(side: Side, hallSide: Side) {
@@ -93,21 +99,24 @@ function rampBetween(wing: CastleWing, hall: CastleWing, landing: CastleWing): C
   return { wing, groundAlong, rampartAlong, landingWing: landing, landingGap: [Math.min(...stripEdges), Math.max(...stripEdges)] }
 }
 
-function wingWithGate(frame: OrientedFrame, outerCentre: UnitPoint): CastleWing {
-  return { frame, hasGate: distanceToNearestBridge(outerCentre) < GATE_REACH }
+function wingWithGate(frame: OrientedFrame, outerCentre: UnitPoint, gatePoint: UnitPoint): CastleWing {
+  return { frame, hasGate: distanceBetween(outerCentre, gatePoint) < GATE_REACH }
 }
 
-export function castleLayout(outline: UnitPoint[]): CastleLayout {
+export function castleLayout(outline: UnitPoint[], orientation: CastleOrientation): CastleLayout {
   const outlineFrame = orientedFrame(outline)
   const frame = { ...outlineFrame, halfLength: outlineFrame.halfLength - OUTLINE_INSET, halfWidth: outlineFrame.halfWidth - OUTLINE_INSET }
-  const hallSide = farthestFromBridges(SIDES, (side) => pointFromFrame(frame, side * frame.halfLength, 0))
+  const { gatePoint, hallPoint } = orientation
+  const shortEndCentre = (side: Side) => pointFromFrame(frame, side * frame.halfLength, 0)
+  const longSideCentre = (side: Side) => pointFromFrame(frame, 0, side * frame.halfWidth)
+  const hallSide = nearestTo(hallPoint, SIDES, shortEndCentre)
   const landingSide: Side = hallSide === 1 ? -1 : 1
-  const rampSide = farthestFromBridges(SIDES, (side) => pointFromFrame(frame, 0, side * frame.halfWidth))
+  const rampSide = farthestFrom(gatePoint, SIDES, longSideCentre)
   const gateSide = rampSide === 1 ? -1 : 1
   const hall: CastleWing = { frame: shortWingFrame(frame, hallSide, HALL_THICKNESS), hasGate: false }
-  const landing = wingWithGate(shortWingFrame(frame, landingSide, WING_THICKNESS), pointFromFrame(frame, landingSide * frame.halfLength, 0))
-  const rampWing = wingWithGate(longWingFrame(frame, rampSide), pointFromFrame(frame, 0, rampSide * frame.halfWidth))
-  const gateWing = wingWithGate(longWingFrame(frame, gateSide), pointFromFrame(frame, 0, gateSide * frame.halfWidth))
+  const landing = wingWithGate(shortWingFrame(frame, landingSide, WING_THICKNESS), shortEndCentre(landingSide), gatePoint)
+  const rampWing = wingWithGate(longWingFrame(frame, rampSide), longSideCentre(rampSide), gatePoint)
+  const gateWing = wingWithGate(longWingFrame(frame, gateSide), longSideCentre(gateSide), gatePoint)
   const towerCentres = SIDES.flatMap((alongSide) =>
     SIDES.map((acrossSide) => pointFromFrame(frame, alongSide * (frame.halfLength + TOWER_OUTWARD_PUSH), acrossSide * (frame.halfWidth + TOWER_OUTWARD_PUSH))),
   )

@@ -2,8 +2,9 @@ import { Color } from 'three'
 import { rectangleRing } from '../../buildings/orientedFrame'
 import { lathe, prism, pyramidRoof } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
-import { addMeadowGrass, addPad, addTrees, frameAt, LAWN_LIFT, PLAZA_LIFT, SAND_LIFT } from '../decor'
+import { addPad, frameAt, LAWN_LIFT, SAND_LIFT } from '../decor'
 import type { PocketKit, PocketParts } from '../pocketKit'
+import { addArenaSurroundings } from './arena/surroundings'
 
 const PITCH_HALF_LENGTH = 5.2
 const PITCH_HALF_WIDTH = 3.4
@@ -122,8 +123,8 @@ function addGoldenBird(parts: PocketParts) {
 }
 
 function addTicketBooths(parts: PocketParts) {
-  for (const across of [-3.4, 3.4]) {
-    const frame = frameAt([-PITCH_HALF_LENGTH - 3.6, across], 0.6, 0.6)
+  for (const across of [-4.4, 4.4]) {
+    const frame = frameAt([-PITCH_HALF_LENGTH - 3.7, across], 0.6, 0.6)
     prism(parts.structure, frame, -0.2, 1.5, COLORS.ticket, COLORS.ticket)
     pyramidRoof(parts.structure, rectangleRing(frame), 1.5, 0.5, 0.1, COLORS.ticketRoof)
   }
@@ -140,9 +141,7 @@ function build(parts: PocketParts) {
   addFloodlights(parts)
   addGoldenBird(parts)
   addTicketBooths(parts)
-  addPad(parts.details, frameAt([-PITCH_HALF_LENGTH - 4.2, 0], 3.2, 6), PLAZA_LIFT, COLORS.surround)
-  addTrees(parts, [[-PITCH_HALF_LENGTH - 7.4, 4.5], [-PITCH_HALF_LENGTH - 7.2, -5], [PITCH_HALF_LENGTH + 5.4, 8.6], [PITCH_HALF_LENGTH + 6, -8.4]], 6100)
-  addMeadowGrass(parts, frameAt([0, 0], 16, 11), 110, 6201)
+  addArenaSurroundings(parts)
 }
 
 export const arena: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }

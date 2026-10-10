@@ -7,8 +7,9 @@ import { lathe } from '../../buildings/primitives'
 import { levelsToHeight } from '../../projection'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { buildingFootprints } from '../../buildings/footprints'
-import { addMeadowGrass, addTrees, frameAt } from '../decor'
+import { frameAt } from '../decor'
 import type { PocketKit, PocketParts } from '../pocketKit'
+import { addLighthousePoint } from './lighthouse/point'
 
 const TOWER_BASE: UnitPoint = [0, 0]
 const TOWER_BAND_HEIGHTS = [0, 1.15, 2.3, 3.45, 4.6]
@@ -35,7 +36,7 @@ const ROCKS: { point: UnitPoint; radius: number; height: number; start: number }
   { point: [-1.8, 1.6], radius: 1.2, height: 1.1, start: 0.7 },
   { point: [0.4, -2], radius: 1.4, height: 0.9, start: 0.1 },
   { point: [-2.6, -1.1], radius: 0.9, height: 0.6, start: 0.5 },
-  { point: [2.8, -1.4], radius: 0.8, height: 0.7, start: 0.9 },
+  { point: [-0.6, -3.6], radius: 0.8, height: 0.9, start: 0.9 },
   { point: [4.1, 1.6], radius: 0.6, height: 0.4, start: 0.2 },
 ]
 
@@ -67,7 +68,7 @@ function addRocks(parts: PocketParts) {
 function addKeeperCottage(parts: PocketParts) {
   const facade = new Color('#f4efe0')
   const style = { facade, plinth: facade.clone().multiplyScalar(PLINTH_DARKNESS), roof: new Color('#b5503c'), wallHeight: levelsToHeight(2), seed: 11 }
-  const outline = rectangleRing(frameAt([-6.4, -3.2], 1.2, 0.8, 0))
+  const outline = rectangleRing(frameAt([-6.4, 0.9], 1.2, 0.8, 0))
   addHouse(parts.structure, parts.details, outline, style, { hasChimney: true, hasDoor: true, roofShape: 'gable', streetFacing: [0, -1] })
   parts.footprints.push(...buildingFootprints(outline))
 }
@@ -76,8 +77,7 @@ function build(parts: PocketParts) {
   addTower(parts)
   addRocks(parts)
   addKeeperCottage(parts)
-  addTrees(parts, [[-9, 2], [-8.2, 6.4], [-4.4, 7.6]], 9500)
-  addMeadowGrass(parts, frameAt([-6, 1], 6, 7), 80, 9601)
+  addLighthousePoint(parts)
 }
 
-export const lighthouse: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }
+export const lighthouse: PocketKit = { build, flatRadius: 12, places: {}, waterBodies: [] }

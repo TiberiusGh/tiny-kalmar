@@ -1,10 +1,12 @@
-import { Color, type Vector3 } from 'three'
+import { Color, Vector3 } from 'three'
 import { addWindowRow, type WindowRow } from './facade'
 import { archedWall, block, doubleSidedQuad, type ArchOpening } from './castleBlocks'
 import { addBanner } from './castleProps'
 import type { CastleLayout } from './castleLayout'
 import { WALKWAY_COLOR, WALL_COLOR } from './castleRampart'
-import { directionToUnits, LAND_TOP_RADIUS } from '../projection'
+import { unitsInFrame } from '../world/globe'
+import { surfaceDirection } from '../surfaceMapping'
+import type { TangentAxes } from '../surfaceMapping'
 import { pointFromFrame, pointInFrame, type OrientedFrame } from './orientedFrame'
 import { lathe, surfacePoint } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
@@ -39,7 +41,6 @@ const TABLE_HEIGHT = 0.5
 const MUG_ALONG_OFFSETS = [-1.1, -0.2, 0.7, 1.2]
 const BANNER_ALONG_OFFSETS = [-2.1, -1.3, 1.3, 2.1]
 const INSIDE_MARGIN = 0.3
-const INSIDE_MAXIMUM_HEIGHT = HALL_HEIGHT + 1
 
 function archOpenings(halfLength: number): ArchOpening[] {
   const pitch = (halfLength * 2) / ARCH_COUNT
@@ -120,9 +121,17 @@ export function addHall(structure: TriangleSoup, details: TriangleSoup, hallRoof
   addRoof(hallRoof, frame)
 }
 
-export function isInsideHall(frame: OrientedFrame, characterPosition: Vector3) {
-  const [along, across] = pointInFrame(frame, directionToUnits(characterPosition))
-  if (Math.abs(along) > frame.halfLength + INSIDE_MARGIN) return false
-  if (Math.abs(across) > frame.halfWidth + INSIDE_MARGIN) return false
-  return characterPosition.length() - LAND_TOP_RADIUS < INSIDE_MAXIMUM_HEIGHT
+function localAxes(): TangentAxes {
+  const up = surfaceDirection([0, 0])
+  const eastProbe = surfaceDirection([1, 0])
+  const east = eastProbe.sub(up.clone().multiplyScalar(eastProbe.dot(up))).normalize()
+  return { up, east, north: new Vector3().crossVectors(up, east) }
+}
+
+export function hallContainment(frame: OrientedFrame) {
+  const axes = localAxes()
+  return (direction: Vector3) => {
+    const [along, across] = pointInFrame(frame, unitsInFrame(axes, direction))
+    return Math.abs(along) <= frame.halfLength + INSIDE_MARGIN && Math.abs(across) <= frame.halfWidth + INSIDE_MARGIN
+  }
 }
