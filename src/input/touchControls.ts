@@ -2,6 +2,7 @@ import { createElement } from '../gameplay/dom'
 import { t } from '../i18n'
 import { idleMovement, type MovementInput } from './keyboard'
 import { isTouchDevice } from './touchDevice'
+import { EMOTE_EMOJIS } from '../network/multiplayer'
 
 const OUTLINE = '#2b2a33'
 const JOYSTICK_RADIUS_PIXELS = 58
@@ -10,7 +11,6 @@ const FULL_WALK_FRACTION = 0.7
 const SPRINT_FRACTION = 0.85
 const PINCH_RADIUS_PER_PIXEL = 0.02
 const JUMP_REQUEST_WINDOW_MS = 120
-const EMOTE_ICONS = ['👋', '😄', '💃', '❤️', '👍']
 
 const TOUCH_STYLES = `
 .tp-touch { position: fixed; inset: 0; z-index: 9; pointer-events: none; display: none; user-select: none; -webkit-user-select: none;
@@ -115,7 +115,7 @@ export function createTouchControls(options: {
   const emoteButton = createTouchButton('tp-emote-button', '😊', root, () => root.classList.toggle('emotes-open'))
   const talkButton = createTouchButton('tp-talk-button', t('touch.talk'), root, options.onTalk)
   const emoteRow = createElement('div', 'tp-emote-row', root)
-  EMOTE_ICONS.forEach((icon, index) => {
+  EMOTE_EMOJIS.forEach((icon, index) => {
     createTouchButton('', icon, emoteRow, () => {
       options.onEmote(index)
       root.classList.remove('emotes-open')
