@@ -1,3 +1,4 @@
+import type { Vector3 } from 'three'
 import type { GrassRoot } from '../../world/grass'
 import type { Footprint } from '../../world/props'
 import { TriangleSoup } from '../buildings/triangleSoup'
@@ -16,6 +17,12 @@ export interface PocketParts {
   trees: ReturnType<typeof treeGeometriesAtDirection>[]
   footprints: Footprint[]
   grassRoots: GrassRoot[]
+  interiorRoofs: InteriorRoof[]
+}
+
+export interface InteriorRoof {
+  roof: TriangleSoup
+  containsDirection(direction: Vector3): boolean
 }
 
 export interface PocketKit {
@@ -26,5 +33,5 @@ export interface PocketKit {
 }
 
 export function emptyPocketParts(): PocketParts {
-  return { structure: new TriangleSoup(), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [] }
+  return { structure: new TriangleSoup(), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [] }
 }

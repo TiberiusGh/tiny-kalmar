@@ -42,6 +42,13 @@ function chunkOf(name: string, parts: PocketParts): PocketChunk {
   return { mesh, direction: sphere.center.clone().normalize(), visibleAboveDot: Math.cos(Math.min(Math.PI, radius + VIEW_HORIZON_RADIANS)) }
 }
 
+function interiorRoofMeshes(name: string, parts: PocketParts) {
+  return parts.interiorRoofs.map((interiorRoof, index) => ({
+    mesh: mergedMesh(`pocket-${name}-roof-${index}`, [interiorRoof.roof.toGeometry()], true),
+    containsDirection: interiorRoof.containsDirection,
+  }))
+}
+
 function collisionOf(parts: PocketParts) {
   const walls = parts.structure.isEmpty() ? [] : [parts.structure.toCollisionGeometry()]
   return [...walls, ...withoutColors(parts.trees.map((tree) => tree.trunk))]
@@ -57,13 +64,14 @@ function foamMesh() {
 export function createKalmarWorld() {
   const entries = Object.entries<Pocket>(pockets).map(([name, pocket]) => ({ name, parts: builtParts(pocket) }))
   const chunks = entries.map(({ name, parts }) => chunkOf(name, parts))
+  const interiorRoofs = entries.flatMap(({ name, parts }) => interiorRoofMeshes(name, parts))
   const grass = createGrass({ roots: entries.flatMap(({ parts }) => parts.grassRoots) })
   const foam = foamMesh()
   const foamMaterial = foam.material as ReturnType<typeof toonMaterial>
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.map((chunk) => chunk.mesh), mergedMesh('paths', pathGeometries(), false), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
+  group.add(...chunks.map((chunk) => chunk.mesh), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2
@@ -75,6 +83,11 @@ export function createKalmarWorld() {
     for (const chunk of chunks) chunk.mesh.visible = chunk.direction.dot(characterDirection) > chunk.visibleAboveDot
   }
 
+  function hideRoofsAboveCharacter(characterPosition: Vector3) {
+    const characterDirection = characterPosition.clone().normalize()
+    for (const interiorRoof of interiorRoofs) interiorRoof.mesh.visible = !interiorRoof.containsDirection(characterDirection)
+  }
+
   return {
     group,
     collisionGeometries: entries.flatMap(({ parts }) => collisionOf(parts)),
@@ -83,6 +96,7 @@ export function createKalmarWorld() {
       grass.update(frame)
       pulseFoam(frame.elapsedSeconds)
       cullChunks(frame.characterPosition)
+      hideRoofsAboveCharacter(frame.characterPosition)
     },
   }
 }
