@@ -98,6 +98,7 @@ function piercesWaterSurface(component: MeshComponent) {
 }
 
 function floatingFailures(built: BuiltPocket) {
+  if (!built.structure && !built.details && built.trees.length === 0) return []
   const geometry = pocketGeometry(built)
   const components = meshComponents(geometry)
   const componentIds = componentIdsPerVertex(components, geometry.getAttribute('position').count)
