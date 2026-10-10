@@ -5,6 +5,7 @@ export const normalIdVertexShader = /* glsl */ `
 
 varying vec3 vViewNormal;
 varying vec3 vSurfaceColor;
+varying float vUpness;
 
 void main() {
   #ifdef USE_COLOR
@@ -24,6 +25,9 @@ void main() {
   #include <project_vertex>
 
   vViewNormal = normalize(transformedNormal);
+  vec3 worldNormal = normalize((modelMatrix * vec4(objectNormal, 0.0)).xyz);
+  vec3 worldUp = normalize((modelMatrix * vec4(transformed, 1.0)).xyz);
+  vUpness = dot(worldNormal, worldUp);
 }
 `
 
@@ -32,8 +36,10 @@ uniform float objectId;
 
 varying vec3 vViewNormal;
 varying vec3 vSurfaceColor;
+varying float vUpness;
 
 const float COLOR_LEVELS = 12.0;
+const float GROUND_FACING = 0.85;
 
 float surfaceColorId(vec3 color) {
   vec3 quantized = floor(color * COLOR_LEVELS + 0.5);
@@ -43,7 +49,8 @@ float surfaceColorId(vec3 color) {
 void main() {
   vec3 viewNormal = normalize(vViewNormal);
   if (!gl_FrontFacing) viewNormal = -viewNormal;
-  gl_FragColor = vec4(viewNormal * 0.5 + 0.5, fract(objectId + surfaceColorId(vSurfaceColor)));
+  float colorId = vUpness > GROUND_FACING ? 0.0 : surfaceColorId(vSurfaceColor);
+  gl_FragColor = vec4(viewNormal * 0.5 + 0.5, fract(objectId + colorId));
 }
 `
 
