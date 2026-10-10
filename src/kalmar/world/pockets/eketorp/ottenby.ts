@@ -27,7 +27,7 @@ function addObservatory(parts: PocketParts) {
 }
 
 function addShoreRock(parts: PocketParts, point: UnitPoint, radius: number, height: number) {
-  const profile = [{ radius, height: -0.05 }, { radius: radius * 0.9, height: height * 0.55 }, { radius: radius * 0.5, height }, { radius: 0, height: height * 1.08 }]
+  const profile = [{ radius, height: -0.6 }, { radius: radius * 0.9, height: height * 0.55 }, { radius: radius * 0.5, height }, { radius: 0, height: height * 1.08 }]
   lathe(parts.structure, point, profile, 7, ROCK_COLOR, point[0])
 }
 

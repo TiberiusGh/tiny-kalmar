@@ -1,4 +1,3 @@
-import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 
 const [, , port, pocketId, outputFile, url = 'http://localhost:5199/'] = process.argv
@@ -65,29 +64,28 @@ if (setup.result?.result?.value !== 'ok') {
   process.exit(1)
 }
 
-const shotFiles = []
-for (const [index, bearing] of [0, 90, 180, 270].entries()) {
+const shots = []
+for (const bearing of [0, 90, 180, 270]) {
   await send('Runtime.evaluate', { expression: `window.__pocketView.bearing = ${(bearing * Math.PI) / 180}` })
   await wait(700)
   const shot = await send('Page.captureScreenshot', { format: 'png' })
-  const file = `${outputFile}.part${index}.png`
-  writeFileSync(file, Buffer.from(shot.result.data, 'base64'))
-  shotFiles.push(file)
+  shots.push(shot.result.data)
 }
 
-const compose = `
-from PIL import Image
-import sys, os
-files = sys.argv[1:5]
-output = sys.argv[5]
-images = [Image.open(f).convert('RGB').resize((640, 400)) for f in files]
-grid = Image.new('RGB', (1280, 800))
-for index, image in enumerate(images):
-    grid.paste(image, ((index % 2) * 640, (index // 2) * 400))
-grid.save(output)
-for f in files:
-    os.remove(f)
-`
-execFileSync('python3', ['-c', compose, ...shotFiles, outputFile])
+const composeGrid = `(async (images) => {
+  const canvas = document.createElement('canvas')
+  canvas.width = 1280
+  canvas.height = 800
+  const context = canvas.getContext('2d')
+  for (const [index, data] of images.entries()) {
+    const image = new Image()
+    image.src = 'data:image/png;base64,' + data
+    await image.decode()
+    context.drawImage(image, (index % 2) * 640, Math.floor(index / 2) * 400, 640, 400)
+  }
+  return canvas.toDataURL('image/png').split(',')[1]
+})(${JSON.stringify(shots)})`
+const grid = await send('Runtime.evaluate', { expression: composeGrid, awaitPromise: true, returnByValue: true })
+writeFileSync(outputFile, Buffer.from(grid.result.result.value, 'base64'))
 console.log(`saved ${outputFile} (views from south, west, north, east of ${pocketId})`)
 process.exit(0)

@@ -97,6 +97,21 @@ function piercesWaterSurface(component: MeshComponent) {
   return Math.min(...radii) < SEA_RADIUS && Math.max(...radii) > SEA_RADIUS
 }
 
+function isTouchedByOthers(component: MeshComponent, componentId: number, geometry: BufferGeometry, componentIds: Int32Array) {
+  const componentBvh = new MeshBVH(new BufferGeometry().setFromPoints(component.vertices))
+  const reach = component.bounds.clone().expandByScalar(TOUCH_TOLERANCE)
+  const positions = geometry.getAttribute('position')
+  const vertex = new Vector3()
+  for (let index = 0; index < positions.count; index++) {
+    if (componentIds[index] === componentId) continue
+    vertex.fromBufferAttribute(positions, index)
+    if (!reach.containsPoint(vertex)) continue
+    const closest = componentBvh.closestPointToPoint(vertex, {})
+    if (closest && closest.distance <= TOUCH_TOLERANCE) return true
+  }
+  return false
+}
+
 function floatingFailures(built: BuiltPocket) {
   if (!built.structure && !built.details && built.trees.length === 0) return []
   const geometry = pocketGeometry(built)
@@ -107,6 +122,7 @@ function floatingFailures(built: BuiltPocket) {
   return components.flatMap((component, componentId) => {
     const isSupported = piercesWaterSurface(component) || component.vertices.some((vertex) => touchesGround(vertex) || touchesOther(vertex, componentId))
     if (isSupported) return []
+    if (isTouchedByOthers(component, componentId, geometry, componentIds)) return []
     return [`${built.id} ${JSON.stringify(localPoint(built.pocket, centreOf(component)))} floating piece (${component.vertices.length / 3} triangles)`]
   })
 }
