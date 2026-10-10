@@ -4,6 +4,7 @@ import type { UnitPoint } from '../../sphericalGeometry'
 import { addPad, frameAt, LAWN_LIFT, SAND_LIFT } from '../decor'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addBowl } from './arena/bowl'
+import { addFacadeDetails } from './arena/facade'
 import { addArenaSurroundings, ARENA_WALK_ROUTES } from './arena/surroundings'
 
 const PITCH_HALF_LENGTH = 2.5
@@ -56,6 +57,7 @@ function addFloodlights(parts: PocketParts) {
 function build(parts: PocketParts) {
   addPitch(parts)
   addBowl(parts)
+  addFacadeDetails(parts)
   addGoals(parts)
   addFloodlights(parts)
   addArenaSurroundings(parts)

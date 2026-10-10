@@ -5,7 +5,7 @@ import type { BuildingStyle } from '../../../buildings/palette'
 import { levelsToHeight } from '../../../projection'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBlossomTree, addFlowerBed, addLampPost, addTree, frameAt } from '../../decor'
-import { addFence } from '../../furniture'
+import { addBin, addFence, addManholeCover, addPoleWithLamp, addStreetWires, addUtilityPole } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 
 interface WoodenBuilding {
@@ -36,6 +36,9 @@ const BLOSSOM_TREES: UnitPoint[] = [[6.1, -0.9], [-4.6, 2.6]]
 const FLOWER_BEDS: UnitPoint[] = [[-2.4, 5.9], [1.4, -4.6], [-6, 1.2], [3, 6.2]]
 const LAMP_POSTS: UnitPoint[] = [[1.4, 0.9], [-0.9, 0.9], [-2.0, -0.4]]
 
+const LAMP_POLES: { point: UnitPoint; heading: number }[] = [{ point: [-1.3, -1.2], heading: 0 }, { point: [2.4, 0.9], heading: 180 }]
+const UTILITY_POLES: UnitPoint[] = [[0.6, 6.2], [0.9, 2.6], [1.1, -0.2]]
+
 function woodenStyle(building: WoodenBuilding): BuildingStyle {
   const facade = new Color(building.facade)
   return { facade, plinth: new Color('#d9d2c0'), roof: new Color(building.roof), wallHeight: levelsToHeight(building.levels), seed: building.levels * 13 }
@@ -53,4 +56,9 @@ export function addGardens(parts: PocketParts) {
   BLOSSOM_TREES.forEach((point, index) => addBlossomTree(parts, point, 5400 + index * 7))
   FLOWER_BEDS.forEach((point, index) => addFlowerBed(parts, frameAt(point, 0.5, 0.3), 5500 + index))
   LAMP_POSTS.forEach((point) => addLampPost(parts.structure, point))
+  LAMP_POLES.forEach((pole) => addPoleWithLamp(parts.structure, pole.point, pole.heading))
+  UTILITY_POLES.forEach((point) => addUtilityPole(parts.structure, point))
+  addStreetWires(parts.structure, UTILITY_POLES)
+  addBin(parts.structure, [1.5, 1.4])
+  addManholeCover(parts.details, [0.2, -0.6])
 }

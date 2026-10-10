@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addHedge, addLampPost, addPad, addTrees, frameAt, PLAZA_LIFT } from '../../decor'
-import { addBusStop, addLane, addPlanter, addSignpost } from '../../furniture'
+import { addBin, addBollard, addBusStop, addCrossing, addLane, addManholeCover, addPlanter, addSignpost } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 import { addBikeRack } from '../shared/streetProps'
 
@@ -23,6 +23,9 @@ const LANES: UnitPoint[][] = [
   [[2.3, -8.2], [2.3, -5.6], [6.4, -5], [6.4, -0.3], [5, 0], [0, 0]],
   [[2.3, -5.6], [-6, -5.6]],
 ]
+
+const FORECOURT_BOLLARDS: UnitPoint[] = [[-0.6, -4.5], [0.4, -4.5], [4.8, -6.4], [5.6, -6.4]]
+const BINS: UnitPoint[] = [[-1.0, -5.6], [-6.4, -6.6], [4.2, -4.6], [2.2, 1.8]]
 
 function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'cobble'))
@@ -52,6 +55,14 @@ function addStationForecourt(parts: PocketParts) {
   for (const spot of [[1.2, -6.1], [4.6, -4.4]] as UnitPoint[]) addLampPost(parts.structure, spot)
 }
 
+function addRoadFurniture(parts: PocketParts) {
+  FORECOURT_BOLLARDS.forEach((point) => addBollard(parts.structure, point))
+  BINS.forEach((point) => addBin(parts.structure, point))
+  addCrossing(parts.details, [2.3, -7.4], [2.3, -6.0], 0.8)
+  addManholeCover(parts.details, [0.8, -7])
+  addManholeCover(parts.details, [-1, 2.8])
+}
+
 function addTrackSideHedges(parts: PocketParts) {
   addHedge(parts.structure, frameAt([-5, 6.1], 1.5, 0.2))
   addHedge(parts.structure, frameAt([0.2, 6.1], 1.3, 0.2))
@@ -68,6 +79,7 @@ export function addStationNeighbourhood(parts: PocketParts) {
   addLanes(parts)
   addBusTerminal(parts)
   addStationForecourt(parts)
+  addRoadFurniture(parts)
   addTrackSideHedges(parts)
   addEntranceSigns(parts)
   addTrees(parts, [[-8, 3], [-7.2, 6.4], [7, 6.2], [8, -3.5], [8, -5.8], [-8.2, -3], [0.5, 8.4]], 5100)

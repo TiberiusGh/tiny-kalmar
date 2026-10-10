@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addDiscPad, addFlowerBed, addHedge, addLampPost, addMeadowGrass, addPad, addTrees, frameAt, LAWN_LIFT, PLAZA_LIFT } from '../../decor'
-import { addBarrel, addBoat, addCrates, addLane, addMarketStall, addPlanter, SEA_LEVEL_HEIGHT } from '../../furniture'
+import { addBarrel, addBin, addBoat, addBollard, addCrates, addLane, addManholeCover, addMarketStall, addPlanter, SEA_LEVEL_HEIGHT } from '../../furniture'
 import { addHouseRow } from '../../houseRows'
 import type { PocketParts } from '../../pocketKit'
 import { addBikeRack, addCafeTable } from '../shared/streetProps'
@@ -31,6 +31,8 @@ const LANES: UnitPoint[][] = [
   [[4.9, -6.9], [5.8, -4], [3.2, -1], [0, 0.4]],
   [[0, 0.4], [-1.5, 1.5], [-2.6, 2.4]],
 ]
+
+const QUAY_BOLLARDS: UnitPoint[] = [[-0.6, 5.2], [-0.6, 6.0], [-0.6, 6.8], [-0.6, 7.6]]
 
 function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'flagstone'))
@@ -76,6 +78,9 @@ function addCampusSquare(parts: PocketParts) {
   addBench(parts.structure, [-1.8, -7.4], 0)
   addBikeRack(parts, [1.2, -7.8], 0, 6)
   addBikeRack(parts, [-3.4, -8.6], 0, 4)
+  addBin(parts.structure, [-2.4, -5.6])
+  addBin(parts.structure, [2.2, -5.5])
+  addManholeCover(parts.details, [1.8, -6.4])
 }
 
 function addAtriumGardens(parts: PocketParts) {
@@ -90,6 +95,7 @@ function addAtriumGardens(parts: PocketParts) {
 function addWaterfront(parts: PocketParts) {
   addPad(parts.details, frameAt([-1.5, 6.4], 0.6, 2.2), PLAZA_LIFT, new Color('#e6dcc4'))
   for (const north of [5.4, 7.4]) prism(parts.structure, frameAt([-1.8, north], 0.1, 0.1), 0, 0.4, COLORS.bollard, COLORS.bollard)
+  QUAY_BOLLARDS.forEach((point) => addBollard(parts.structure, point))
   MOORING_POSTS.forEach((post) => prism(parts.structure, frameAt(post, 0.09, 0.09), SEA_LEVEL_HEIGHT - 0.3, 0.55, COLORS.mooringPost, COLORS.mooringPost))
   addBoat(parts.structure, [-5.2, 6.6], 90, 1.3, new Color(COLORS.boats[0]))
   addBoat(parts.structure, [-4.4, 5.4], 80, 1.1, new Color(COLORS.boats[2]))

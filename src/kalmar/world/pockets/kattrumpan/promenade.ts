@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addDiscPad, addFlowerBed, addLampPost, addMeadowGrass, addTrees, frameAt, PLAZA_LIFT } from '../../decor'
-import { addLane, addSquare } from '../../furniture'
+import { addBin, addBollard, addLane, addManholeCover, addSquare } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 
 const GULL_POSTS: UnitPoint[] = [[-2.6, -7.6], [0.6, -7.6], [-4.8, -7.4], [3, -7.6]]
@@ -16,6 +16,9 @@ const POST_COLOR = new Color('#6b4f3a')
 const GULL_COLOR = new Color('#fdfdfb')
 const PLAZA_COLOR = new Color('#e3d6b8')
 const TREE_SPOTS: UnitPoint[] = [[8.2, 6.6], [-7.6, 7.6], [9.6, -3.4], [5.4, -9]]
+
+const QUAY_BOLLARDS: UnitPoint[] = [[-3.6, -8.1], [-1.6, -8.1], [1.6, -8.1], [3.8, -8.1]]
+const BINS: UnitPoint[] = [[-4.1, -6.5], [2.6, -6.2], [-4.4, 0.8]]
 
 function addGull(parts: PocketParts, point: UnitPoint) {
   prism(parts.structure, frameAt(point, 0.05, 0.05), 0, 0.75, POST_COLOR, POST_COLOR)
@@ -38,6 +41,9 @@ export function addPromenade(parts: PocketParts) {
   for (const point of GULL_POSTS) addGull(parts, point)
   for (const point of LAMP_SPOTS) addLampPost(parts.structure, point)
   for (const bench of BENCHES) addBench(parts.structure, bench.point, bench.heading)
+  QUAY_BOLLARDS.forEach((point) => addBollard(parts.structure, point))
+  BINS.forEach((point) => addBin(parts.structure, point))
+  addManholeCover(parts.details, [1.4, 3.4])
   addFlowerBed(parts, frameAt([-1.8, 3.6], 0.5, 0.3), 77)
   addFlowerBed(parts, frameAt([-1.6, 8.3], 0.6, 0.3), 78)
   addTrees(parts, TREE_SPOTS, 4100)

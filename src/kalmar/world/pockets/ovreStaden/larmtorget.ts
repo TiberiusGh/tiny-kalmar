@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { lathe, prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addLampPost, frameAt } from '../../decor'
-import { addPlanter, addSquare } from '../../furniture'
+import { addBin, addBollard, addManholeCover, addPlanter, addSquare } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 
 const FOUNTAIN_CENTRE: UnitPoint = [-1.8, 1.7]
@@ -17,6 +17,8 @@ const COLORS = {
   tablePole: new Color('#5a5f66'),
   umbrellas: ['#e2674f', '#f2c744', '#4f9be2'].map((hex) => new Color(hex)),
 }
+
+const BOLLARDS: UnitPoint[] = [[-3.4, 3.4], [3.4, 3.4], [3.4, -3.3], [-3.4, -3.3]]
 
 function addFountain(parts: PocketParts) {
   const basin = [{ radius: 1.0, height: 0 }, { radius: 1.0, height: 0.34 }, { radius: 0.85, height: 0.34 }, { radius: 0.85, height: 0.18 }]
@@ -47,4 +49,8 @@ export function addLarmtorget(parts: PocketParts) {
   addLampPost(parts.structure, [1.6, 2.2])
   addLampPost(parts.structure, [-2.6, -1.6])
   addLampPost(parts.structure, [3.0, -2.4])
+  BOLLARDS.forEach((point) => addBollard(parts.structure, point))
+  addBin(parts.structure, [-2.6, -3.3])
+  addBin(parts.structure, [2.4, 3.2])
+  addManholeCover(parts.details, [0.9, 1.4])
 }

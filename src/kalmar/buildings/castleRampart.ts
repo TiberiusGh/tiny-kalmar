@@ -7,9 +7,9 @@ import { surfacePoint } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
 
 export const GATE_HALF_WIDTH = 0.75
-export const WALL_COLOR = new Color('#d09f73')
-export const WALKWAY_COLOR = new Color('#c69c74')
-const MERLON_COLOR = new Color('#8a8478')
+export const WALL_COLOR = new Color('#f3dfd2')
+export const WALKWAY_COLOR = new Color('#ead4c3')
+const MERLON_COLOR = new Color('#a39d92')
 const RAMP_COLOR = new Color('#b9a98a')
 const RAMP_SIDE_COLOR = new Color('#b8ac90')
 const RAMP_STRIPE_COLOR = new Color('#b9ad92')

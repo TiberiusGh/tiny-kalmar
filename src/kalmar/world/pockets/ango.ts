@@ -6,7 +6,7 @@ import { PLINTH_DARKNESS, type BuildingStyle } from '../../buildings/palette'
 import { levelsToHeight } from '../../projection'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addBlossomTree, addFlowerBed, addMeadowGrass, addTrees, frameAt } from '../decor'
-import { addBoat, addFence, addJetty, addLane } from '../furniture'
+import { addBin, addBoat, addFence, addJetty, addLane, addPoleWithLamp, addStreetWires, addUtilityPole } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
 
 const LANE_HALF_WIDTH = 0.7
@@ -55,6 +55,9 @@ const FENCED_GARDENS: UnitPoint[][] = [
 
 const WATER_EDGE_JETTY: [UnitPoint, UnitPoint] = [[-4.2, 0], [-5.9, 0]]
 
+const UTILITY_POLES: UnitPoint[] = [[-2.2, 5.4], [-1, 2.4], [0.9, 0.9]]
+const LAMP_POLES: { point: UnitPoint; heading: number }[] = [{ point: [-3, -0.9], heading: 180 }, { point: [4.4, 0.6], heading: 0 }]
+
 function woodenStyle(house: WoodenHouse): BuildingStyle {
   return {
     facade: house.paint,
@@ -84,6 +87,13 @@ function addHarbourSide(parts: PocketParts) {
   addBoat(parts.structure, [-6.7, 0.9], 90, 1.2, PAINTS.red)
 }
 
+function addStreetFurniture(parts: PocketParts) {
+  UTILITY_POLES.forEach((point) => addUtilityPole(parts.structure, point))
+  addStreetWires(parts.structure, UTILITY_POLES)
+  LAMP_POLES.forEach((pole) => addPoleWithLamp(parts.structure, pole.point, pole.heading))
+  addBin(parts.structure, [-0.4, 0.9])
+}
+
 function addVillageGreen(parts: PocketParts) {
   addBench(parts.structure, [-1, 0.9], 90)
   addTrees(parts, [[1.2, 1.4], [6.2, 1.2]], 6200)
@@ -96,6 +106,7 @@ function build(parts: PocketParts) {
   addGardens(parts)
   addHarbourSide(parts)
   addVillageGreen(parts)
+  addStreetFurniture(parts)
 }
 
 const WATER_BODIES = [{ points: [[-6.4, 0.6], [-6.4, -0.6]] as UnitPoint[], radii: [1, 1] }]

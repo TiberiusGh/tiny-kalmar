@@ -6,6 +6,7 @@ import { hippedRoof, prism, pyramidRoof } from '../../buildings/primitives'
 import type { TriangleSoup } from '../../buildings/triangleSoup'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addPad, frameAt, SAND_LIFT } from '../decor'
+import { addBin } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addStationNeighbourhood } from './station/neighbourhood'
 
@@ -111,6 +112,10 @@ function addPlatformAndCanopy(parts: PocketParts) {
   for (const along of [-5.3, -1.6, 1.6, 5.3]) prism(parts.structure, frameAt([along, 1.42], 0.07, 0.07), PLATFORM_HEIGHT, CANOPY_HEIGHT, COLORS.post, COLORS.post)
 }
 
+function addPlatformBins(parts: PocketParts) {
+  for (const along of [-3.4, 3.4]) addBin(parts.structure, [along, 0.7])
+}
+
 function addTrack(soup: TriangleSoup, trackY: number) {
   const length = TRACK_END - TRACK_START
   const middle = (TRACK_END + TRACK_START) / 2
@@ -143,6 +148,7 @@ function build(parts: PocketParts) {
   addStationBuilding(parts)
   addClockTower(parts)
   addPlatformAndCanopy(parts)
+  addPlatformBins(parts)
   addTracks(parts)
   CAR_CENTRES.forEach((centre) => addCar(parts, centre))
   addStationNeighbourhood(parts)

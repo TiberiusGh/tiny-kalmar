@@ -10,10 +10,9 @@ export interface WallBay {
   hasWindow?: boolean
 }
 
-const WALL_THICKNESS = 0.34
-const WINDOW_BOTTOM = 0.8
-const WINDOW_TOP = 1.6
-const STONE_COLORS = [new Color('#a8997f'), new Color('#9c8e75'), new Color('#b3a58b')]
+const WALL_THICKNESS = 0.46
+const WINDOW_ROWS: [number, number][] = [[0.4, 0.8], [1.05, 1.4]]
+const STONE_COLORS = [new Color('#c2b190'), new Color('#b3a483'), new Color('#cdbd9d')]
 
 function headingDegrees(start: UnitPoint, end: UnitPoint) {
   return (Math.atan2(end[1] - start[1], end[0] - start[0]) * 180) / Math.PI
@@ -33,8 +32,12 @@ function pointAlong(start: UnitPoint, end: UnitPoint, distance: number): UnitPoi
 function addBay(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, floor: number, bay: WallBay, color: Color) {
   if (bay.top <= 0) return
   if (!bay.hasWindow) return addWallPiece(soup, start, end, floor - 0.05, floor + bay.top, color)
-  addWallPiece(soup, start, end, floor - 0.05, floor + WINDOW_BOTTOM, color)
-  if (bay.top > WINDOW_TOP) addWallPiece(soup, start, end, floor + WINDOW_TOP, floor + bay.top, color)
+  let solidFrom = floor - 0.05
+  for (const [windowBottom, windowTop] of WINDOW_ROWS) {
+    addWallPiece(soup, start, end, solidFrom, floor + windowBottom, color)
+    solidFrom = floor + windowTop
+  }
+  if (bay.top > solidFrom - floor) addWallPiece(soup, start, end, solidFrom, floor + bay.top, color)
 }
 
 export function addRuinWall(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, floor: number, bays: WallBay[]) {

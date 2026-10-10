@@ -3,20 +3,24 @@ import { prism } from '../../../buildings/primitives'
 import type { TriangleSoup } from '../../../buildings/triangleSoup'
 import { frameAt } from '../../decor'
 import { addSlantedBox } from '../../slantedBox'
-import { BRIDGE_HALF_LENGTH, bridgeStations, DECK_HALF_WIDTH, deckHeightAt, girderBottomAt } from './profile'
+import { BRIDGE_HALF_LENGTH, bridgeStations, DECK_HALF_WIDTH, deckHeightAt, girderBottomAt, RAIL_HEIGHT } from './profile'
 
-const PARAPET_HEIGHT = 0.7
-const PARAPET_HALF_WIDTH = 0.09
-const PARAPET_HALF_LENGTH = BRIDGE_HALF_LENGTH - 0.4
-const PARAPET_POST_SPACING = 1.2
-const PIER_ALONG_POSITIONS = [-2.4, -1.3, -0.2, 0.9, 2, 2.9]
+const RAIL_HALF_WIDTH = 0.035
+const RAIL_HALF_LENGTH = BRIDGE_HALF_LENGTH - 0.4
+const RAIL_POST_SPACING = 0.6
+const RAIL_BAR_THICKNESS = 0.07
+const PIER_SPACING = 0.8
 const PIER_BOTTOM_HEIGHT = -1.7
+const PIER_COLUMN_OFFSET = 0.62
+const PIER_COLUMN_HALF_SIZE = 0.08
 const MINIMUM_PIER_CLEARANCE = 0.3
+const HEAVY_PIER_CLEARANCE = 0.9
 
 const COLORS = {
-  asphalt: new Color('#8f949c'),
-  concrete: new Color('#bdb9a8'),
-  concreteDark: new Color('#a29e8c'),
+  asphalt: new Color('#d2d3cf'),
+  concrete: new Color('#cdc9b8'),
+  concreteDark: new Color('#a9a592'),
+  rail: new Color('#e4e6e6'),
 }
 
 export function addDeck(soup: TriangleSoup) {
@@ -35,38 +39,57 @@ export function addDeck(soup: TriangleSoup) {
   })
 }
 
-function parapetStations() {
-  return bridgeStations().filter((along) => Math.abs(along) <= PARAPET_HALF_LENGTH + 1e-6)
+function railStations() {
+  return bridgeStations().filter((along) => Math.abs(along) <= RAIL_HALF_LENGTH + 1e-6)
+}
+
+function addRailBar(soup: TriangleSoup, across: number, barHeight: number) {
+  const stations = railStations()
+  stations.slice(0, -1).forEach((from, index) => {
+    addSlantedBox(soup, {
+      start: [across, from],
+      end: [across, stations[index + 1]],
+      halfWidth: RAIL_HALF_WIDTH,
+      bottomHeightAt: (point) => deckHeightAt(point) + barHeight,
+      topHeightAt: (point) => deckHeightAt(point) + barHeight + RAIL_BAR_THICKNESS,
+      sideColor: COLORS.rail,
+      topColor: COLORS.rail,
+      hasEndCaps: index === 0 || index === stations.length - 2,
+    })
+  })
 }
 
 export function addParapets(soup: TriangleSoup) {
-  const stations = parapetStations()
   for (const side of [-1, 1]) {
-    const across = side * (DECK_HALF_WIDTH - PARAPET_HALF_WIDTH)
-    stations.slice(0, -1).forEach((from, index) => {
-      addSlantedBox(soup, {
-        start: [across, from],
-        end: [across, stations[index + 1]],
-        halfWidth: PARAPET_HALF_WIDTH,
-        bottomHeightAt: deckHeightAt,
-        topHeightAt: (point) => deckHeightAt(point) + PARAPET_HEIGHT,
-        sideColor: COLORS.concrete,
-        topColor: COLORS.concreteDark,
-        hasEndCaps: index === 0 || index === stations.length - 2,
-      })
-    })
-    for (let along = -PARAPET_HALF_LENGTH; along <= PARAPET_HALF_LENGTH + 1e-6; along += PARAPET_POST_SPACING) {
+    const across = side * (DECK_HALF_WIDTH - RAIL_HALF_WIDTH * 2)
+    addRailBar(soup, across, RAIL_HEIGHT - RAIL_BAR_THICKNESS)
+    addRailBar(soup, across, RAIL_HEIGHT * 0.45)
+    for (let along = -RAIL_HALF_LENGTH; along <= RAIL_HALF_LENGTH + 1e-6; along += RAIL_POST_SPACING) {
       const height = deckHeightAt([0, along])
-      prism(soup, frameAt([across, along], 0.1, 0.12), height, height + PARAPET_HEIGHT + 0.1, COLORS.concreteDark, COLORS.concreteDark)
+      prism(soup, frameAt([across, along], 0.03, 0.03), height, height + RAIL_HEIGHT, COLORS.rail, COLORS.rail)
     }
   }
 }
 
+function pierAlongPositions() {
+  const count = Math.floor((BRIDGE_HALF_LENGTH * 2) / PIER_SPACING)
+  return Array.from({ length: count }, (_, step) => -BRIDGE_HALF_LENGTH + PIER_SPACING * (step + 0.5))
+}
+
+function addPierPair(soup: TriangleSoup, along: number, girderBottom: number) {
+  const columnHalfSize = girderBottom > HEAVY_PIER_CLEARANCE ? PIER_COLUMN_HALF_SIZE * 1.6 : PIER_COLUMN_HALF_SIZE
+  for (const side of [-1, 1]) {
+    const column = frameAt([side * PIER_COLUMN_OFFSET, along], columnHalfSize, columnHalfSize)
+    prism(soup, column, PIER_BOTTOM_HEIGHT, girderBottom, COLORS.concrete, COLORS.concrete)
+  }
+  const crossBeam = frameAt([0, along], 0.07, PIER_COLUMN_OFFSET + 0.12, 90)
+  prism(soup, crossBeam, girderBottom - 0.14, girderBottom + 0.02, COLORS.concreteDark, COLORS.concreteDark)
+}
+
 export function addPiers(soup: TriangleSoup) {
-  for (const along of PIER_ALONG_POSITIONS) {
+  for (const along of pierAlongPositions()) {
     const girderBottom = girderBottomAt([0, along])
     if (girderBottom < MINIMUM_PIER_CLEARANCE) continue
-    prism(soup, frameAt([0, along], 0.18, DECK_HALF_WIDTH * 0.62, 90), PIER_BOTTOM_HEIGHT, girderBottom, COLORS.concrete, COLORS.concrete)
-    prism(soup, frameAt([0, along], 0.32, DECK_HALF_WIDTH * 0.9, 90), girderBottom - 0.3, girderBottom + 0.02, COLORS.concreteDark, COLORS.concreteDark)
+    addPierPair(soup, along, girderBottom)
   }
 }

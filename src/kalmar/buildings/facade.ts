@@ -33,7 +33,6 @@ const SHUTTER_WIDTH = 0.07
 const SHUTTER_OUTSET = 0.014
 const STEP_HEIGHT = 0.08
 const STEP_DEPTH = 0.13
-const CANOPY_DEPTH = 0.1
 const LAMP_SIZE = 0.05
 
 export function slotCount(start: UnitPoint, end: UnitPoint, spacing: number) {
@@ -88,6 +87,5 @@ export function addDoor(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, ce
   wallPanel(soup, wall, centreFraction, doorWidth + FRAME_MARGIN * 2, 0, doorHeight + FRAME_MARGIN, FRAME_OUTSET, trim)
   wallPanel(soup, wall, centreFraction, doorWidth, 0, doorHeight, PANE_OUTSET, doorColor)
   wallBox(soup, wall, { centreFraction, width: doorWidth + 0.16, bottom: 0, height: STEP_HEIGHT, backOutset: 0, frontOutset: STEP_DEPTH, isSolid: true }, STEP_COLOR)
-  wallBox(soup, wall, { centreFraction, width: doorWidth + 0.14, bottom: doorHeight + FRAME_MARGIN + 0.02, height: 0.03, backOutset: 0, frontOutset: CANOPY_DEPTH, isSolid: true }, trim)
   addPorchLamp(soup, wall, centreFraction, doorWidth, doorHeight)
 }

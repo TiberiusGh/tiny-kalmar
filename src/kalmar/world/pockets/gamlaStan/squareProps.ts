@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addLampPost, addTrees, frameAt } from '../../decor'
-import { addBike, addFlagPole, addMarketStall, addPlanter, addSignpost } from '../../furniture'
+import { addBike, addBin, addBollard, addFlagPole, addManholeCover, addMarketStall, addPlanter, addSignpost } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 
 const FLAG_BLUE = new Color('#2f6fb0')
@@ -23,6 +23,10 @@ const TREES: UnitPoint[] = [
   [-7.2, -2.7], [-11, 2], [-1.5, -9.4], [11.4, -5.5], [12, 2.2], [7.9, -6.6], [0.5, -11.5], [11, 6], [-11.5, 6], [-9, -9],
 ]
 
+const BOLLARDS: UnitPoint[] = [[-3.4, 5.9], [-2.6, 5.9], [3.4, 5.9], [2.6, 5.9]]
+const BINS: UnitPoint[] = [[-3.1, 5.2], [3.1, 5.2], [4.6, -4.1]]
+const MANHOLES: UnitPoint[] = [[0.8, 2.6], [-1.6, -1.8]]
+
 function addSwedishFlag(parts: PocketParts, poleBase: UnitPoint) {
   addFlagPole(parts.structure, poleBase)
   const clothCentre: UnitPoint = [poleBase[0] + 0.45, poleBase[1]]
@@ -39,5 +43,8 @@ export function addSquareProps(parts: PocketParts) {
   PLANTERS.forEach((point) => addPlanter(parts.structure, point))
   addBike(parts.structure, [-3.7, 0.9], 90)
   addSignpost(parts.structure, [3.4, -3.2], 20)
+  BOLLARDS.forEach((point) => addBollard(parts.structure, point))
+  BINS.forEach((point) => addBin(parts.structure, point))
+  MANHOLES.forEach((point) => addManholeCover(parts.details, point))
   addTrees(parts, TREES, 7100)
 }

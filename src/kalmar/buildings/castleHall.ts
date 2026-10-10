@@ -1,14 +1,14 @@
 import { Color, Vector3 } from 'three'
 import { addWindowRow, type WindowRow } from './facade'
-import { archedWall, block, doubleSidedQuad, type ArchOpening } from './castleBlocks'
+import { archedWall, block, type ArchOpening } from './castleBlocks'
 import { addBanner } from './castleProps'
 import type { CastleLayout } from './castleLayout'
 import { WALKWAY_COLOR, WALL_COLOR } from './castleRampart'
 import { unitsInFrame } from '../world/globe'
 import { surfaceDirection } from '../surfaceMapping'
 import type { TangentAxes } from '../surfaceMapping'
-import { pointFromFrame, pointInFrame, type OrientedFrame } from './orientedFrame'
-import { lathe, surfacePoint } from './primitives'
+import { pointFromFrame, pointInFrame, rectangleRing, subFrame, type OrientedFrame } from './orientedFrame'
+import { hippedRoof, lathe, prism, surfacePoint } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
 
 export const HALL_HEIGHT = 2.3
@@ -20,7 +20,13 @@ const ARCH_COUNT = 3
 const PIER_WIDTH = 0.36
 const SINK_DEPTH = 0.3
 const ROOF_OVERHANG = 0.12
-const ROOF_RISE_PER_SPAN = Math.tan((35 * Math.PI) / 180)
+const ROOF_RISE = 1.25
+const KEEP_HALF_SIZE = 0.62
+const KEEP_TOP_HEIGHT = 5.2
+const KEEP_DOME_STEPS = [[0.7, 0], [0.82, 0.18], [0.7, 0.5], [0.4, 0.85], [0.25, 1.05]]
+const KEEP_LANTERN_STEPS = [[0.24, 1.05], [0.24, 1.55]]
+const KEEP_SPIRE_STEPS = [[0.32, 1.55], [0.1, 2.1], [0, 2.8]]
+const KEEP_WINDOW_ROW: WindowRow = { bottomHeight: 3.4, width: 0.16, height: 0.9, spacing: 0.7 }
 const FLOOR_COLOR = new Color('#b5835a')
 const FLOOR_EDGE_COLOR = new Color('#8c6a48')
 const CARPET_COLOR = new Color('#a63b3b')
@@ -33,7 +39,10 @@ const GOLD_COLOR = new Color('#f2c54a')
 const CLOTH_COLOR = new Color('#f4efe2')
 const CLOTH_TOP_COLOR = new Color('#e3d6b6')
 const PEWTER_COLOR = new Color('#9aa3ab')
-const ROOF_COLOR = new Color('#6d6a5f')
+const ROOF_COLOR = new Color('#a9b0ba')
+const KEEP_COLOR = new Color('#ebd0bc')
+const KEEP_TRIM_COLOR = new Color('#c9b4a0')
+const COPPER_COLOR = new Color('#a9cebd')
 const OUTER_WINDOW_ROW: WindowRow = { bottomHeight: 1.0, width: 0.3, height: 0.7, spacing: 1.1 }
 const TABLE_HALF_LENGTH = 1.5
 const TABLE_ACROSS: [number, number] = [-0.05, 0.32]
@@ -94,20 +103,19 @@ function addOuterWindows(details: TriangleSoup, frame: OrientedFrame) {
 }
 
 function addRoof(hallRoof: TriangleSoup, frame: OrientedFrame) {
-  const length = frame.halfLength + ROOF_OVERHANG
-  const width = frame.halfWidth + ROOF_OVERHANG
-  const rise = frame.halfWidth * ROOF_RISE_PER_SPAN
-  const point = (along: number, across: number, height: number) => surfacePoint(pointFromFrame(frame, along, across), height)
-  const eave = HALL_HEIGHT - ROOF_OVERHANG * ROOF_RISE_PER_SPAN
-  const ridge = HALL_HEIGHT + rise
-  for (const side of [-1, 1]) {
-    doubleSidedQuad(hallRoof, point(-length, side * width, eave), point(length, side * width, eave), point(length, 0, ridge), point(-length, 0, ridge), ROOF_COLOR)
-  }
-  for (const end of [-1, 1]) {
-    const corners = [point(end * frame.halfLength, -frame.halfWidth, HALL_HEIGHT), point(end * frame.halfLength, frame.halfWidth, HALL_HEIGHT), point(end * frame.halfLength, 0, ridge)]
-    hallRoof.addTriangle(corners[0], corners[1], corners[2], WALL_COLOR)
-    hallRoof.addTriangle(corners[0], corners[2], corners[1], WALL_COLOR)
-  }
+  hippedRoof(hallRoof, frame, HALL_HEIGHT, ROOF_RISE, ROOF_OVERHANG, ROOF_COLOR)
+}
+
+function addKeep(hallRoof: TriangleSoup, frame: OrientedFrame) {
+  const keep = subFrame(frame, [0, 0], [KEEP_HALF_SIZE, KEEP_HALF_SIZE])
+  const cornice = subFrame(frame, [0, 0], [KEEP_HALF_SIZE + 0.07, KEEP_HALF_SIZE + 0.07])
+  const ring = rectangleRing(keep)
+  prism(hallRoof, keep, HALL_HEIGHT - 0.3, KEEP_TOP_HEIGHT, KEEP_COLOR, KEEP_COLOR)
+  prism(hallRoof, cornice, KEEP_TOP_HEIGHT - 0.14, KEEP_TOP_HEIGHT, KEEP_TRIM_COLOR, KEEP_TRIM_COLOR)
+  ring.forEach((start, index) => addWindowRow(hallRoof, start, ring[(index + 1) % ring.length], KEEP_WINDOW_ROW))
+  lathe(hallRoof, keep.centre, KEEP_DOME_STEPS.map(([radius, rise]) => ({ radius, height: KEEP_TOP_HEIGHT + rise })), 8, COPPER_COLOR, Math.PI / 8)
+  lathe(hallRoof, keep.centre, KEEP_LANTERN_STEPS.map(([radius, rise]) => ({ radius, height: KEEP_TOP_HEIGHT + rise })), 6, KEEP_COLOR)
+  lathe(hallRoof, keep.centre, KEEP_SPIRE_STEPS.map(([radius, rise]) => ({ radius, height: KEEP_TOP_HEIGHT + rise })), 6, COPPER_COLOR)
 }
 
 export function addHall(structure: TriangleSoup, details: TriangleSoup, hallRoof: TriangleSoup, layout: CastleLayout) {
@@ -119,6 +127,7 @@ export function addHall(structure: TriangleSoup, details: TriangleSoup, hallRoof
   addBanners(details, frame)
   addOuterWindows(details, frame)
   addRoof(hallRoof, frame)
+  addKeep(hallRoof, frame)
 }
 
 function localAxes(): TangentAxes {
