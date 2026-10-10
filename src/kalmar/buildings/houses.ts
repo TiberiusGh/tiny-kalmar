@@ -1,9 +1,11 @@
 import { Color, ShapeUtils, Vector2 } from 'three'
 import type { UnitPoint } from '../sphericalGeometry'
-import { addDoor, addWindowRow, slotCount } from './facade'
-import { orientedFrame, outsetRing, pointInFrame, subFrame, withoutNearDuplicates, type OrientedFrame } from './orientedFrame'
-import { constantHeight, parapetedRoof, prism, pyramidRoof, surfacePoint, wallBand, type HeightAt } from './primitives'
-import type { BuildingStyle } from './palette'
+import { stableRandom } from '../meshParts'
+import { addDoor, addWindowRow, slotCount, type WindowDressing } from './facade'
+import { addBalcony, addDrainpipe, addGutter } from './houseTrim'
+import { orientedFrame, outsetRing, pointFromFrame, pointInFrame, subFrame, withoutNearDuplicates, type OrientedFrame } from './orientedFrame'
+import { constantHeight, lathe, parapetedRoof, prism, pyramidRoof, surfacePoint, wallBand, type HeightAt } from './primitives'
+import { trimColorFor, type BuildingStyle } from './palette'
 import type { TriangleSoup } from './triangleSoup'
 
 type RoofShape = 'gable' | 'pyramid' | 'flat'
@@ -38,6 +40,14 @@ const DOOR_HEIGHT = 0.5
 const DOOR_COLORS = ['#6b4432', '#2f5d62', '#8a3b32', '#3d4f7a']
 const CHIMNEY_COLORS = ['#9a5d4a', '#d9cdb5']
 const CHIMNEY_HALF_SIZE = 0.07
+const CHIMNEY_STYLE_COUNT = 3
+const CHIMNEY_POT_COLOR = new Color('#4a4038')
+const CHIMNEY_BAND_COLOR = new Color('#efe6d2')
+const SHUTTER_SHARE = 0.3
+const SHUTTER_COLORS = ['#4f7a5a', '#3d4f7a', '#7a3b32', '#2f5d62'].map((hex) => new Color(hex))
+const BALCONY_SHARE = 0.25
+const RIDGE_HALF_WIDTH = 0.035
+const RIDGE_DARKNESS = 0.78
 
 function isRoundRing(ring: UnitPoint[], frame: OrientedFrame) {
   if (ring.length < ROUND_MINIMUM_VERTICES) return false
@@ -103,14 +113,55 @@ function addGableRoof(soup: TriangleSoup, ring: UnitPoint[], frame: OrientedFram
   }
 }
 
-function addChimney(soup: TriangleSoup, frame: OrientedFrame, style: BuildingStyle) {
-  const ridgeHeight = style.wallHeight + frame.halfWidth * ROOF_SLOPE
+function chimneyBase(frame: OrientedFrame, style: BuildingStyle) {
   const alongOffset = (style.seed % 2 === 0 ? 1 : -1) * frame.halfLength * 0.45
-  const brick = new Color(CHIMNEY_COLORS[style.seed % CHIMNEY_COLORS.length])
+  const ridgeHeight = style.wallHeight + frame.halfWidth * ROOF_SLOPE
+  return { alongOffset, ridgeHeight }
+}
+
+function addBrickChimney(soup: TriangleSoup, frame: OrientedFrame, style: BuildingStyle, brick: Color) {
+  const { alongOffset, ridgeHeight } = chimneyBase(frame, style)
   const stack = subFrame(frame, [alongOffset, 0], [CHIMNEY_HALF_SIZE, CHIMNEY_HALF_SIZE])
   const cap = subFrame(frame, [alongOffset, 0], [CHIMNEY_HALF_SIZE * 1.35, CHIMNEY_HALF_SIZE * 1.35])
   prism(soup, stack, ridgeHeight - 0.2, ridgeHeight + 0.28, brick, brick)
   prism(soup, cap, ridgeHeight + 0.28, ridgeHeight + 0.33, brick.clone().multiplyScalar(0.7), brick.clone().multiplyScalar(0.7))
+}
+
+function addPottedChimney(soup: TriangleSoup, frame: OrientedFrame, style: BuildingStyle, brick: Color) {
+  const { alongOffset, ridgeHeight } = chimneyBase(frame, style)
+  const stack = subFrame(frame, [alongOffset, 0], [CHIMNEY_HALF_SIZE * 1.3, CHIMNEY_HALF_SIZE])
+  const band = subFrame(frame, [alongOffset, 0], [CHIMNEY_HALF_SIZE * 1.4, CHIMNEY_HALF_SIZE * 1.1])
+  prism(soup, stack, ridgeHeight - 0.2, ridgeHeight + 0.2, brick, brick)
+  prism(soup, band, ridgeHeight + 0.2, ridgeHeight + 0.26, CHIMNEY_BAND_COLOR, CHIMNEY_BAND_COLOR)
+  for (const side of [-1, 1]) {
+    const potCentre = pointFromFrame(frame, alongOffset + side * CHIMNEY_HALF_SIZE * 0.6, 0)
+    lathe(soup, potCentre, [{ radius: 0.04, height: ridgeHeight + 0.26 }, { radius: 0.04, height: ridgeHeight + 0.38 }, { radius: 0.05, height: ridgeHeight + 0.42 }], 6, CHIMNEY_POT_COLOR)
+  }
+}
+
+function addTaperedChimney(soup: TriangleSoup, frame: OrientedFrame, style: BuildingStyle, brick: Color) {
+  const { alongOffset, ridgeHeight } = chimneyBase(frame, style)
+  const lower = subFrame(frame, [alongOffset, 0], [CHIMNEY_HALF_SIZE * 1.3, CHIMNEY_HALF_SIZE * 1.3])
+  const upper = subFrame(frame, [alongOffset, 0], [CHIMNEY_HALF_SIZE * 0.85, CHIMNEY_HALF_SIZE * 0.85])
+  const cap = subFrame(frame, [alongOffset, 0], [CHIMNEY_HALF_SIZE * 1.1, CHIMNEY_HALF_SIZE * 1.1])
+  prism(soup, lower, ridgeHeight - 0.2, ridgeHeight + 0.1, brick, brick)
+  prism(soup, upper, ridgeHeight + 0.1, ridgeHeight + 0.36, CHIMNEY_BAND_COLOR, CHIMNEY_BAND_COLOR)
+  prism(soup, cap, ridgeHeight + 0.36, ridgeHeight + 0.41, brick, brick.clone().multiplyScalar(0.7))
+}
+
+function addChimney(soup: TriangleSoup, frame: OrientedFrame, style: BuildingStyle) {
+  const brick = new Color(CHIMNEY_COLORS[style.seed % CHIMNEY_COLORS.length])
+  const chimneyStyle = Math.floor(stableRandom(style.seed + 5) * CHIMNEY_STYLE_COUNT)
+  if (chimneyStyle === 1) return addPottedChimney(soup, frame, style, brick)
+  if (chimneyStyle === 2) return addTaperedChimney(soup, frame, style, brick)
+  addBrickChimney(soup, frame, style, brick)
+}
+
+function addRidgeTiles(soup: TriangleSoup, frame: OrientedFrame, style: BuildingStyle) {
+  const ridgeHeight = style.wallHeight + frame.halfWidth * ROOF_SLOPE + ROOF_LIFT
+  const tiles = subFrame(frame, [0, 0], [frame.halfLength + EAVE_OVERHANG, RIDGE_HALF_WIDTH])
+  const color = style.roof.clone().multiplyScalar(RIDGE_DARKNESS)
+  prism(soup, tiles, ridgeHeight - 0.03, ridgeHeight + 0.04, color, color)
 }
 
 function addBaseWalls(soup: TriangleSoup, ring: UnitPoint[], topHeightAt: HeightAt, style: BuildingStyle) {
@@ -140,24 +191,40 @@ function facadeEdgeIndices(ring: UnitPoint[], frame: OrientedFrame, longSidesOnl
   })
 }
 
-function addFacadeDetails(soup: TriangleSoup, ring: UnitPoint[], frame: OrientedFrame, style: BuildingStyle, options: HouseOptions, longSidesOnly: boolean) {
-  const edgeIndices = facadeEdgeIndices(ring, frame, longSidesOnly, options.streetFacing)
+function windowDressing(style: BuildingStyle): WindowDressing {
+  const trim = trimColorFor(style.facade)
+  if (stableRandom(style.seed + 17) >= SHUTTER_SHARE) return { trim }
+  return { trim, shutter: SHUTTER_COLORS[style.seed % SHUTTER_COLORS.length] }
+}
+
+function hasBalcony(style: BuildingStyle, levels: number) {
+  return levels >= 2 && stableRandom(style.seed + 23) < BALCONY_SHARE
+}
+
+function addFacadeDetails(soup: TriangleSoup, ring: UnitPoint[], frame: OrientedFrame, style: BuildingStyle, options: HouseOptions, shape: RoofShape) {
+  const edgeIndices = facadeEdgeIndices(ring, frame, shape === 'gable', options.streetFacing)
   if (edgeIndices.length === 0) return
   const doorEdgeIndex = edgeIndices[style.seed % edgeIndices.length]
   const levels = levelCount(style.wallHeight)
-  for (const edgeIndex of edgeIndices) {
+  const dressing = windowDressing(style)
+  const trim = dressing.trim!
+  edgeIndices.forEach((edgeIndex, facadeNumber) => {
     const start = ring[edgeIndex]
     const end = ring[(edgeIndex + 1) % ring.length]
     const hasDoor = options.hasDoor && edgeIndex === doorEdgeIndex
     const doorSlot = Math.floor(slotCount(start, end, HOUSE_WINDOW_ROW.spacing) / 2)
     for (let level = 0; level < levels; level++) {
       const row = { ...HOUSE_WINDOW_ROW, bottomHeight: FIRST_WINDOW_HEIGHT + level * LEVEL_HEIGHT }
-      addWindowRow(soup, start, end, row, hasDoor && level === 0 ? doorSlot : -1)
+      addWindowRow(soup, start, end, row, hasDoor && level === 0 ? doorSlot : -1, dressing)
     }
-    if (!hasDoor) continue
+    if (shape !== 'flat') addGutter(soup, start, end, style.wallHeight)
+    if (facadeNumber === 0) addDrainpipe(soup, start, end, style.wallHeight)
+    if (!hasDoor) return
     const slots = slotCount(start, end, HOUSE_WINDOW_ROW.spacing)
-    addDoor(soup, start, end, (doorSlot + 0.5) / slots, DOOR_WIDTH, DOOR_HEIGHT, new Color(DOOR_COLORS[style.seed % DOOR_COLORS.length]))
-  }
+    const doorFraction = (doorSlot + 0.5) / slots
+    addDoor(soup, start, end, doorFraction, DOOR_WIDTH, DOOR_HEIGHT, new Color(DOOR_COLORS[style.seed % DOOR_COLORS.length]), trim)
+    if (hasBalcony(style, levels)) addBalcony(soup, start, end, doorFraction, FIRST_WINDOW_HEIGHT + LEVEL_HEIGHT - 0.04, trim)
+  })
 }
 
 export function addHouse(structure: TriangleSoup, details: TriangleSoup, outline: UnitPoint[], style: BuildingStyle, options: HouseOptions) {
@@ -168,16 +235,17 @@ export function addHouse(structure: TriangleSoup, details: TriangleSoup, outline
     addBaseWalls(structure, withRidgeCrossings(ring, frame), gableHeightAt(frame, style.wallHeight), style)
     addGableRoof(structure, ring, frame, style)
     if (options.hasChimney) addChimney(structure, frame, style)
-    addFacadeDetails(details, ring, frame, style, options, true)
+    addRidgeTiles(details, frame, style)
+    addFacadeDetails(details, ring, frame, style, options, shape)
     return
   }
   if (shape === 'pyramid') {
     addBaseWalls(structure, ring, constantHeight(style.wallHeight), style)
     pyramidRoof(structure, ring, style.wallHeight, Math.min(frame.halfWidth, 0.9) * 1.1, EAVE_OVERHANG, style.roof)
-    addFacadeDetails(details, ring, frame, style, options, false)
+    addFacadeDetails(details, ring, frame, style, options, shape)
     return
   }
   addBaseWalls(structure, ring, constantHeight(style.wallHeight), style)
   parapetedRoof(structure, ring, style.wallHeight, PARAPET_HEIGHT, style.facade, style.roof)
-  addFacadeDetails(details, ring, frame, style, options, false)
+  addFacadeDetails(details, ring, frame, style, options, shape)
 }

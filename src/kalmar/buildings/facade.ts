@@ -1,7 +1,7 @@
-import { Color, Vector3 } from 'three'
+import { Color } from 'three'
 import type { UnitPoint } from '../sphericalGeometry'
-import { surfacePoint } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
+import { wallBox, wallPanel, wallSurface, type WallSurface } from './wallTrim'
 
 export interface WindowRow {
   bottomHeight: number
@@ -10,48 +10,84 @@ export interface WindowRow {
   spacing: number
 }
 
-const WINDOW_FRAME_COLOR = new Color('#fbf7ee')
-const WINDOW_PANE_COLOR = new Color('#34475c')
-const DOOR_FRAME_COLOR = new Color('#f3ecdc')
-const FRAME_MARGIN = 0.03
-const FRAME_OUTSET = 0.006
-const PANE_OUTSET = 0.012
-
-function wallPanel(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, width: number, bottomHeight: number, height: number, outset: number, color: Color) {
-  const startPoint = surfacePoint(start, 0)
-  const endPoint = surfacePoint(end, 0)
-  const wallLength = Math.hypot(end[0] - start[0], end[1] - start[1])
-  const halfFraction = width / 2 / wallLength
-  const chord = endPoint.clone().sub(startPoint)
-  const outward = chord.clone().cross(startPoint.clone().lerp(endPoint, 0.5).normalize()).normalize().multiplyScalar(outset)
-  const corner = (fraction: number, height: number): Vector3 => {
-    const base = startPoint.clone().lerp(endPoint, fraction)
-    return base.clone().addScaledVector(base.clone().normalize(), height).add(outward)
-  }
-  const [left, right] = [centreFraction - halfFraction, centreFraction + halfFraction]
-  soup.addQuad(corner(left, bottomHeight), corner(right, bottomHeight), corner(right, bottomHeight + height), corner(left, bottomHeight + height), color)
+export interface WindowDressing {
+  trim?: Color
+  shutter?: Color
 }
+
+const DEFAULT_TRIM_COLOR = new Color('#fbf7ee')
+const WINDOW_PANE_COLOR = new Color('#34475c')
+const STEP_COLOR = new Color('#b9b2a4')
+const LAMP_GLASS_COLOR = new Color('#ffe9a8')
+const FRAME_MARGIN = 0.03
+const FRAME_OUTSET = 0.01
+const PANE_OUTSET = 0.015
+const MULLION_OUTSET = 0.02
+const MULLION_THICKNESS = 0.014
+const MULLION_MINIMUM_WIDTH = 0.18
+const MULLION_MINIMUM_HEIGHT = 0.22
+const SILL_OVERHANG = 0.05
+const SILL_HEIGHT = 0.035
+const SILL_DEPTH = 0.05
+const SHUTTER_WIDTH = 0.07
+const SHUTTER_OUTSET = 0.014
+const STEP_HEIGHT = 0.08
+const STEP_DEPTH = 0.13
+const CANOPY_DEPTH = 0.1
+const LAMP_SIZE = 0.05
 
 export function slotCount(start: UnitPoint, end: UnitPoint, spacing: number) {
   const wallLength = Math.hypot(end[0] - start[0], end[1] - start[1])
   return Math.max(1, Math.floor(wallLength / spacing))
 }
 
-export function addWindow(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, row: WindowRow) {
-  const frameBottom = row.bottomHeight - FRAME_MARGIN
-  wallPanel(soup, start, end, centreFraction, row.width + FRAME_MARGIN * 2, frameBottom, row.height + FRAME_MARGIN * 2, FRAME_OUTSET, WINDOW_FRAME_COLOR)
-  wallPanel(soup, start, end, centreFraction, row.width, row.bottomHeight, row.height, PANE_OUTSET, WINDOW_PANE_COLOR)
+function addMullions(soup: TriangleSoup, wall: WallSurface, centreFraction: number, row: WindowRow, trim: Color) {
+  if (row.width < MULLION_MINIMUM_WIDTH || row.height < MULLION_MINIMUM_HEIGHT) return
+  wallPanel(soup, wall, centreFraction, MULLION_THICKNESS, row.bottomHeight, row.height, MULLION_OUTSET, trim)
+  wallPanel(soup, wall, centreFraction, row.width, row.bottomHeight + row.height / 2 - MULLION_THICKNESS / 2, MULLION_THICKNESS, MULLION_OUTSET, trim)
 }
 
-export function addWindowRow(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, row: WindowRow, skippedSlot = -1) {
-  const count = slotCount(start, end, row.spacing)
-  for (let slot = 0; slot < count; slot++) {
-    if (slot === skippedSlot) continue
-    addWindow(soup, start, end, (slot + 0.5) / count, row)
+function addSill(soup: TriangleSoup, wall: WallSurface, centreFraction: number, row: WindowRow, trim: Color) {
+  const spec = { centreFraction, width: row.width + SILL_OVERHANG * 2, bottom: row.bottomHeight - FRAME_MARGIN - SILL_HEIGHT, height: SILL_HEIGHT, backOutset: 0, frontOutset: SILL_DEPTH }
+  wallBox(soup, wall, spec, trim)
+}
+
+function addShutters(soup: TriangleSoup, wall: WallSurface, centreFraction: number, row: WindowRow, shutter: Color) {
+  const offset = (row.width / 2 + FRAME_MARGIN + SHUTTER_WIDTH / 2) / wall.length
+  for (const side of [-1, 1]) {
+    wallPanel(soup, wall, centreFraction + side * offset, SHUTTER_WIDTH, row.bottomHeight - FRAME_MARGIN, row.height + FRAME_MARGIN * 2, SHUTTER_OUTSET, shutter)
   }
 }
 
-export function addDoor(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, doorWidth: number, doorHeight: number, doorColor: Color) {
-  wallPanel(soup, start, end, centreFraction, doorWidth + FRAME_MARGIN * 2, 0, doorHeight + FRAME_MARGIN, FRAME_OUTSET, DOOR_FRAME_COLOR)
-  wallPanel(soup, start, end, centreFraction, doorWidth, 0, doorHeight, PANE_OUTSET, doorColor)
+export function addWindow(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, row: WindowRow, dressing: WindowDressing = {}) {
+  const wall = wallSurface(start, end)
+  const trim = dressing.trim ?? DEFAULT_TRIM_COLOR
+  wallPanel(soup, wall, centreFraction, row.width + FRAME_MARGIN * 2, row.bottomHeight - FRAME_MARGIN, row.height + FRAME_MARGIN * 2, FRAME_OUTSET, trim)
+  wallPanel(soup, wall, centreFraction, row.width, row.bottomHeight, row.height, PANE_OUTSET, WINDOW_PANE_COLOR)
+  addMullions(soup, wall, centreFraction, row, trim)
+  addSill(soup, wall, centreFraction, row, trim)
+  if (dressing.shutter) addShutters(soup, wall, centreFraction, row, dressing.shutter)
+}
+
+export function addWindowRow(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, row: WindowRow, skippedSlot = -1, dressing: WindowDressing = {}) {
+  const count = slotCount(start, end, row.spacing)
+  for (let slot = 0; slot < count; slot++) {
+    if (slot === skippedSlot) continue
+    addWindow(soup, start, end, (slot + 0.5) / count, row, dressing)
+  }
+}
+
+function addPorchLamp(soup: TriangleSoup, wall: WallSurface, doorFraction: number, doorWidth: number, doorHeight: number) {
+  const fraction = doorFraction + (doorWidth / 2 + FRAME_MARGIN + 0.08) / wall.length
+  const spec = { centreFraction: fraction, width: LAMP_SIZE, bottom: doorHeight * 0.8, height: LAMP_SIZE * 1.4, backOutset: 0, frontOutset: LAMP_SIZE, isSolid: true }
+  wallBox(soup, wall, spec, LAMP_GLASS_COLOR)
+}
+
+export function addDoor(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, doorWidth: number, doorHeight: number, doorColor: Color, trim = DEFAULT_TRIM_COLOR) {
+  const wall = wallSurface(start, end)
+  wallPanel(soup, wall, centreFraction, doorWidth + FRAME_MARGIN * 2, 0, doorHeight + FRAME_MARGIN, FRAME_OUTSET, trim)
+  wallPanel(soup, wall, centreFraction, doorWidth, 0, doorHeight, PANE_OUTSET, doorColor)
+  wallBox(soup, wall, { centreFraction, width: doorWidth + 0.16, bottom: 0, height: STEP_HEIGHT, backOutset: 0, frontOutset: STEP_DEPTH, isSolid: true }, STEP_COLOR)
+  wallBox(soup, wall, { centreFraction, width: doorWidth + 0.14, bottom: doorHeight + FRAME_MARGIN + 0.02, height: 0.03, backOutset: 0, frontOutset: CANOPY_DEPTH, isSolid: true }, trim)
+  addPorchLamp(soup, wall, centreFraction, doorWidth, doorHeight)
 }

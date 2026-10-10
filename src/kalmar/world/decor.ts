@@ -23,6 +23,7 @@ const GRASS_LIFT = 0.02
 const BENCH_SEAT_COLOR = new Color('#8a5a44')
 const BENCH_FRAME_COLOR = new Color('#3f4a52')
 const LAMP_POLE_COLOR = new Color('#3f4a52')
+const LAMP_BASE_COLOR = new Color('#8a929a')
 const LAMP_GLASS_COLOR = new Color('#ffe9a8')
 const HEDGE_COLOR = new Color('#4f9b55')
 const SOIL_COLOR = new Color('#8a6a4c')
@@ -94,11 +95,15 @@ export function addBench(structure: TriangleSoup, centre: UnitPoint, headingDegr
   for (const side of [-1, 1]) {
     box(structure, space, { along: side * 0.28, across: -0.02, halfLength: 0.03, halfWidth: 0.1, bottom: 0, top: 0.2 }, BENCH_FRAME_COLOR)
     box(structure, space, { along: side * 0.28, across: -0.12, halfLength: 0.03, halfWidth: 0.02, bottom: 0.2, top: 0.5 }, BENCH_FRAME_COLOR)
+    box(structure, space, { along: side * 0.31, across: 0.02, halfLength: 0.025, halfWidth: 0.1, bottom: 0.25, top: 0.3 }, BENCH_SEAT_COLOR)
+    box(structure, space, { along: side * 0.31, across: -0.02, halfLength: 0.02, halfWidth: 0.02, bottom: 0.2, top: 0.25 }, BENCH_FRAME_COLOR)
   }
 }
 
 export function addLampPost(structure: TriangleSoup, point: UnitPoint) {
   lathe(structure, point, [{ radius: 0.13, height: 0 }, { radius: 0.09, height: 0.18 }, { radius: 0.05, height: 0.3 }, { radius: 0.04, height: 1.5 }], 6, LAMP_POLE_COLOR)
+  lathe(structure, point, [{ radius: 0.15, height: 0.3 }, { radius: 0.15, height: 0.36 }, { radius: 0.06, height: 0.4 }], 6, LAMP_BASE_COLOR)
+  lathe(structure, point, [{ radius: 0.07, height: 1.1 }, { radius: 0.07, height: 1.16 }], 6, LAMP_BASE_COLOR)
   lathe(structure, point, [{ radius: 0.14, height: 1.5 }, { radius: 0.2, height: 1.56 }, { radius: 0.2, height: 1.62 }], 6, LAMP_POLE_COLOR)
   lathe(structure, point, [{ radius: 0.15, height: 1.62 }, { radius: 0.17, height: 1.78 }, { radius: 0.13, height: 1.88 }], 6, LAMP_GLASS_COLOR)
   lathe(structure, point, [{ radius: 0.21, height: 1.88 }, { radius: 0.1, height: 2.02 }, { radius: 0, height: 2.1 }], 6, LAMP_POLE_COLOR)

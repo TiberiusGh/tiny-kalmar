@@ -5,6 +5,7 @@ import type { UnitPoint } from '../sphericalGeometry'
 import { beam, box, dome, localSpace, polygonBoard, post, seedFromPoint } from './propShapes'
 
 const PLANTER_WOOD = new Color('#9a6b45')
+const PLANTER_RIM = new Color('#7d5535')
 const PLANTER_SOIL = new Color('#5e4630')
 const PLANTER_LEAVES = new Color('#58a65c')
 const BLOSSOM_COLORS = ['#f06a8b', '#f5c542', '#ffffff', '#b58be0', '#ff9d4d'].map((hex) => new Color(hex))
@@ -17,6 +18,7 @@ const POLE_GOLD = new Color('#f2c14e')
 const FLAG_BLUE = new Color('#006aa7')
 const FLAG_YELLOW = new Color('#fecc00')
 const SIGN_WOOD = new Color('#6b4a33')
+const SIGN_STONE = new Color('#a39a8a')
 const SIGN_BOARDS = ['#f2c14e', '#f4f1e8'].map((hex) => new Color(hex))
 const CRATE_WOOD = new Color('#c68f55')
 const CRATE_BAND = new Color('#8f6236')
@@ -30,6 +32,7 @@ export function addPlanter(structure: TriangleSoup, point: UnitPoint, headingDeg
   const space = localSpace(point, headingDegrees)
   box(structure, space, { along: 0, across: 0, halfLength: 0.36, halfWidth: 0.17, bottom: 0, top: 0.28 }, PLANTER_WOOD, PLANTER_SOIL)
   box(structure, space, { along: 0, across: 0, halfLength: 0.3, halfWidth: 0.12, bottom: 0.26, top: 0.36 }, PLANTER_LEAVES)
+  for (const side of [-1, 1]) box(structure, space, { along: side * 0.3, across: 0, halfLength: 0.05, halfWidth: 0.19, bottom: 0.02, top: 0.1 }, PLANTER_RIM)
   const seed = seedFromPoint(point)
   ;[-0.24, -0.08, 0.08, 0.24].forEach((along, index) => {
     const across = index % 2 === 0 ? 0.05 : -0.05
@@ -60,12 +63,16 @@ export function addBike(structure: TriangleSoup, point: UnitPoint, headingDegree
   for (const [from, to] of [[rearHub, pedals], [pedals, saddleTop], [rearHub, saddleTop], [saddleTop, headTop], [pedals, headTop], [headTop, frontHub]]) beam(structure, from, to, 0.02, frameColor)
   beam(structure, headTop, space.position(0.2, 0, 0.58), 0.02, frameColor)
   beam(structure, handlebarLeft, handlebarRight, 0.02, frameColor)
+  beam(structure, rearHub, space.position(-0.42, 0, 0.42), 0.015, TYRE)
+  beam(structure, space.position(-0.42, 0.06, 0.42), space.position(-0.42, -0.06, 0.42), 0.015, TYRE)
+  beam(structure, rearHub, space.position(-0.2, 0, 0.12), 0.01, TYRE)
   box(structure, space, { along: -0.12, across: 0, halfLength: 0.08, halfWidth: 0.05, bottom: 0.5, top: 0.55 }, SADDLE)
   box(structure, space, { along: 0.36, across: 0, halfLength: 0.07, halfWidth: 0.1, bottom: 0.42, top: 0.55 }, BASKET)
 }
 
 export function addSignpost(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
-  post(structure, point, 0.045, 0, 1.7, SIGN_WOOD)
+  lathe(structure, point, [{ radius: 0.1, height: 0 }, { radius: 0.08, height: 0.12 }], 6, SIGN_STONE)
+  post(structure, point, 0.045, 0.1, 1.7, SIGN_WOOD)
   const arrowOutline: [number, number][] = [[-0.04, -0.08], [0.42, -0.08], [0.58, 0], [0.42, 0.08], [-0.04, 0.08]]
   const boards = [{ headingOffset: 0, bottom: 1.4, color: SIGN_BOARDS[0] }, { headingOffset: 160, bottom: 1.15, color: SIGN_BOARDS[1] }]
   for (const board of boards) {

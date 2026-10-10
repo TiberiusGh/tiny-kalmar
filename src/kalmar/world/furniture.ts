@@ -10,6 +10,7 @@ export type PavingStyle = 'cobble' | 'flagstone' | 'gravel' | 'asphalt'
 export type { FenceStyle } from './furnitureFences'
 export { addFence } from './furnitureFences'
 export { addBarrel, addBike, addCrates, addFlagPole, addPlanter, addSignpost } from './furnitureProps'
+export { addBin, addBollard, addCrossing, addManholeCover, addPoleWithLamp, addStreetWires, addUtilityPole, POLE_WIRE_HEIGHT } from './furnitureStreet'
 export { addBusStop, addMarketStall } from './furnitureStructures'
 export { addBoat, addBoatOnLand, addJetty } from './furnitureWater'
 export { SEA_LEVEL_HEIGHT } from './propShapes'
@@ -20,10 +21,10 @@ interface PavingColors {
 }
 
 const PAVING_COLORS: Record<PavingStyle, PavingColors> = {
-  cobble: { surface: new Color('#cdbfa5'), kerb: new Color('#9c917c') },
-  flagstone: { surface: new Color('#e6dcc8'), kerb: new Color('#bfb39c') },
-  gravel: { surface: new Color('#ecd9a8'), kerb: new Color('#c7ad76') },
-  asphalt: { surface: new Color('#808690'), kerb: new Color('#5d626a') },
+  cobble: { surface: new Color('#cdbfa5'), kerb: new Color('#bdb096') },
+  flagstone: { surface: new Color('#e6dcc8'), kerb: new Color('#d6cbb6') },
+  gravel: { surface: new Color('#ecd9a8'), kerb: new Color('#dcc896') },
+  asphalt: { surface: new Color('#808690'), kerb: new Color('#70757e') },
 }
 const CENTRE_LINE_COLOR = new Color('#f1ead0')
 const LANE_LIFT = 0.06
@@ -53,10 +54,9 @@ function addCentreLine(details: TriangleSoup, start: UnitPoint, end: UnitPoint) 
 export function addLane(details: TriangleSoup, points: UnitPoint[], halfWidth: number, style: PavingStyle) {
   const { surface, kerb } = PAVING_COLORS[style]
   const surfaceHalfWidth = halfWidth - KERB_WIDTH
-  for (const point of points) {
-    addDiscPad(details, point, halfWidth, LANE_LIFT, kerb)
-    addDiscPad(details, point, surfaceHalfWidth, LANE_LIFT + SURFACE_RAISE, surface)
-  }
+  const endPoints = [points[0], points[points.length - 1]]
+  for (const point of endPoints) addDiscPad(details, point, halfWidth, LANE_LIFT, kerb)
+  for (const point of points) addDiscPad(details, point, surfaceHalfWidth, LANE_LIFT + SURFACE_RAISE, surface)
   for (let index = 0; index < points.length - 1; index++) {
     addKerbStrips(details, points[index], points[index + 1], halfWidth, kerb)
     addPad(details, segmentFrame(points[index], points[index + 1], surfaceHalfWidth), LANE_LIFT + SURFACE_RAISE, surface)

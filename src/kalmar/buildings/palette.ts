@@ -60,3 +60,17 @@ export function buildingStyles(buildings: BlockedBuilding[]): BuildingStyle[] {
     }
   })
 }
+
+const CREAM_TRIM = new Color('#f3ecdc')
+const WHITE = new Color('#ffffff')
+const DARK_WALL_LIGHTNESS = 0.3
+const LIGHT_WALL_LIGHTNESS = 0.7
+const LIGHT_WALL_TRIM_DARKNESS = 0.75
+const MID_WALL_TRIM_LIGHTENING = 0.4
+
+export function trimColorFor(facade: Color) {
+  const { l: lightness } = facade.getHSL({ h: 0, s: 0, l: 0 })
+  if (lightness < DARK_WALL_LIGHTNESS) return CREAM_TRIM.clone()
+  if (lightness > LIGHT_WALL_LIGHTNESS) return facade.clone().multiplyScalar(LIGHT_WALL_TRIM_DARKNESS)
+  return facade.clone().lerp(WHITE, MID_WALL_TRIM_LIGHTENING)
+}
