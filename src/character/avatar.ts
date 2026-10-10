@@ -93,7 +93,7 @@ const materialsByColor = new Map<string, MeshToonMaterial>()
 function colorMaterial(color: string) {
   const cachedMaterial = materialsByColor.get(color)
   if (cachedMaterial) return cachedMaterial
-  const material = toonMaterial({ color })
+  const material = toonMaterial({ color, variation: 'none' })
   materialsByColor.set(color, material)
   return material
 }

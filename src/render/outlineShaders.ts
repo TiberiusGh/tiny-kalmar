@@ -4,8 +4,14 @@ export const normalIdVertexShader = /* glsl */ `
 #include <skinning_pars_vertex>
 
 varying vec3 vViewNormal;
+varying vec3 vSurfaceColor;
 
 void main() {
+  #ifdef USE_COLOR
+    vSurfaceColor = color.rgb;
+  #else
+    vSurfaceColor = vec3(1.0);
+  #endif
   #include <beginnormal_vertex>
   #include <morphinstance_vertex>
   #include <morphnormal_vertex>
@@ -25,11 +31,19 @@ export const normalIdFragmentShader = /* glsl */ `
 uniform float objectId;
 
 varying vec3 vViewNormal;
+varying vec3 vSurfaceColor;
+
+const float COLOR_LEVELS = 12.0;
+
+float surfaceColorId(vec3 color) {
+  vec3 quantized = floor(color * COLOR_LEVELS + 0.5);
+  return fract(dot(quantized, vec3(0.1371, 0.2713, 0.5317)));
+}
 
 void main() {
   vec3 viewNormal = normalize(vViewNormal);
   if (!gl_FrontFacing) viewNormal = -viewNormal;
-  gl_FragColor = vec4(viewNormal * 0.5 + 0.5, objectId);
+  gl_FragColor = vec4(viewNormal * 0.5 + 0.5, fract(objectId + surfaceColorId(vSurfaceColor)));
 }
 `
 

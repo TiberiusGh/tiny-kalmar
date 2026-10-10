@@ -164,7 +164,7 @@ function grassMaterial() {
     uColorDeep: { value: new Color('#6a9a5a') },
   }
 
-  const material = toonMaterial()
+  const material = toonMaterial({ variation: 'none' })
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     Object.assign(shader.uniforms, uniforms)
     shader.vertexShader = shader.vertexShader

@@ -20,11 +20,11 @@ function surfacePosition(direction: Vector3) {
 
 export function createKalmarPlanet(): Planet {
   const groundWithColors = groundGeometry()
-  const ground = new Mesh(groundWithColors, toonMaterial({ vertexColors: true }))
+  const ground = new Mesh(groundWithColors, toonMaterial({ vertexColors: true, variation: 'ground' }))
   ground.name = 'ground'
   ground.receiveShadow = true
 
-  const water = new Mesh(mergeGeometries(waterSurfaceGeometries()), toonMaterial({ color: WATER_COLOR }))
+  const water = new Mesh(mergeGeometries(waterSurfaceGeometries()), toonMaterial({ color: WATER_COLOR, variation: 'none' }))
   water.name = 'water'
   water.receiveShadow = true
 

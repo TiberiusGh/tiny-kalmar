@@ -70,6 +70,7 @@ function createNormalIdMaterial() {
     vertexShader: normalIdVertexShader,
     fragmentShader: normalIdFragmentShader,
     side: FrontSide,
+    vertexColors: true,
   })
 }
 
