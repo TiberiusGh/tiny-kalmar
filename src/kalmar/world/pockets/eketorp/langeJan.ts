@@ -18,7 +18,7 @@ const COLORS = {
   band: new Color('#1f1f1f'),
   gallery: new Color('#3f4a52'),
   lantern: new Color('#ffe9a8'),
-  dome: new Color('#b3262b'),
+  dome: new Color('#c8331f'),
   plinth: new Color('#b7b1a3'),
 }
 

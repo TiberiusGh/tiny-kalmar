@@ -24,9 +24,9 @@ const HUTS: { centre: UnitPoint; halfLength: number; halfWidth: number; heading:
 ]
 
 const COLORS = {
-  wall: new Color('#cfc8b3'),
+  wall: new Color('#a38b72'),
   hutWall: new Color('#8a7550'),
-  thatch: new Color('#a88b55'),
+  thatch: new Color('#6b7a45'),
   ground: new Color('#cdc59a'),
 }
 

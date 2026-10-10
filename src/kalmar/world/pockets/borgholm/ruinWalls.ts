@@ -13,7 +13,7 @@ export interface WallBay {
 const WALL_THICKNESS = 0.34
 const WINDOW_BOTTOM = 0.8
 const WINDOW_TOP = 1.6
-const STONE_COLORS = [new Color('#f4eedc'), new Color('#e6dec6'), new Color('#faf5e6')]
+const STONE_COLORS = [new Color('#a8997f'), new Color('#9c8e75'), new Color('#b3a58b')]
 
 function headingDegrees(start: UnitPoint, end: UnitPoint) {
   return (Math.atan2(end[1] - start[1], end[0] - start[0]) * 180) / Math.PI

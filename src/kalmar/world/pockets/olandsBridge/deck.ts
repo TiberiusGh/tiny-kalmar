@@ -14,8 +14,8 @@ const PIER_BOTTOM_HEIGHT = -1.7
 
 const COLORS = {
   asphalt: new Color('#8f949c'),
-  concrete: new Color('#ece7d8'),
-  concreteDark: new Color('#cfc9b8'),
+  concrete: new Color('#bdb9a8'),
+  concreteDark: new Color('#a29e8c'),
 }
 
 export function addDeck(soup: TriangleSoup) {

@@ -2,17 +2,18 @@ import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addDiscPad, addFlowerBed, addHedge, addLampPost, addMeadowGrass, addPad, addTrees, frameAt, LAWN_LIFT, PLAZA_LIFT } from '../../decor'
-import { addBarrel, addCrates, addLane, addMarketStall, addPlanter } from '../../furniture'
+import { addBarrel, addBoat, addCrates, addLane, addMarketStall, addPlanter, SEA_LEVEL_HEIGHT } from '../../furniture'
 import { addHouseRow } from '../../houseRows'
 import type { PocketParts } from '../../pocketKit'
 import { addBikeRack, addCafeTable } from '../shared/streetProps'
 
 const LANE_HALF_WIDTH = 0.75
 const CAMPUS_SQUARE: UnitPoint = [0, -6.4]
+const MOORING_POSTS: UnitPoint[] = [[-3.2, 5.6], [-3.2, 6.4], [-3.4, 7.2]]
 
 const COLORS = {
   glass: new Color('#9bd0ea'),
-  white: new Color('#f6f4ee'),
+  white: new Color('#b4b8bc'),
   roof: new Color('#8e98a3'),
   window: new Color('#5d86a8'),
   lawn: new Color('#8fd069'),
@@ -21,6 +22,7 @@ const COLORS = {
   quayEdge: new Color('#8d887e'),
   bollard: new Color('#3f4a52'),
   boats: ['#d9544c', '#4fa7d9', '#f5c542'],
+  mooringPost: new Color('#2f7fd0'),
 }
 
 const LANES: UnitPoint[][] = [
@@ -86,9 +88,11 @@ function addAtriumGardens(parts: PocketParts) {
 }
 
 function addWaterfront(parts: PocketParts) {
-  addPad(parts.details, frameAt([-2.6, 8.6], 4.2, 0.9), PLAZA_LIFT, new Color('#e6dcc4'))
-  prism(parts.structure, frameAt([-2.5, 9.1], 2, 0.12), 0, 0.2, COLORS.quayEdge, COLORS.quayEdge)
-  for (const along of [-3.5, -1.5]) prism(parts.structure, frameAt([along, 8.8], 0.1, 0.1), 0, 0.4, COLORS.bollard, COLORS.bollard)
+  addPad(parts.details, frameAt([-1.5, 6.4], 0.6, 2.2), PLAZA_LIFT, new Color('#e6dcc4'))
+  for (const north of [5.4, 7.4]) prism(parts.structure, frameAt([-1.8, north], 0.1, 0.1), 0, 0.4, COLORS.bollard, COLORS.bollard)
+  MOORING_POSTS.forEach((post) => prism(parts.structure, frameAt(post, 0.09, 0.09), SEA_LEVEL_HEIGHT - 0.3, 0.55, COLORS.mooringPost, COLORS.mooringPost))
+  addBoat(parts.structure, [-5.2, 6.6], 90, 1.3, new Color(COLORS.boats[0]))
+  addBoat(parts.structure, [-4.4, 5.4], 80, 1.1, new Color(COLORS.boats[2]))
   addMarketStall(parts.structure, frameAt([2.6, 6.6], 0.7, 0.4), new Color('#f5c542'))
   addCrates(parts.structure, [-1.4, 7.2])
   addBarrel(parts.structure, [-0.8, 7.5])
@@ -104,6 +108,6 @@ export function addCampus(parts: PocketParts) {
   addWestCourtyard(parts)
   addAtriumGardens(parts)
   addWaterfront(parts)
-  addTrees(parts, [[-9, 2.6], [-8.2, 5.6], [9.4, 0.8], [6.8, -7.4], [-1.8, 8.4]], 7100)
+  addTrees(parts, [[-9, 2.6], [-9.2, 4.4], [9.4, 0.8], [6.8, -7.4], [-1.8, 8.4]], 7100)
   addMeadowGrass(parts, frameAt([-9, 2.4], 1, 1), 30, 7201)
 }

@@ -11,7 +11,7 @@ const MAIN_CENTRE: UnitPoint = [0, -3.3]
 const MAIN_HALF_LENGTH = 4.4
 const MAIN_HALF_WIDTH = 1.5
 const MAIN_HEIGHT = 2.7
-const ATRIUM_CENTRE: UnitPoint = [-4.4, 3.2]
+const ATRIUM_CENTRE: UnitPoint = [-4.4, 2.4]
 const TOWER_CENTRE: UnitPoint = [-4.6, -3.3]
 const TOWER_HEIGHT = 4.6
 
@@ -24,6 +24,7 @@ const COLORS = {
   roof: new Color('#8e98a3'),
   window: new Color('#5d86a8'),
   door: new Color('#5b3b2b'),
+  brick: new Color('#6b4a3c'),
 }
 
 function addWindowBands(parts: PocketParts, centre: UnitPoint, halfLength: number, halfWidth: number, levels: number) {
@@ -48,7 +49,7 @@ function addMainBlock(parts: PocketParts) {
 
 function addTower(parts: PocketParts) {
   const frame = frameAt(TOWER_CENTRE, 1.1, 1.1)
-  prism(parts.structure, frame, -0.3, TOWER_HEIGHT, COLORS.white, COLORS.roof)
+  prism(parts.structure, frame, -0.3, TOWER_HEIGHT, COLORS.brick, COLORS.roof)
   addWindowBands(parts, TOWER_CENTRE, 1.1, 1.1, 5)
 }
 
@@ -83,5 +84,5 @@ export const university: PocketKit = {
   flatRadius: 10,
   places: {},
   walkRoutes: WALK_ROUTES,
-  waterBodies: [{ points: [[-10, 12.5], [-6.5, 14]], radii: [5, 4] }],
+  waterBodies: [{ points: [[-4.5, 6.2], [-7, 5.2]], radii: [1.9, 1.2] }],
 }

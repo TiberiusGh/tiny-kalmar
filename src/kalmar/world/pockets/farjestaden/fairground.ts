@@ -6,9 +6,6 @@ import { addFence } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 import { addFlamingo, addTiger, addZebra } from './animals'
 
-const GATE_CENTRE: UnitPoint = [-2.3, 0.2]
-const GATE_HALF_SPAN = 1.0
-const GATE_BEAM_BOTTOM = 1.8
 const CAROUSEL_CENTRE: UnitPoint = [-1.7, -2.6]
 const FLAMINGO_POND_CENTRE: UnitPoint = [-1.6, 3.6]
 const FLAMINGO_POINTS: UnitPoint[] = [[-1.9, 3.5], [-1.4, 3.9], [-1.4, 3.2]]
@@ -16,16 +13,7 @@ const TIGER_PEN_CENTRE: UnitPoint = [-3.6, 3.2]
 const ZEBRA_PEN_CENTRE: UnitPoint = [-3.8, -2.8]
 const CAROUSEL_STRIPES = ['#d9544c', '#f5c542', '#4fa7d9']
 const POND_COLOR = new Color('#6fb7d9')
-const GATE_COLORS = { pillar: new Color('#f5c542'), beam: new Color('#d9544c'), sign: new Color('#4fa7d9') }
 const CAROUSEL_COLORS = { base: new Color('#f4f1e8'), pole: new Color('#f5c542') }
-
-function addGate(parts: PocketParts) {
-  for (const side of [-1, 1]) {
-    prism(parts.structure, frameAt([GATE_CENTRE[0], GATE_CENTRE[1] + side * GATE_HALF_SPAN], 0.14, 0.14), 0, GATE_BEAM_BOTTOM, GATE_COLORS.pillar, GATE_COLORS.pillar)
-  }
-  prism(parts.structure, frameAt(GATE_CENTRE, 0.12, GATE_HALF_SPAN + 0.2), GATE_BEAM_BOTTOM, GATE_BEAM_BOTTOM + 0.25, GATE_COLORS.beam, GATE_COLORS.beam)
-  prism(parts.structure, frameAt(GATE_CENTRE, 0.1, 0.5), GATE_BEAM_BOTTOM + 0.25, GATE_BEAM_BOTTOM + 0.55, GATE_COLORS.sign, GATE_COLORS.sign)
-}
 
 function addCarousel(parts: PocketParts) {
   lathe(parts.structure, CAROUSEL_CENTRE, [{ radius: 0.85, height: -0.05 }, { radius: 0.85, height: 0.15 }], 12, CAROUSEL_COLORS.base)
@@ -60,7 +48,6 @@ function addFlamingoPond(parts: PocketParts) {
 }
 
 export function addFairground(parts: PocketParts) {
-  addGate(parts)
   addCarousel(parts)
   addPens(parts)
   addFlamingoPond(parts)

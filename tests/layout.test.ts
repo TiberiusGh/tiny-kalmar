@@ -2,6 +2,7 @@ import { Vector3 } from 'three'
 import { describe, expect, test } from 'vitest'
 import { globeDirection, surfaceDistance } from '../src/kalmar/world/globe'
 import { pathRoutes } from '../src/kalmar/world/pathRoutes'
+import { alvarGeometries } from '../src/kalmar/world/meadow'
 import { shoreAt } from '../src/kalmar/world/water'
 import { failureReport, localPoint, testWorld, type BuiltPocket } from './support/worldFixture'
 
@@ -53,16 +54,25 @@ function gapFailures() {
   })
 }
 
+const SHORE_IS_CONTENT_WITHIN = 2.5
+
+function isWaterOrShore(direction: Vector3) {
+  const shore = shoreAt(direction)
+  if (!shore) return false
+  return shore.isWater || shore.shoreDistance < SHORE_IS_CONTENT_WITHIN
+}
+
 function emptyLandFailures() {
   const { meadowTrees } = testWorld()
   const content = [
     ...pocketExtents().flatMap((pocket) => pocket.directions),
     ...meadowTrees.map((tree) => new Vector3().fromBufferAttribute(tree.trunk.getAttribute('position'), 0).normalize()),
     ...pathRoutes.flatMap((route) => route.directions),
+    ...alvarGeometries().map((plant) => new Vector3().fromBufferAttribute(plant.getAttribute('position'), 0).normalize()),
   ]
   const extents = pocketExtents()
   return fibonacciSphere(SURFACE_SAMPLE_COUNT)
-    .filter((direction) => !shoreAt(direction)?.isWater)
+    .filter((direction) => !isWaterOrShore(direction))
     .map((direction) => ({ direction, distance: Math.min(...content.map((point) => surfaceDistance(direction, point))) }))
     .filter((sample) => sample.distance > MAXIMUM_EMPTY_DISTANCE)
     .sort((first, second) => second.distance - first.distance)

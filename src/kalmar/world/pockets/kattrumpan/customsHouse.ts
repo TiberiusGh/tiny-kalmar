@@ -10,9 +10,11 @@ import type { PocketParts } from '../../pocketKit'
 const CENTRE = [-3.5, 4.8] as [number, number]
 const WALL_HEIGHT = 1.9
 const ROOF_RISE = 0.9
-const STUCCO = new Color('#ebc65a')
-const PLINTH = new Color('#c9a247')
-const ROOF = new Color('#8a4a3c')
+const STUCCO = new Color('#efebdd')
+const PLINTH = new Color('#b9b4a4')
+const ROOF = new Color('#6e767a')
+const AWNING = new Color('#4d5f58')
+const BAY_OFFSETS = [-1.3, 1.3]
 const DOOR = new Color('#2f5d62')
 const CUPOLA = new Color('#f4ecd6')
 const CUPOLA_ROOF = new Color('#3f4a52')
@@ -35,6 +37,12 @@ function addFacades(parts: PocketParts, ring: [number, number][]) {
   }
 }
 
+function addArcadeAwnings(parts: PocketParts) {
+  const frontNorth = CENTRE[1] - 1.4
+  for (const east of BAY_OFFSETS) prism(parts.details, frameAt([CENTRE[0] + east, frontNorth - 0.02], 0.5, 0.03), 0.9, 1.0, AWNING, AWNING)
+  for (const east of BAY_OFFSETS) prism(parts.details, frameAt([CENTRE[0] + east, frontNorth - 0.01], 0.5, 0.02), 0.3, WALL_HEIGHT, PLINTH, PLINTH)
+}
+
 function addClockCupola(parts: PocketParts) {
   const frame = frameAt(CENTRE, 0.35, 0.35)
   const ring = rectangleRing(frame)
@@ -49,6 +57,7 @@ export function addCustomsHouse(parts: PocketParts) {
   addWalls(parts, ring)
   hippedRoof(parts.structure, frame, WALL_HEIGHT, ROOF_RISE, 0.2, ROOF)
   addFacades(parts, ring)
+  addArcadeAwnings(parts)
   addClockCupola(parts)
   addFlagPole(parts.structure, [-0.6, 5.2])
   parts.footprints.push(...buildingFootprints(ring))

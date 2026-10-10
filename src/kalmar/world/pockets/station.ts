@@ -23,9 +23,12 @@ const SLEEPER_SPACING = 0.55
 const TRAIN_TRACK = TRACK_ROWS[0]
 
 const COLORS = {
-  wall: new Color('#d9b76b'),
+  wall: new Color('#e6d9a8'),
   plinth: new Color('#b8a98a'),
   roof: new Color('#6a4b45'),
+  mansard: new Color('#1c1e27'),
+  copperRoof: new Color('#a6b6af'),
+  awning: new Color('#2f6fb3'),
   clock: new Color('#fbf8ee'),
   clockHand: new Color('#2f3a44'),
   platform: new Color('#d3cdbd'),
@@ -55,7 +58,7 @@ function addStationBuilding(parts: PocketParts) {
   const frame = frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH, BUILDING_HALF_WIDTH)
   prism(parts.structure, frame, -0.3, 0.3, COLORS.plinth, COLORS.plinth)
   prism(parts.structure, frame, 0.3, WALL_HEIGHT, COLORS.wall, COLORS.wall)
-  hippedRoof(parts.structure, frame, WALL_HEIGHT, 0.9, 0.15, COLORS.roof)
+  addStationRoofs(parts)
   const ring = rectangleRing(frame)
   addWindowRow(parts.details, ring[0], ring[1], WINDOWS, 5)
   addWindowRow(parts.details, ring[2], ring[3], WINDOWS)
@@ -64,6 +67,24 @@ function addStationBuilding(parts: PocketParts) {
   prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), WALL_HEIGHT - 0.12, WALL_HEIGHT, COLORS.trim, COLORS.trim)
   parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
   addStationSign(parts)
+  addAwnings(parts)
+}
+
+function addStationRoofs(parts: PocketParts) {
+  for (const side of [-1, 1]) {
+    hippedRoof(parts.structure, frameAt([BUILDING_CENTRE[0] + side * 3.35, BUILDING_CENTRE[1]], 1.65, BUILDING_HALF_WIDTH), WALL_HEIGHT, 0.6, 0.1, COLORS.copperRoof)
+  }
+  const centralFrame = frameAt(BUILDING_CENTRE, 1.7, BUILDING_HALF_WIDTH)
+  prism(parts.structure, centralFrame, WALL_HEIGHT, WALL_HEIGHT + 0.7, COLORS.wall, COLORS.wall)
+  hippedRoof(parts.structure, centralFrame, WALL_HEIGHT + 0.7, 1.3, 0.1, COLORS.mansard)
+  for (const along of [-0.8, 0.8]) prism(parts.structure, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH + 0.2], 0.25, 0.2), WALL_HEIGHT + 0.7, WALL_HEIGHT + 1.3, COLORS.mansard, COLORS.trim)
+  prism(parts.details, frameAt([0, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.02], 0.3, 0.02), WALL_HEIGHT + 0.1, WALL_HEIGHT + 0.6, COLORS.clock, COLORS.clock)
+}
+
+function addAwnings(parts: PocketParts) {
+  for (const along of [-3.4, 3.4]) {
+    prism(parts.details, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.12], 1.4, 0.12), 0.95, 1.05, COLORS.awning, COLORS.awning)
+  }
 }
 
 function addStationSign(parts: PocketParts) {
@@ -75,7 +96,7 @@ function addStationSign(parts: PocketParts) {
 function addClockTower(parts: PocketParts) {
   const tower = frameAt([-5.9, -3], 0.95, 0.95)
   prism(parts.structure, tower, -0.3, 3.5, COLORS.wall, COLORS.wall)
-  pyramidRoof(parts.structure, rectangleRing(tower), 3.5, 1.3, 0.04, COLORS.roof)
+  pyramidRoof(parts.structure, rectangleRing(tower), 3.5, 1.3, 0.04, COLORS.mansard)
   prism(parts.details, frameAt([-5.9, -3.99], 0.36, 0.03), 2.4, 3.1, COLORS.clock, COLORS.clock)
   prism(parts.details, frameAt([-5.9, -4.02], 0.03, 0.02), 2.75, 3.05, COLORS.clockHand, COLORS.clockHand)
   prism(parts.details, frameAt([-5.8, -4.02], 0.1, 0.02), 2.72, 2.78, COLORS.clockHand, COLORS.clockHand)

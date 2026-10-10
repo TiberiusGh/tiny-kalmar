@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { buildingFootprints } from '../../../buildings/footprints'
 import { addHouse } from '../../../buildings/houses'
 import { rectangleRing } from '../../../buildings/orientedFrame'
-import { lathe, prism } from '../../../buildings/primitives'
+import { hippedRoof, prism } from '../../../buildings/primitives'
 import type { BuildingStyle } from '../../../buildings/palette'
 import { levelsToHeight } from '../../../projection'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -11,19 +11,22 @@ import type { PocketParts } from '../../pocketKit'
 
 const HALF_DEPTH = 1.3
 const HALF_FRONT = 2.1
-const COLUMN_COUNT = 5
-const COLUMN_HEIGHT = 1.35
+const WALL_HEIGHT = levelsToHeight(2)
+const CENTRAL_BLOCK_HALF_FRONT = 0.9
+const CENTRAL_BLOCK_EXTRA_HEIGHT = 0.6
+const DOOR_NORTH_OFFSETS = [-0.55, 0, 0.55]
+const WINDOW_NORTH_OFFSETS = [-1.5, -1, 1, 1.5]
 const COLORS = {
-  facade: new Color('#f0e4c4'),
-  roof: new Color('#7a8a86'),
-  column: new Color('#fbf5e6'),
-  portico: new Color('#d8c9a2'),
-  pediment: new Color('#c9bb94'),
-  steps: new Color('#cfc7b4'),
+  facade: new Color('#f2f2ee'),
+  plinth: new Color('#8c928d'),
+  roof: new Color('#6d6a5f'),
+  redBrown: new Color('#6b2a28'),
+  steps: new Color('#8c8a84'),
+  lantern: new Color('#e8c25a'),
 }
 
 function theatreStyle(): BuildingStyle {
-  return { facade: COLORS.facade, plinth: COLORS.portico, roof: COLORS.roof, wallHeight: levelsToHeight(3), seed: 77 }
+  return { facade: COLORS.facade, plinth: COLORS.plinth, roof: COLORS.roof, wallHeight: WALL_HEIGHT, seed: 77 }
 }
 
 function addTheatreBody(parts: PocketParts, centre: UnitPoint) {
@@ -32,28 +35,32 @@ function addTheatreBody(parts: PocketParts, centre: UnitPoint) {
   parts.footprints.push(...buildingFootprints(outline))
 }
 
-function addColumns(parts: PocketParts, porticoCentre: UnitPoint) {
-  const span = HALF_FRONT - 0.3
-  for (let index = 0; index < COLUMN_COUNT; index++) {
-    const north = porticoCentre[1] - span + (index / (COLUMN_COUNT - 1)) * span * 2
-    const profile = [{ radius: 0.13, height: 0.05 }, { radius: 0.1, height: 0.15 }, { radius: 0.1, height: COLUMN_HEIGHT }, { radius: 0.14, height: COLUMN_HEIGHT + 0.08 }]
-    lathe(parts.structure, [porticoCentre[0] - 0.3, north], profile, 6, COLORS.column)
-  }
+function addCentralBlock(parts: PocketParts, centre: UnitPoint) {
+  const blockFrame = frameAt([centre[0], centre[1]], CENTRAL_BLOCK_HALF_FRONT, HALF_DEPTH - 0.1, 90)
+  prism(parts.structure, blockFrame, WALL_HEIGHT, WALL_HEIGHT + CENTRAL_BLOCK_EXTRA_HEIGHT, COLORS.facade, COLORS.facade)
+  hippedRoof(parts.structure, frameAt(centre, CENTRAL_BLOCK_HALF_FRONT, HALF_DEPTH - 0.1, 90), WALL_HEIGHT + CENTRAL_BLOCK_EXTRA_HEIGHT, 0.45, 0.08, COLORS.roof)
 }
 
-function addPortico(parts: PocketParts, centre: UnitPoint) {
-  const porticoCentre: UnitPoint = [centre[0] - HALF_DEPTH - 0.5, centre[1]]
-  const roofCentre: UnitPoint = [porticoCentre[0] + 0.1, porticoCentre[1]]
-  prism(parts.structure, frameAt(porticoCentre, HALF_FRONT - 0.1, 0.7, 90), 0, 0.12, COLORS.steps, COLORS.steps)
-  prism(parts.structure, frameAt([porticoCentre[0] - 0.7, porticoCentre[1]], 1.1, 0.25, 90), 0, 0.12, COLORS.steps, COLORS.steps)
-  addColumns(parts, porticoCentre)
-  prism(parts.structure, frameAt(roofCentre, HALF_FRONT - 0.1, 0.62, 90), COLUMN_HEIGHT + 0.12, COLUMN_HEIGHT + 0.42, COLORS.portico, COLORS.portico)
-  prism(parts.structure, frameAt(roofCentre, 1.2, 0.5, 90), COLUMN_HEIGHT + 0.42, COLUMN_HEIGHT + 0.7, COLORS.pediment, COLORS.pediment)
-  prism(parts.structure, frameAt(roofCentre, 0.5, 0.4, 90), COLUMN_HEIGHT + 0.7, COLUMN_HEIGHT + 0.95, COLORS.pediment, COLORS.pediment)
+function addFrontOpenings(parts: PocketParts, centre: UnitPoint) {
+  const frontEast = centre[0] - HALF_DEPTH - 0.02
+  DOOR_NORTH_OFFSETS.forEach((offset) => {
+    prism(parts.details, frameAt([frontEast, centre[1] + offset], 0.02, 0.22), 0, 0.95, COLORS.redBrown, COLORS.redBrown)
+    prism(parts.details, frameAt([frontEast - 0.01, centre[1] + offset], 0.02, 0.1), 0.95, 1.1, COLORS.redBrown, COLORS.redBrown)
+    prism(parts.details, frameAt([frontEast - 0.05, centre[1] + offset + 0.3], 0.02, 0.03), 0.8, 1.15, COLORS.lantern, COLORS.lantern)
+  })
+  WINDOW_NORTH_OFFSETS.forEach((offset) => {
+    prism(parts.details, frameAt([frontEast, centre[1] + offset], 0.02, 0.2), 1.35, 2.05, COLORS.redBrown, COLORS.redBrown)
+  })
+}
+
+function addEntranceSteps(parts: PocketParts, centre: UnitPoint) {
+  prism(parts.structure, frameAt([centre[0] - HALF_DEPTH - 0.35, centre[1]], 1.0, 0.35, 90), 0, 0.12, COLORS.steps, COLORS.steps)
 }
 
 export function addKalmarTheatre(parts: PocketParts, centre: UnitPoint) {
   addPad(parts.details, frameAt([centre[0] - HALF_DEPTH - 0.8, centre[1]], HALF_FRONT + 0.2, 1.1, 90), PLAZA_LIFT, COLORS.steps)
   addTheatreBody(parts, centre)
-  addPortico(parts, centre)
+  addCentralBlock(parts, centre)
+  addEntranceSteps(parts, centre)
+  addFrontOpenings(parts, centre)
 }

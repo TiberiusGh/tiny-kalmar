@@ -1,55 +1,62 @@
 import { Color } from 'three'
-import { prism } from '../../../buildings/primitives'
+import { lathe } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
-import { addBench, addLampPost, addTrees, frameAt } from '../../decor'
-import { addFlagPole, addJetty, addLane, addSignpost } from '../../furniture'
+import { addBench, addLampPost, addMeadowGrass, addTrees, frameAt } from '../../decor'
+import { addJetty, addLane } from '../../furniture'
+import { addHouseRow } from '../../houseRows'
 import type { PocketParts } from '../../pocketKit'
-import { addBikeRack } from '../shared/streetProps'
 
 const LANE_HALF_WIDTH = 0.75
-const LIBRARY_CENTRE: UnitPoint = [-3.2, -5.2]
-const LIBRARY_HEIGHT = 2.2
+const PIER_START: UnitPoint = [2.2, 0]
+const PIER_END: UnitPoint = [6.2, 0]
+const PAVILION_CENTRE: UnitPoint = [6.3, 0]
+const SANDCASTLE_CENTRE: UnitPoint = [1.7, -2.6]
+const REED_SPOTS: UnitPoint[] = [[3, 3.6], [3.2, 4], [3, 4.4], [3.1, -4.2], [3, -4.7], [3.2, -5.1]]
 
 const COLORS = {
-  mustard: new Color('#e0b84a'),
-  glass: new Color('#9bd6e2'),
-  roof: new Color('#c9a03c'),
+  pavilionWall: new Color('#e9e3d2'),
+  pavilionRoof: new Color('#7a3b2c'),
+  sandcastle: new Color('#d8bd8c'),
+  reed: new Color('#9aa05a'),
 }
 
 const LANES: UnitPoint[][] = [
-  [[-0.1, -5.9], [-0.3, -3], [-0.5, 0], [-1.7, 0.3]],
+  [[-0.1, -5.9], [-0.3, -3], [-0.5, 0], [0.9, 0]],
   [[-0.7, 5.9], [-0.6, 3], [-0.5, 0]],
 ]
 
-function addLanes(parts: PocketParts) {
-  LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'flagstone'))
+function addPavilion(parts: PocketParts) {
+  lathe(parts.structure, PAVILION_CENTRE, [{ radius: 0.62, height: 0.04 }, { radius: 0.6, height: 0.7 }, { radius: 0.78, height: 0.74 }, { radius: 0.74, height: 0.8 }, { radius: 0, height: 1.35 }], 10, COLORS.pavilionRoof)
+  lathe(parts.structure, PAVILION_CENTRE, [{ radius: 0.62, height: 0.04 }, { radius: 0.6, height: 0.7 }], 10, COLORS.pavilionWall)
 }
 
-function addUniversityLibrary(parts: PocketParts) {
-  const frame = frameAt(LIBRARY_CENTRE, 1.2, 0.8)
-  prism(parts.structure, frame, -0.2, LIBRARY_HEIGHT, COLORS.mustard, COLORS.mustard)
-  prism(parts.structure, frame, LIBRARY_HEIGHT, LIBRARY_HEIGHT + 0.12, COLORS.roof, COLORS.roof)
-  prism(parts.details, frameAt([LIBRARY_CENTRE[0] + 1.22, LIBRARY_CENTRE[1]], 0.02, 0.6), 0.5, 1.8, COLORS.glass, COLORS.glass)
+function addSandcastle(parts: PocketParts) {
+  lathe(parts.structure, SANDCASTLE_CENTRE, [{ radius: 0.5, height: 0 }, { radius: 0.4, height: 0.3 }, { radius: 0.15, height: 0.5 }, { radius: 0, height: 0.55 }], 8, COLORS.sandcastle)
+  for (const offset of [-0.55, 0.55]) {
+    lathe(parts.structure, [SANDCASTLE_CENTRE[0], SANDCASTLE_CENTRE[1] + offset], [{ radius: 0.22, height: 0 }, { radius: 0.15, height: 0.3 }, { radius: 0, height: 0.36 }], 6, COLORS.sandcastle)
+  }
 }
 
-function addQuay(parts: PocketParts) {
-  addJetty(parts.structure, [2.4, -2.2], [5.4, -2.2], 0.4)
-  addFlagPole(parts.structure, [1.6, 1.6])
-  addBench(parts.structure, [1.4, -3.2], 270)
-  addBench(parts.structure, [1.4, 3.2], 270)
+function addReeds(parts: PocketParts) {
+  for (const spot of REED_SPOTS) lathe(parts.structure, spot, [{ radius: 0.09, height: 0 }, { radius: 0.04, height: 0.6 }, { radius: 0, height: 0.8 }], 5, COLORS.reed)
 }
 
-function addForecourt(parts: PocketParts) {
-  addBikeRack(parts, [-1.4, 2.6], 90, 4)
-  for (const spot of [[-0.9, -1.5], [-0.9, 1.9], [0.8, -5], [0.4, 5]] as UnitPoint[]) addLampPost(parts.structure, spot)
-  addSignpost(parts.structure, [0.7, -5.6])
-  addSignpost(parts.structure, [0.2, 5.6])
+function addRedTimberHouses(parts: PocketParts) {
+  addHouseRow(parts, { start: [-4.2, -3.2], headingDegrees: 90, widths: [1.6, 1.4], depth: 1.1, levels: [1, 2], palette: 'falu' })
+  addHouseRow(parts, { start: [-4.2, 1.2], headingDegrees: 90, widths: [1.4, 1.4], depth: 1.1, levels: [2, 1], palette: 'falu' })
 }
 
 export function addSeaside(parts: PocketParts) {
-  addLanes(parts)
-  addUniversityLibrary(parts)
-  addQuay(parts)
-  addForecourt(parts)
-  addTrees(parts, [[-6.3, -0.6], [-6.3, 3.4], [2.2, 6.1], [-4.4, 5.3]], 9100)
+  LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'flagstone'))
+  addJetty(parts.structure, PIER_START, PIER_END, 0.4)
+  addPavilion(parts)
+  addSandcastle(parts)
+  addReeds(parts)
+  addRedTimberHouses(parts)
+  addBench(parts.structure, [1.0, 2.6], 270)
+  addBench(parts.structure, [1.0, -1.2], 270)
+  addLampPost(parts.structure, [0.6, 1.4])
+  addLampPost(parts.structure, [0.6, -3.6])
+  addTrees(parts, [[-2.6, -5], [-2.8, 5], [-2.4, 0.8]], 9100)
+  addMeadowGrass(parts, frameAt([-2, 0], 1, 4), 50, 9101)
 }

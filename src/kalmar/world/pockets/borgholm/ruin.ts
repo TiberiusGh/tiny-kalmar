@@ -20,13 +20,13 @@ const TOWER_RADIUS = 0.85
 const TOWER_TOP_HEIGHTS = [3, 2.8, 2.2, 1.5, 1.2, 1.8, 2.6, 3]
 
 const COLORS = {
-  cliff: new Color('#f2ebd6'),
-  cliffLower: new Color('#dcd3ba'),
-  plateauTop: new Color('#c6d08f'),
-  ramp: new Color('#efe5c9'),
-  flagstone: new Color('#e2d8c3'),
+  cliff: new Color('#a8997f'),
+  cliffLower: new Color('#8f8269'),
+  plateauTop: new Color('#7a7a4a'),
+  ramp: new Color('#a8997f'),
+  flagstone: new Color('#cbb98e'),
   slit: new Color('#3b3a3c'),
-  rubble: new Color('#bdb59f'),
+  rubble: new Color('#8f8269'),
 }
 
 const SOUTH_BAYS: WallBay[] = [{ width: 0.45, top: 2.3 }, { width: 0.8, top: 1.9, hasWindow: true }, { width: 0.5, top: 2.1 }, { width: 1.4, top: 0 }, { width: 0.45, top: 1.9 }, { width: 0.4, top: 2.5 }]

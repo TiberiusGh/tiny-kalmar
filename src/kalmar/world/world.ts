@@ -7,7 +7,7 @@ import { SEA_RADIUS } from '../projection'
 import { withSurfaceMapping } from '../surfaceMapping'
 import { placementMapping } from './globe'
 import { pockets, type Pocket } from './layout'
-import { meadowTreeGeometries } from './meadow'
+import { alvarGeometries, meadowTreeGeometries } from './meadow'
 import { pathGeometries } from './paths'
 import { emptyPocketParts, type PocketParts } from './pocketKit'
 import { foamGeometries, shallowGeometries } from './waterMeshes'
@@ -73,7 +73,7 @@ export function createKalmarWorld() {
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.map((chunk) => chunk.mesh), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false), mergedMesh('meadow-trees', meadowTrees.flatMap((tree) => [tree.trunk, ...tree.crowns]), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
+  group.add(...chunks.map((chunk) => chunk.mesh), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false), mergedMesh('meadow-trees', meadowTrees.flatMap((tree) => [tree.trunk, ...tree.crowns]), true), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2

@@ -9,7 +9,7 @@ const GROUND_SINK = -0.1
 const GLOW_BAND_TOP = 0.8
 
 const COLORS = {
-  shell: new Color('#edeef2'),
+  shell: new Color('#899495'),
   glow: new Color('#e8323c'),
   seatRed: new Color('#d0212b'),
   seatWhite: new Color('#f6f6fa'),

@@ -1,12 +1,11 @@
 import { Color } from 'three'
 import { buildingFootprints } from '../../buildings/footprints'
-import { addHouse } from '../../buildings/houses'
+import { addWindowRow } from '../../buildings/facade'
 import { rectangleRing } from '../../buildings/orientedFrame'
 import { hippedRoof, prism } from '../../buildings/primitives'
-import { levelsToHeight } from '../../projection'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addFlowerBed, addHedge, addTrees, frameAt } from '../decor'
-import { addBoat, addFlagPole, addLane } from '../furniture'
+import { addBoat, addFence, addFlagPole, addLane } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
 
 const VILLA_CENTRE: UnitPoint = [0.4, 3]
@@ -16,11 +15,16 @@ const PORCH_CENTRE: UnitPoint = [0.4, 1.2]
 const PORCH_FLOOR_HEIGHT = 0.15
 const PORCH_ROOF_HEIGHT = 1.2
 const LANE_HALF_WIDTH = 0.7
+const WALL_HEIGHT = 1.9
+const EAVE_RISE = 0.5
 
 const COLORS = {
-  cream: new Color('#ebddb0'),
-  creamPlinth: new Color('#bfb48d'),
-  roof: new Color('#8e4a3a'),
+  plaster: new Color('#9a9484'),
+  rustication: new Color('#aaa595'),
+  cornice: new Color('#b9b3a3'),
+  windowFrame: new Color('#4a3a30'),
+  fence: new Color('#b8b1a0'),
+  roof: new Color('#b8573c'),
   fretwork: new Color('#f6f1e2'),
   porchFloor: new Color('#b9a784'),
   anchorIron: new Color('#2f353b'),
@@ -39,10 +43,41 @@ const LANES: UnitPoint[][] = [
 const ANCHOR_BASES: UnitPoint[] = [[-1.8, 2.4], [3.2, -2.6]]
 
 function addVilla(parts: PocketParts) {
-  const outline = rectangleRing(frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH, VILLA_HALF_WIDTH, 90))
-  const style = { facade: COLORS.cream, plinth: COLORS.creamPlinth, roof: COLORS.roof, wallHeight: levelsToHeight(2), seed: 8 }
-  addHouse(parts.structure, parts.details, outline, style, { hasChimney: true, hasDoor: false, roofShape: 'gable', streetFacing: [0, -1] })
-  parts.footprints.push(...buildingFootprints(outline))
+  const frame = frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH, VILLA_HALF_WIDTH, 90)
+  const ring = rectangleRing(frame)
+  prism(parts.structure, frame, -0.2, WALL_HEIGHT, COLORS.plaster, COLORS.plaster)
+  prism(parts.structure, frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH + 0.05, VILLA_HALF_WIDTH + 0.05, 90), -0.2, 0.9, COLORS.rustication, COLORS.rustication)
+  for (const bandHeight of [0.3, 0.6]) prism(parts.details, frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH + 0.07, VILLA_HALF_WIDTH + 0.07, 90), bandHeight, bandHeight + 0.04, COLORS.plaster, COLORS.plaster)
+  prism(parts.structure, frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH + 0.15, VILLA_HALF_WIDTH + 0.15, 90), WALL_HEIGHT - 0.15, WALL_HEIGHT, COLORS.cornice, COLORS.cornice)
+  hippedRoof(parts.structure, frame, WALL_HEIGHT, EAVE_RISE, 0.2, COLORS.roof)
+  addVillaWindows(parts, ring)
+  addChimneys(parts)
+  addCornerBalcony(parts)
+  parts.footprints.push(...buildingFootprints(ring))
+}
+
+function addVillaWindows(parts: PocketParts, ring: UnitPoint[]) {
+  const [southWest, southEast, northEast, northWest] = ring
+  const lowerWindows = { bottomHeight: 0.3, width: 0.3, height: 0.4, spacing: 0.8 }
+  const upperWindows = { bottomHeight: 1.15, width: 0.28, height: 0.55, spacing: 0.8 }
+  for (const [start, end] of [[southWest, southEast], [southEast, northEast], [northEast, northWest], [northWest, southWest]]) {
+    addWindowRow(parts.details, start, end, lowerWindows)
+    addWindowRow(parts.details, start, end, upperWindows)
+  }
+}
+
+function addChimneys(parts: PocketParts) {
+  for (const north of [-0.5, 0.5]) prism(parts.structure, frameAt([VILLA_CENTRE[0] + 0.5, VILLA_CENTRE[1] + north], 0.12, 0.12), WALL_HEIGHT, WALL_HEIGHT + 1, COLORS.rustication, COLORS.cornice)
+}
+
+function addCornerBalcony(parts: PocketParts) {
+  const slabCentre: UnitPoint = [VILLA_CENTRE[0] + VILLA_HALF_WIDTH + 0.25, VILLA_CENTRE[1] - 0.8]
+  prism(parts.structure, frameAt(slabCentre, 0.3, 0.6), 0.85, 0.95, COLORS.cornice, COLORS.cornice)
+  prism(parts.structure, frameAt([slabCentre[0] + 0.28, slabCentre[1]], 0.02, 0.6), 0.95, 1.3, COLORS.fretwork, COLORS.fretwork)
+}
+
+function addPlankFence(parts: PocketParts) {
+  addFence(parts.structure, [[-3.2, -3.4], [-1, -3.4]], 'wood')
 }
 
 function addPorch(parts: PocketParts) {
@@ -90,6 +125,7 @@ function build(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'gravel'))
   addVilla(parts)
   addPorch(parts)
+  addPlankFence(parts)
   addGarden(parts)
   addBoundary(parts)
 }

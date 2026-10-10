@@ -15,7 +15,7 @@ const LANES: UnitPoint[][] = [
   [FREDRIKSSKANS_ENTRANCE, [-0.5, 3.2], CENTRE],
   [ANGO_ENTRANCE, [-2.6, -1.4], CENTRE],
 ]
-const CANAL: WaterBodyDefinition = { points: [[-2.6, -6.3], [0.6, -5.2], [3.6, -4.2], [6.2, -2.6]], radii: [0.7, 0.7, 0.7, 0.7] }
+const CANAL: WaterBodyDefinition = { points: [[-2, -5], [0, -5.4], [2.3, -4.9], [4.2, -3.4]], radii: [0.7, 0.7, 0.7, 0.7] }
 const BOULDER_CENTRE: UnitPoint = [0.9, 0.9]
 const BOULDER_COLOR = new Color('#8e8f93')
 const BOULDER_DARK_COLOR = new Color('#6f7378')
@@ -48,7 +48,7 @@ function build(parts: PocketParts) {
   addTrees(parts, OAKS, 8400)
   addBench(parts.structure, [-1.5, 1.2], 90)
   addSignpost(parts.structure, [1.8, -1.1], 0)
-  addMeadowGrass(parts, frameAt([-2.4, -4], 1.5, 0.8), 30, 8410)
+  addMeadowGrass(parts, frameAt([-3, -3.6], 1.2, 0.6), 30, 8410)
 }
 
 export const stenso: PocketKit = {

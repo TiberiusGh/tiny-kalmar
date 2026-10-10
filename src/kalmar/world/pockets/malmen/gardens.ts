@@ -34,7 +34,7 @@ const FENCES: UnitPoint[][] = [
 const TREES: UnitPoint[] = [[4.8, 3.9], [-5, 5], [-6, -1.2], [0.4, -5.2]]
 const BLOSSOM_TREES: UnitPoint[] = [[6.1, -0.9], [-4.6, 2.6]]
 const FLOWER_BEDS: UnitPoint[] = [[-2.4, 5.9], [1.4, -4.6], [-6, 1.2], [3, 6.2]]
-const LAMP_POSTS: UnitPoint[] = [[1.4, 0.9], [-0.9, 0.9], [-1.6, -1.2]]
+const LAMP_POSTS: UnitPoint[] = [[1.4, 0.9], [-0.9, 0.9], [-2.0, -0.4]]
 
 function woodenStyle(building: WoodenBuilding): BuildingStyle {
   const facade = new Color(building.facade)

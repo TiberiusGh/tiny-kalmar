@@ -10,10 +10,10 @@ import { circleRing, pointFromFrame } from './orientedFrame'
 import { lathe, type LatheStep } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
 
-const COPPER = new Color('#6e9a86')
+const COPPER = new Color('#a9cebd')
 const SINK_DEPTH = 0.3
 const TOWER_SEGMENTS = 12
-const TOWER_BODY_HEIGHT = 3.4
+const TOWER_BODY_HEIGHT = 3.6
 const TOWER_SLIT_ROW = { bottomHeight: 1.7, width: 0.14, height: 0.4, spacing: 0.36 }
 const TOWER_FLAG_DIRECTION: UnitPoint = [1, 0]
 const GATE_FLAG_TOP_HEIGHT = 3.1

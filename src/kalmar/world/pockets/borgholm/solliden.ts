@@ -10,8 +10,8 @@ import type { PocketParts } from '../../pocketKit'
 
 const VILLA_CENTRE = [3.4, -2.6] as const
 const TOWER_CENTRE = [4.5, -2.6] as const
-const WALL_COLOR = new Color('#f1ebdd')
-const ROOF_COLOR = new Color('#8e4a3a')
+const WALL_COLOR = new Color('#f3e5e3')
+const ROOF_COLOR = new Color('#7d8085')
 const TOWER_SEGMENTS = 8
 
 function addVilla(parts: PocketParts) {

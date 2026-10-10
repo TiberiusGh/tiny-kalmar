@@ -1,7 +1,7 @@
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBlossomTree, addMeadowGrass, addTree, frameAt } from '../decor'
 import { addBike, addFlagPole, addLane, addPlanter, addSignpost } from '../furniture'
-import { addHouseRow, type HouseRowDefinition } from '../houseRows'
+import { addRealHouseRow, type RealHouseRow } from './realHouseRows'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addLarmtorget } from './ovreStaden/larmtorget'
 import { addUnionMonument } from './ovreStaden/monument'
@@ -24,11 +24,11 @@ const LANES: { points: UnitPoint[]; halfWidth: number }[] = [
   { points: [[-1.3, -4.5], [-3.2, -3.4], [-4.4, -2.6]], halfWidth: 0.6 },
 ]
 
-const HOUSE_ROWS: HouseRowDefinition[] = [
-  { start: [-6, 4.6], headingDegrees: 0, widths: [1.6, 1.5, 1.5], depth: 2, levels: [3, 2, 3], palette: 'pastel' },
-  { start: [-6.4, -3.4], headingDegrees: 90, widths: [1.6, 1.6], depth: 1.8, levels: [2, 3], palette: 'ochre' },
-  { start: [3.6, -6.2], headingDegrees: 180, widths: [1.6, 1.6], depth: 1.5, levels: [2, 3], palette: 'pastel' },
-  { start: [1.2, 6], headingDegrees: 0, widths: [1.5, 1.5], depth: 2, levels: [3, 2], palette: 'ochre' },
+const HOUSE_ROWS: RealHouseRow[] = [
+  { start: [-6, 4.6], headingDegrees: 0, widths: [1.6, 1.5, 1.5], depth: 2, levels: [3, 2, 3], palette: 'larmtorgetWhite' },
+  { start: [-6.4, -3.4], headingDegrees: 90, widths: [1.6, 1.6], depth: 1.8, levels: [2, 3], palette: 'larmtorgetWhite' },
+  { start: [3.6, -6.2], headingDegrees: 180, widths: [1.6, 1.6], depth: 1.5, levels: [2, 3], palette: 'larmtorgetWhite' },
+  { start: [1.2, 6], headingDegrees: 0, widths: [1.5, 1.5], depth: 2, levels: [3, 2], palette: 'larmtorgetWhite' },
 ]
 
 const TREES: UnitPoint[] = [[7.8, 0.6], [8.4, 2], [-8.2, 5.8], [-6.8, -6.4], [3.0, -8.4]]
@@ -60,7 +60,7 @@ function addGreenery(parts: PocketParts) {
 function build(parts: PocketParts) {
   addLanes(parts)
   addLarmtorget(parts)
-  HOUSE_ROWS.forEach((row) => addHouseRow(parts, row))
+  HOUSE_ROWS.forEach((row) => addRealHouseRow(parts, row))
   addKalmarTheatre(parts, THEATRE_CENTRE)
   addUnionMonument(parts, MONUMENT_CENTRE)
   addWaterTower(parts, WATER_TOWER_CENTRE)

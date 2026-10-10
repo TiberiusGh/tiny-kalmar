@@ -1,33 +1,28 @@
 import { Color } from 'three'
-import { addDoor, addWindowRow } from '../../buildings/facade'
 import { buildingFootprints } from '../../buildings/footprints'
 import { rectangleRing } from '../../buildings/orientedFrame'
-import { hippedRoof, prism } from '../../buildings/primitives'
+import { prism } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
-import { addDiscPad, addLampPost, addMeadowGrass, addPad, addTrees, frameAt, LAWN_LIFT, PLAZA_LIFT } from '../decor'
-import { addBarrel, addCrates, addLane } from '../furniture'
+import { addDiscPad, addLampPost, addMeadowGrass, addPad, addTrees, frameAt, PLAZA_LIFT } from '../decor'
+import { addBoat, addCrates, addJetty, addLane, SEA_LEVEL_HEIGHT } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
 
-const WALL_HEIGHT = 1.5
-const CRANE_HEIGHT = 3.2
-const CRANE_CENTRE: UnitPoint = [-4, -2.8]
-const FALU_RED = new Color('#8e2f22')
-const SHED_GREY = new Color('#9a9c9e')
-const TIN_ROOF = new Color('#5e6266')
-const WINDOW_TRIM = new Color('#f2eee5')
-const DOOR = new Color('#3b2c26')
-const CRANE_YELLOW = new Color('#e3b43a')
-const HULL = new Color('#2f3b4a')
-const HULL_BAND = new Color('#b8322a')
-const CABIN = new Color('#f1ece0')
-const STOCKS = new Color('#6b4f3a')
-const SLIPWAY = new Color('#8a7a62')
+const ARC_RADIUS = 4
+const ARC_ANGLES_DEGREES = [135, 105, 75]
+const BLOCK_HALF_LENGTH = 1.1
+const BLOCK_HALF_WIDTH = 0.8
+const BLOCK_HEIGHT = 2.1
+const TOWER_CENTRE: UnitPoint = [2.9, 2.9]
+const TOWER_RADIUS = 0.8
+const TOWER_HEIGHT = 2.7
+const CREAM = new Color('#e6dabb')
+const DEEP_BLUE = new Color('#2d4a8c')
+const TEAL = new Color('#2f7f86')
+const DISC_ROOF = new Color('#7d858c')
 const QUAY_STONE = new Color('#b9b3a5')
-
-const HALLS: { centre: UnitPoint; halfLength: number; halfWidth: number; wall: Color }[] = [
-  { centre: [-1, 4.6], halfLength: 2, halfWidth: 1.1, wall: FALU_RED },
-  { centre: [3.6, 3.4], halfLength: 1.6, halfWidth: 1, wall: SHED_GREY },
-]
+const MOORING_POST = new Color('#2f7fd0')
+const BUOY = new Color('#c8302f')
+const MAST = new Color('#e8e8e4')
 
 const LANES: UnitPoint[][] = [
   [[-4.7, 2.8], [-2.4, 1.2], [0, 0]],
@@ -35,59 +30,77 @@ const LANES: UnitPoint[][] = [
   [[4.7, -2.9], [2.4, -1.4], [0, 0]],
 ]
 
-const WALK_ROUTES: UnitPoint[][] = [
-  [[-4.7, 2.8], [-2.4, 1.2], [0, 0]],
-  [[-1.2, -5.4], [-0.8, -2.8], [0, 0]],
-  [[4.7, -2.9], [2.4, -1.4], [0, 0]],
+const MARINA_BOATS: { point: UnitPoint; heading: number; length: number; color: string }[] = [
+  { point: [-3.7, -2.6], heading: 90, length: 1.2, color: '#f3efe4' },
+  { point: [-4.3, -1.1], heading: 80, length: 1.1, color: '#2f5d8a' },
 ]
+const MARINA_BUOYS: UnitPoint[] = [[-4.6, -3.2], [-3.4, -0.9]]
+const MOORING_POSTS: UnitPoint[] = [[-2.6, -3.1], [-2.6, -1.9]]
 
-function addHall(parts: PocketParts, hall: (typeof HALLS)[number]) {
-  const frame = frameAt(hall.centre, hall.halfLength, hall.halfWidth)
-  const [southWest, southEast, northEast, northWest] = rectangleRing(frame) as UnitPoint[]
-  prism(parts.structure, frame, -0.2, WALL_HEIGHT, hall.wall, hall.wall)
-  hippedRoof(parts.structure, frame, WALL_HEIGHT, 0.6, 0.12, TIN_ROOF)
-  addWindowRow(parts.details, southWest, southEast, { bottomHeight: 0.8, width: 0.3, height: 0.4, spacing: 0.9 }, 1)
-  addWindowRow(parts.details, northEast, northWest, { bottomHeight: 0.8, width: 0.3, height: 0.4, spacing: 0.9 })
-  addDoor(parts.details, southWest, southEast, 0.5, 0.8, 1.1, DOOR)
-  prism(parts.details, frameAt(hall.centre, hall.halfLength + 0.02, hall.halfWidth + 0.02), WALL_HEIGHT - 0.1, WALL_HEIGHT, WINDOW_TRIM, WINDOW_TRIM)
+function arcPoint(angleDegrees: number): UnitPoint {
+  const angle = (angleDegrees * Math.PI) / 180
+  return [Math.cos(angle) * ARC_RADIUS, Math.sin(angle) * ARC_RADIUS]
+}
+
+function addTealWindowBands(parts: PocketParts, centre: UnitPoint, headingDegrees: number) {
+  for (const level of [0, 1, 2]) {
+    const bottom = 0.35 + level * 0.65
+    for (const side of [-1, 1]) {
+      const frame = frameAt(centre, BLOCK_HALF_LENGTH - 0.1, BLOCK_HALF_WIDTH + 0.015, headingDegrees)
+      const [southWest, southEast, northEast, northWest] = rectangleRing(frame)
+      const [from, to] = side < 0 ? [southWest, southEast] : [northWest, northEast]
+      const midpoint: UnitPoint = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]
+      prism(parts.details, frameAt(midpoint, BLOCK_HALF_LENGTH - 0.15, 0.015, headingDegrees), bottom, bottom + 0.38, TEAL, TEAL)
+    }
+  }
+}
+
+function addScienceParkBlock(parts: PocketParts, angleDegrees: number, wall: Color) {
+  const centre = arcPoint(angleDegrees)
+  const headingDegrees = angleDegrees + 90
+  const frame = frameAt(centre, BLOCK_HALF_LENGTH, BLOCK_HALF_WIDTH, headingDegrees)
+  prism(parts.structure, frame, -0.2, BLOCK_HEIGHT, wall, DISC_ROOF)
+  if (wall === CREAM) addTealWindowBands(parts, centre, headingDegrees)
   parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
 }
 
-function addGantryCrane(parts: PocketParts) {
-  const [east, north] = CRANE_CENTRE
-  for (const side of [-1.5, 1.5]) prism(parts.structure, frameAt([east, north + side], 0.2, 0.15), 0, CRANE_HEIGHT, CRANE_YELLOW, CRANE_YELLOW)
-  prism(parts.structure, frameAt(CRANE_CENTRE, 0.25, 1.65), CRANE_HEIGHT, CRANE_HEIGHT + 0.3, CRANE_YELLOW, CRANE_YELLOW)
-  prism(parts.structure, frameAt([east, north + 0.4], 0.3, 0.3), CRANE_HEIGHT + 0.3, CRANE_HEIGHT + 0.8, FALU_RED, FALU_RED)
+function addCornerTower(parts: PocketParts) {
+  const frame = frameAt(TOWER_CENTRE, TOWER_RADIUS, TOWER_RADIUS, 45)
+  prism(parts.structure, frame, -0.2, TOWER_HEIGHT, CREAM, CREAM)
+  prism(parts.structure, frameAt(TOWER_CENTRE, TOWER_RADIUS + 0.35, TOWER_RADIUS + 0.35, 45), TOWER_HEIGHT, TOWER_HEIGHT + 0.12, DISC_ROOF, DISC_ROOF)
+  parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
 }
 
-function addShipOnStocks(parts: PocketParts) {
-  const [east, north] = CRANE_CENTRE
-  addPad(parts.details, frameAt(CRANE_CENTRE, 2, 0.9), LAWN_LIFT, SLIPWAY)
-  for (const along of [-1.2, 0, 1.2]) prism(parts.structure, frameAt([east + along, north], 0.12, 0.5), 0, 0.3, STOCKS, STOCKS)
-  prism(parts.structure, frameAt(CRANE_CENTRE, 1.7, 0.6), 0.3, 1.1, HULL, HULL_BAND)
-  prism(parts.structure, frameAt([east - 0.5, north], 0.6, 0.4), 1.1, 1.7, CABIN, CABIN)
-  prism(parts.structure, frameAt([east - 0.8, north], 0.15, 0.15), 1.7, 2.3, HULL_BAND, HULL_BAND)
-  parts.footprints.push(...buildingFootprints(rectangleRing(frameAt(CRANE_CENTRE, 2, 1.7))))
+function addMarina(parts: PocketParts) {
+  addJetty(parts.structure, [-2.1, -2.5], [-3.1, -2.5], 0.35)
+  MARINA_BOATS.forEach((boat) => addBoat(parts.structure, boat.point, boat.heading, boat.length, new Color(boat.color)))
+  MOORING_POSTS.forEach((post) => prism(parts.structure, frameAt(post, 0.08, 0.08), SEA_LEVEL_HEIGHT - 0.3, 0.5, MOORING_POST, MOORING_POST))
+  MARINA_BUOYS.forEach((buoy) => prism(parts.structure, frameAt(buoy, 0.1, 0.1), SEA_LEVEL_HEIGHT - 0.2, SEA_LEVEL_HEIGHT + 0.3, BUOY, BUOY))
+  prism(parts.structure, frameAt(MARINA_BOATS[0].point, 0.04, 0.04), SEA_LEVEL_HEIGHT, SEA_LEVEL_HEIGHT + 2, MAST, MAST)
 }
 
 function addQuayYard(parts: PocketParts) {
   addPad(parts.details, frameAt([3.4, -4.6], 2, 0.9), PLAZA_LIFT, QUAY_STONE)
   addCrates(parts.structure, [2.4, -4.2])
-  addCrates(parts.structure, [3.2, -5.4])
-  addBarrel(parts.structure, [3.3, -5.5])
   addLampPost(parts.structure, [1.6, -3.4])
   addLampPost(parts.structure, [-2.6, 2.8])
 }
 
 function build(parts: PocketParts) {
-  for (const lane of LANES) addLane(parts.details, lane, 0.7, 'flagstone')
+  LANES.forEach((lane) => addLane(parts.details, lane, 0.7, 'flagstone'))
   addDiscPad(parts.details, [0, 0], 1.6, PLAZA_LIFT, QUAY_STONE)
-  HALLS.forEach((hall) => addHall(parts, hall))
-  addGantryCrane(parts)
-  addShipOnStocks(parts)
+  ARC_ANGLES_DEGREES.forEach((angleDegrees) => addScienceParkBlock(parts, angleDegrees, angleDegrees === 135 ? DEEP_BLUE : CREAM))
+  addCornerTower(parts)
+  addMarina(parts)
   addQuayYard(parts)
-  addTrees(parts, [[-5.6, 0.4], [5.4, 1], [3.2, 5.7]], 8800)
+  addTrees(parts, [[5.4, 0.2], [4.4, 1.2], [5.6, 1.6], [-0.6, 5.8]], 8800)
   addMeadowGrass(parts, frameAt([5, 0.6], 0.8, 0.8), 20, 8801)
 }
 
-export const varvsholmen: PocketKit = { build, flatRadius: 6.5, waterBodies: [], places: {}, walkRoutes: WALK_ROUTES }
+export const varvsholmen: PocketKit = {
+  build,
+  flatRadius: 6.5,
+  waterBodies: [{ points: [[-3.9, -2.4], [-4.2, -0.6]], radii: [1.5, 1.1] }],
+  places: {},
+  walkRoutes: LANES,
+}

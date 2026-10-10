@@ -1,8 +1,10 @@
-import { Vector3 } from 'three'
+import { Color, ConeGeometry, DodecahedronGeometry, Matrix4, Quaternion, Vector3 } from 'three'
 import { fractalNoise } from '../../planet/noise'
 import { createSeededRandom } from '../../world/seededRandom'
 import { treeGeometriesAtDirection } from '../ground/trees'
-import { globeDirection, surfaceDistance } from './globe'
+import { globeDirection, placementAxes, surfaceDistance, unitsInFrame } from './globe'
+import { paintedGeometry, stableRandom } from '../meshParts'
+import { ISLAND_STRAIGHT_HALF_LENGTH, STRAIT_CENTRE_OFFSET, STRAIT_HALF_WIDTH } from './pockets/kalmarsund'
 import { pockets, type Pocket } from './layout'
 import { distanceOutsidePaths } from './pathRoutes'
 import { shoreAt } from './water'
@@ -19,6 +21,10 @@ const SHORE_CLEARANCE = 2.2
 const MAXIMUM_TREE_COUNT = 360
 const LONELY_DISTANCE = 3.6
 const TREE_SEED_OFFSET = 30000
+const JUNIPER_COLOR = new Color('#3f6b45')
+const LIMESTONE_COLOR = new Color('#b9b5a8')
+const STONE_CHANCE = 0.3
+const islandAxes = placementAxes(pockets.kalmarsund)
 
 const pocketCentres = Object.values<Pocket>(pockets).map((pocket) => ({ direction: globeDirection(pocket), flatRadius: pocket.kit.flatRadius }))
 
@@ -50,6 +56,30 @@ function isSpacedFrom(chosen: Vector3[], direction: Vector3) {
   return chosen.every((other) => surfaceDistance(direction, other) > TREE_SPACING)
 }
 
+function isOnOland(direction: Vector3) {
+  const [across, along] = unitsInFrame(islandAxes, direction)
+  const insideStraight = Math.abs(across) < STRAIT_CENTRE_OFFSET - STRAIT_HALF_WIDTH && Math.abs(along) <= ISLAND_STRAIGHT_HALF_LENGTH
+  const capCentre = Math.sign(along) * ISLAND_STRAIGHT_HALF_LENGTH
+  const insideCap = Math.hypot(across, along - capCentre) < STRAIT_CENTRE_OFFSET - STRAIT_HALF_WIDTH
+  return insideStraight || insideCap
+}
+
+function placedOnGround(direction: Vector3, seed: number) {
+  const up = direction.clone().normalize()
+  const lean = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), up)
+  const turn = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), stableRandom(seed) * Math.PI * 2)
+  const scale = 0.7 + stableRandom(seed * 1.7) * 0.6
+  return new Matrix4().compose(up.clone().multiplyScalar(terrainRadiusAt(up) - 0.05), lean.multiply(turn), new Vector3(scale, scale, scale))
+}
+
+function alvarPlant(direction: Vector3, seed: number) {
+  const isStone = stableRandom(seed * 3.1) < STONE_CHANCE
+  const shape = isStone ? new DodecahedronGeometry(0.35, 0).scale(1, 0.55, 1).translate(0, 0.12, 0) : new ConeGeometry(0.32, 1.3, 6).translate(0, 0.65, 0)
+  const geometry = shape.toNonIndexed().applyMatrix4(placedOnGround(direction, seed))
+  geometry.deleteAttribute('uv')
+  return paintedGeometry(geometry, isStone ? LIMESTONE_COLOR : JUNIPER_COLOR)
+}
+
 export function meadowTreeGeometries() {
   const random = createSeededRandom(GROVE_SEED)
   const chosen: Vector3[] = []
@@ -59,5 +89,16 @@ export function meadowTreeGeometries() {
     if (!isInGrove(direction) && distanceToNearestContent(direction, chosen) < LONELY_DISTANCE) continue
     chosen.push(direction)
   }
-  return chosen.map((direction, index) => treeGeometriesAtDirection(direction, TREE_SEED_OFFSET + index, terrainRadiusAt(direction) - 0.05))
+  return chosen.filter((direction) => !isOnOland(direction)).map((direction, index) => treeGeometriesAtDirection(direction, TREE_SEED_OFFSET + index, terrainRadiusAt(direction) - 0.05))
+}
+
+export function alvarGeometries() {
+  const random = createSeededRandom(GROVE_SEED + 1)
+  const chosen: Vector3[] = []
+  for (let candidate = 0; candidate < CANDIDATE_COUNT; candidate++) {
+    const direction = randomDirection(random)
+    if (!isOnOland(direction) || !isClearMeadow(direction) || !isSpacedFrom(chosen, direction)) continue
+    chosen.push(direction)
+  }
+  return chosen.map((direction, index) => alvarPlant(direction, TREE_SEED_OFFSET + 5000 + index))
 }

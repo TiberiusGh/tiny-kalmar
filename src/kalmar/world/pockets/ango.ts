@@ -48,7 +48,7 @@ const LANES: UnitPoint[][] = [
 
 const FENCED_GARDENS: UnitPoint[][] = [
   [[-5.6, 3.4], [-3.2, 3.4]],
-  [[-5.6, 0.9], [-3.2, 0.9]],
+  [[-5.1, 0.9], [-3.2, 0.9]],
   [[3, -4.6], [5.6, -4.6]],
   [[5.2, 3.7], [5.2, 1.4]],
 ]
@@ -81,7 +81,7 @@ function addGardens(parts: PocketParts) {
 
 function addHarbourSide(parts: PocketParts) {
   addJetty(parts.structure, ...WATER_EDGE_JETTY, 0.4)
-  addBoat(parts.structure, [-6.4, -1.4], 20, 1.6, PAINTS.red)
+  addBoat(parts.structure, [-6.7, 0.9], 90, 1.2, PAINTS.red)
 }
 
 function addVillageGreen(parts: PocketParts) {
@@ -98,7 +98,7 @@ function build(parts: PocketParts) {
   addVillageGreen(parts)
 }
 
-const WATER_BODIES = [{ points: [[-10.5, 2], [-10.5, -2]] as UnitPoint[], radii: [5.6, 5.6] }]
+const WATER_BODIES = [{ points: [[-6.4, 0.6], [-6.4, -0.6]] as UnitPoint[], radii: [1, 1] }]
 
 export const ango: PocketKit = {
   build,
