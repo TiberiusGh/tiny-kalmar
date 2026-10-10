@@ -4,7 +4,16 @@ import type { PocketKit } from './pocketKit'
 import { arena } from './pockets/arena'
 import { beach } from './pockets/beach'
 import { gamlaStan } from './pockets/gamlaStan'
-import { greyBoxPocket } from './pockets/greyBox'
+import { varvsholmen } from './pockets/varvsholmen'
+import { malmen } from './pockets/malmen'
+import { fredriksskans } from './pockets/fredriksskans'
+import { stenso } from './pockets/stenso'
+import { ango } from './pockets/ango'
+import { sjofartsmuseum } from './pockets/sjofartsmuseum'
+import { borgholm } from './pockets/borgholm'
+import { farjestaden } from './pockets/farjestaden'
+import { alvaret } from './pockets/alvaret'
+import { eketorp } from './pockets/eketorp'
 import { kalmarsund } from './pockets/kalmarsund'
 import { kattrumpan } from './pockets/kattrumpan'
 import { manor } from './pockets/manor'
@@ -33,8 +42,6 @@ const FARJESTADEN_POINT: GlobePoint = { latitude: -5.6, longitude: ISLAND_LONGIT
 const BADET_POINT: GlobePoint = { latitude: -80.5, longitude: 38.3 }
 const EKETORP_POINT: GlobePoint = { latitude: -63.5, longitude: ISLAND_LONGITUDE }
 
-const placeholder = (flatRadius: number, places: Record<string, UnitPoint> = {}) => greyBoxPocket({ flatRadius, landmarkHeight: 2, places })
-
 export const pockets = {
   gamlaStan: { kit: gamlaStan, latitude: 90, longitude: 0, rotationDegrees: 0 },
   ovreStaden: { kit: ovreStaden, latitude: 33.9, longitude: 81.5, rotationDegrees: 0 },
@@ -42,20 +49,20 @@ export const pockets = {
   kattrumpan: { kit: kattrumpan, latitude: 30.6, longitude: 307.6, rotationDegrees: 0 },
   station: { kit: station, latitude: -9.9, longitude: 272.5, rotationDegrees: 0 },
   university: { kit: university, latitude: 32.7, longitude: 246.1, rotationDegrees: 0 },
-  varvsholmen: { kit: placeholder(6.5), latitude: 18.2, longitude: 125.2, rotationDegrees: 0 },
+  varvsholmen: { kit: varvsholmen, latitude: 18.2, longitude: 125.2, rotationDegrees: 0 },
   manor: { kit: manor, latitude: -20.9, longitude: 116.8, rotationDegrees: 0 },
-  malmen: { kit: placeholder(7), latitude: -8.8, longitude: 76.3, rotationDegrees: 0 },
+  malmen: { kit: malmen, latitude: -8.8, longitude: 76.3, rotationDegrees: 0 },
   arena: { kit: arena, latitude: -28.6, longitude: 33, rotationDegrees: 0 },
-  fredriksskans: { kit: placeholder(7), latitude: -5.6, longitude: 336.1, rotationDegrees: 0 },
-  stenso: { kit: placeholder(6.5), latitude: -40.6, longitude: 341.1, rotationDegrees: 0 },
-  ango: { kit: placeholder(7.5), latitude: -51.4, longitude: 290.4, rotationDegrees: 0 },
-  sjofartsmuseum: { kit: placeholder(6), latitude: -49, longitude: 83.1, rotationDegrees: 0 },
+  fredriksskans: { kit: fredriksskans, latitude: -5.6, longitude: 336.1, rotationDegrees: 0 },
+  stenso: { kit: stenso, latitude: -40.6, longitude: 341.1, rotationDegrees: 0 },
+  ango: { kit: ango, latitude: -51.4, longitude: 290.4, rotationDegrees: 0 },
+  sjofartsmuseum: { kit: sjofartsmuseum, latitude: -49, longitude: 83.1, rotationDegrees: 0 },
   badet: { kit: beach, ...BADET_POINT, rotationDegrees: rotationFacing(BADET_POINT, globeDirection(EKETORP_POINT)) },
   kalmarsund: { kit: kalmarsund, latitude: -20, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
-  borgholm: { kit: placeholder(5.5, { Borgholm: [0, 0] }), latitude: 23.5, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
-  farjestaden: { kit: placeholder(6), ...FARJESTADEN_POINT, rotationDegrees: 0 },
-  alvaret: { kit: placeholder(5.5), latitude: -34.9, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
-  eketorp: { kit: placeholder(5), ...EKETORP_POINT, rotationDegrees: 0 },
+  borgholm: { kit: borgholm, latitude: 23.5, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
+  farjestaden: { kit: farjestaden, ...FARJESTADEN_POINT, rotationDegrees: 0 },
+  alvaret: { kit: alvaret, latitude: -34.9, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
+  eketorp: { kit: eketorp, ...EKETORP_POINT, rotationDegrees: 0 },
   olandsbron: { kit: olandsBridge, ...BRIDGE_POINT, rotationDegrees: rotationFacing(BRIDGE_POINT, globeDirection(FARJESTADEN_POINT)) + 90 },
 } satisfies Record<string, Pocket>
 

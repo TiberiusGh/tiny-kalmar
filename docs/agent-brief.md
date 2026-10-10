@@ -1,5 +1,23 @@
 # Brief for pocket-kit agents (world v3)
 
+## Round 2 rules (these override anything below)
+
+1. **Only real places.** Every building, landmark and prop group must be based on a real Kalmar or Öland place described in `docs/kalmar-references.md`. Read your entries there, and match the real colours, roof shapes, materials and proportions (exaggerated for low-poly). Don't invent generic filler such as random shops, playgrounds or generic houses. Fill space with the real surroundings of the place instead: for example Malmen's wooden houses, Kvarnholmen's stucco rows, the alvar's stone walls. If you need something the doc lacks, use WebSearch or WebFetch on Wikipedia or OSM, and say what you used in your report.
+2. **The tests are the acceptance gate.** Your work is done only when these pass for your pockets:
+   ```sh
+   POCKET=<id>,<id> npx vitest run tests/assets.test.ts tests/walk.test.ts
+   npx vitest run tests/paths.test.ts tests/npcs.test.ts
+   ```
+   The last two are world-wide: only failures that mention your pocket ids are yours. Each failure prints the pocket id and the pocket-local `[east, north]` point, so go there and fix it.
+   - **Content inside the disc:** every structure and tree must stay within `flatRadius + 0.5`. Your `flatRadius` is fixed by the layout solver, so don't change it.
+   - **No floating pieces:** every piece must touch the ground, water or another piece (tolerance 0.12).
+   - **No pieces inside other solids:** no pole through a roof, no tree in a house, no overlapping buildings.
+   - **Trees:** nothing above a tree's crown.
+   - **Lanes at the entrances:** each world path arrives at your **entrance points**, given in your task. A lane (`addLane`) must lie under each entrance point.
+   - **Walk routes:** add `walkRoutes: UnitPoint[][]` to your kit. Give one route from **every entrance** to the pocket centre and to **every place**, as polylines along your lanes. The walk test drives a real character controller along them, so anything blocking a route fails.
+3. **Spend tokens wisely.** Iterate with the tests, which take seconds. Take **at most 3 screenshots in total**, for a final visual check of colours and composition.
+4. **Places:** keep the given place names exactly. NPCs must end up within 1 unit of `place + offset` (see `src/gameplay/content.ts`). Roaming NPCs (`walkLoopRadius`) need an open circle around their spot.
+
 Read `docs/world-v3-plan.md` first. Then work as follows.
 
 **Setup**
