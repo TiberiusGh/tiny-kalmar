@@ -34,7 +34,9 @@ float surfaceNoise(vec3 point) {
 const STANDARD_VARIATION = /* glsl */ `
 float broadPatch = surfaceNoise(vSurfaceWorldPosition * 0.45) - 0.5;
 float fineGrain = surfaceNoise(vSurfaceWorldPosition * 3.2) - 0.5;
-diffuseColor.rgb *= 1.0 + broadPatch * 0.12 + fineGrain * 0.06;
+float brushAcross = surfaceNoise(vec3(vSurfaceWorldPosition.x * 9.0, vSurfaceWorldPosition.y * 1.6, vSurfaceWorldPosition.z * 9.0)) - 0.5;
+float brushAlong = surfaceNoise(vec3(vSurfaceWorldPosition.x * 1.6, vSurfaceWorldPosition.y * 9.0, vSurfaceWorldPosition.z * 1.6)) - 0.5;
+diffuseColor.rgb *= 1.0 + broadPatch * 0.12 + fineGrain * 0.05 + (brushAcross + brushAlong) * 0.05;
 `
 
 const GROUND_VARIATION = /* glsl */ `
