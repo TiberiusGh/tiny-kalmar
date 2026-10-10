@@ -47,7 +47,11 @@ export const farsidePaths: FarsidePath[] = [
   },
   {
     halfWidth: 0.7,
-    waypoints: [[-33, 0], [-35, -12], { plot: 'beach', point: [-6, -5] }, { plot: 'beach', point: [0.4, 0] }],
+    waypoints: [[-33, 0], [-42, -10], [-46, -20], { plot: 'beach', point: [-6, -5] }, { plot: 'beach', point: [0.4, 0] }],
+  },
+  {
+    halfWidth: 0.7,
+    waypoints: [{ plot: 'beach', point: [-6, -5] }, [-42, -40], [-32, -47], { plot: 'lighthouse', point: [0, -6] }, [-6, -48], [3, -40], [4, -31]],
   },
   {
     halfWidth: 0.7,
@@ -55,6 +59,6 @@ export const farsidePaths: FarsidePath[] = [
   },
   {
     halfWidth: 0.7,
-    waypoints: [{ townBridge: 'Södra bron' }, [12, 38], { plot: 'university', point: [0, -9] }, [1, 17], { plot: 'station', point: [-17, -10] }],
+    waypoints: [{ townBridge: 'Södra bron' }, [22, 35], [22, 14], { plot: 'university', point: [0, -9] }, [1, 17], { plot: 'station', point: [-17, -10] }],
   },
 ]
