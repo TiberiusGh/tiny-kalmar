@@ -21,7 +21,7 @@ export interface Pocket extends GlobePlacement {
 
 export type PocketId = keyof typeof pockets
 
-export type PathWaypoint = GlobePoint | { pocket: PocketId; point: UnitPoint } | { pocket: PocketId; edgeTowards: PocketId }
+export type PathWaypoint = GlobePoint | { pocket: PocketId; point: UnitPoint } | { pocket: PocketId; entranceTowards: PocketId } | { joinNearestPath: true }
 
 export interface WorldPath {
   halfWidth: number
@@ -44,26 +44,51 @@ export const pockets = {
   allotments: { kit: allotments, latitude: 30, longitude: 55, rotationDegrees: 0 },
   midsummer: { kit: midsummer, latitude: 25, longitude: 345, rotationDegrees: 0 },
   kiosk: { kit: kiosk, latitude: 12, longitude: 250, rotationDegrees: 0 },
-  windmill: { kit: windmill, latitude: -32, longitude: 140, rotationDegrees: 0 },
+  windmill: { kit: windmill, latitude: -24, longitude: 82, rotationDegrees: 0 },
   playground: { kit: playground, latitude: -35, longitude: 265, rotationDegrees: 0 },
   picnic: { kit: picnic, latitude: -30, longitude: 335, rotationDegrees: 0 },
 } satisfies Record<string, Pocket>
 
+export const pocketEntrances: Partial<Record<PocketId, Partial<Record<PocketId, UnitPoint>>>> = {
+  gamlaStan: { kattrumpan: [8.8, 3.2], ovreStaden: [-4.7, 8.1], slottet: [-9.2, -1.6], station: [5.4, -7.7] },
+  kattrumpan: { gamlaStan: [0, 7.6], university: [5.1, -5.7] },
+  ovreStaden: { gamlaStan: [0, 7.6], slottet: [7.3, 2.4], manor: [2.3, -7.3] },
+  slottet: { gamlaStan: [0, 10.2], ovreStaden: [-8.5, 5.7], arena: [6.4, -8] },
+  station: { gamlaStan: [0, 10.2], university: [10.2, -0.9], arena: [-10.2, -0.9], lighthouse: [-2, -10] },
+  university: { station: [-10.2, -0.3], manor: [10.1, -1.3], kattrumpan: [-4.8, 9], beach: [-5.7, -8.4] },
+  manor: { university: [-10.2, -0.6], arena: [10.2, -0.8], ovreStaden: [-2.1, 10], olandsbron: [-3.4, -9.6] },
+  arena: { manor: [-1.3, 10.1], station: [0.1, -10.2], slottet: [8.9, 4.9] },
+  lighthouse: { station: [3.3, 9.7], beach: [8.9, -4.9] },
+  beach: { university: [-5, 8.9], lighthouse: [5.5, -8.6] },
+}
+
 export const worldPaths: WorldPath[] = [
-  { halfWidth: 0.9, waypoints: [{ pocket: 'gamlaStan', edgeTowards: 'kattrumpan' }, { pocket: 'kattrumpan', edgeTowards: 'gamlaStan' }] },
-  { halfWidth: 0.9, waypoints: [{ pocket: 'gamlaStan', edgeTowards: 'ovreStaden' }, { pocket: 'ovreStaden', edgeTowards: 'gamlaStan' }] },
-  { halfWidth: 0.9, waypoints: [{ pocket: 'gamlaStan', edgeTowards: 'slottet' }, { pocket: 'slottet', edgeTowards: 'gamlaStan' }] },
-  { halfWidth: 0.9, waypoints: [{ pocket: 'gamlaStan', edgeTowards: 'station' }, { pocket: 'station', edgeTowards: 'gamlaStan' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'ovreStaden', edgeTowards: 'slottet' }, { pocket: 'slottet', edgeTowards: 'ovreStaden' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'station', edgeTowards: 'university' }, { latitude: 8, longitude: 90 }, { pocket: 'university', edgeTowards: 'station' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'university', edgeTowards: 'manor' }, { pocket: 'manor', edgeTowards: 'university' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'manor', edgeTowards: 'arena' }, { latitude: -12, longitude: 268 }, { pocket: 'arena', edgeTowards: 'manor' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'arena', edgeTowards: 'station' }, { pocket: 'station', edgeTowards: 'arena' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'kattrumpan', edgeTowards: 'university' }, { pocket: 'university', edgeTowards: 'kattrumpan' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'ovreStaden', edgeTowards: 'manor' }, { pocket: 'manor', edgeTowards: 'ovreStaden' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'slottet', edgeTowards: 'arena' }, { pocket: 'arena', edgeTowards: 'slottet' }] },
-  { halfWidth: 0.7, waypoints: [{ pocket: 'station', edgeTowards: 'lighthouse' }, { pocket: 'lighthouse', edgeTowards: 'station' }] },
-  { halfWidth: 0.7, waypoints: [{ pocket: 'university', edgeTowards: 'beach' }, { pocket: 'beach', edgeTowards: 'university' }] },
-  { halfWidth: 0.7, waypoints: [{ pocket: 'beach', edgeTowards: 'lighthouse' }, { latitude: -48, longitude: 55 }, { pocket: 'lighthouse', edgeTowards: 'beach' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'manor', edgeTowards: 'olandsbron' }, { latitude: -35, longitude: 200 }, { pocket: 'olandsbron', point: [0, 6] }] },
+  { halfWidth: 0.9, waypoints: [{ pocket: 'gamlaStan', entranceTowards: 'kattrumpan' }, { pocket: 'kattrumpan', entranceTowards: 'gamlaStan' }] },
+  { halfWidth: 0.9, waypoints: [{ pocket: 'gamlaStan', entranceTowards: 'ovreStaden' }, { pocket: 'ovreStaden', entranceTowards: 'gamlaStan' }] },
+  { halfWidth: 0.9, waypoints: [{ pocket: 'gamlaStan', entranceTowards: 'slottet' }, { pocket: 'slottet', entranceTowards: 'gamlaStan' }] },
+  { halfWidth: 0.9, waypoints: [{ pocket: 'gamlaStan', entranceTowards: 'station' }, { pocket: 'station', entranceTowards: 'gamlaStan' }] },
+  { halfWidth: 0.8, waypoints: [{ pocket: 'ovreStaden', entranceTowards: 'slottet' }, { pocket: 'slottet', entranceTowards: 'ovreStaden' }] },
+  { halfWidth: 0.8, waypoints: [{ pocket: 'station', entranceTowards: 'university' }, { latitude: 8, longitude: 90 }, { pocket: 'university', entranceTowards: 'station' }] },
+  { halfWidth: 0.8, waypoints: [{ pocket: 'university', entranceTowards: 'manor' }, { pocket: 'manor', entranceTowards: 'university' }] },
+  { halfWidth: 0.8, waypoints: [{ pocket: 'manor', entranceTowards: 'arena' }, { latitude: -12, longitude: 268 }, { pocket: 'arena', entranceTowards: 'manor' }] },
+  { halfWidth: 0.8, waypoints: [{ pocket: 'arena', entranceTowards: 'station' }, { pocket: 'station', entranceTowards: 'arena' }] },
+  { halfWidth: 0.8, waypoints: [{ pocket: 'kattrumpan', entranceTowards: 'university' }, { pocket: 'university', entranceTowards: 'kattrumpan' }] },
+  { halfWidth: 0.8, waypoints: [{ pocket: 'ovreStaden', entranceTowards: 'manor' }, { pocket: 'manor', entranceTowards: 'ovreStaden' }] },
+  { halfWidth: 0.8, waypoints: [{ pocket: 'slottet', entranceTowards: 'arena' }, { pocket: 'arena', entranceTowards: 'slottet' }] },
+  { halfWidth: 0.7, waypoints: [{ pocket: 'station', entranceTowards: 'lighthouse' }, { pocket: 'lighthouse', entranceTowards: 'station' }] },
+  { halfWidth: 0.7, waypoints: [{ pocket: 'university', entranceTowards: 'beach' }, { pocket: 'beach', entranceTowards: 'university' }] },
+  { halfWidth: 0.7, waypoints: [{ pocket: 'beach', entranceTowards: 'lighthouse' }, { latitude: -48, longitude: 55 }, { pocket: 'lighthouse', entranceTowards: 'beach' }] },
+  { halfWidth: 0.8, waypoints: [{ pocket: 'manor', entranceTowards: 'olandsbron' }, { latitude: -35, longitude: 200 }, { pocket: 'olandsbron', point: [0, 6] }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'allotments', point: [0, -4.4] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'allotments', point: [-4.2, 0] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'midsummer', point: [0, -4.5] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'midsummer', point: [-4.5, 0] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'kiosk', point: [0, -4.4] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'kiosk', point: [4.4, 0] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'windmill', point: [-1, -4.5] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'windmill', point: [-4.5, 0] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'playground', point: [0, -4.6] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'playground', point: [4.6, 0] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'picnic', point: [0, -4.8] }, { joinNearestPath: true }] },
+  { halfWidth: 0.6, waypoints: [{ pocket: 'picnic', point: [-4.8, -1] }, { joinNearestPath: true }] },
 ]

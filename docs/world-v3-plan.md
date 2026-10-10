@@ -72,3 +72,39 @@ The far-side plot system becomes the whole world. The OSM town is dropped from r
 | 3 | Pocket kits in parallel: Gamla stan · Övre staden · Slottet + Stadsparken · Kattrumpan · Öland + bridge · the six existing kits re-sited and densified | 5–6 Sonnet agents, one file set each | Visual review |
 | 4 | NPC positions remapped to the new places, zone titles, docs | Haiku | Play all 4 quests |
 | 5 | Integration, performance pass (chunk culling, mobile frame rate), polish | Opus + Sonnet | Friends playtest |
+
+## Status (2026-10-10)
+
+Phases 0–3 are done on branch `world-v3`. The world runs at 60 fps in desktop Chrome.
+
+**Pockets**
+- Gamla stan: Stortorget, a baroque domkyrka, the rådhus, Lilla Torget, Jordbroporten and the wall.
+- Övre staden: Larmtorget with Vasabrunnen, Kalmar teater, Unionsmonumentet and Gamla vattentornet on a mound.
+- Slottet:
+  - the castle on a moated islet, with a bridge, the courtyard, a walk-in hall and rampart ramps;
+  - Stadsparken and Konstmuseet next to it.
+- Kattrumpan: a harbour basin with quays, boats, Tullhuset and fishing huts.
+- Öland: windmills, the Borgholm ruin on a plateau, alvar, and the Kalmarsund ring around it.
+- Ölandsbron: a 12.4-unit arched bridge.
+- The six earlier landmarks, now with surrounding neighbourhoods.
+- Six vignettes: allotments, midsummer, kiosk, windmill, playground and picnic.
+
+**How it fits together**
+- **Pockets:** each one is a kit in `src/kalmar/world/pockets/`, placed in `layout.ts`.
+- **Paths:**
+  - Paths join pocket entrances, pinned in `pocketEntrances`.
+  - Vignettes connect by spurs (`{ joinNearestPath: true }`) to the nearest existing path.
+- **Shared props:** in `world/furniture*.ts`.
+- **Meadows:** between pockets they have gentle hills (`world/terrain.ts`) and seeded groves (`world/meadow.ts`).
+- **Agents:** subagents work from `docs/agent-brief.md`.
+
+**Mobile**
+- `src/input/touchControls.ts`: a floating joystick, drag to look, pinch to zoom, and jump, talk and emote buttons.
+- The quest log is a collapsible pill (Q toggles it).
+- Touch devices use pixel ratio 1.25 and 1024 shadow maps.
+- Not yet tested on a real phone.
+
+**Still open**
+- Playtest on a real phone, then tune performance there.
+- The online badge's layout on small screens.
+- Merge into `main` after a playtest.

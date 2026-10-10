@@ -1,6 +1,6 @@
 import { Color } from 'three'
 import type { UnitPoint } from '../../../sphericalGeometry'
-import { addBench, addBlossomTree, addLampPost, addMeadowGrass, addPad, addTree, frameAt, PLAZA_LIFT } from '../../decor'
+import { addBench, addBlossomTree, addFlowerBed, addLampPost, addMeadowGrass, addPad, addTree, frameAt, PLAZA_LIFT } from '../../decor'
 import { addCrates, addFence, addLane, addPlanter, addSignpost } from '../../furniture'
 import { addHouseRow } from '../../houseRows'
 import type { PocketParts } from '../../pocketKit'
@@ -59,11 +59,17 @@ function addGateFurniture(parts: PocketParts) {
   addPlanter(parts.structure, [-1.4, -8])
 }
 
+function addLawnBeds(parts: PocketParts) {
+  const bedCentres: UnitPoint[] = [[-5.6, 2], [-4.8, 4.6], [5.4, 4.6], [-8.6, -3.4], [8.2, -3.8]]
+  bedCentres.forEach((centre, index) => addFlowerBed(parts, frameAt(centre, 0.8, 0.5), 8400 + index))
+}
+
 export function addManorNeighbourhood(parts: PocketParts) {
   addLanes(parts)
   addGardenCafe(parts)
   addNeighbours(parts)
   addOrchard(parts)
   addGateFurniture(parts)
+  addLawnBeds(parts)
   addMeadowGrass(parts, frameAt([6, 6.4], 2, 1.5), 40, 8301)
 }

@@ -2,7 +2,7 @@ import { CatmullRomCurve3, Vector3 } from 'three'
 import { SEA_RADIUS } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
 import { globeDirection, placementMapping, surfaceDistance, unitsInFrame, placementAxes } from './globe'
-import { pockets, worldPaths, type PathWaypoint, type Pocket } from './layout'
+import { pocketEntrances, pockets, worldPaths, type PathWaypoint, type Pocket, type PocketId, type WorldPath } from './layout'
 
 export interface PathRoute {
   halfWidth: number
@@ -22,15 +22,32 @@ function edgePointTowards(pocket: Pocket, other: Pocket): UnitPoint {
   return [(east / length) * distance, (north / length) * distance]
 }
 
-function waypointDirection(waypoint: PathWaypoint) {
+function entrancePoint(pocketId: PocketId, towards: PocketId) {
+  const pinned = pocketEntrances[pocketId]?.[towards]
+  if (pinned) return pinned
+  return edgePointTowards(pockets[pocketId], pockets[towards])
+}
+
+function isJoin(waypoint: PathWaypoint): waypoint is { joinNearestPath: true } {
+  return 'joinNearestPath' in waypoint
+}
+
+function nearestPathSample(routes: PathRoute[], from: Vector3) {
+  const samples = routes.flatMap((route) => route.directions)
+  return samples.reduce((nearest, sample) => (sample.dot(from) > nearest.dot(from) ? sample : nearest)).clone()
+}
+
+function waypointDirection(waypoint: Exclude<PathWaypoint, { joinNearestPath: true }>) {
   if (!('pocket' in waypoint)) return globeDirection(waypoint)
   const pocket: Pocket = pockets[waypoint.pocket]
   if ('point' in waypoint) return placementMapping(pocket).directionAt(waypoint.point)
-  return placementMapping(pocket).directionAt(edgePointTowards(pocket, pockets[waypoint.edgeTowards]))
+  return placementMapping(pocket).directionAt(entrancePoint(waypoint.pocket, waypoint.entranceTowards))
 }
 
-function sampledDirections(waypoints: PathWaypoint[]) {
-  const controls = waypoints.map((waypoint) => waypointDirection(waypoint).multiplyScalar(SEA_RADIUS))
+function sampledDirections(waypoints: PathWaypoint[], baseRoutes: PathRoute[]) {
+  const directions: Vector3[] = []
+  for (const waypoint of waypoints) directions.push(isJoin(waypoint) ? nearestPathSample(baseRoutes, directions[directions.length - 1]) : waypointDirection(waypoint))
+  const controls = directions.map((direction) => direction.multiplyScalar(SEA_RADIUS))
   const curve = new CatmullRomCurve3(controls, false, 'centripetal')
   const count = Math.max(2, Math.ceil(curve.getLength() / PATH_SPACING_UNITS) + 1)
   return curve.getSpacedPoints(count - 1).map((point) => point.normalize())
@@ -42,10 +59,19 @@ function routeBounds(directions: Vector3[]) {
   return { boundsCentre: centre, boundsCosine: Math.cos(Math.min(Math.PI, farthestAngle + BOUNDS_MARGIN_UNITS / SEA_RADIUS)) }
 }
 
-export const pathRoutes: PathRoute[] = worldPaths.map((path) => {
-  const directions = sampledDirections(path.waypoints)
+function routeOf(path: WorldPath, baseRoutes: PathRoute[]): PathRoute {
+  const directions = sampledDirections(path.waypoints, baseRoutes)
   return { halfWidth: path.halfWidth, directions, ...routeBounds(directions) }
-})
+}
+
+function joinsAnotherPath(path: WorldPath) {
+  return path.waypoints.some(isJoin)
+}
+
+const baseRoutes = worldPaths.filter((path) => !joinsAnotherPath(path)).map((path) => routeOf(path, []))
+const spurRoutes = worldPaths.filter(joinsAnotherPath).map((path) => routeOf(path, baseRoutes))
+
+export const pathRoutes: PathRoute[] = [...baseRoutes, ...spurRoutes]
 
 export function distanceOutsidePaths(direction: Vector3) {
   let nearest = Infinity

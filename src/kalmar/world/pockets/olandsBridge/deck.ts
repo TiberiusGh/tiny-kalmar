@@ -13,7 +13,7 @@ const PIER_ALONG_POSITIONS = [1.4, 2.6, 3.8, 5]
 const PIER_BOTTOM_HEIGHT = -1.7
 
 const COLORS = {
-  asphalt: new Color('#6f747d'),
+  asphalt: new Color('#8f949c'),
   concrete: new Color('#ece7d8'),
   concreteDark: new Color('#cfc9b8'),
 }

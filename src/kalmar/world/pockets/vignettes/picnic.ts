@@ -43,8 +43,8 @@ function addLogSeats(structure: TriangleSoup, centre: UnitPoint) {
 }
 
 function build(parts: PocketParts) {
-  addJetty(parts.structure, [POND_CENTRE[0] + 2.9, POND_CENTRE[1] - 1.3], [POND_CENTRE[0] + 0.9, POND_CENTRE[1] - 0.6], 0.28)
-  addBoat(parts.structure, [POND_CENTRE[0] + 0.9, POND_CENTRE[1] - 1.3], 25, 1.7, new Color('#3b8ed0'))
+  addJetty(parts.structure, [POND_CENTRE[0] + 2.9, POND_CENTRE[1] - 1.3], [POND_CENTRE[0] + 0.4, POND_CENTRE[1] - 0.3], 0.28)
+  addBoat(parts.structure, [POND_CENTRE[0] + 0.3, POND_CENTRE[1] - 0.2], 25, 1.5, new Color('#3b8ed0'))
   addPicnicTable(parts.structure, [-1.8, -1.6], 5)
   addPicnicTable(parts.structure, [1.3, -2.3], -15)
   addGrill(parts.structure, [3.2, -0.6])
