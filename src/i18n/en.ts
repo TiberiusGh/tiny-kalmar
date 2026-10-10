@@ -21,19 +21,13 @@ export const en = {
   },
   outfit: {
     title: 'Outfit',
-    hair: 'Hair',
-    hairColor: 'Hair colour',
     skin: 'Skin',
-    shirt: 'Shirt',
-    pants: 'Pants',
+    hair: 'Hair',
+    top: 'Top',
+    bottom: 'Bottoms',
     shoes: 'Shoes',
-    hat: 'Hat',
     random: 'Random',
     hint: 'L to toggle, Esc to close',
-    styles: {
-      hairStyles: ['Buzz', 'Messy', 'Spiky', 'Bun', 'Long', 'Afro'],
-      hats: ['None', 'Beanie', 'Cap', 'Top hat'],
-    },
   },
   multiplayer: {
     offline: 'offline',

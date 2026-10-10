@@ -23,19 +23,13 @@ export const sv: Record<keyof typeof en, any> = {
   },
   outfit: {
     title: 'Utstyrsel',
-    hair: 'Hår',
-    hairColor: 'Hårfärg',
     skin: 'Hud',
-    shirt: 'Skjorta',
-    pants: 'Byxor',
+    hair: 'Hår',
+    top: 'Överdel',
+    bottom: 'Underdel',
     shoes: 'Skor',
-    hat: 'Hatt',
     random: 'Slumpa',
     hint: 'L för att slå på/av, Esc för att stänga',
-    styles: {
-      hairStyles: ['Buzz', 'Messy', 'Spiky', 'Knut', 'Långt', 'Afro'],
-      hats: ['Inget', 'Mössa', 'Keps', 'Hög hatt'],
-    },
   },
   multiplayer: {
     offline: 'offline',

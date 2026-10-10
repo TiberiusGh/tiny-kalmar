@@ -1,0 +1,447 @@
+{
+  "animations": "animations.glb",
+  "slots": {
+    "head": [
+      {
+        "id": "head-short",
+        "label": {
+          "sv": "Kort",
+          "en": "Short"
+        },
+        "file": "head-short.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Skin_Darker": {
+            "role": "skinShade"
+          },
+          "Eyebrows": {
+            "role": "hair"
+          },
+          "Hair": {
+            "role": "hair"
+          },
+          "Eye": {
+            "role": "fixed",
+            "color": "#31251c"
+          }
+        }
+      },
+      {
+        "id": "head-spiky",
+        "label": {
+          "sv": "Spretigt",
+          "en": "Spiky"
+        },
+        "file": "head-spiky.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Eyebrows": {
+            "role": "hair"
+          },
+          "Eye": {
+            "role": "fixed",
+            "color": "#31251c"
+          },
+          "Hair": {
+            "role": "hair"
+          },
+          "Earrings": {
+            "role": "fixed",
+            "color": "#af8749"
+          }
+        }
+      },
+      {
+        "id": "head-beard",
+        "label": {
+          "sv": "Skägg",
+          "en": "Beard"
+        },
+        "file": "head-beard.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Eyebrows": {
+            "role": "hair"
+          },
+          "Hair": {
+            "role": "hair"
+          },
+          "Eye": {
+            "role": "fixed",
+            "color": "#31251c"
+          }
+        }
+      },
+      {
+        "id": "head-bob",
+        "label": {
+          "sv": "Page",
+          "en": "Bob"
+        },
+        "file": "head-bob.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Hair_Brown": {
+            "role": "hair"
+          },
+          "Brown": {
+            "role": "fixed",
+            "color": "#31251c"
+          },
+          "Hair_Blond": {
+            "role": "hair"
+          }
+        }
+      },
+      {
+        "id": "head-updo",
+        "label": {
+          "sv": "Uppsatt",
+          "en": "Updo"
+        },
+        "file": "head-updo.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Brown": {
+            "role": "fixed",
+            "color": "#31251c"
+          },
+          "Red": {
+            "role": "hair"
+          }
+        }
+      },
+      {
+        "id": "head-mohawk",
+        "label": {
+          "sv": "Tuppkam",
+          "en": "Mohawk"
+        },
+        "file": "head-mohawk.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Pink": {
+            "role": "hair"
+          },
+          "Black": {
+            "role": "hair"
+          },
+          "Hair_Brown": {
+            "role": "hair"
+          },
+          "Brown": {
+            "role": "fixed",
+            "color": "#31251c"
+          }
+        }
+      }
+    ],
+    "top": [
+      {
+        "id": "top-tee",
+        "label": {
+          "sv": "T-shirt",
+          "en": "T-shirt"
+        },
+        "file": "top-tee.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "LightBrown": {
+            "role": "primary"
+          }
+        }
+      },
+      {
+        "id": "top-hoodie",
+        "label": {
+          "sv": "Huvtröja",
+          "en": "Hoodie"
+        },
+        "file": "top-hoodie.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Purple": {
+            "role": "primary"
+          }
+        }
+      },
+      {
+        "id": "top-tank",
+        "label": {
+          "sv": "Linne",
+          "en": "Tank top"
+        },
+        "file": "top-tank.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "LightBrown": {
+            "role": "primary"
+          }
+        }
+      },
+      {
+        "id": "top-vest",
+        "label": {
+          "sv": "Väst",
+          "en": "Vest"
+        },
+        "file": "top-vest.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "White": {
+            "role": "primary"
+          },
+          "Black": {
+            "role": "fixed",
+            "color": "#242424"
+          }
+        }
+      },
+      {
+        "id": "top-jacket",
+        "label": {
+          "sv": "Kavaj",
+          "en": "Jacket"
+        },
+        "file": "top-jacket.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Tie": {
+            "role": "fixed",
+            "color": "#494f5a"
+          },
+          "Suit": {
+            "role": "primary"
+          },
+          "White": {
+            "role": "fixed",
+            "color": "#b4b4b4"
+          }
+        }
+      },
+      {
+        "id": "top-crop",
+        "label": {
+          "sv": "Kort topp",
+          "en": "Crop top"
+        },
+        "file": "top-crop.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Pink": {
+            "role": "primary"
+          },
+          "Black": {
+            "role": "fixed",
+            "color": "#312e2b"
+          }
+        }
+      }
+    ],
+    "bottom": [
+      {
+        "id": "bottom-jeans",
+        "label": {
+          "sv": "Jeans",
+          "en": "Jeans"
+        },
+        "file": "bottom-jeans.glb",
+        "materials": {
+          "LightBlue": {
+            "role": "primary"
+          }
+        }
+      },
+      {
+        "id": "bottom-shorts",
+        "label": {
+          "sv": "Shorts",
+          "en": "Shorts"
+        },
+        "file": "bottom-shorts.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "LightBlue": {
+            "role": "primary"
+          }
+        }
+      },
+      {
+        "id": "bottom-swim",
+        "label": {
+          "sv": "Badshorts",
+          "en": "Swim shorts"
+        },
+        "file": "bottom-swim.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Red_Dark": {
+            "role": "primary"
+          },
+          "White": {
+            "role": "fixed",
+            "color": "#b4b4b4"
+          }
+        }
+      },
+      {
+        "id": "bottom-ripped",
+        "label": {
+          "sv": "Slitna jeans",
+          "en": "Ripped jeans"
+        },
+        "file": "bottom-ripped.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "LightBlue": {
+            "role": "primary"
+          }
+        }
+      },
+      {
+        "id": "bottom-skirt",
+        "label": {
+          "sv": "Kjol",
+          "en": "Skirt"
+        },
+        "file": "bottom-skirt.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "LimeGreen": {
+            "role": "primary"
+          }
+        }
+      },
+      {
+        "id": "bottom-leggings",
+        "label": {
+          "sv": "Leggings",
+          "en": "Leggings"
+        },
+        "file": "bottom-leggings.glb",
+        "materials": {
+          "Orange": {
+            "role": "primary"
+          }
+        }
+      }
+    ],
+    "shoes": [
+      {
+        "id": "shoes-sneakers",
+        "label": {
+          "sv": "Gympaskor",
+          "en": "Sneakers"
+        },
+        "file": "shoes-sneakers.glb",
+        "materials": {
+          "Red_Dark": {
+            "role": "primary"
+          },
+          "White": {
+            "role": "fixed",
+            "color": "#b4b4b4"
+          }
+        }
+      },
+      {
+        "id": "shoes-sandals",
+        "label": {
+          "sv": "Flip-flops",
+          "en": "Flip-flops"
+        },
+        "file": "shoes-sandals.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Red_Dark": {
+            "role": "primary"
+          }
+        }
+      },
+      {
+        "id": "shoes-boots",
+        "label": {
+          "sv": "Kängor",
+          "en": "Boots"
+        },
+        "file": "shoes-boots.glb",
+        "materials": {
+          "Brown": {
+            "role": "primary"
+          },
+          "Brown2": {
+            "role": "fixed",
+            "color": "#5c4e32"
+          }
+        }
+      },
+      {
+        "id": "shoes-loafers",
+        "label": {
+          "sv": "Finskor",
+          "en": "Dress shoes"
+        },
+        "file": "shoes-loafers.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Black": {
+            "role": "primary"
+          }
+        }
+      },
+      {
+        "id": "shoes-platform",
+        "label": {
+          "sv": "Plattformskängor",
+          "en": "Platform boots"
+        },
+        "file": "shoes-platform.glb",
+        "materials": {
+          "Black": {
+            "role": "primary"
+          },
+          "Grey": {
+            "role": "fixed",
+            "color": "#3f3f3f"
+          }
+        }
+      }
+    ]
+  }
+}

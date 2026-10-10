@@ -2,11 +2,11 @@ import { MathUtils, Vector3, type PerspectiveCamera } from 'three'
 import type { Collider } from '../physics/collider'
 import type { CharacterState } from '../character/controller'
 
-const TARGET_HEIGHT = 1.25
-const DEFAULT_RADIUS = 3.6
-const MIN_RADIUS = 2.2
+const TARGET_HEIGHT = 1.05
+const DEFAULT_RADIUS = 2.8
+const MIN_RADIUS = 1.8
 const MAX_RADIUS = 9
-const DEFAULT_PITCH = 0.22
+const DEFAULT_PITCH = 0.18
 const MIN_PITCH = -0.15
 const MAX_PITCH = 1.2
 const DRAG_SENSITIVITY = 0.005

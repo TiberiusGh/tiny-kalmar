@@ -1,6 +1,6 @@
 import { CanvasTexture, Group, Quaternion, Scene, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { Avatar } from '../character/avatar'
-import type { Outfit } from '../character/outfit'
+import { parseOutfitJson, type Outfit } from '../character/outfit'
 import type { CharacterState } from '../character/controller'
 import { t } from '../i18n'
 import {
@@ -121,14 +121,6 @@ function advanceEmote(emote: ActiveEmote | null, deltaSeconds: number) {
 
 function smoothingFactor(baseFactor: number, deltaSeconds: number) {
   return 1 - (1 - baseFactor) ** (deltaSeconds * 60)
-}
-
-function parseOutfit(outfitJson: string) {
-  try {
-    return JSON.parse(outfitJson) as Outfit
-  } catch {
-    return null
-  }
 }
 
 function sameNumbers(first: number[] | undefined, second: number[] | undefined) {
@@ -255,10 +247,7 @@ export function createMultiplayer(options: {
   function spawnAvatarIfReady(peer: RemotePeer) {
     if (peer.avatar) return
     if (!peer.state.position || peer.state.outfitJson === undefined) return
-    const outfit = parseOutfit(peer.state.outfitJson)
-    if (!outfit) return
-
-    const avatar = options.createAvatar(outfit)
+    const avatar = options.createAvatar(parseOutfitJson(peer.state.outfitJson))
     avatar.object.position.copy(peer.targetPosition)
     avatar.object.quaternion.copy(peer.targetQuaternion)
     avatar.object.scale.setScalar(0.001)
@@ -277,8 +266,7 @@ export function createMultiplayer(options: {
       return
     }
     if (incoming.outfitJson === undefined) return
-    const outfit = parseOutfit(incoming.outfitJson)
-    if (outfit) peer.avatar.setOutfit(outfit)
+    peer.avatar.setOutfit(parseOutfitJson(incoming.outfitJson))
   }
 
   function showRemoteEmote(peer: RemotePeer, emoteIndex: number) {

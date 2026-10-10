@@ -12,7 +12,9 @@ import {
 import { createCollider } from './physics/collider'
 import { createCharacterController, type CharacterState } from './character/controller'
 import { createAvatar } from './character/avatar'
-import { createOutfitMenu, loadOutfit, saveOutfit } from './character/outfit'
+import { loadAvatarAssets } from './character/avatarAssets'
+import { loadOutfit, saveOutfit } from './character/outfit'
+import { createOutfitMenu } from './character/outfitMenu'
 import { createFollowCamera } from './camera/followCamera'
 import { createKeyboard, idleMovement } from './input/keyboard'
 import { combineMovement } from './input/combineMovement'
@@ -83,6 +85,8 @@ function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState) {
   sun.position.copy(character.position).addScaledVector(sunDirection, SUN_DISTANCE)
 }
 
+const avatarAssetsReady = loadAvatarAssets()
+
 const container = document.getElementById('app')!
 const renderer = createRenderer(container)
 const scene = new Scene()
@@ -105,6 +109,7 @@ const controller = createCharacterController({
   waterSurfaceRadius: planet.waterRadius,
 })
 
+await avatarAssetsReady
 let outfit = loadOutfit()
 const avatar = createAvatar(outfit)
 scene.add(avatar.object)
