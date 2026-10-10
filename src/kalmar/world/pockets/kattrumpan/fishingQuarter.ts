@@ -63,7 +63,8 @@ function addFishStalls(parts: PocketParts) {
 
 function addBackHouses(parts: PocketParts) {
   addHouseRow(parts, { start: [-5, 7.1], headingDegrees: 0, widths: [1.7, 1.7], depth: 1.1, levels: [2, 1], palette: 'ochre' })
-  }
+  addHouseRow(parts, { start: [-9.2, -4.6], headingDegrees: 90, widths: [1.6, 1.6, 1.6], depth: 1.1, levels: [1, 2, 1], palette: 'falu' })
+}
 
 export function addFishingQuarter(parts: PocketParts) {
   HUTS.forEach((hut, index) => addHut(parts, hut, index))

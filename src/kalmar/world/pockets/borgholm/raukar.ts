@@ -14,7 +14,7 @@ const ARCH_PILLARS: UnitPoint[] = [[-4.0, 3.3], [-3.0, 3.6]]
 const ARCH_HEIGHT = 1.2
 const ARCH_RADIUS = 0.34
 const STONE_COLOR = new Color('#6a6258')
-const STONE_DARK_COLOR = new Color('#a29482')
+const STONE_DARK_COLOR = new Color('#7d7466')
 const SEGMENTS = 7
 
 function addStack(parts: PocketParts, point: UnitPoint, height: number, radius: number, color: Color) {

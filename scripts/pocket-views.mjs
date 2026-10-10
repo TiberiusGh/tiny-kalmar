@@ -43,6 +43,7 @@ const setupCamera = `(async () => {
   camera.updateProjectionMatrix()
   const axes = globe.placementAxes(pocket)
   const centre = axes.up.clone().multiplyScalar(25.6)
+  world.controller.teleport(world.planet.surfacePosition(axes.up).addScaledVector(axes.up, 0.3))
   const distance = Math.max(8, pocket.kit.flatRadius * 1.9)
   window.__pocketView = { axes, centre, distance, bearing: 0 }
   if (!camera.__originalUpdate) camera.__originalUpdate = camera.updateMatrixWorld.bind(camera)
@@ -67,7 +68,7 @@ if (setup.result?.result?.value !== 'ok') {
 const shots = []
 for (const bearing of [0, 90, 180, 270]) {
   await send('Runtime.evaluate', { expression: `window.__pocketView.bearing = ${(bearing * Math.PI) / 180}` })
-  await wait(700)
+  await wait(900)
   const shot = await send('Page.captureScreenshot', { format: 'png' })
   shots.push(shot.result.data)
 }

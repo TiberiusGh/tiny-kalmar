@@ -1,4 +1,4 @@
-import { Color, Group, MathUtils, Mesh, Vector3 } from 'three'
+import { Color, DoubleSide, Group, MathUtils, Mesh, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { toonMaterial } from '../../render/toonMaterial'
 import { createGrass } from '../../world/grass'
@@ -43,9 +43,14 @@ function chunkOf(name: string, parts: PocketParts): PocketChunk {
   return { mesh, direction: sphere.center.clone().normalize(), visibleAboveDot: Math.cos(Math.min(Math.PI, radius + VIEW_HORIZON_RADIANS)) }
 }
 
+function doubleSided(mesh: Mesh) {
+  ;(mesh.material as ReturnType<typeof toonMaterial>).side = DoubleSide
+  return mesh
+}
+
 function interiorRoofMeshes(name: string, parts: PocketParts) {
   return parts.interiorRoofs.map((interiorRoof, index) => ({
-    mesh: mergedMesh(`pocket-${name}-roof-${index}`, [interiorRoof.roof.toGeometry()], true),
+    mesh: doubleSided(mergedMesh(`pocket-${name}-roof-${index}`, [interiorRoof.roof.toGeometry()], true)),
     containsDirection: interiorRoof.containsDirection,
   }))
 }

@@ -15,7 +15,7 @@ const BENCHES: { point: UnitPoint; heading: number }[] = [
 const POST_COLOR = new Color('#6b4f3a')
 const GULL_COLOR = new Color('#fdfdfb')
 const PLAZA_COLOR = new Color('#e3d6b8')
-const TREE_SPOTS: UnitPoint[] = [[8.2, 6.6], [-7.6, 7.6], [9.6, -3.4], [7.6, -8.4]]
+const TREE_SPOTS: UnitPoint[] = [[8.2, 6.6], [-7.6, 7.6], [9.6, -3.4], [5.4, -9]]
 
 function addGull(parts: PocketParts, point: UnitPoint) {
   prism(parts.structure, frameAt(point, 0.05, 0.05), 0, 0.75, POST_COLOR, POST_COLOR)

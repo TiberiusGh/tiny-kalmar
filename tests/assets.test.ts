@@ -3,7 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { MeshBVH } from 'three-mesh-bvh'
 import { describe, expect, test } from 'vitest'
 import { SEA_RADIUS } from '../src/kalmar/projection'
-import { globeDirection, surfaceDistance } from '../src/kalmar/world/globe'
+import { globeDirection, placementMapping, surfaceDistance } from '../src/kalmar/world/globe'
+import { shoreAt } from '../src/kalmar/world/water'
 import { meshComponents, type MeshComponent } from './support/components'
 import { failureReport, localPoint, pocketsUnderTest, testWorld, type BuiltPocket } from './support/worldFixture'
 
@@ -177,6 +178,38 @@ function outsideDiscFailures(built: BuiltPocket) {
   })
 }
 
+const MAXIMUM_INNER_GAP = 3
+const DENSITY_SAMPLE_STEP = 1
+const DENSITY_EDGE_MARGIN = 1.5
+
+function contentPoints(built: BuiltPocket) {
+  const pieces = [built.structure, built.details, ...built.trees.map((tree) => tree.trunk)].filter((piece): piece is BufferGeometry => piece !== null)
+  return pieces.flatMap((piece) => {
+    const positions = piece.getAttribute('position')
+    const points: Vector3[] = []
+    for (let index = 0; index < positions.count; index += 3) points.push(new Vector3().fromBufferAttribute(positions, index).normalize())
+    return points
+  })
+}
+
+function sparseSpotFailures(built: BuiltPocket) {
+  const radius = built.pocket.kit.flatRadius - DENSITY_EDGE_MARGIN
+  if (radius <= 0) return []
+  const mapping = placementMapping(built.pocket)
+  const content = contentPoints(built)
+  const failures: string[] = []
+  for (let east = -radius; east <= radius; east += DENSITY_SAMPLE_STEP) {
+    for (let north = -radius; north <= radius; north += DENSITY_SAMPLE_STEP) {
+      if (Math.hypot(east, north) > radius) continue
+      const direction = mapping.directionAt([east, north])
+      if (shoreAt(direction)?.isWater) continue
+      const nearest = content.reduce((best, point) => Math.min(best, surfaceDistance(direction, point)), Infinity)
+      if (nearest > MAXIMUM_INNER_GAP) failures.push(`${built.id} [${east.toFixed(1)},${north.toFixed(1)}] is ${nearest.toFixed(1)} units from any content`)
+    }
+  }
+  return failures
+}
+
 const WATER_SPANS_OTHER_POCKETS = new Set(['kalmarsund', 'badet'])
 
 function waterOutsideDiscFailures(built: BuiltPocket) {
@@ -197,6 +230,9 @@ describe.each(pocketsUnderTest().map((built) => [built.id, built] as const))('po
   })
   test('water stays inside its flat disc', () => {
     expect(failureReport('Water outside the disc', waterOutsideDiscFailures(built))).toBe('')
+  })
+  test('dense inside: no empty patch wider than 3 units', () => {
+    expect(failureReport('Sparse spots', sparseSpotFailures(built), 10)).toBe('')
   })
   test('no floating pieces', () => {
     expect(failureReport('Floating pieces', floatingFailures(built))).toBe('')
