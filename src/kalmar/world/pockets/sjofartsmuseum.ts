@@ -5,7 +5,7 @@ import { rectangleRing } from '../../buildings/orientedFrame'
 import { hippedRoof, prism } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addFlowerBed, addHedge, addTrees, frameAt } from '../decor'
-import { addBoat, addFence, addFlagPole, addLane } from '../furniture'
+import { addBoatOnLand, addFence, addFlagPole, addLane } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
 
 const VILLA_CENTRE: UnitPoint = [0.4, 3]
@@ -107,7 +107,7 @@ function addCannon(parts: PocketParts, centre: UnitPoint) {
 function addGarden(parts: PocketParts) {
   ANCHOR_BASES.forEach((base) => addAnchor(parts, base))
   addCannon(parts, [-3.2, -1.6])
-  addBoat(parts.structure, [-3.2, 2.6], 90, 1.6, COLORS.hullPaint)
+  addBoatOnLand(parts.structure, [-3.2, 2.6], 90, 1.6, COLORS.hullPaint)
   addFlagPole(parts.structure, [-2.3, 4.6])
   addFlowerBed(parts, frameAt([-0.6, 1.3], 0.5, 0.25), 7101)
   addFlowerBed(parts, frameAt([1.5, 1.3], 0.5, 0.25), 7102)

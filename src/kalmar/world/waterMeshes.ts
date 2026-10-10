@@ -10,6 +10,7 @@ const SHALLOW_OUTER_WIDTH = 1.7
 const SHALLOW_INNER_WIDTH = 0.8
 const FOAM_NEAR_WIDTH = 0.85
 const FOAM_FAR_WIDTH = 1.2
+const FULL_BAND_RADIUS = 5
 const SHALLOW_DEEP_COLOR = new Color('#66bab5')
 const SHALLOW_LIGHT_COLOR = new Color('#8fd5c6')
 
@@ -49,13 +50,24 @@ export function waterSurfaceGeometries(): BufferGeometry[] {
   return waterChains.map(surfaceGeometry)
 }
 
+function bandScale(chain: WaterChain) {
+  const averageRadius = chain.radii.reduce((total, radius) => total + radius, 0) / chain.radii.length
+  return Math.min(1, averageRadius / FULL_BAND_RADIUS)
+}
+
 export function shallowGeometries(): BufferGeometry[] {
-  return waterChains.flatMap((chain) => [
-    ...bandGeometries(chain, 0, SHALLOW_OUTER_WIDTH, 0.02).map((geometry) => paintedGeometry(geometry, SHALLOW_DEEP_COLOR)),
-    ...bandGeometries(chain, 0, SHALLOW_INNER_WIDTH, 0.035).map((geometry) => paintedGeometry(geometry, SHALLOW_LIGHT_COLOR)),
-  ])
+  return waterChains.flatMap((chain) => {
+    const scale = bandScale(chain)
+    return [
+      ...bandGeometries(chain, 0, SHALLOW_OUTER_WIDTH * scale, 0.02).map((geometry) => paintedGeometry(geometry, SHALLOW_DEEP_COLOR)),
+      ...bandGeometries(chain, 0, SHALLOW_INNER_WIDTH * scale, 0.035).map((geometry) => paintedGeometry(geometry, SHALLOW_LIGHT_COLOR)),
+    ]
+  })
 }
 
 export function foamGeometries(): BufferGeometry[] {
-  return waterChains.flatMap((chain) => bandGeometries(chain, FOAM_NEAR_WIDTH, FOAM_FAR_WIDTH, 0.05))
+  return waterChains.flatMap((chain) => {
+    const scale = bandScale(chain)
+    return bandGeometries(chain, FOAM_NEAR_WIDTH * scale, FOAM_FAR_WIDTH * scale, 0.05)
+  })
 }

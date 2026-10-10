@@ -27,14 +27,18 @@ function insetScale(length: number, width: number) {
   return { along: (length - RIM_WIDTH * 2) / length, across: (width - RIM_WIDTH * 2) / width }
 }
 
-export function addBoat(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color) {
+export function addBoatOnLand(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color) {
+  addBoat(structure, point, headingDegrees, length, hullColor, HULL_DEPTH)
+}
+
+export function addBoat(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color, waterlineHeight = SEA_LEVEL_HEIGHT) {
   const space = localSpace(point, headingDegrees)
   const width = length / 2.6
   const outer = boatOutline(length, width)
   const inset = insetScale(length, width)
   const inner = scaledOutline(outer, inset.along, inset.across)
   const keel = scaledOutline(outer, 0.7, 0.45)
-  const [bottom, top] = [SEA_LEVEL_HEIGHT - HULL_DEPTH, SEA_LEVEL_HEIGHT + HULL_FREEBOARD]
+  const [bottom, top] = [waterlineHeight - HULL_DEPTH, waterlineHeight + HULL_FREEBOARD]
   const floor = bottom + 0.08
   loft(structure, space, { outline: keel, height: bottom }, { outline: outer, height: top - 0.05 }, hullColor)
   loft(structure, space, { outline: outer, height: top - 0.05 }, { outline: outer, height: top }, TRIM_WHITE)

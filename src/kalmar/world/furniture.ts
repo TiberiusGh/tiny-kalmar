@@ -11,7 +11,7 @@ export type { FenceStyle } from './furnitureFences'
 export { addFence } from './furnitureFences'
 export { addBarrel, addBike, addCrates, addFlagPole, addPlanter, addSignpost } from './furnitureProps'
 export { addBusStop, addMarketStall } from './furnitureStructures'
-export { addBoat, addJetty } from './furnitureWater'
+export { addBoat, addBoatOnLand, addJetty } from './furnitureWater'
 export { SEA_LEVEL_HEIGHT } from './propShapes'
 
 interface PavingColors {

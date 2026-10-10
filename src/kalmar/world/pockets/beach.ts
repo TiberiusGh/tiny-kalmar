@@ -14,7 +14,7 @@ export const beach: PocketKit = {
   build,
   flatRadius: 7,
   places: {},
-  waterBodies: [{ points: [[9, -7], [9, 0], [9, 7]], radii: [5.6, 5.6, 5.6] }],
+  waterBodies: [],
   walkRoutes: [
     [[-0.1, -5.9], [-0.3, -3], [-0.5, 0], [0, 0]],
     [[-0.7, 5.9], [-0.6, 3], [-0.5, 0], [0, 0]],

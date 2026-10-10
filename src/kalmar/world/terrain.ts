@@ -15,6 +15,8 @@ export interface TerrainSample {
 
 export const BEACH_WIDTH = 1.5
 const SAND_STRIP_WIDTH = 0.7
+const BEACH_SHARE_OF_RADIUS = 0.3
+const MINIMUM_BEACH_WIDTH = 0.35
 const HILL_HEIGHT = 1.8
 const HILL_FREQUENCY = 2.6
 const HILL_SEED = 41
@@ -48,9 +50,14 @@ function hillHeight(direction: Vector3) {
   return Math.max(0, noise) * HILL_HEIGHT
 }
 
-function waterSample(shoreDistance: number): TerrainSample {
-  if (shoreDistance >= BEACH_WIDTH) return { radius: SEA_FLOOR_RADIUS, surface: 'seabed' }
-  return { radius: MathUtils.lerp(LAND_TOP_RADIUS, SEA_FLOOR_RADIUS, shoreDistance / BEACH_WIDTH), surface: 'beach' }
+function beachWidthFor(bodyRadius: number) {
+  return MathUtils.clamp(bodyRadius * BEACH_SHARE_OF_RADIUS, MINIMUM_BEACH_WIDTH, BEACH_WIDTH)
+}
+
+function waterSample(shoreDistance: number, bodyRadius: number): TerrainSample {
+  const beachWidth = beachWidthFor(bodyRadius)
+  if (shoreDistance >= beachWidth) return { radius: SEA_FLOOR_RADIUS, surface: 'seabed' }
+  return { radius: MathUtils.lerp(LAND_TOP_RADIUS, SEA_FLOOR_RADIUS, shoreDistance / beachWidth), surface: 'beach' }
 }
 
 function landSample(direction: Vector3, shoreDistance: number): TerrainSample {
@@ -62,7 +69,7 @@ function landSample(direction: Vector3, shoreDistance: number): TerrainSample {
 export function terrainSampleAt(direction: Vector3): TerrainSample {
   const unitDirection = direction.clone().normalize()
   const shore = shoreAt(unitDirection)
-  if (shore?.isWater) return waterSample(shore.shoreDistance)
+  if (shore?.isWater) return waterSample(shore.shoreDistance, shore.bodyRadius)
   return landSample(unitDirection, shore?.shoreDistance ?? Infinity)
 }
 

@@ -5,6 +5,7 @@ import { describe, expect, test } from 'vitest'
 import { SEA_RADIUS } from '../src/kalmar/projection'
 import { globeDirection, placementMapping, surfaceDistance } from '../src/kalmar/world/globe'
 import { shoreAt } from '../src/kalmar/world/water'
+import { terrainRadiusAt } from '../src/kalmar/world/terrain'
 import { meshComponents, type MeshComponent } from './support/components'
 import { failureReport, localPoint, pocketsUnderTest, testWorld, type BuiltPocket } from './support/worldFixture'
 
@@ -210,7 +211,26 @@ function sparseSpotFailures(built: BuiltPocket) {
   return failures
 }
 
-const WATER_SPANS_OTHER_POCKETS = new Set(['kalmarsund', 'badet'])
+const WATERLINE_BAND_BELOW = 0.6
+const LAND_TOP_ABOVE_SEA = 0.6
+const MINIMUM_WATER_DEPTH = 0.15
+
+function strandedFailures(built: BuiltPocket) {
+  if (!built.structure) return []
+  return meshComponents(positionsOnly(built.structure)).flatMap((component) => {
+    const radii = component.vertices.map((vertex) => vertex.length())
+    const lowest = Math.min(...radii)
+    const highest = Math.max(...radii)
+    const sitsAtWaterline = lowest > SEA_RADIUS - WATERLINE_BAND_BELOW && lowest < SEA_RADIUS + 0.1 && highest < SEA_RADIUS + LAND_TOP_ABOVE_SEA
+    if (!sitsAtWaterline) return []
+    const centre = centreOf(component).normalize()
+    const depth = SEA_RADIUS - terrainRadiusAt(centre)
+    if (depth >= MINIMUM_WATER_DEPTH) return []
+    return [`${built.id} ${JSON.stringify(localPoint(built.pocket, centre))} boat-like piece at the waterline has only ${depth.toFixed(2)} water under it`]
+  })
+}
+
+const WATER_SPANS_OTHER_POCKETS = new Set(['kalmarsund'])
 
 function waterOutsideDiscFailures(built: BuiltPocket) {
   if (WATER_SPANS_OTHER_POCKETS.has(built.id)) return []
@@ -233,6 +253,9 @@ describe.each(pocketsUnderTest().map((built) => [built.id, built] as const))('po
   })
   test('dense inside: no empty patch wider than 3 units', () => {
     expect(failureReport('Sparse spots', sparseSpotFailures(built), 10)).toBe('')
+  })
+  test('boats and buoys float in real water', () => {
+    expect(failureReport('Stranded at the waterline', strandedFailures(built))).toBe('')
   })
   test('no floating pieces', () => {
     expect(failureReport('Floating pieces', floatingFailures(built))).toBe('')

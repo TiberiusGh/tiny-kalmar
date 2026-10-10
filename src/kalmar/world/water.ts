@@ -9,6 +9,7 @@ import type { WaterBodyDefinition } from './pocketKit'
 export interface Shore {
   isWater: boolean
   shoreDistance: number
+  bodyRadius: number
 }
 
 export interface WaterChain {
@@ -74,6 +75,7 @@ function segmentCount(chain: WaterChain) {
 
 function signedDistanceToChain(chain: WaterChain, direction: Vector3) {
   let nearest = Infinity
+  let nearestRadius = 0
   for (let index = 0; index < segmentCount(chain); index++) {
     const nextIndex = (index + 1) % chain.directions.length
     chordStart.copy(chain.directions[index])
@@ -81,19 +83,23 @@ function signedDistanceToChain(chain: WaterChain, direction: Vector3) {
     const fraction = MathUtils.clamp(direction.clone().sub(chordStart).dot(chordSpan) / chordSpan.lengthSq(), 0, 1)
     closestPoint.copy(chordStart).addScaledVector(chordSpan, fraction).normalize()
     const radius = MathUtils.lerp(chain.radii[index], chain.radii[nextIndex], fraction)
-    nearest = Math.min(nearest, surfaceDistance(direction, closestPoint) - radius)
+    const signedDistance = surfaceDistance(direction, closestPoint) - radius
+    if (signedDistance >= nearest) continue
+    nearest = signedDistance
+    nearestRadius = radius
   }
-  return nearest
+  return { signedDistance: nearest, radius: nearestRadius }
 }
 
 export function shoreAt(direction: Vector3): Shore | null {
-  let signedDistance = Infinity
+  let nearest = { signedDistance: Infinity, radius: 0 }
   for (const chain of waterChains) {
     if (direction.dot(chain.boundsCentre) < chain.boundsCosine) continue
-    signedDistance = Math.min(signedDistance, signedDistanceToChain(chain, direction))
+    const candidate = signedDistanceToChain(chain, direction)
+    if (candidate.signedDistance < nearest.signedDistance) nearest = candidate
   }
-  if (signedDistance > SHORE_REACH_UNITS) return null
-  return { isWater: signedDistance < 0, shoreDistance: Math.abs(signedDistance) }
+  if (nearest.signedDistance > SHORE_REACH_UNITS) return null
+  return { isWater: nearest.signedDistance < 0, shoreDistance: Math.abs(nearest.signedDistance), bodyRadius: nearest.radius }
 }
 
 function offsetDirection(centre: Vector3, offset: Vector3) {
