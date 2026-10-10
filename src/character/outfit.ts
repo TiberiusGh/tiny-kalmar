@@ -134,6 +134,9 @@ const MENU_STYLE = `
 .outfit-arrow { width: 28px; height: 28px; }
 .outfit-random { width: 100%; margin-top: 4px; padding: 8px; font-weight: 700; }
 .outfit-hint { margin-top: 6px; font-size: 11px; opacity: 0.6; text-align: center; }
+html.touch .outfit-toggle { top: calc(84px + env(safe-area-inset-top)); bottom: auto; right: calc(12px + env(safe-area-inset-right)); }
+html.touch .outfit-panel { top: calc(134px + env(safe-area-inset-top)); bottom: auto; right: calc(12px + env(safe-area-inset-right));
+  width: min(250px, calc(100vw - 24px)); box-sizing: border-box; max-height: calc(100vh - 150px); overflow-y: auto; }
 `
 
 function isTypingTarget(target: EventTarget | null) {

@@ -1,7 +1,5 @@
 import { Color, CylinderGeometry, IcosahedronGeometry, Matrix4, Quaternion, Vector3 } from 'three'
 import { paintedGeometry, pick, stableRandom } from '../meshParts'
-import { LAND_TOP_RADIUS, localToDirection } from '../projection'
-import type { LocalPoint } from '../worldData'
 
 const TRUNK_COLOR = new Color('#7a5a3c')
 export const LEAF_COLORS = [new Color('#7fc864'), new Color('#93d36e'), new Color('#6dba5c')]
@@ -29,10 +27,6 @@ function flatShaded(geometry: IcosahedronGeometry | CylinderGeometry) {
   const nonIndexed = geometry.index ? geometry.toNonIndexed() : geometry
   nonIndexed.deleteAttribute('uv')
   return nonIndexed
-}
-
-export function treeGeometries(point: LocalPoint, seed: number, groundRadius = LAND_TOP_RADIUS) {
-  return treeGeometriesAtDirection(localToDirection(point), seed, groundRadius)
 }
 
 export function treeGeometriesAtDirection(direction: Vector3, seed: number, groundRadius: number, crownColor = leafColor(seed)) {

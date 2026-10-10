@@ -3,7 +3,7 @@ import { rectangleRing } from '../../buildings/orientedFrame'
 import { lathe, prism, pyramidRoof } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addMeadowGrass, addPad, addTrees, frameAt, LAWN_LIFT, PLAZA_LIFT, SAND_LIFT } from '../decor'
-import type { PlotKit, PlotParts } from '../plotParts'
+import type { PocketKit, PocketParts } from '../pocketKit'
 
 const PITCH_HALF_LENGTH = 5.2
 const PITCH_HALF_WIDTH = 3.4
@@ -35,7 +35,7 @@ const TIER_DEPTH = 0.7
 const TIER_TOPS = [0.8, 1.4, 2]
 const STAND_GAP = 0.5
 
-function addSectionedBlock(parts: PlotParts, centre: UnitPoint, halfEast: number, halfNorth: number, top: number, colorOffset: number) {
+function addSectionedBlock(parts: PocketParts, centre: UnitPoint, halfEast: number, halfNorth: number, top: number, colorOffset: number) {
   const isLongAlongEast = halfEast >= halfNorth
   const longHalf = isLongAlongEast ? halfEast : halfNorth
   const sectionCount = Math.max(1, Math.round((longHalf * 2) / SECTION_LENGTH))
@@ -48,7 +48,7 @@ function addSectionedBlock(parts: PlotParts, centre: UnitPoint, halfEast: number
   }
 }
 
-function addLongStand(parts: PlotParts, side: number) {
+function addLongStand(parts: PocketParts, side: number) {
   const halfLength = PITCH_HALF_LENGTH + STAND_GAP + TIER_DEPTH * TIER_TOPS.length
   TIER_TOPS.forEach((top, tier) => {
     const across = PITCH_HALF_WIDTH + STAND_GAP + TIER_DEPTH * (tier + 0.5)
@@ -56,7 +56,7 @@ function addLongStand(parts: PlotParts, side: number) {
   })
 }
 
-function addEastStand(parts: PlotParts) {
+function addEastStand(parts: PocketParts) {
   const halfWidth = PITCH_HALF_WIDTH + STAND_GAP
   TIER_TOPS.forEach((top, tier) => {
     const along = PITCH_HALF_LENGTH + STAND_GAP + TIER_DEPTH * (tier + 0.5)
@@ -64,7 +64,7 @@ function addEastStand(parts: PlotParts) {
   })
 }
 
-function addWestStand(parts: PlotParts) {
+function addWestStand(parts: PocketParts) {
   const halfWidth = PITCH_HALF_WIDTH + STAND_GAP
   const blockHalf = (halfWidth - ENTRANCE_HALF_WIDTH) / 2
   TIER_TOPS.forEach((top, tier) => {
@@ -73,13 +73,13 @@ function addWestStand(parts: PlotParts) {
   })
 }
 
-function addCanopy(parts: PlotParts) {
+function addCanopy(parts: PocketParts) {
   const across = PITCH_HALF_WIDTH + STAND_GAP + 1.6
   prism(parts.structure, frameAt([0, across], PITCH_HALF_LENGTH + 1, 1.5), 2.9, 3.05, COLORS.roof, COLORS.roof)
   for (const along of [-PITCH_HALF_LENGTH, -2, 2, PITCH_HALF_LENGTH]) prism(parts.structure, frameAt([along, across + 1.4], 0.08, 0.08), 2, 2.9, COLORS.post, COLORS.post)
 }
 
-function addPitch(parts: PlotParts) {
+function addPitch(parts: PocketParts) {
   addPad(parts.details, frameAt([0, 0], PITCH_HALF_LENGTH + 0.8, PITCH_HALF_WIDTH + 0.6), LAWN_LIFT, COLORS.surround)
   addPad(parts.details, frameAt([0, 0], PITCH_HALF_LENGTH, PITCH_HALF_WIDTH), SAND_LIFT, COLORS.pitch)
   for (const stripe of [-4.5, -1.5, 1.5, 4.5]) addPad(parts.details, frameAt([stripe, 0], 0.75, PITCH_HALF_WIDTH), SAND_LIFT + 0.004, COLORS.pitchStripe)
@@ -95,7 +95,7 @@ function addPitch(parts: PlotParts) {
   centreCircle.forEach((point) => addPad(parts.details, frameAt(point, 0.12, 0.04), lineLift, COLORS.line))
 }
 
-function addGoals(parts: PlotParts) {
+function addGoals(parts: PocketParts) {
   for (const side of [-1, 1]) {
     const along = side * (PITCH_HALF_LENGTH - 0.15)
     for (const across of [-GOAL_HALF_WIDTH, GOAL_HALF_WIDTH]) prism(parts.structure, frameAt([along, across], 0.05, 0.05), 0, GOAL_HEIGHT, COLORS.line, COLORS.line)
@@ -103,7 +103,7 @@ function addGoals(parts: PlotParts) {
   }
 }
 
-function addFloodlights(parts: PlotParts) {
+function addFloodlights(parts: PocketParts) {
   const spots: UnitPoint[] = [[-PITCH_HALF_LENGTH - 2.6, -PITCH_HALF_WIDTH - 3.4], [PITCH_HALF_LENGTH + 2.6, -PITCH_HALF_WIDTH - 3.4], [PITCH_HALF_LENGTH + 2.6, PITCH_HALF_WIDTH + 3.4], [-PITCH_HALF_LENGTH - 2.6, PITCH_HALF_WIDTH + 3.4]]
   for (const spot of spots) {
     lathe(parts.structure, spot, [{ radius: 0.14, height: -0.2 }, { radius: 0.08, height: FLOODLIGHT_HEIGHT }], 6, COLORS.mast)
@@ -111,7 +111,7 @@ function addFloodlights(parts: PlotParts) {
   }
 }
 
-function addGoldenBird(parts: PlotParts) {
+function addGoldenBird(parts: PocketParts) {
   const base: UnitPoint = [-PITCH_HALF_LENGTH - 5.4, 0]
   prism(parts.structure, frameAt(base, 0.55, 0.55), -0.2, 0.7, COLORS.wall, COLORS.wall)
   lathe(parts.structure, base, [{ radius: 0.34, height: 0.7 }, { radius: 0.5, height: 1.05 }, { radius: 0.46, height: 1.4 }, { radius: 0.22, height: 1.65 }, { radius: 0, height: 1.7 }], 8, COLORS.gold)
@@ -121,7 +121,7 @@ function addGoldenBird(parts: PlotParts) {
   prism(parts.structure, frameAt([base[0] + 0.35, base[1] + 0.55], 0.3, 0.05), 1.1, 1.3, COLORS.goldDark, COLORS.goldDark)
 }
 
-function addTicketBooths(parts: PlotParts) {
+function addTicketBooths(parts: PocketParts) {
   for (const across of [-3.4, 3.4]) {
     const frame = frameAt([-PITCH_HALF_LENGTH - 3.6, across], 0.6, 0.6)
     prism(parts.structure, frame, -0.2, 1.5, COLORS.ticket, COLORS.ticket)
@@ -129,7 +129,7 @@ function addTicketBooths(parts: PlotParts) {
   }
 }
 
-function build(parts: PlotParts) {
+function build(parts: PocketParts) {
   addPitch(parts)
   addLongStand(parts, -1)
   addLongStand(parts, 1)
@@ -145,4 +145,4 @@ function build(parts: PlotParts) {
   addMeadowGrass(parts, frameAt([0, 0], 16, 11), 110, 6201)
 }
 
-export const arena: PlotKit = { build, waterBodies: [] }
+export const arena: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }

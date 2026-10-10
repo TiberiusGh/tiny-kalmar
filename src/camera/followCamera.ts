@@ -40,25 +40,33 @@ export function createFollowCamera(camera: PerspectiveCamera, collider: Collider
   let pendingYaw = 0
   let pendingPitch = 0
 
+  function orbit(deltaX: number, deltaY: number) {
+    pendingYaw -= deltaX * DRAG_SENSITIVITY
+    pendingPitch += deltaY * DRAG_SENSITIVITY
+    secondsSinceDrag = 0
+  }
+
+  function zoom(radiusDelta: number) {
+    desiredRadius = MathUtils.clamp(desiredRadius + radiusDelta, MIN_RADIUS, MAX_RADIUS)
+  }
+
   element.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch') return
     isDragging = true
     element.setPointerCapture(event.pointerId)
   })
   element.addEventListener('pointerup', (event) => {
+    if (event.pointerType === 'touch') return
     isDragging = false
     element.releasePointerCapture(event.pointerId)
   })
   element.addEventListener('pointermove', (event) => {
     if (!isDragging) return
-    pendingYaw -= event.movementX * DRAG_SENSITIVITY
-    pendingPitch += event.movementY * DRAG_SENSITIVITY
-    secondsSinceDrag = 0
+    orbit(event.movementX, event.movementY)
   })
   element.addEventListener(
     'wheel',
-    (event) => {
-      desiredRadius = MathUtils.clamp(desiredRadius + event.deltaY * 0.005, MIN_RADIUS, MAX_RADIUS)
-    },
+    (event) => zoom(event.deltaY * 0.005),
     { passive: true },
   )
 
@@ -137,5 +145,5 @@ export function createFollowCamera(camera: PerspectiveCamera, collider: Collider
     return target.clone().sub(camera.position).normalize()
   }
 
-  return { update, forward }
+  return { update, forward, orbit, zoom }
 }

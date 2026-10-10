@@ -5,7 +5,17 @@ export const gameplayStyles = `
   font-family: 'Trebuchet MS', 'Avenir Next', system-ui, sans-serif; font-weight: 700; color: ${OUTLINE}; }
 .tp-card { background: #fffaf0; border: 3px solid ${OUTLINE}; border-radius: 16px; box-shadow: 0 4px 0 ${OUTLINE}; }
 
-.tp-checklist { position: absolute; top: 16px; left: 16px; display: flex; flex-direction: column; gap: 10px; width: 250px; }
+.tp-checklist { position: absolute; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); width: 250px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.tp-quests-pill { font: inherit; font-size: 15px; color: ${OUTLINE}; padding: 7px 14px; cursor: pointer; pointer-events: auto;
+  -webkit-tap-highlight-color: transparent; }
+.tp-quests-pill:active { transform: translateY(2px); box-shadow: 0 2px 0 ${OUTLINE}; }
+.tp-quests-list { display: grid; grid-template-rows: 0fr; width: 100%; opacity: 0; visibility: hidden; pointer-events: none;
+  max-height: calc(100vh - 90px); transition: grid-template-rows 0.3s ease, opacity 0.25s ease, visibility 0s 0.3s; }
+.tp-checklist.expanded .tp-quests-list { grid-template-rows: 1fr; opacity: 1; visibility: visible; pointer-events: auto;
+  transition: grid-template-rows 0.3s ease, opacity 0.25s ease; }
+.tp-quests-cards { min-height: 0; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; gap: 10px; padding-bottom: 6px; }
+.tp-quest.highlight { background: #fff0b8; }
 .tp-quest { padding: 8px 12px 10px; }
 .tp-quest-header { display: flex; justify-content: space-between; font-size: 15px; }
 .tp-quest-count { opacity: 0.55; }
@@ -22,6 +32,11 @@ export const gameplayStyles = `
 .tp-hint { position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%); padding: 8px 16px; font-size: 14px;
   white-space: nowrap; transition: opacity 1s; }
 .tp-hint.faded { opacity: 0; }
+.tp-hint-touch { display: none; }
+html.touch .tp-hint-keyboard { display: none; }
+html.touch .tp-hint-touch { display: inline; }
+html.touch .tp-hint { pointer-events: none; white-space: normal; text-align: center; max-width: 240px; box-sizing: border-box;
+  bottom: calc(120px + env(safe-area-inset-bottom)); }
 
 .tp-end-card { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(43, 42, 51, 0.35);
   pointer-events: auto; }
@@ -55,6 +70,15 @@ export const gameplayStyles = `
 .tp-marker-key { margin-top: 5px; padding: 0 8px; font-size: 12px; background: #fffaf0; border: 2px solid ${OUTLINE};
   border-radius: 6px; display: none; }
 .tp-marker.in-range .tp-marker-key { display: block; }
+
+@media (max-width: 600px) {
+  .tp-toast { top: 64px; max-width: calc(100vw - 32px); box-sizing: border-box; font-size: 16px; padding: 8px 14px;
+    transform: translate(-50%, -200px); }
+  .tp-toast.visible { transform: translate(-50%, 0); }
+  .tp-toast-icon { font-size: 24px; }
+  .tp-dialog { bottom: calc(12px + env(safe-area-inset-bottom)); padding: 22px 16px 16px; }
+  .tp-dialog-text { font-size: 18px; }
+}
 
 @keyframes tp-bob { 50% { transform: translateY(-6px); } }
 @keyframes tp-blink { 50% { opacity: 0.15; } }

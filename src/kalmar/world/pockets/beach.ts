@@ -4,7 +4,7 @@ import { rectangleRing } from '../../buildings/orientedFrame'
 import { hippedRoof, lathe, prism } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addMeadowGrass, addPad, addTrees, frameAt, SAND_LIFT } from '../decor'
-import type { PlotKit, PlotParts } from '../plotParts'
+import type { PocketKit, PocketParts } from '../pocketKit'
 
 const PIER_START = 0.4
 const PIER_END = 10
@@ -37,7 +37,7 @@ const UMBRELLAS: { point: UnitPoint; color: Color }[] = [
   { point: [-0.6, -5.2], color: new Color('#f5c542') },
 ]
 
-function addPier(parts: PlotParts) {
+function addPier(parts: PocketParts) {
   const length = PIER_END - PIER_START
   const centreAlong = (PIER_START + PIER_END) / 2
   prism(parts.structure, frameAt([centreAlong, 0], length / 2, PIER_HALF_WIDTH), PIER_HEIGHT - 0.12, PIER_HEIGHT, COLORS.plank, COLORS.plank)
@@ -53,7 +53,7 @@ function addPier(parts: PlotParts) {
   prism(parts.structure, frameAt([PIER_END + PIER_HEAD_HALF_SIZE - 0.15, 0], 0.08, 0.2), PIER_HEIGHT, PIER_HEIGHT + 0.5, COLORS.buoyRed, COLORS.stripeWhite)
 }
 
-function addBathHouse(parts: PlotParts) {
+function addBathHouse(parts: PocketParts) {
   const stripeHalf = BATH_HOUSE_HALF_LENGTH / STRIPE_COUNT
   for (let stripe = 0; stripe < STRIPE_COUNT; stripe++) {
     const north = BATH_HOUSE_CENTRE[1] - BATH_HOUSE_HALF_LENGTH + (stripe * 2 + 1) * stripeHalf
@@ -65,19 +65,19 @@ function addBathHouse(parts: PlotParts) {
   addDoor(parts.details, ring[0], ring[1], 0.5, 0.55, 1, COLORS.door)
 }
 
-function addUmbrellas(parts: PlotParts) {
+function addUmbrellas(parts: PocketParts) {
   for (const { point, color } of UMBRELLAS) {
     lathe(parts.structure, point, [{ radius: 0.04, height: 0 }, { radius: 0.04, height: 1.35 }], 5, COLORS.umbrellaPole)
     lathe(parts.structure, point, [{ radius: 0.85, height: 1.2 }, { radius: 0.55, height: 1.5 }, { radius: 0, height: 1.68 }], 8, color)
   }
 }
 
-function addTowels(parts: PlotParts) {
+function addTowels(parts: PocketParts) {
   const spots: UnitPoint[] = [[-0.2, -3.4], [-0.5, 2.2], [0.2, -5.8], [-2.4, 0.2]]
   spots.forEach((spot, index) => addPad(parts.details, frameAt(spot, 0.5, 0.28, (index * 37) % 90), SAND_LIFT + 0.01, new Color(TOWEL_COLORS[index % TOWEL_COLORS.length])))
 }
 
-function build(parts: PlotParts) {
+function build(parts: PocketParts) {
   addPad(parts.details, frameAt([-2.6, 0], 3.4, 7.5), SAND_LIFT, COLORS.sand)
   addPier(parts)
   addBathHouse(parts)
@@ -87,7 +87,9 @@ function build(parts: PlotParts) {
   addMeadowGrass(parts, frameAt([-8, 3], 4, 9), 90, 9201)
 }
 
-export const beach: PlotKit = {
+export const beach: PocketKit = {
   build,
+  flatRadius: 12,
+  places: {},
   waterBodies: [{ points: [[8.6, -4], [9, 4.5]], radii: [7, 7] }],
 }

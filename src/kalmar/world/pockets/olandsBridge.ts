@@ -3,7 +3,7 @@ import { hippedRoof, prism, surfacePoint } from '../../buildings/primitives'
 import type { TriangleSoup } from '../../buildings/triangleSoup'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addDiscPad, addMeadowGrass, addTrees, frameAt, PLAZA_LIFT } from '../decor'
-import type { PlotKit, PlotParts } from '../plotParts'
+import type { PocketKit, PocketParts } from '../pocketKit'
 import { addSlantedBox } from '../slantedBox'
 
 export const BRIDGE_HALF_LENGTH = 16
@@ -115,7 +115,7 @@ function addHighSpanGate(soup: TriangleSoup) {
   }
 }
 
-function addLanding(parts: PlotParts, side: number) {
+function addLanding(parts: PocketParts, side: number) {
   addDiscPad(parts.details, [side * (BRIDGE_HALF_LENGTH + 2.2), 0], 2.4, PLAZA_LIFT, COLORS.gravel)
 }
 
@@ -138,7 +138,7 @@ function addSail(soup: TriangleSoup, hub: UnitPoint, angle: number) {
   }
 }
 
-function addWindmill(parts: PlotParts) {
+function addWindmill(parts: PocketParts) {
   const bodyFrame = frameAt(MILL_BASE, 0.85, 0.8)
   prism(parts.structure, frameAt(MILL_BASE, 1.05, 1), -0.3, 0.4, COLORS.millStone, COLORS.millStone)
   prism(parts.structure, bodyFrame, 0.4, 2.5, COLORS.millWall, COLORS.millWall)
@@ -159,12 +159,12 @@ function addWindmill(parts: PlotParts) {
   parts.footprints.push({ position: surfacePoint(MILL_BASE, 0), radius: 1.3 })
 }
 
-function addHayBales(parts: PlotParts) {
+function addHayBales(parts: PocketParts) {
   const bales: UnitPoint[] = [[-20.5, 8.5], [-19.3, 9.1]]
   for (const bale of bales) prism(parts.structure, frameAt(bale, 0.4, 0.4), 0, 0.6, COLORS.hay, COLORS.hay)
 }
 
-function build(parts: PlotParts) {
+function build(parts: PocketParts) {
   addDeck(parts.structure)
   addRails(parts.structure)
   addPiers(parts.structure)
@@ -178,8 +178,10 @@ function build(parts: PlotParts) {
   addMeadowGrass(parts, frameAt([21, 0], 5, 10), 90, 4302)
 }
 
-export const olandsBridge: PlotKit = {
+export const olandsBridge: PocketKit = {
   build,
+  flatRadius: 12,
+  places: {},
   waterBodies: [
     {
       points: [[1.5, -34], [-1.5, -20], [0.6, -8], [0, 8], [-0.8, 20], [0.5, 30]],

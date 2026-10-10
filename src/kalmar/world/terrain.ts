@@ -1,0 +1,71 @@
+import { MathUtils, Vector3 } from 'three'
+import { fractalNoise } from '../../planet/noise'
+import { LAND_TOP_RADIUS, SEA_FLOOR_RADIUS } from '../projection'
+import { globeDirection, surfaceDistance } from './globe'
+import { pockets, type Pocket } from './layout'
+import { distanceOutsidePaths } from './pathRoutes'
+import { shoreAt } from './water'
+
+export type SurfaceKind = 'seabed' | 'beach' | 'sand' | 'meadow' | 'hill'
+
+export interface TerrainSample {
+  radius: number
+  surface: SurfaceKind
+}
+
+export const BEACH_WIDTH = 1.5
+const SAND_STRIP_WIDTH = 0.7
+const HILL_HEIGHT = 1.8
+const HILL_FREQUENCY = 2.6
+const HILL_SEED = 41
+const HILL_OCTAVES = 3
+const HILL_RAMP_UNITS = 4
+const POCKET_MARGIN_UNITS = 1
+const PATH_MARGIN_UNITS = 0.6
+const SHORE_MARGIN_UNITS = 1
+const HILL_SURFACE_THRESHOLD = 0.35
+
+const pocketCentres = Object.values<Pocket>(pockets).map((pocket) => ({ direction: globeDirection(pocket), flatRadius: pocket.kit.flatRadius }))
+
+function distanceOutsidePockets(direction: Vector3) {
+  return Math.min(...pocketCentres.map((pocket) => surfaceDistance(direction, pocket.direction) - pocket.flatRadius))
+}
+
+function rampFrom(distance: number, margin: number) {
+  return MathUtils.smoothstep(distance, margin, margin + HILL_RAMP_UNITS)
+}
+
+function hillStrength(direction: Vector3, shoreDistance: number) {
+  const pocketRamp = rampFrom(distanceOutsidePockets(direction), POCKET_MARGIN_UNITS)
+  if (pocketRamp === 0) return 0
+  const shoreRamp = rampFrom(shoreDistance, SHORE_MARGIN_UNITS)
+  if (shoreRamp === 0) return 0
+  return Math.min(pocketRamp, shoreRamp, rampFrom(distanceOutsidePaths(direction), PATH_MARGIN_UNITS))
+}
+
+function hillHeight(direction: Vector3) {
+  const noise = fractalNoise(direction.x * HILL_FREQUENCY, direction.y * HILL_FREQUENCY, direction.z * HILL_FREQUENCY, HILL_SEED, HILL_OCTAVES)
+  return Math.max(0, noise) * HILL_HEIGHT
+}
+
+function waterSample(shoreDistance: number): TerrainSample {
+  if (shoreDistance >= BEACH_WIDTH) return { radius: SEA_FLOOR_RADIUS, surface: 'seabed' }
+  return { radius: MathUtils.lerp(LAND_TOP_RADIUS, SEA_FLOOR_RADIUS, shoreDistance / BEACH_WIDTH), surface: 'beach' }
+}
+
+function landSample(direction: Vector3, shoreDistance: number): TerrainSample {
+  if (shoreDistance < SAND_STRIP_WIDTH) return { radius: LAND_TOP_RADIUS, surface: 'sand' }
+  const height = hillStrength(direction, shoreDistance) * hillHeight(direction)
+  return { radius: LAND_TOP_RADIUS + height, surface: height > HILL_SURFACE_THRESHOLD ? 'hill' : 'meadow' }
+}
+
+export function terrainSampleAt(direction: Vector3): TerrainSample {
+  const unitDirection = direction.clone().normalize()
+  const shore = shoreAt(unitDirection)
+  if (shore?.isWater) return waterSample(shore.shoreDistance)
+  return landSample(unitDirection, shore?.shoreDistance ?? Infinity)
+}
+
+export function terrainRadiusAt(direction: Vector3) {
+  return terrainSampleAt(direction).radius
+}

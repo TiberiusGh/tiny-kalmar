@@ -5,7 +5,7 @@ import { prism } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addLampPost, addMeadowGrass, addPad, addTrees, frameAt, PLAZA_LIFT } from '../decor'
 import { addHouseRow } from '../houseRows'
-import type { PlotKit, PlotParts } from '../plotParts'
+import type { PocketKit, PocketParts } from '../pocketKit'
 
 const MAIN_CENTRE: UnitPoint = [0, -2]
 const MAIN_HALF_LENGTH = 4.6
@@ -34,7 +34,7 @@ const COLORS = {
   bollard: new Color('#3f4a52'),
 }
 
-function addWindowBands(parts: PlotParts, centre: UnitPoint, halfLength: number, halfWidth: number, levels: number) {
+function addWindowBands(parts: PocketParts, centre: UnitPoint, halfLength: number, halfWidth: number, levels: number) {
   const frame = frameAt(centre, halfLength, halfWidth)
   for (let level = 0; level < levels; level++) {
     const bottom = 0.4 + level * 0.85
@@ -45,7 +45,7 @@ function addWindowBands(parts: PlotParts, centre: UnitPoint, halfLength: number,
   return frame
 }
 
-function addMainBlock(parts: PlotParts) {
+function addMainBlock(parts: PocketParts) {
   const frame = frameAt(MAIN_CENTRE, MAIN_HALF_LENGTH, MAIN_HALF_WIDTH)
   prism(parts.structure, frame, -0.3, MAIN_HEIGHT, COLORS.white, COLORS.roof)
   for (const level of [1, 2]) prism(parts.details, frameAt(MAIN_CENTRE, MAIN_HALF_LENGTH + 0.03, MAIN_HALF_WIDTH + 0.03), level * 0.9 - 0.04, level * 0.9 + 0.04, COLORS.band, COLORS.band)
@@ -54,13 +54,13 @@ function addMainBlock(parts: PlotParts) {
   addDoor(parts.details, ring[0], ring[1], 0.5, 0.8, 1.1, COLORS.door)
 }
 
-function addTower(parts: PlotParts) {
+function addTower(parts: PocketParts) {
   const frame = frameAt(TOWER_CENTRE, 1.1, 1.1)
   prism(parts.structure, frame, -0.3, TOWER_HEIGHT, COLORS.white, COLORS.roof)
   addWindowBands(parts, TOWER_CENTRE, 1.1, 1.1, 5)
 }
 
-function addAtrium(parts: PlotParts) {
+function addAtrium(parts: PocketParts) {
   const frame = frameAt(ATRIUM_CENTRE, 2.6, 1.3)
   prism(parts.structure, frame, -0.3, 3.4, COLORS.glass, COLORS.roof)
   prism(parts.details, frameAt(ATRIUM_CENTRE, 2.62, 1.32), 1.6, 1.68, COLORS.mullion, COLORS.mullion)
@@ -72,7 +72,7 @@ function addAtrium(parts: PlotParts) {
   prism(parts.structure, frameAt([ATRIUM_CENTRE[0], ATRIUM_CENTRE[1]], 2.9, 1.6), 3.4, 3.55, COLORS.white, COLORS.white)
 }
 
-function addQuay(parts: PlotParts) {
+function addQuay(parts: PocketParts) {
   const frontNorth = BAY_SHORE + QUAY_SEAWARD_REACH
   const halfDepth = (QUAY_SEAWARD_REACH + QUAY_LANDWARD_REACH) / 2
   const quay = frameAt([-0.8, frontNorth - halfDepth], 4.5, halfDepth)
@@ -83,7 +83,7 @@ function addQuay(parts: PlotParts) {
   addBench(parts.structure, [2.2, BAY_SHORE - 1.8])
 }
 
-function addSurroundings(parts: PlotParts) {
+function addSurroundings(parts: PocketParts) {
   addPad(parts.details, frameAt([0, -5.2], 6, 1.5), PLAZA_LIFT, COLORS.plaza)
   addPad(parts.details, frameAt([-0.8, 3.4], 3.4, 1.2), PLAZA_LIFT, COLORS.plaza)
   for (const along of [-5, -1.7, 1.7, 5]) addLampPost(parts.structure, [along, -6.5])
@@ -92,7 +92,7 @@ function addSurroundings(parts: PlotParts) {
   addHouseRow(parts, { start: [9.5, -8], headingDegrees: 90, widths: [2.1, 1.9, 2.3], depth: 1.6, levels: [3, 2, 3], palette: 'pastel' })
 }
 
-function build(parts: PlotParts) {
+function build(parts: PocketParts) {
   addMainBlock(parts)
   addTower(parts)
   addAtrium(parts)
@@ -102,8 +102,10 @@ function build(parts: PlotParts) {
   addMeadowGrass(parts, frameAt([0, 0], 12, 7), 120, 7201)
 }
 
-export const university: PlotKit = {
+export const university: PocketKit = {
   build,
+  flatRadius: 12,
+  places: {},
   waterBodies: [
     {
       points: [[-4.5, 11.5], [4, 12]],

@@ -8,7 +8,7 @@ import { levelsToHeight } from '../../projection'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { buildingFootprints } from '../../buildings/footprints'
 import { addMeadowGrass, addTrees, frameAt } from '../decor'
-import type { PlotKit, PlotParts } from '../plotParts'
+import type { PocketKit, PocketParts } from '../pocketKit'
 
 const TOWER_BASE: UnitPoint = [0, 0]
 const TOWER_BAND_HEIGHTS = [0, 1.15, 2.3, 3.45, 4.6]
@@ -43,7 +43,7 @@ function towerRadiusAt(height: number) {
   return TOWER_BASE_RADIUS + ((TOWER_TOP_RADIUS - TOWER_BASE_RADIUS) * height) / GALLERY_HEIGHT
 }
 
-function addTower(parts: PlotParts) {
+function addTower(parts: PocketParts) {
   TOWER_BAND_HEIGHTS.slice(0, -1).forEach((bottom, band) => {
     const top = TOWER_BAND_HEIGHTS[band + 1]
     const color = band % 2 === 0 ? COLORS.white : COLORS.red
@@ -57,14 +57,14 @@ function addTower(parts: PlotParts) {
   addDoor(parts.details, ring[0], ring[1], 0.5, 0.45, 0.8, COLORS.door)
 }
 
-function addRocks(parts: PlotParts) {
+function addRocks(parts: PocketParts) {
   ROCKS.forEach((rock, index) => {
     const color = index % 2 === 0 ? COLORS.rock : COLORS.rockDark
     lathe(parts.structure, rock.point, [{ radius: rock.radius, height: -0.3 }, { radius: rock.radius * 0.92, height: rock.height * 0.55 }, { radius: rock.radius * 0.55, height: rock.height }, { radius: 0, height: rock.height * 1.08 }], 7, color, rock.start)
   })
 }
 
-function addKeeperCottage(parts: PlotParts) {
+function addKeeperCottage(parts: PocketParts) {
   const facade = new Color('#f4efe0')
   const style = { facade, plinth: facade.clone().multiplyScalar(PLINTH_DARKNESS), roof: new Color('#b5503c'), wallHeight: levelsToHeight(2), seed: 11 }
   const outline = rectangleRing(frameAt([-6.4, -3.2], 1.2, 0.8, 0))
@@ -72,7 +72,7 @@ function addKeeperCottage(parts: PlotParts) {
   parts.footprints.push(...buildingFootprints(outline))
 }
 
-function build(parts: PlotParts) {
+function build(parts: PocketParts) {
   addTower(parts)
   addRocks(parts)
   addKeeperCottage(parts)
@@ -80,4 +80,4 @@ function build(parts: PlotParts) {
   addMeadowGrass(parts, frameAt([-6, 1], 6, 7), 80, 9601)
 }
 
-export const lighthouse: PlotKit = { build, waterBodies: [] }
+export const lighthouse: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }

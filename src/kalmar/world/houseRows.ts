@@ -4,7 +4,7 @@ import { addHouse } from '../buildings/houses'
 import { FACADE_COLORS, HOUSE_ROOF_COLORS, PLINTH_DARKNESS, type BuildingStyle } from '../buildings/palette'
 import { levelsToHeight } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
-import type { PlotParts } from './plotParts'
+import type { PocketParts } from './pocketKit'
 
 export type HousePalette = 'pastel' | 'falu' | 'ochre'
 
@@ -38,7 +38,7 @@ export function houseStyle(palette: HousePalette, houseIndex: number, levels: nu
   return { facade, plinth: facade.clone().multiplyScalar(PLINTH_DARKNESS), roof: new Color(HOUSE_ROOF_COLORS[(houseIndex + levels) % HOUSE_ROOF_COLORS.length]), wallHeight, seed }
 }
 
-export function addHouseRow(parts: PlotParts, row: HouseRowDefinition) {
+export function addHouseRow(parts: PocketParts, row: HouseRowDefinition) {
   const heading = (row.headingDegrees * Math.PI) / 180
   const alongAxis: UnitPoint = [Math.cos(heading), Math.sin(heading)]
   const inwardAxis: UnitPoint = [-alongAxis[1], alongAxis[0]]

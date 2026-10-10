@@ -2,34 +2,16 @@ import { Group, Mesh, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import type { Planet } from '../planet/planet'
 import { toonMaterial } from '../render/toonMaterial'
-import { LAND_TOP_RADIUS, SEA_FLOOR_RADIUS, SEA_RADIUS, localToDirection } from './projection'
-import { paintedGeometry, withoutColors } from './meshParts'
-import { capGeometry, polygonToUnits } from './sphericalGeometry'
-import { farsideWaterSurfaceGeometries } from './farside/waterMeshes'
-import { groundGeometry, TOWN_GROUND_COLOR } from './ground/groundMesh'
-import { shoreGeometry } from './ground/shoreline'
-import { terrainRadiusAt } from './ground/terrain'
-import { kalmarWorld } from './worldData'
+import { withoutColors } from './meshParts'
+import { SEA_RADIUS } from './projection'
+import { groundGeometry } from './world/groundMesh'
+import { placeDirection } from './world/places'
+import { terrainRadiusAt } from './world/terrain'
+import { waterSurfaceGeometries } from './world/waterMeshes'
 
 const WATER_COLOR = '#4fa3a5'
-const CAP_MAX_EDGE = 2
-
-function townSlabGeometries() {
-  return kalmarWorld.land.flatMap((polygon) => {
-    const { outer, holes } = polygonToUnits(polygon)
-    const top = paintedGeometry(capGeometry(outer, holes, LAND_TOP_RADIUS, CAP_MAX_EDGE), TOWN_GROUND_COLOR)
-    const shores = [outer, ...holes].map((ring) => shoreGeometry(ring, SEA_FLOOR_RADIUS - 0.5, LAND_TOP_RADIUS))
-    return [top, ...shores]
-  })
-}
-
-function waterSurfaceGeometry() {
-  const townWater = kalmarWorld.water.map((polygon) => {
-    const { outer, holes } = polygonToUnits(polygon)
-    return capGeometry(outer, holes, SEA_RADIUS, CAP_MAX_EDGE)
-  })
-  return mergeGeometries([...townWater, ...farsideWaterSurfaceGeometries()])
-}
+const SPAWN_PLACE = 'Stortorget'
+const SPAWN_OFFSET: [number, number] = [0, -3]
 
 function surfacePosition(direction: Vector3) {
   const unitDirection = direction.clone().normalize()
@@ -37,31 +19,25 @@ function surfacePosition(direction: Vector3) {
 }
 
 export function createKalmarPlanet(): Planet {
-  const slabGeometry = mergeGeometries(townSlabGeometries())
-  const townSlab = new Mesh(slabGeometry, toonMaterial({ vertexColors: true }))
-  townSlab.name = 'kalmar-land'
-  townSlab.receiveShadow = true
-  townSlab.castShadow = true
-
   const groundWithColors = groundGeometry()
   const ground = new Mesh(groundWithColors, toonMaterial({ vertexColors: true }))
-  ground.name = 'kalmar-ground'
+  ground.name = 'ground'
   ground.receiveShadow = true
 
-  const water = new Mesh(waterSurfaceGeometry(), toonMaterial({ color: WATER_COLOR }))
+  const water = new Mesh(mergeGeometries(waterSurfaceGeometries()), toonMaterial({ color: WATER_COLOR }))
   water.name = 'water'
   water.receiveShadow = true
 
   const group = new Group()
   group.name = 'kalmar-planet'
-  group.add(ground, townSlab, water)
+  group.add(ground, water)
 
   return {
     group,
-    collisionGeometry: mergeGeometries(withoutColors([slabGeometry, groundWithColors])),
+    collisionGeometry: withoutColors([groundWithColors])[0],
     radius: SEA_RADIUS,
     waterRadius: SEA_RADIUS,
-    spawnDirection: localToDirection(kalmarWorld.spawn),
+    spawnDirection: placeDirection(SPAWN_PLACE, SPAWN_OFFSET),
     terrainRadiusAt,
     surfacePosition,
   }

@@ -7,9 +7,10 @@ import type { UnitPoint } from '../sphericalGeometry'
 export interface WaterBodyDefinition {
   points: UnitPoint[]
   radii: number[]
+  closed?: boolean
 }
 
-export interface PlotParts {
+export interface PocketParts {
   structure: TriangleSoup
   details: TriangleSoup
   trees: ReturnType<typeof treeGeometriesAtDirection>[]
@@ -17,11 +18,13 @@ export interface PlotParts {
   grassRoots: GrassRoot[]
 }
 
-export interface PlotKit {
-  build(parts: PlotParts): void
+export interface PocketKit {
+  build(parts: PocketParts): void
+  flatRadius: number
   waterBodies: WaterBodyDefinition[]
+  places: Record<string, UnitPoint>
 }
 
-export function emptyPlotParts(): PlotParts {
+export function emptyPocketParts(): PocketParts {
   return { structure: new TriangleSoup(), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [] }
 }

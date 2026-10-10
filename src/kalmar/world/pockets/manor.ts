@@ -7,7 +7,7 @@ import { lathe } from '../../buildings/primitives'
 import { levelsToHeight } from '../../projection'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addBlossomTree, addFlowerBed, addHedge, addMeadowGrass, addPad, addTree, frameAt, LAWN_LIFT, PLAZA_LIFT, SAND_LIFT } from '../decor'
-import type { PlotKit, PlotParts } from '../plotParts'
+import type { PocketKit, PocketParts } from '../pocketKit'
 
 const GARDEN_HALF_WIDTH = 5.2
 const GARDEN_FRONT = -9.5
@@ -28,26 +28,26 @@ function manorStyle(levels: number, seed: number): BuildingStyle {
   return { facade, plinth: facade.clone().multiplyScalar(PLINTH_DARKNESS), roof: new Color('#b5503c'), wallHeight: levelsToHeight(levels), seed }
 }
 
-function addBuildingBlock(parts: PlotParts, centre: UnitPoint, halfLength: number, halfWidth: number, headingDegrees: number, levels: number, streetFacing: UnitPoint) {
+function addBuildingBlock(parts: PocketParts, centre: UnitPoint, halfLength: number, halfWidth: number, headingDegrees: number, levels: number, streetFacing: UnitPoint) {
   const outline = rectangleRing(frameAt(centre, halfLength, halfWidth, headingDegrees))
   addHouse(parts.structure, parts.details, outline, manorStyle(levels, levels * 3), { hasChimney: true, hasDoor: true, roofShape: 'gable', streetFacing })
   parts.footprints.push(...buildingFootprints(outline))
 }
 
-function addManorHouse(parts: PlotParts) {
+function addManorHouse(parts: PocketParts) {
   addBuildingBlock(parts, [0, 1.6], 3.9, 1.35, 0, 3, [0, -1])
   addBuildingBlock(parts, [-3.9, -0.9], 1.2, 0.95, 90, 2, [1, 0])
   addBuildingBlock(parts, [3.9, -0.9], 1.2, 0.95, 90, 2, [-1, 0])
 }
 
-function addHedgeRun(parts: PlotParts, from: UnitPoint, to: UnitPoint) {
+function addHedgeRun(parts: PocketParts, from: UnitPoint, to: UnitPoint) {
   const centre: UnitPoint = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2]
   const halfEast = Math.abs(to[0] - from[0]) / 2
   const halfNorth = Math.abs(to[1] - from[1]) / 2
   addHedge(parts.structure, frameAt(centre, Math.max(halfEast, HEDGE_HALF_THICKNESS), Math.max(halfNorth, HEDGE_HALF_THICKNESS)))
 }
 
-function addGardenBoundary(parts: PlotParts) {
+function addGardenBoundary(parts: PocketParts) {
   const west = -GARDEN_HALF_WIDTH
   const east = GARDEN_HALF_WIDTH
   addHedgeRun(parts, [west, GARDEN_FRONT], [west, -1.9])
@@ -58,7 +58,7 @@ function addGardenBoundary(parts: PlotParts) {
   addHedgeRun(parts, [4.4, -1.9], [east, -1.9])
 }
 
-function addQuadrantBeds(parts: PlotParts) {
+function addQuadrantBeds(parts: PocketParts) {
   const middleNorth = (GARDEN_FRONT + -1.9) / 2
   const halfDepth = (-1.9 - GARDEN_FRONT) / 2 - BED_INSET
   const halfWidth = (GARDEN_HALF_WIDTH - PATH_HALF_WIDTH) / 2 - BED_INSET * 0.6
@@ -72,24 +72,24 @@ function addQuadrantBeds(parts: PlotParts) {
   })
 }
 
-function addSundial(parts: PlotParts) {
+function addSundial(parts: PocketParts) {
   const centre: UnitPoint = [0, (GARDEN_FRONT - 1.9) / 2]
   addPad(parts.details, frameAt(centre, 1.1, 1.1), PLAZA_LIFT, COLORS.gravel)
   lathe(parts.structure, centre, [{ radius: 0.5, height: 0 }, { radius: 0.4, height: 0.3 }, { radius: 0.15, height: 0.4 }, { radius: 0.15, height: 0.8 }, { radius: 0.4, height: 0.9 }, { radius: 0.4, height: 0.96 }, { radius: 0, height: 0.96 }], 10, COLORS.stone)
 }
 
-function addGardenPaths(parts: PlotParts) {
+function addGardenPaths(parts: PocketParts) {
   addPad(parts.details, frameAt([0, (GARDEN_FRONT - 1.9) / 2], PATH_HALF_WIDTH, (-1.9 - GARDEN_FRONT) / 2), SAND_LIFT, COLORS.gravel)
   addPad(parts.details, frameAt([0, (GARDEN_FRONT - 1.9) / 2], GARDEN_HALF_WIDTH - 0.3, PATH_HALF_WIDTH * 0.7), SAND_LIFT, COLORS.gravel)
   addPad(parts.details, frameAt([0, 0.2], 3.5, 0.9), SAND_LIFT, COLORS.gravel)
 }
 
-function addAppleTrees(parts: PlotParts) {
+function addAppleTrees(parts: PocketParts) {
   const spots: UnitPoint[] = [[-7.6, -3.2], [-8.4, -7], [7.6, -3.4], [8.2, -7.2], [-6.8, 5], [6.6, 5.2], [0, 6.8]]
   spots.forEach((spot, index) => (index % 3 === 1 ? addBlossomTree(parts, spot, 8200 + index * 11) : addTree(parts, spot, 8200 + index * 11)))
 }
 
-function build(parts: PlotParts) {
+function build(parts: PocketParts) {
   addManorHouse(parts)
   addGardenBoundary(parts)
   addGardenPaths(parts)
@@ -101,4 +101,4 @@ function build(parts: PlotParts) {
   addMeadowGrass(parts, frameAt([0, -2], 10, 9), 140, 8301)
 }
 
-export const manor: PlotKit = { build, waterBodies: [] }
+export const manor: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }

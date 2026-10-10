@@ -16,9 +16,12 @@ import { createAvatar } from './character/avatar'
 import { createOutfitMenu, loadOutfit, saveOutfit } from './character/outfit'
 import { createFollowCamera } from './camera/followCamera'
 import { createKeyboard, idleMovement } from './input/keyboard'
+import { combineMovement } from './input/combineMovement'
+import { createTouchControls } from './input/touchControls'
+import { isTouchDevice } from './input/touchDevice'
 import { createKalmarPlanet } from './kalmar/kalmarPlanet'
-import { createKalmarTown } from './kalmar/town'
-import * as projection from './kalmar/projection'
+import { createKalmarWorld } from './kalmar/world/world'
+import { placeDirection } from './kalmar/world/places'
 import { createToonPipeline } from './render/toonPipeline'
 import { createMultiplayer } from './network/multiplayer'
 import { createGameplay } from './gameplay/gameplay'
@@ -28,6 +31,8 @@ const SUN_OFFSET_IN_LOCAL_FRAME = new Vector3(0.3, 1, 0.22).normalize()
 const SUN_DISTANCE = 30
 const CAPSULE_RADIUS = 0.22
 const CAPSULE_HEIGHT = 1.1
+const MAX_PIXEL_RATIO = isTouchDevice() ? 1.25 : 1.5
+const SHADOW_MAP_SIZE = isTouchDevice() ? 1024 : 2048
 const EMOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5']
 
 function serverUrl() {
@@ -42,7 +47,7 @@ function serverUrl() {
 
 function createRenderer(container: HTMLElement) {
   const renderer = new WebGLRenderer({ antialias: false, powerPreference: 'high-performance' })
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5))
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO))
   renderer.setSize(window.innerWidth, window.innerHeight)
   renderer.shadowMap.enabled = true
   renderer.shadowMap.type = PCFShadowMap
@@ -53,7 +58,7 @@ function createRenderer(container: HTMLElement) {
 function createSun(scene: Scene) {
   const sun = new DirectionalLight('#fff4e0', 2.4)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  sun.shadow.mapSize.set(SHADOW_MAP_SIZE, SHADOW_MAP_SIZE)
   sun.shadow.camera.left = -14
   sun.shadow.camera.right = 14
   sun.shadow.camera.top = 14
@@ -89,7 +94,7 @@ const sun = createSun(scene)
 
 const planet = createKalmarPlanet()
 scene.add(planet.group)
-const props = createKalmarTown()
+const props = createKalmarWorld()
 scene.add(props.group)
 const collider = createCollider([planet.collisionGeometry, ...props.collisionGeometries])
 
@@ -125,6 +130,12 @@ const gameplay = createGameplay({
 
 const keyboard = createKeyboard()
 const followCamera = createFollowCamera(camera, collider, renderer.domElement)
+const touchControls = createTouchControls({
+  onOrbit: followCamera.orbit,
+  onZoom: followCamera.zoom,
+  onEmote: multiplayer.emote,
+  onTalk: gameplay.talkToNearestNpc,
+})
 const pipeline = createToonPipeline({ renderer, scene, camera })
 
 window.addEventListener('keydown', (event) => {
@@ -133,7 +144,7 @@ window.addEventListener('keydown', (event) => {
   if (emoteIndex >= 0) multiplayer.emote(emoteIndex)
 })
 
-if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, camera, controller, planet, projection, collider } })
+if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, camera, controller, planet, placeDirection, collider } })
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight
@@ -150,7 +161,8 @@ function frame(timestamp: number) {
   const deltaSeconds = Math.min(timer.getDelta(), 0.1)
   const elapsedSeconds = timer.getElapsed()
   const isInputBlocked = gameplay.isDialogOpen() || outfitMenu.isOpen()
-  const movement = isInputBlocked ? idleMovement : keyboard.readMovement()
+  touchControls.update({ isInputBlocked, canTalk: gameplay.canTalkToNearbyNpc() })
+  const movement = isInputBlocked ? idleMovement : combineMovement(keyboard.readMovement(), touchControls.readMovement())
 
   const character = controller.update(deltaSeconds, movement, followCamera.forward())
   avatar.object.position.copy(character.position)

@@ -8,7 +8,7 @@ import { BLOSSOM_COLOR, LEAF_COLORS, treeGeometriesAtDirection } from '../ground
 import { LAND_TOP_RADIUS } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
 import { surfaceDirection } from '../surfaceMapping'
-import type { PlotParts } from './plotParts'
+import type { PocketParts } from './pocketKit'
 
 export const LAWN_LIFT = 0.03
 export const SAND_LIFT = 0.04
@@ -65,19 +65,19 @@ export function addDiscPad(soup: TriangleSoup, centre: UnitPoint, radius: number
   }
 }
 
-export function addTree(parts: PlotParts, point: UnitPoint, seed: number, crownColor = pick(LEAF_COLORS, seed)) {
+export function addTree(parts: PocketParts, point: UnitPoint, seed: number, crownColor = pick(LEAF_COLORS, seed)) {
   parts.trees.push(treeGeometriesAtDirection(surfaceDirection(point), seed, LAND_TOP_RADIUS + TREE_GROUND_LIFT, crownColor))
 }
 
-export function addBlossomTree(parts: PlotParts, point: UnitPoint, seed: number) {
+export function addBlossomTree(parts: PocketParts, point: UnitPoint, seed: number) {
   addTree(parts, point, seed, BLOSSOM_COLOR)
 }
 
-export function addTrees(parts: PlotParts, points: UnitPoint[], seedOffset: number) {
+export function addTrees(parts: PocketParts, points: UnitPoint[], seedOffset: number) {
   points.forEach((point, index) => addTree(parts, point, seedOffset + index * 7))
 }
 
-export function addMeadowGrass(parts: PlotParts, frame: OrientedFrame, bladeCount: number, seed: number) {
+export function addMeadowGrass(parts: PocketParts, frame: OrientedFrame, bladeCount: number, seed: number) {
   const random = createSeededRandom(seed)
   for (let blade = 0; blade < bladeCount; blade++) {
     const point = pointFromFrame(frame, random.range(-frame.halfLength, frame.halfLength), random.range(-frame.halfWidth, frame.halfWidth))
@@ -103,7 +103,7 @@ export function addHedge(structure: TriangleSoup, frame: OrientedFrame, height =
   prism(structure, frame, -0.05, height, HEDGE_COLOR, HEDGE_COLOR)
 }
 
-export function addFlowerBed(parts: PlotParts, frame: OrientedFrame, seed: number) {
+export function addFlowerBed(parts: PocketParts, frame: OrientedFrame, seed: number) {
   const random = createSeededRandom(seed)
   addPad(parts.details, frame, SAND_LIFT, SOIL_COLOR)
   const columns = Math.max(1, Math.floor(frame.halfLength / 0.25))

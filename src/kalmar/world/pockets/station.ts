@@ -6,7 +6,7 @@ import type { TriangleSoup } from '../../buildings/triangleSoup'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addLampPost, addMeadowGrass, addPad, addTrees, frameAt, PLAZA_LIFT, SAND_LIFT } from '../decor'
 import { addHouseRow } from '../houseRows'
-import type { PlotKit, PlotParts } from '../plotParts'
+import type { PocketKit, PocketParts } from '../pocketKit'
 
 const BUILDING_CENTRE: UnitPoint = [0, -3]
 const BUILDING_HALF_LENGTH = 5
@@ -49,7 +49,7 @@ const CAR_CENTRES = [-5.1, -2.8, -0.5]
 const CAR_HALF_LENGTH = 1.05
 const CAR_HALF_WIDTH = 0.56
 
-function addStationBuilding(parts: PlotParts) {
+function addStationBuilding(parts: PocketParts) {
   const frame = frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH, BUILDING_HALF_WIDTH)
   prism(parts.structure, frame, -0.3, 0.3, COLORS.plinth, COLORS.plinth)
   prism(parts.structure, frame, 0.3, WALL_HEIGHT, COLORS.wall, COLORS.wall)
@@ -60,7 +60,7 @@ function addStationBuilding(parts: PlotParts) {
   addDoor(parts.details, ring[0], ring[1], 0.5, 0.6, 0.95, COLORS.door)
 }
 
-function addClockTower(parts: PlotParts) {
+function addClockTower(parts: PocketParts) {
   const tower = frameAt([0, -3.6], 0.95, 0.95)
   prism(parts.structure, tower, WALL_HEIGHT - 0.2, 3.5, COLORS.wall, COLORS.wall)
   pyramidRoof(parts.structure, rectangleRing(tower), 3.5, 1.3, 0.12, COLORS.roof)
@@ -69,7 +69,7 @@ function addClockTower(parts: PlotParts) {
   prism(parts.details, frameAt([0.1, -4.6], 0.1, 0.02), 2.72, 2.78, COLORS.clockHand, COLORS.clockHand)
 }
 
-function addPlatformAndCanopy(parts: PlotParts) {
+function addPlatformAndCanopy(parts: PocketParts) {
   const platform = frameAt([0, 0.1], 5.8, 1.4)
   prism(parts.structure, platform, -0.2, PLATFORM_HEIGHT, COLORS.platform, COLORS.platform)
   addPad(parts.details, frameAt([0, 1.35], 5.7, 0.07), PLATFORM_HEIGHT + 0.005, COLORS.safetyLine)
@@ -87,7 +87,7 @@ function addTrack(soup: TriangleSoup, trackY: number) {
   }
 }
 
-function addTracks(parts: PlotParts) {
+function addTracks(parts: PocketParts) {
   const middle = (TRACK_END + TRACK_START) / 2
   addPad(parts.details, frameAt([middle, 3.5], (TRACK_END - TRACK_START) / 2 + 0.5, 2.1), SAND_LIFT, COLORS.ballast)
   for (const trackY of TRACK_ROWS) {
@@ -96,7 +96,7 @@ function addTracks(parts: PlotParts) {
   }
 }
 
-function addCar(parts: PlotParts, centreAlong: number) {
+function addCar(parts: PocketParts, centreAlong: number) {
   const frame = frameAt([centreAlong, TRAIN_TRACK], CAR_HALF_LENGTH, CAR_HALF_WIDTH)
   prism(parts.structure, frame, 0.12, 0.38, COLORS.trainSkirt, COLORS.trainSkirt)
   prism(parts.structure, frame, 0.38, 1.2, COLORS.trainBody, COLORS.trainBody)
@@ -106,19 +106,19 @@ function addCar(parts: PlotParts, centreAlong: number) {
   addWindowRow(parts.details, ring[2], ring[3], TRAIN_WINDOWS)
 }
 
-function addForecourt(parts: PlotParts) {
+function addForecourt(parts: PocketParts) {
   addPad(parts.details, frameAt([0, -6.4], 6.4, 1.9), PLAZA_LIFT, COLORS.plaza)
   addBench(parts.structure, [-3.2, -5.2])
   addBench(parts.structure, [3.2, -5.2])
   for (const along of [-5.6, -1.9, 1.9, 5.6]) addLampPost(parts.structure, [along, -7.7])
 }
 
-function addStreetHouses(parts: PlotParts) {
+function addStreetHouses(parts: PocketParts) {
   addHouseRow(parts, { start: [-10.4, -8.3], headingDegrees: 0, widths: [2.2, 1.8], depth: 1.6, levels: [3, 2], palette: 'pastel' })
   addHouseRow(parts, { start: [4, -11.9], headingDegrees: 180, widths: [2, 2.3, 1.7, 2.2, 1.9, 2.1], depth: 1.6, levels: [2, 3, 2, 2, 3, 2], palette: 'falu' })
 }
 
-function build(parts: PlotParts) {
+function build(parts: PocketParts) {
   addStationBuilding(parts)
   addClockTower(parts)
   addPlatformAndCanopy(parts)
@@ -130,4 +130,4 @@ function build(parts: PlotParts) {
   addMeadowGrass(parts, frameAt([2, 9], 12, 4), 120, 5201)
 }
 
-export const station: PlotKit = { build, waterBodies: [] }
+export const station: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }

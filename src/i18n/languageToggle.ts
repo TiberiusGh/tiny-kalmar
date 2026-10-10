@@ -3,8 +3,8 @@ import { currentLanguage, setLanguage } from './language'
 const TOGGLE_STYLE = `
 .tp-language-toggle {
   position: fixed;
-  top: 48px;
-  right: 12px;
+  top: calc(48px + env(safe-area-inset-top));
+  right: calc(12px + env(safe-area-inset-right));
   z-index: 11;
   padding: 6px 12px;
   border-radius: 999px;

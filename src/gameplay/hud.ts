@@ -11,21 +11,34 @@ export interface ToastMessage {
 const TOAST_VISIBLE_MS = 2600
 const TOAST_GAP_MS = 400
 const HINT_VISIBLE_MS = 10000
+const CHECKLIST_IDLE_COLLAPSE_MS = 8000
+const CHECKLIST_PROGRESS_COLLAPSE_MS = 5000
+
+function isMousePointer(event: Event) {
+  return event instanceof PointerEvent && event.pointerType === 'mouse'
+}
 
 export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
   const checklist = createElement('div', 'tp-checklist', container)
+  const questsPill = createElement('button', 'tp-card tp-quests-pill', checklist)
+  const questsList = createElement('div', 'tp-quests-list', checklist)
+  const questCards = createElement('div', 'tp-quests-cards', questsList)
   const toast = createElement('div', 'tp-card tp-toast', container)
   const toastIcon = createElement('span', 'tp-toast-icon', toast)
   const toastText = createElement('span', 'tp-toast-text', toast)
-  const hint = createElement('div', 'tp-card tp-hint', container, t('hud.controlsHint'))
+  const hint = createElement('div', 'tp-card tp-hint', container)
+  createElement('span', 'tp-hint-keyboard', hint, t('hud.controlsHint'))
+  createElement('span', 'tp-hint-touch', hint, t('hud.touchHint'))
   const endCard = createEndCard(container)
 
   const toastQueue: ToastMessage[] = []
   let isToastShowing = false
+  let collapseTimer: number | undefined
+  let previousCompletedStepCounts: Record<string, number> | undefined
 
   function renderQuest(quest: QuestDefinition, stepStates: boolean[]) {
     const completedCount = stepStates.filter(Boolean).length
-    const card = createElement('div', 'tp-card tp-quest', checklist)
+    const card = createElement('div', 'tp-card tp-quest', questCards)
     card.classList.toggle('done', completedCount === quest.steps.length)
     const header = createElement('div', 'tp-quest-header', card)
     createElement('span', '', header, localized(quest.title))
@@ -37,10 +50,70 @@ export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
     })
   }
 
-  function renderChecklist(progress: QuestProgress) {
-    checklist.replaceChildren()
-    for (const quest of quests) renderQuest(quest, progress[quest.id])
+  function completedStepCounts(progress: QuestProgress) {
+    return Object.fromEntries(quests.map((quest) => [quest.id, progress[quest.id].filter(Boolean).length]))
   }
+
+  function completedQuestCount(progress: QuestProgress) {
+    return quests.filter((quest) => progress[quest.id].every(Boolean)).length
+  }
+
+  function indexOfAdvancedQuest(stepCounts: Record<string, number>) {
+    const previousCounts = previousCompletedStepCounts
+    if (!previousCounts) return -1
+    return quests.findIndex((quest) => stepCounts[quest.id] > previousCounts[quest.id])
+  }
+
+  function setExpanded(isExpanded: boolean) {
+    checklist.classList.toggle('expanded', isExpanded)
+    questsPill.setAttribute('aria-expanded', String(isExpanded))
+    if (!isExpanded) questCards.querySelector('.highlight')?.classList.remove('highlight')
+  }
+
+  function cancelCollapse() {
+    window.clearTimeout(collapseTimer)
+  }
+
+  function collapseAfter(milliseconds: number) {
+    cancelCollapse()
+    collapseTimer = window.setTimeout(() => setExpanded(false), milliseconds)
+  }
+
+  function toggleChecklist() {
+    const willExpand = !checklist.classList.contains('expanded')
+    setExpanded(willExpand)
+    if (willExpand) collapseAfter(CHECKLIST_IDLE_COLLAPSE_MS)
+    else cancelCollapse()
+  }
+
+  function showAdvancedQuest(questIndex: number) {
+    questCards.children[questIndex].classList.add('highlight')
+    setExpanded(true)
+    collapseAfter(CHECKLIST_PROGRESS_COLLAPSE_MS)
+  }
+
+  function renderChecklist(progress: QuestProgress) {
+    questCards.replaceChildren()
+    for (const quest of quests) renderQuest(quest, progress[quest.id])
+    questsPill.textContent = t('hud.questsPill', { completed: completedQuestCount(progress), total: quests.length })
+    const stepCounts = completedStepCounts(progress)
+    const advancedQuestIndex = indexOfAdvancedQuest(stepCounts)
+    previousCompletedStepCounts = stepCounts
+    if (advancedQuestIndex >= 0) showAdvancedQuest(advancedQuestIndex)
+  }
+
+  questsPill.addEventListener('click', toggleChecklist)
+  checklist.addEventListener('pointerenter', (event) => {
+    if (isMousePointer(event)) cancelCollapse()
+  })
+  checklist.addEventListener('pointerleave', (event) => {
+    if (!isMousePointer(event)) return
+    if (checklist.classList.contains('expanded')) collapseAfter(CHECKLIST_IDLE_COLLAPSE_MS)
+  })
+  window.addEventListener('keydown', (event) => {
+    if (event.code !== 'KeyQ' || event.repeat) return
+    toggleChecklist()
+  })
 
   function showNextToast() {
     const message = toastQueue.shift()

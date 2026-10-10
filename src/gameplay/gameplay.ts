@@ -102,8 +102,7 @@ export function createGameplay(options: {
     if (event.repeat) return
     if (dialogBox.isOpen()) return handleDialogKey(event)
     if (event.code !== 'KeyE') return
-    const nearbyNpc = nearestNpcInRange()
-    if (nearbyNpc) talkTo(nearbyNpc)
+    talkToNearestNpc()
   }
 
   function handleDialogKey(event: KeyboardEvent) {
@@ -151,9 +150,20 @@ export function createGameplay(options: {
     questMarkers.update(markedNpcIds, attendedNpc?.definition.id)
   }
 
+  function talkToNearestNpc() {
+    const nearbyNpc = nearestNpcInRange()
+    if (nearbyNpc) talkTo(nearbyNpc)
+  }
+
+  function canTalkToNearbyNpc() {
+    const nearbyNpc = nearestNpcInRange()
+    if (!nearbyNpc) return false
+    return questLog.activeStepFor(nearbyNpc.definition.id) !== undefined
+  }
+
   function isDialogOpen() {
     return dialogBox.isOpen()
   }
 
-  return { update, isDialogOpen }
+  return { update, isDialogOpen, talkToNearestNpc, canTalkToNearbyNpc }
 }
