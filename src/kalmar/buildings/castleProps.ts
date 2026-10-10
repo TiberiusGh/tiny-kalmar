@@ -65,11 +65,12 @@ export function addWell(soup: TriangleSoup, centre: UnitPoint, frame: OrientedFr
   const atWell: OrientedFrame = { ...frame, centre, halfLength: 0, halfWidth: 0 }
   lathe(soup, centre, WELL_WALL_PROFILE, WELL_SEGMENTS, STONE_COLOR)
   flatCap(soup, circleRing(centre, 0.36, WELL_SEGMENTS, 0), 0.32, WATER_COLOR)
-  for (const side of [-1, 1]) {
-    block(soup, atWell, [side * 0.5 - 0.04, side * 0.5 + 0.04], [-0.04, 0.04], [0.5, 1.46], STONE_COLOR, STONE_TOP_COLOR)
+  for (const alongSide of [-1, 1]) {
+    for (const acrossSide of [-1, 1]) {
+      block(soup, atWell, [alongSide * 0.62 - 0.04, alongSide * 0.62 + 0.04], [acrossSide * 0.36 - 0.04, acrossSide * 0.36 + 0.04], [0, 1.46], STONE_COLOR, STONE_TOP_COLOR)
+    }
   }
-  block(soup, atWell, [-0.54, 0.54], [-0.05, 0.05], [1.36, 1.46], STONE_COLOR, STONE_TOP_COLOR)
-  pyramidRoof(soup, rectangleRing(subFrame(atWell, [0, 0], [0.66, 0.4])), 1.46, 0.36, 0.08, WELL_ROOF_COLOR)
+  pyramidRoof(soup, rectangleRing(subFrame(atWell, [0, 0], [0.66, 0.4])), 1.46, 0.36, 0.02, WELL_ROOF_COLOR)
 }
 
 export function addBarrel(soup: TriangleSoup, centre: UnitPoint) {

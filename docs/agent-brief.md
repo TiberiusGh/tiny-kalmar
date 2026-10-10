@@ -15,8 +15,9 @@
    - **Trees:** nothing above a tree's crown.
    - **Lanes at the entrances:** each world path arrives at your **entrance points**, given in your task. A lane (`addLane`) must lie under each entrance point.
    - **Walk routes:** add `walkRoutes: UnitPoint[][]` to your kit. Give one route from **every entrance** to the pocket centre and to **every place**, as polylines along your lanes. The walk test drives a real character controller along them, so anything blocking a route fails.
-3. **Spend tokens wisely.** Iterate with the tests, which take seconds. Take **at most 3 screenshots in total**, for a final visual check of colours and composition.
-4. **Places:** keep the given place names exactly. NPCs must end up within 1 unit of `place + offset` (see `src/gameplay/content.ts`). Roaming NPCs (`walkLoopRadius`) need an open circle around their spot.
+3. **Look at your pocket properly** with `node scripts/pocket-views.mjs <yourChromePort> <pocketId> <scratchpad>/<name>.png`. It writes ONE image with four oblique views (from the south, west, north and east) of the whole pocket, with the HUD hidden. Start Chrome first with `scripts/launch-test-browser.sh <port> &`. Compare the image with the real photos described in `docs/kalmar-references.md` (entries marked [P] are photo-verified).
+4. **Spend tokens wisely.** Iterate with the tests, which take seconds. Take **at most 3 screenshots in total**, for a final visual check of colours and composition.
+5. **Places:** keep the given place names exactly. NPCs must end up within 1 unit of `place + offset` (see `src/gameplay/content.ts`). Roaming NPCs (`walkLoopRadius`) need an open circle around their spot.
 
 Read `docs/world-v3-plan.md` first. Then work as follows.
 

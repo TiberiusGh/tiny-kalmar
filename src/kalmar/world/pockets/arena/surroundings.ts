@@ -1,88 +1,83 @@
 import { Color } from 'three'
-import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
-import { addBench, addLampPost, addMeadowGrass, addPad, addTrees, frameAt, PLAZA_LIFT, SAND_LIFT } from '../../decor'
-import { addBarrel, addLane, addPlanter, addSignpost } from '../../furniture'
-import { addHouseRow } from '../../houseRows'
+import { addLampPost, addMeadowGrass, addPad, addTrees, frameAt, SAND_LIFT } from '../../decor'
+import { addLane, addSignpost } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
-import { addCar, addFlag, addKiosk } from '../shared/streetProps'
+import { addCar, addFlag } from '../shared/streetProps'
 
 const LANE_HALF_WIDTH = 0.8
-const PARKING_ROW_NORTH = -9.5
+const RING_HALF_EAST = 8
+const RING_HALF_NORTH = 6.4
 const CAR_SPACING = 1.1
+const PITCH_EDGE_EAST = 3.3
 
 const COLORS = {
   asphalt: new Color('#8a8f98'),
-  red: new Color('#d63c3c'),
-  white: new Color('#f6f2e8'),
-  mustard: new Color('#f2c744'),
-  bus: new Color('#d63c3c'),
-  glass: new Color('#9bd0ea'),
+  red: new Color('#d0212b'),
+  white: new Color('#f6f6fa'),
   carPalette: ['#4fa7d9', '#d9544c', '#f6f2e8', '#7cc576', '#3f4a52', '#f5c542', '#b58be0'],
 }
 
-const LANES: UnitPoint[][] = [
-  [[-1.3, 10.1], [-1.3, 8.2], [-9, 8.2], [-10.2, 4.8], [-9.6, 1.8], [-8, 0], [-5.6, 0]],
-  [[0.1, -10.2], [0.1, -8], [-9, -7.6], [-10.2, -4.8], [-9.6, -1.8], [-8, 0]],
-  [[8.9, 4.9], [8.2, 7.9], [-1.3, 8.2]],
-  [[8.9, 4.9], [9.3, 0], [9, -6.8], [0.1, -8]],
+function ringPoint(degrees: number): UnitPoint {
+  const radians = (degrees * Math.PI) / 180
+  return [Math.cos(radians) * RING_HALF_EAST, Math.sin(radians) * RING_HALF_NORTH]
+}
+
+function ringArc(fromDegrees: number, toDegrees: number): UnitPoint[] {
+  const step = fromDegrees <= toDegrees ? 30 : -30
+  const points: UnitPoint[] = []
+  for (let degrees = fromDegrees; step > 0 ? degrees <= toDegrees : degrees >= toDegrees; degrees += step) points.push(ringPoint(degrees))
+  return points
+}
+
+const GATE_LANE: UnitPoint[] = [ringPoint(0), [PITCH_EDGE_EAST, 0]]
+const SLOTTET_CONNECTOR: UnitPoint[] = [[-2.9, 8.9], [-3.2, 6.9], ringPoint(120)]
+const MALMEN_CONNECTOR: UnitPoint[] = [[8.9, 2.8], [8, 1.6], ringPoint(0)]
+const STENSO_CONNECTOR: UnitPoint[] = [[-8.1, -4.7], [-7.3, -3.6], ringPoint(210)]
+const SJOFARTSMUSEUM_CONNECTOR: UnitPoint[] = [[6.9, -6.3], [6, -5], ringPoint(-30)]
+const PITCH_APPROACH: UnitPoint[] = [[PITCH_EDGE_EAST, 0], [2.9, 1], [0, 1], [0, 0]]
+
+const ROAD_LANES: UnitPoint[][] = [
+  [...ringArc(0, 360), ringPoint(0)],
+  GATE_LANE,
+  SLOTTET_CONNECTOR,
+  MALMEN_CONNECTOR,
+  STENSO_CONNECTOR,
+  SJOFARTSMUSEUM_CONNECTOR,
 ]
 
-const FLAG_SPOTS: UnitPoint[] = [[-3.3, 9.6], [0.9, 9.6], [-10.6, 6.4], [-10.6, -6.4], [9.9, 5.8], [9.9, -7.6], [-8, 3.2], [-8, -3.2]]
+export const ARENA_WALK_ROUTES: UnitPoint[][] = [
+  [...MALMEN_CONNECTOR, ...PITCH_APPROACH],
+  [...SJOFARTSMUSEUM_CONNECTOR, ...ringArc(-30, 0).slice(1), ...PITCH_APPROACH],
+  [...SLOTTET_CONNECTOR, ...ringArc(120, 0).slice(1), ...PITCH_APPROACH],
+  [...STENSO_CONNECTOR, ...ringArc(210, 360).slice(1), ...PITCH_APPROACH],
+]
 
-function addLanes(parts: PocketParts) {
-  LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'cobble'))
-}
+const FLAG_SPOTS: UnitPoint[] = [[6.5, 2.4], [6.5, -2.4]]
+const SIGNPOST_SPOTS: UnitPoint[] = [[-3.7, 8.4], [8.2, 3.8], [-8.6, -3.7], [5.8, -6.9]]
+const LAMP_SPOTS: UnitPoint[] = [[-5.5, 7.4], [4.5, 7.2], [-7.6, 0], [8.9, -2], [-3, -7.4], [3, -7.4]]
 
 function carColor(index: number) {
   return new Color(COLORS.carPalette[index % COLORS.carPalette.length])
 }
 
-function addParkingRow(parts: PocketParts, firstEast: number, carCount: number, north: number, seedOffset: number) {
-  for (let car = 0; car < carCount; car++) addCar(parts, [firstEast + car * CAR_SPACING, north], 90, carColor(car + seedOffset))
+function addParkingRow(parts: PocketParts, firstEast: number, carCount: number, north: number, colorOffset: number) {
+  for (let car = 0; car < carCount; car++) addCar(parts, [firstEast + car * CAR_SPACING, north], 90, carColor(car + colorOffset))
 }
 
-function addParkingLot(parts: PocketParts) {
-  addPad(parts.details, frameAt([0, -9.8], 7.6, 1.6), SAND_LIFT, COLORS.asphalt)
-  addParkingRow(parts, -6.6, 5, PARKING_ROW_NORTH, 0)
-  addParkingRow(parts, 1.4, 5, PARKING_ROW_NORTH, 3)
-  addParkingRow(parts, -5.5, 3, -11, 1)
-  addParkingRow(parts, 2.5, 3, -11, 5)
-}
-
-function addFanShop(parts: PocketParts) {
-  addHouseRow(parts, { start: [2.2, 9.2], headingDegrees: 0, widths: [3.2], depth: 1.4, levels: [2], palette: 'falu' })
-  prism(parts.structure, frameAt([3.8, 9.1], 1.5, 0.3), 1.1, 1.25, COLORS.red, COLORS.red)
-  addPlanter(parts.structure, [2, 8.6])
-  addPlanter(parts.structure, [5.6, 8.6])
-}
-
-function addSupporterBus(parts: PocketParts) {
-  prism(parts.structure, frameAt([10.6, -3.4], 1.8, 0.55, 90), 0.15, 1.5, COLORS.bus, COLORS.bus)
-  prism(parts.details, frameAt([10.04, -3.4], 0.01, 1.5, 90), 0.8, 1.2, COLORS.glass, COLORS.glass)
-}
-
-function addConcourse(parts: PocketParts) {
-  addKiosk(parts, [-5.2, 9.8], 0, new Color('#f4e3b0'), COLORS.mustard)
-  addBarrel(parts.structure, [-4.2, 9.9])
-  addBench(parts.structure, [-7.2, 9.2], 0)
-  addBench(parts.structure, [10.3, 0.4], 90)
-  addBench(parts.structure, [-9.6, -6.4], 270)
-  addBench(parts.structure, [-9.6, 6.4], 270)
-  addSignpost(parts.structure, [-2.5, 9])
-  addSignpost(parts.structure, [1.2, -9.2])
-  addSignpost(parts.structure, [9.9, 4.2])
-  for (const spot of [[-8.4, 8.9], [3.8, 7.5], [7.4, 6.6], [8.2, -6.9], [-4.6, -7.1], [4.6, -7.1]] as UnitPoint[]) addLampPost(parts.structure, spot)
+function addParkingLots(parts: PocketParts) {
+  addPad(parts.details, frameAt([-0.5, -8.7], 4, 1.1), SAND_LIFT, COLORS.asphalt)
+  addParkingRow(parts, -3.3, 7, -8.7, 0)
+  addPad(parts.details, frameAt([3.8, 8.5], 2.2, 0.9), SAND_LIFT, COLORS.asphalt)
+  addParkingRow(parts, 2.2, 3, 8.5, 3)
 }
 
 export function addArenaSurroundings(parts: PocketParts) {
-  addLanes(parts)
-  addPad(parts.details, frameAt([-9.4, 0], 3.2, 6), PLAZA_LIFT, new Color('#e6d9b6'))
-  addParkingLot(parts)
-  addFanShop(parts)
-  addSupporterBus(parts)
-  addConcourse(parts)
+  ROAD_LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'cobble'))
+  addParkingLots(parts)
   FLAG_SPOTS.forEach((spot, index) => addFlag(parts, spot, index % 2 === 0 ? COLORS.red : COLORS.white))
-  addTrees(parts, [[7.2, 10.2], [11.2, 2.4]], 6100)
-  addMeadowGrass(parts, frameAt([10.4, 8], 1.5, 1.5), 30, 6201)
+  SIGNPOST_SPOTS.forEach((spot) => addSignpost(parts.structure, spot))
+  LAMP_SPOTS.forEach((spot) => addLampPost(parts.structure, spot))
+  addTrees(parts, [[-9.4, 5.4], [8.6, 6.2], [-5.2, -9.4], [9.8, -1.6]], 6100)
+  addMeadowGrass(parts, frameAt([-8.4, 6], 1.5, 1.5), 40, 6201)
 }

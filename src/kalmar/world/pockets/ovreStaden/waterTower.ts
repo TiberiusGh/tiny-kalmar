@@ -7,7 +7,8 @@ import { addBlossomTree, addDiscPad, addTree, frameAt, LAWN_LIFT } from '../../d
 import type { PocketParts } from '../../pocketKit'
 
 const SEGMENT_COUNT = 10
-const MOUND_TOP_HEIGHT = 0.5
+const FOOTPRINT_RADIUS = 1
+const MOUND_TOP_HEIGHT = 0.3
 const WINDOW_HEADINGS = [20, 110, 200, 290]
 
 const COLORS = {
@@ -21,9 +22,9 @@ const COLORS = {
 
 function addMound(parts: PocketParts, centre: UnitPoint) {
   const profile = [
-    { radius: 2.4, height: 0 },
-    { radius: 1.75, height: 0.3 },
-    { radius: 1.2, height: MOUND_TOP_HEIGHT },
+    { radius: 1.5, height: 0 },
+    { radius: 1.2, height: 0.2 },
+    { radius: 1.05, height: MOUND_TOP_HEIGHT },
     { radius: 0, height: MOUND_TOP_HEIGHT },
   ]
   lathe(parts.structure, centre, profile, SEGMENT_COUNT, COLORS.grass)
@@ -47,16 +48,15 @@ function addTowerWindows(parts: PocketParts, centre: UnitPoint) {
 }
 
 function addMoundTrees(parts: PocketParts, centre: UnitPoint) {
-  addBlossomTree(parts, [centre[0] + 3.3, centre[1] - 0.6], 4101)
-  addTree(parts, [centre[0] + 1.8, centre[1] + 2.9], 4102)
-  addTree(parts, [centre[0] - 2.2, centre[1] + 2.8], 4103)
+  addBlossomTree(parts, [centre[0] - 2.7, centre[1] + 0.2], 4101)
+  addTree(parts, [centre[0] + 0.2, centre[1] - 2.5], 4102)
 }
 
 export function addWaterTower(parts: PocketParts, centre: UnitPoint) {
-  addDiscPad(parts.details, centre, 2.9, LAWN_LIFT, COLORS.grass)
+  addDiscPad(parts.details, centre, 1.8, LAWN_LIFT, COLORS.grass)
   addMound(parts, centre)
   addTowerBody(parts, centre)
   addTowerWindows(parts, centre)
   addMoundTrees(parts, centre)
-  parts.footprints.push(...buildingFootprints(circleRing(centre, 2.4, SEGMENT_COUNT, 0)))
+  parts.footprints.push(...buildingFootprints(circleRing(centre, FOOTPRINT_RADIUS, SEGMENT_COUNT, 0)))
 }

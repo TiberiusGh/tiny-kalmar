@@ -9,7 +9,7 @@ const PARAPET_HEIGHT = 0.7
 const PARAPET_HALF_WIDTH = 0.09
 const PARAPET_HALF_LENGTH = BRIDGE_HALF_LENGTH - 0.4
 const PARAPET_POST_SPACING = 1.2
-const PIER_ALONG_POSITIONS = [1.4, 2.6, 3.8, 5]
+const PIER_ALONG_POSITIONS = [-2.4, -1.3, -0.2, 0.9, 2, 2.9]
 const PIER_BOTTOM_HEIGHT = -1.7
 
 const COLORS = {
@@ -63,11 +63,8 @@ export function addParapets(soup: TriangleSoup) {
 
 export function addPiers(soup: TriangleSoup) {
   for (const along of PIER_ALONG_POSITIONS) {
-    for (const side of [-1, 1]) {
-      const pierAlong = side * along
-      const girderBottom = girderBottomAt([0, pierAlong])
-      prism(soup, frameAt([0, pierAlong], 0.18, DECK_HALF_WIDTH * 0.62, 90), PIER_BOTTOM_HEIGHT, girderBottom, COLORS.concrete, COLORS.concrete)
-      prism(soup, frameAt([0, pierAlong], 0.32, DECK_HALF_WIDTH * 0.9, 90), girderBottom - 0.3, girderBottom + 0.02, COLORS.concreteDark, COLORS.concreteDark)
-    }
+    const girderBottom = girderBottomAt([0, along])
+    prism(soup, frameAt([0, along], 0.18, DECK_HALF_WIDTH * 0.62, 90), PIER_BOTTOM_HEIGHT, girderBottom, COLORS.concrete, COLORS.concrete)
+    prism(soup, frameAt([0, along], 0.32, DECK_HALF_WIDTH * 0.9, 90), girderBottom - 0.3, girderBottom + 0.02, COLORS.concreteDark, COLORS.concreteDark)
   }
 }

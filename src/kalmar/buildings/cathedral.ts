@@ -4,10 +4,10 @@ import { rectangleRing, subFrame, type OrientedFrame } from './orientedFrame'
 import { constantHeight, hippedRoof, lathe, prism, pyramidRoof, wallBand, type LatheStep } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
 
-const STUCCO = new Color('#f4ead2')
-const PLINTH = new Color('#d2c3a0')
-const BELT = new Color('#e4d4ae')
-const COPPER = new Color('#6e9a86')
+const STUCCO = new Color('#e3c46e')
+const PLINTH = new Color('#c4c4bc')
+const BELT = new Color('#c4c4bc')
+const COPPER = new Color('#6fa08c')
 const GOLD = new Color('#e8c25a')
 const DOOR = new Color('#5b3b2b')
 const BODY_HEIGHT = 3
@@ -21,7 +21,8 @@ const BACK_TOWER_HEIGHT = 4.2
 const DRUM_SEGMENTS = 8
 const DRUM_START_ANGLE = Math.PI / 8
 const PORCH = { halfLength: 0.9, halfWidth: 0.3, height: 1.7 }
-const BODY_WINDOWS = { bottomHeight: 0.9, width: 0.3, height: 1.4, spacing: 0.9 }
+const LOWER_WINDOWS = { bottomHeight: 0.45, width: 0.3, height: 0.8, spacing: 0.9 }
+const UPPER_WINDOWS = { bottomHeight: 1.55, width: 0.3, height: 1.1, spacing: 0.9 }
 const TOWER_SLITS = { bottomHeight: 2.6, width: 0.16, height: 0.7, spacing: 0.6 }
 
 const DOME_STEPS = [
@@ -67,22 +68,15 @@ function addPorch(structure: TriangleSoup, details: TriangleSoup, bodyFrame: Ori
   addDoor(details, porchRing[0], porchRing[1], 0.5, 0.75, 1.15, DOOR)
 }
 
-function addCentralCupola(structure: TriangleSoup, bodyFrame: OrientedFrame) {
-  const cupola = subFrame(bodyFrame, [0, 0], [0.8, 0.8])
-  const roofPeak = BODY_HEIGHT + ROOF_RISE
-  lathe(structure, cupola.centre, [{ radius: 0.8, height: roofPeak - 0.4 }, { radius: 0.8, height: roofPeak + 0.5 }], DRUM_SEGMENTS, STUCCO, DRUM_START_ANGLE)
-  addLanternDome(structure, cupola, roofPeak + 0.5, 1.1)
-}
-
 export function addCathedral(structure: TriangleSoup, details: TriangleSoup, bodyFrame: OrientedFrame) {
   const bodyRing = rectangleRing(bodyFrame)
   wallBand(structure, bodyRing, constantHeight(-SINK_DEPTH), constantHeight(PLINTH_HEIGHT), PLINTH)
   wallBand(structure, bodyRing, constantHeight(PLINTH_HEIGHT), constantHeight(BODY_HEIGHT), STUCCO)
   hippedRoof(structure, bodyFrame, BODY_HEIGHT, ROOF_RISE, ROOF_OVERHANG, COPPER)
-  addCentralCupola(structure, bodyFrame)
-  addWindowRow(details, bodyRing[2], bodyRing[3], BODY_WINDOWS)
-  addWindowRow(details, bodyRing[1], bodyRing[2], BODY_WINDOWS)
-  addWindowRow(details, bodyRing[3], bodyRing[0], BODY_WINDOWS)
+  for (const [startIndex, endIndex] of [[2, 3], [1, 2], [3, 0]]) {
+    addWindowRow(details, bodyRing[startIndex], bodyRing[endIndex], LOWER_WINDOWS)
+    addWindowRow(details, bodyRing[startIndex], bodyRing[endIndex], UPPER_WINDOWS)
+  }
   addPorch(structure, details, bodyFrame)
   const alongOffset = bodyFrame.halfLength - TOWER_HALF_SIZE
   const acrossOffset = bodyFrame.halfWidth - TOWER_HALF_SIZE

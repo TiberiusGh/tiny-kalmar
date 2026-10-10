@@ -1,7 +1,7 @@
 import { Color } from 'three'
 import { addDoor, addWindow, addWindowRow } from '../../../buildings/facade'
 import { buildingFootprints } from '../../../buildings/footprints'
-import { pointFromFrame, rectangleRing } from '../../../buildings/orientedFrame'
+import { rectangleRing } from '../../../buildings/orientedFrame'
 import { hippedRoof, prism, pyramidRoof, wallBand, constantHeight } from '../../../buildings/primitives'
 import { addFlagPole } from '../../furniture'
 import { frameAt } from '../../decor'
@@ -39,9 +39,8 @@ function addClockCupola(parts: PocketParts) {
   const frame = frameAt(CENTRE, 0.35, 0.35)
   const ring = rectangleRing(frame)
   prism(parts.structure, frame, WALL_HEIGHT + ROOF_RISE - 0.3, WALL_HEIGHT + ROOF_RISE + 0.55, CUPOLA, CUPOLA)
-  pyramidRoof(parts.structure, ring, WALL_HEIGHT + ROOF_RISE + 0.55, 0.45, 0.08, CUPOLA_ROOF)
+  pyramidRoof(parts.structure, ring, WALL_HEIGHT + ROOF_RISE + 0.55, 0.45, 0.03, CUPOLA_ROOF)
   addWindow(parts.details, ring[0], ring[1], 0.5, { bottomHeight: WALL_HEIGHT + ROOF_RISE + 0.05, width: 0.3, height: 0.3, spacing: 1 })
-  addFlagPole(parts.structure, pointFromFrame(frame, 0, 0))
 }
 
 export function addCustomsHouse(parts: PocketParts) {
@@ -51,5 +50,6 @@ export function addCustomsHouse(parts: PocketParts) {
   hippedRoof(parts.structure, frame, WALL_HEIGHT, ROOF_RISE, 0.2, ROOF)
   addFacades(parts, ring)
   addClockCupola(parts)
+  addFlagPole(parts.structure, [-0.6, 5.2])
   parts.footprints.push(...buildingFootprints(ring))
 }

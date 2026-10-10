@@ -26,11 +26,11 @@ function addObelisk(parts: PocketParts, centre: UnitPoint) {
 
 function addParkCorner(parts: PocketParts, centre: UnitPoint) {
   addPad(parts.details, frameAt([centre[0] + 0.3, centre[1] - 0.1], 2.1, 1.6), LAWN_LIFT, LAWN)
-  addHedge(parts.structure, frameAt([centre[0] - 1.6, centre[1] - 1.9], 1.4, 0.15), 0.4)
-  addFlowerBed(parts, frameAt([centre[0] - 1.9, centre[1] + 0.9], 0.5, 0.35), 4201)
+  addHedge(parts.structure, frameAt([centre[0] + 0.9, centre[1] - 1.75], 1, 0.15), 0.4)
+  addFlowerBed(parts, frameAt([centre[0] - 1.5, centre[1] + 1], 0.5, 0.35), 4201)
   addFlowerBed(parts, frameAt([centre[0] + 1.6, centre[1] - 1.1], 0.5, 0.3), 4202)
-  addBench(parts.structure, [centre[0] + 0.4, centre[1] + 1.3], 0)
-  addTree(parts, [centre[0] - 1.9, centre[1] - 0.6], 4203)
+  addBench(parts.structure, [centre[0] + 0.1, centre[1] + 1.3], 0)
+  addTree(parts, [centre[0] + 1.7, centre[1] + 0.6], 4203)
 }
 
 export function addUnionMonument(parts: PocketParts, centre: UnitPoint) {

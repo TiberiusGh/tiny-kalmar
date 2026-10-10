@@ -4,10 +4,10 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBoat } from '../../furniture'
 import type { WaterBodyDefinition } from '../../pocketKit'
 
-export const CASTLE_CENTRE: UnitPoint = [0.5, 0.5]
-export const MOAT_RADIUS = 1.6
-const MOAT_HALF_EAST_WEST = 7
-const MOAT_HALF_NORTH_SOUTH = 7.25
+export const CASTLE_CENTRE: UnitPoint = [0, 0.3]
+export const MOAT_RADIUS = 1.5
+export const MOAT_HALF_EAST_WEST = 6.6
+const MOAT_HALF_NORTH_SOUTH = 7.3
 const MOAT_SQUARENESS = 3.2
 const MOAT_POINT_COUNT = 16
 

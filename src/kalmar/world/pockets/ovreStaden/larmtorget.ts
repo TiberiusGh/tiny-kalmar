@@ -5,12 +5,12 @@ import { addBench, addLampPost, frameAt } from '../../decor'
 import { addMarketStall, addPlanter, addSquare } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 
-const FOUNTAIN_CENTRE: UnitPoint = [-1.8, 1.4]
-const CAFE_TABLES: UnitPoint[] = [[2.4, -1.5], [3.6, -0.7], [1.6, -2.7]]
+const FOUNTAIN_CENTRE: UnitPoint = [-1.8, 1.7]
+const CAFE_TABLES: UnitPoint[] = [[1.2, -2.4], [2.4, -1.9], [1.0, -3.7]]
 const MARKET_STALLS = [
-  { centre: [-3.9, 0.3] as UnitPoint, awning: '#e2674f' },
-  { centre: [-3.9, -1.0] as UnitPoint, awning: '#4f9be2' },
-  { centre: [-3.4, 2.4] as UnitPoint, awning: '#f2c744' },
+  { centre: [-3.5, 3.0] as UnitPoint, awning: '#e2674f' },
+  { centre: [-4.6, 3.0] as UnitPoint, awning: '#4f9be2' },
+  { centre: [-3.4, -1.6] as UnitPoint, awning: '#f2c744' },
 ]
 
 const COLORS = {
@@ -44,16 +44,16 @@ function addMarketStalls(parts: PocketParts) {
 }
 
 export function addLarmtorget(parts: PocketParts) {
-  addSquare(parts.details, frameAt([0, 0.2], 4.4, 3.4), 'cobble')
+  addSquare(parts.details, frameAt([0, 0.2], 3.6, 3.0), 'cobble')
   addFountain(parts)
   CAFE_TABLES.forEach((table, index) => addCafeTable(parts, table, COLORS.umbrellas[index]))
   addMarketStalls(parts)
-  addPlanter(parts.structure, [-0.2, 2.9])
-  addPlanter(parts.structure, [1.2, -3.2], 90)
-  addBench(parts.structure, [-0.4, -3.5], 0)
-  addBench(parts.structure, [1.0, 3.3], 180)
-  addLampPost(parts.structure, [-2.9, 3.1])
-  addLampPost(parts.structure, [2.9, 2.6])
-  addLampPost(parts.structure, [-3.0, -2.2])
-  addLampPost(parts.structure, [3.4, -3.0])
+  addPlanter(parts.structure, [-1.8, 3.2])
+  addPlanter(parts.structure, [2.6, -3.1], 90)
+  addBench(parts.structure, [-1.2, -3.2], 0)
+  addBench(parts.structure, [1.8, 3.4], 180)
+  addLampPost(parts.structure, [-2.2, 3.1])
+  addLampPost(parts.structure, [1.6, 2.2])
+  addLampPost(parts.structure, [-2.6, -1.6])
+  addLampPost(parts.structure, [3.0, -2.4])
 }

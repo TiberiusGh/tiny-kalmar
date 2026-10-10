@@ -1,3 +1,33 @@
-import { greyBoxPocket } from './greyBox'
+import type { UnitPoint } from '../../sphericalGeometry'
+import { frameAt } from '../decor'
+import { addLane, addSquare } from '../furniture'
+import { addHouseRow, type HouseRowDefinition } from '../houseRows'
+import type { PocketKit, PocketParts } from '../pocketKit'
+import { addGardens } from './malmen/gardens'
 
-export const malmen = greyBoxPocket({ flatRadius: 7, landmarkHeight: 2, places: {} })
+const HUB: UnitPoint = [0.2, 0]
+
+const LANES: UnitPoint[][] = [
+  [[0.7, 5.9], [0.6, 3], HUB],
+  [HUB, [3, -1.2], [5.5, -2.2]],
+  [HUB, [-2.5, -1.8], [-5, -3.1]],
+]
+
+const HOUSE_ROWS: HouseRowDefinition[] = [
+  { start: [-1.6, 2.2], headingDegrees: 90, widths: [1.4, 1.4], depth: 1.5, levels: [2, 1], palette: 'falu' },
+  { start: [2.2, 5.4], headingDegrees: 270, widths: [1.5, 1.5, 1.4], depth: 1.6, levels: [2, 1, 2], palette: 'ochre' },
+  { start: [-5.6, 0.3], headingDegrees: 0, widths: [1.5, 1.5], depth: 1.4, levels: [1, 2], palette: 'falu' },
+  { start: [-0.8, -3.9], headingDegrees: 180, widths: [1.5, 1.5], depth: 1.4, levels: [2, 1], palette: 'ochre' },
+  { start: [5.2, -3.9], headingDegrees: 180, widths: [1.5, 1.5], depth: 1.3, levels: [1, 2], palette: 'falu' },
+]
+
+const walkRoutes: UnitPoint[][] = LANES.map((lane) => (lane[0] === HUB ? [...lane].reverse() : lane))
+
+function build(parts: PocketParts) {
+  LANES.forEach((points) => addLane(parts.details, points, 0.75, 'cobble'))
+  addSquare(parts.details, frameAt(HUB, 1, 1), 'cobble')
+  HOUSE_ROWS.forEach((row) => addHouseRow(parts, row))
+  addGardens(parts)
+}
+
+export const malmen: PocketKit = { build, flatRadius: 7, waterBodies: [], places: {}, walkRoutes }

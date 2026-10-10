@@ -23,9 +23,9 @@ interface DeckSegment {
 }
 
 const SEGMENTS: DeckSegment[] = [
-  { startEast: -2.7, endEast: -4.3, startHeight: GROUND_LIFT, endHeight: DECK_TOP },
-  { startEast: -4.3, endEast: -8.6, startHeight: DECK_TOP, endHeight: DECK_TOP },
-  { startEast: -8.6, endEast: -10.2, startHeight: DECK_TOP, endHeight: GROUND_LIFT },
+  { startEast: -3.5, endEast: -5.1, startHeight: GROUND_LIFT, endHeight: DECK_TOP },
+  { startEast: -5.1, endEast: -9.3, startHeight: DECK_TOP, endHeight: DECK_TOP },
+  { startEast: -9.3, endEast: -10.9, startHeight: DECK_TOP, endHeight: GROUND_LIFT },
 ]
 
 function heightAlong(segment: DeckSegment) {

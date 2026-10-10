@@ -8,33 +8,37 @@ import { addUnionMonument } from './ovreStaden/monument'
 import { addKalmarTheatre } from './ovreStaden/theatre'
 import { addWaterTower } from './ovreStaden/waterTower'
 
-const MONUMENT_CENTRE: UnitPoint = [-5.6, -3.9]
-const WATER_TOWER_CENTRE: UnitPoint = [3.8, 4.4]
-const THEATRE_CENTRE: UnitPoint = [6.2, -2.8]
+const MONUMENT_CENTRE: UnitPoint = [-4.4, -4]
+const WATER_TOWER_CENTRE: UnitPoint = [4.2, 3]
+const WATER_TOWER_PLACE: UnitPoint = [5.2, 5.3]
+const THEATRE_CENTRE: UnitPoint = [5.6, -5.2]
 
-const places: Record<string, UnitPoint> = { Larmtorget: [0, 0], Unionsmonumentet: [-3.4, -2.8], 'Gamla vattentornet': [1.2, 3.3] }
+const places: Record<string, UnitPoint> = { Larmtorget: [0, 0], Unionsmonumentet: MONUMENT_CENTRE, 'Gamla vattentornet': WATER_TOWER_PLACE }
 
 const LANES: { points: UnitPoint[]; halfWidth: number }[] = [
-  { points: [[0, 7.6], [0, 3.5], [0, 0]], halfWidth: 0.8 },
-  { points: [[7.3, 2.4], [5, 0.9], [2.4, 0.3], [0, 0]], halfWidth: 0.8 },
-  { points: [[2.3, -7.3], [1.4, -4], [0, 0]], halfWidth: 0.8 },
+  { points: [[0, 8.5], [0, 5.2], [0, 3.5], [0, 0]], halfWidth: 0.8 },
+  { points: [[0, 5.2], [2.6, 5.25], [5.2, 5.3]], halfWidth: 0.7 },
+  { points: [[8.4, -1.6], [5.6, -1], [2.8, 0.2], [0, 0]], halfWidth: 0.8 },
+  { points: [[-8.3, 1.8], [-5, 0.8], [-2.6, -0.2], [0, 0]], halfWidth: 0.8 },
+  { points: [[-1.1, -8.4], [-1.3, -4.5], [-0.6, -2], [0, 0]], halfWidth: 0.8 },
+  { points: [[-1.3, -4.5], [-3.2, -3.4], [-4.4, -2.6]], halfWidth: 0.6 },
 ]
 
 const HOUSE_ROWS: HouseRowDefinition[] = [
-  { start: [-6, 4.6], headingDegrees: 0, widths: [1.7, 1.6, 1.7], depth: 2, levels: [3, 2, 3], palette: 'pastel' },
-  { start: [-6.2, -2], headingDegrees: 90, widths: [1.8, 1.8, 1.8], depth: 1.8, levels: [2, 3, 2], palette: 'ochre' },
-  { start: [-1.6, -5.6], headingDegrees: 180, widths: [1.7, 1.7], depth: 1.5, levels: [2, 3], palette: 'pastel' },
-  { start: [6.2, -5.6], headingDegrees: 180, widths: [1.6, 1.6], depth: 1.5, levels: [3, 2], palette: 'ochre' },
+  { start: [-6, 4.6], headingDegrees: 0, widths: [1.6, 1.5, 1.5], depth: 2, levels: [3, 2, 3], palette: 'pastel' },
+  { start: [-6.4, -3.4], headingDegrees: 90, widths: [1.6, 1.6], depth: 1.8, levels: [2, 3], palette: 'ochre' },
+  { start: [3.6, -6.2], headingDegrees: 180, widths: [1.6, 1.6], depth: 1.5, levels: [2, 3], palette: 'pastel' },
+  { start: [1.2, 6], headingDegrees: 0, widths: [1.5, 1.5], depth: 2, levels: [3, 2], palette: 'ochre' },
 ]
 
-const TREES: UnitPoint[] = [[7.8, 0], [7.6, 5.4], [-3.4, 6.6], [2.8, 7.4], [-6.8, -6.4], [4.6, -7], [-8.2, 5.8]]
-const BLOSSOM_TREES: UnitPoint[] = [[-2.6, -3.4], [8.2, -5.4]]
+const TREES: UnitPoint[] = [[7.8, 0.6], [8.4, 2], [-8.2, 5.8], [-6.8, -6.4], [3.0, -8.4]]
+const BLOSSOM_TREES: UnitPoint[] = [[-3.4, -6.8], [-8.2, 4.2]]
 const BIKES: { point: UnitPoint; headingDegrees: number }[] = [
-  { point: [-5.2, 4.1], headingDegrees: 0 },
-  { point: [-2.4, 4.1], headingDegrees: 20 },
-  { point: [-5.7, 0.3], headingDegrees: 90 },
+  { point: [-5.2, 3.9], headingDegrees: 0 },
+  { point: [-2.4, 3.9], headingDegrees: 20 },
+  { point: [-6.8, 3.2], headingDegrees: 90 },
 ]
-const PLANTERS: UnitPoint[] = [[-4.0, 4.1], [-5.8, -1.1], [-2.9, -4.9], [4.4, -0.6]]
+const PLANTERS: UnitPoint[] = [[-4.0, 3.9], [-5.8, 2.4], [-2.2, -6.0], [3.6, 1.2]]
 
 function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane.points, lane.halfWidth, 'cobble'))
@@ -43,8 +47,8 @@ function addLanes(parts: PocketParts) {
 function addStreetLife(parts: PocketParts) {
   BIKES.forEach((bike) => addBike(parts.structure, bike.point, bike.headingDegrees))
   PLANTERS.forEach((point) => addPlanter(parts.structure, point))
-  addFlagPole(parts.structure, [3.4, -3.4])
-  addSignpost(parts.structure, [1.5, 6.3], 90)
+  addFlagPole(parts.structure, [8.0, -4.0])
+  addSignpost(parts.structure, [1.3, 4.5], 90)
 }
 
 function addGreenery(parts: PocketParts) {
@@ -64,4 +68,13 @@ function build(parts: PocketParts) {
   addGreenery(parts)
 }
 
-export const ovreStaden: PocketKit = { build, flatRadius: 10, waterBodies: [], places }
+const walkRoutes: UnitPoint[][] = [
+  [[0, 8.5], [0, 3.5], [0, 0]],
+  [[0, 8.5], [0, 5.2], [2.6, 5.25], [5.2, 5.3]],
+  [[8.4, -1.6], [5.6, -1], [2.8, 0.2], [0, 0]],
+  [[-8.3, 1.8], [-5, 0.8], [-2.6, -0.2], [0, 0]],
+  [[-1.1, -8.4], [-1.3, -4.5], [-0.6, -2], [0, 0]],
+  [[-1.1, -8.4], [-1.3, -4.5], [-3.2, -3.4], [-4.4, -2.6]],
+]
+
+export const ovreStaden: PocketKit = { build, flatRadius: 10, waterBodies: [], places, walkRoutes }

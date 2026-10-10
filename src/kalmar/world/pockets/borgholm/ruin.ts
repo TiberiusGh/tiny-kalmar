@@ -7,14 +7,14 @@ import type { PocketParts } from '../../pocketKit'
 import { addSlantedBox } from '../../slantedBox'
 import { addRuinWall, addTowerStub, type WallBay } from './ruinWalls'
 
-const PLATEAU_CENTRE: UnitPoint = [1, 2.6]
-const PLATEAU_HEIGHT = 0.9
+const PLATEAU_CENTRE: UnitPoint = [-0.45, 0.6]
+const PLATEAU_HEIGHT = 0.6
 const PLATEAU_TOP_RADIUS = 3.1
 const PLATEAU_SEGMENTS = 10
 const WALL_HALF_LENGTH = 2
 const WALL_HALF_WIDTH = 1.45
-const RAMP_FOOT: UnitPoint = [1.2, -3.8]
-const RAMP_TOP: UnitPoint = [1.2, -0.3]
+const RAMP_FOOT: UnitPoint = [0, -4.3]
+const RAMP_TOP: UnitPoint = [0, -2.6]
 const RAMP_HALF_WIDTH = 0.65
 const TOWER_RADIUS = 0.85
 const TOWER_TOP_HEIGHTS = [3, 2.8, 2.2, 1.5, 1.2, 1.8, 2.6, 3]
@@ -57,7 +57,7 @@ function addRamp(parts: PocketParts) {
     start: RAMP_FOOT,
     end: RAMP_TOP,
     halfWidth: RAMP_HALF_WIDTH,
-    bottomHeightAt: ([, north]) => ((north - RAMP_FOOT[1]) / rampLength) * PLATEAU_HEIGHT - 0.4,
+    bottomHeightAt: ([, north]) => ((north - RAMP_FOOT[1]) / rampLength) * PLATEAU_HEIGHT - 0.2,
     topHeightAt: ([, north]) => ((north - RAMP_FOOT[1]) / rampLength) * PLATEAU_HEIGHT,
     sideColor: COLORS.cliff,
     topColor: COLORS.ramp,

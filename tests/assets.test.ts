@@ -160,9 +160,26 @@ function outsideDiscFailures(built: BuiltPocket) {
   })
 }
 
+const WATER_SPANS_OTHER_POCKETS = new Set(['kalmarsund', 'badet'])
+
+function waterOutsideDiscFailures(built: BuiltPocket) {
+  if (WATER_SPANS_OTHER_POCKETS.has(built.id)) return []
+  const limit = built.pocket.kit.flatRadius + DISC_TOLERANCE
+  return built.pocket.kit.waterBodies.flatMap((body, bodyIndex) =>
+    body.points.flatMap((point, pointIndex) => {
+      const reach = Math.hypot(point[0], point[1]) + body.radii[pointIndex]
+      if (reach <= limit) return []
+      return [`${built.id} water body ${bodyIndex} point ${JSON.stringify(point)} with radius ${body.radii[pointIndex]} reaches ${reach.toFixed(1)} from the centre (flatRadius ${built.pocket.kit.flatRadius})`]
+    }),
+  )
+}
+
 describe.each(pocketsUnderTest().map((built) => [built.id, built] as const))('pocket %s', (_, built) => {
   test('content stays inside its flat disc', () => {
     expect(failureReport('Outside the disc', outsideDiscFailures(built))).toBe('')
+  })
+  test('water stays inside its flat disc', () => {
+    expect(failureReport('Water outside the disc', waterOutsideDiscFailures(built))).toBe('')
   })
   test('no floating pieces', () => {
     expect(failureReport('Floating pieces', floatingFailures(built))).toBe('')
