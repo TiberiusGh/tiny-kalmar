@@ -212,7 +212,7 @@ function sparseSpotFailures(built: BuiltPocket) {
 }
 
 const WATERLINE_BAND_BELOW = 0.6
-const LAND_TOP_ABOVE_SEA = 0.6
+const LAND_TOP_ABOVE_SEA = 0.3
 const MINIMUM_WATER_DEPTH = 0.15
 
 function strandedFailures(built: BuiltPocket) {

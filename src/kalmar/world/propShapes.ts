@@ -1,10 +1,11 @@
+import { LAND_TOP_RADIUS, SEA_RADIUS } from '../projection'
 import { Vector3, type Color } from 'three'
 import { constantHeight, flatCap, lathe, prism, surfacePoint, wallBand } from '../buildings/primitives'
 import type { OrientedFrame } from '../buildings/orientedFrame'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
 
-export const SEA_LEVEL_HEIGHT = -0.6
+export const SEA_LEVEL_HEIGHT = SEA_RADIUS - LAND_TOP_RADIUS
 
 export interface LocalSpace {
   headingDegrees: number

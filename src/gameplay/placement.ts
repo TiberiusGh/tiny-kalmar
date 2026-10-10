@@ -10,7 +10,7 @@ export interface Placement {
   walkLoop: WalkLoop | undefined
 }
 
-const MIN_LAND_MARGIN = 0.4
+const MIN_LAND_MARGIN = 0.15
 const MIN_SPAWN_DISTANCE = 4
 const FOOTPRINT_CLEARANCE = 1
 const MIN_NPC_SPACING = 2.5

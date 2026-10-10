@@ -1,3 +1,4 @@
+import { SEA_LEVEL_HEIGHT } from '../../furniture'
 import { Color } from 'three'
 import { buildingFootprints } from '../../../buildings/footprints'
 import { circleRing } from '../../../buildings/orientedFrame'
@@ -50,7 +51,7 @@ function addBandstand(parts: PocketParts) {
 
 function addDucks(parts: PocketParts) {
   for (const position of DUCK_POSITIONS) {
-    prism(parts.details, frameAt(position, 0.13, 0.08), -0.63, -0.47, DUCK_COLOR, DUCK_COLOR)
+    prism(parts.details, frameAt(position, 0.13, 0.08), SEA_LEVEL_HEIGHT - 0.03, SEA_LEVEL_HEIGHT + 0.13, DUCK_COLOR, DUCK_COLOR)
     prism(parts.details, frameAt([position[0] + 0.14, position[1]], 0.06, 0.05), -0.5, -0.36, DUCK_COLOR, DUCK_COLOR)
     prism(parts.details, frameAt([position[0] + 0.23, position[1]], 0.04, 0.03), -0.46, -0.42, BEAK_COLOR, BEAK_COLOR)
   }
