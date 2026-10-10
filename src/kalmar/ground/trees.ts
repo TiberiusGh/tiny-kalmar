@@ -1,10 +1,11 @@
-import { Color, CylinderGeometry, IcosahedronGeometry, Matrix4, Quaternion, Vector3 } from 'three'
-import { paintedGeometry, pick, stableRandom } from '../meshParts'
+import { Color, Matrix4, Quaternion, Vector3 } from 'three'
+import { pick, stableRandom } from '../meshParts'
+import { bushParts, birchTree, broadleafTree, pineTree, speciesFor, spruceTree } from './treeSpecies'
 
-const TRUNK_COLOR = new Color('#7a5a3c')
 export const LEAF_COLORS = [new Color('#7fc864'), new Color('#93d36e'), new Color('#6dba5c')]
 export const BLOSSOM_COLOR = new Color('#e9a3b5')
 const AUTUMN_COLOR = new Color('#e0b24a')
+const BUSH_COLORS = [new Color('#5fae5a'), new Color('#6fbb5e'), new Color('#4f9b55')]
 const BLOSSOM_CHANCE = 0.06
 const AUTUMN_CHANCE = 0.05
 
@@ -23,19 +24,23 @@ function placementAt(up: Vector3, groundRadius: number, seed: number) {
   return new Matrix4().compose(position, lean.multiply(turn), new Vector3(scale, scale, scale))
 }
 
-function flatShaded(geometry: IcosahedronGeometry | CylinderGeometry) {
-  const nonIndexed = geometry.index ? geometry.toNonIndexed() : geometry
-  nonIndexed.deleteAttribute('uv')
-  return nonIndexed
+function treeShape(seed: number, crownColor: Color) {
+  if (!LEAF_COLORS.includes(crownColor)) return broadleafTree(seed, crownColor)
+  const species = speciesFor(seed)
+  if (species === 'birch') return birchTree(seed, crownColor)
+  if (species === 'spruce') return spruceTree(seed)
+  if (species === 'pine') return pineTree(seed)
+  return broadleafTree(seed, crownColor)
 }
 
 export function treeGeometriesAtDirection(direction: Vector3, seed: number, groundRadius: number, crownColor = leafColor(seed)) {
   const placement = placementAt(direction, groundRadius, seed)
-  const trunk = flatShaded(new CylinderGeometry(0.1, 0.15, 1.9, 6)).translate(0, 0.95, 0)
-  const lowerCrown = flatShaded(new IcosahedronGeometry(0.78, 1)).translate(0, 2.35, 0)
-  const upperCrown = flatShaded(new IcosahedronGeometry(0.5, 1)).translate(0.12, 2.9, 0.08)
-  return {
-    trunk: paintedGeometry(trunk.applyMatrix4(placement), TRUNK_COLOR),
-    crowns: [paintedGeometry(lowerCrown.applyMatrix4(placement), crownColor), paintedGeometry(upperCrown.applyMatrix4(placement), crownColor)],
-  }
+  const { trunk, crowns } = treeShape(seed, crownColor)
+  return { trunk: trunk.applyMatrix4(placement), crowns: crowns.map((crown) => crown.applyMatrix4(placement)) }
+}
+
+export function bushGeometriesAtDirection(direction: Vector3, seed: number, groundRadius: number) {
+  const placement = placementAt(direction, groundRadius, seed)
+  const { trunk, crowns } = bushParts(seed, pick(BUSH_COLORS, seed * 2.3))
+  return { trunk: trunk.applyMatrix4(placement), crowns: crowns.map((crown) => crown.applyMatrix4(placement)) }
 }

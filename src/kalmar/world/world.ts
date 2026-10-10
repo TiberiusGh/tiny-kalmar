@@ -7,7 +7,7 @@ import { SEA_RADIUS } from '../projection'
 import { withSurfaceMapping } from '../surfaceMapping'
 import { placementMapping } from './globe'
 import { pockets, type Pocket } from './layout'
-import { alvarGeometries, meadowTreeGeometries } from './meadow'
+import { alvarGeometries, meadowGrassRoots, meadowTreeGeometries } from './meadow'
 import { pathGeometries } from './paths'
 import { emptyPocketParts, type PocketParts } from './pocketKit'
 import { foamGeometries, shallowGeometries } from './waterMeshes'
@@ -72,7 +72,7 @@ export function createKalmarWorld() {
   const chunks = entries.filter(({ parts }) => meshGeometries(parts).length > 0).map(({ name, parts }) => chunkOf(name, parts))
   const interiorRoofs = entries.flatMap(({ name, parts }) => interiorRoofMeshes(name, parts))
   const meadowTrees = meadowTreeGeometries()
-  const grass = createGrass({ roots: entries.flatMap(({ parts }) => parts.grassRoots) })
+  const grass = createGrass({ roots: [...entries.flatMap(({ parts }) => parts.grassRoots), ...meadowGrassRoots()] })
   const foam = foamMesh()
   const foamMaterial = foam.material as ReturnType<typeof toonMaterial>
 

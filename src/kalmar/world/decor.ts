@@ -1,11 +1,11 @@
 import { Color } from 'three'
 import { createSeededRandom } from '../../world/seededRandom'
-import { pointFromFrame, type OrientedFrame } from '../buildings/orientedFrame'
-import { lathe, prism, surfacePoint } from '../buildings/primitives'
+import { pointFromFrame, rectangleRing, type OrientedFrame } from '../buildings/orientedFrame'
+import { lathe, prism, pyramidRoof, surfacePoint } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
-import { pick } from '../meshParts'
+import { pick, stableRandom } from '../meshParts'
 import { box, localSpace } from './propShapes'
-import { BLOSSOM_COLOR, LEAF_COLORS, treeGeometriesAtDirection } from '../ground/trees'
+import { BLOSSOM_COLOR, LEAF_COLORS, bushGeometriesAtDirection, treeGeometriesAtDirection } from '../ground/trees'
 import { LAND_TOP_RADIUS } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
 import { surfaceDirection } from '../surfaceMapping'
@@ -25,7 +25,11 @@ const BENCH_FRAME_COLOR = new Color('#3f4a52')
 const LAMP_POLE_COLOR = new Color('#3f4a52')
 const LAMP_BASE_COLOR = new Color('#8a929a')
 const LAMP_GLASS_COLOR = new Color('#ffe9a8')
-const HEDGE_COLOR = new Color('#4f9b55')
+const HEDGE_COLORS = [new Color('#4f9b55'), new Color('#5aa85c'), new Color('#468f50')]
+const HEDGE_TOP_COLOR = new Color('#74c068')
+const HEDGE_SEGMENT_LENGTH = 0.55
+const HEDGE_HEIGHT_VARIATION = 0.14
+const FLOWER_LEAF_COLOR = new Color('#5aa85c')
 const SOIL_COLOR = new Color('#8a6a4c')
 const FLOWER_COLORS = ['#f06a8b', '#f5c542', '#ffffff', '#b58be0', '#ff9d4d']
 
@@ -71,6 +75,10 @@ export function addTree(parts: PocketParts, point: UnitPoint, seed: number, crow
   parts.trees.push(treeGeometriesAtDirection(surfaceDirection(point), seed, LAND_TOP_RADIUS + TREE_GROUND_LIFT, crownColor))
 }
 
+export function addBush(parts: PocketParts, point: UnitPoint, seed: number) {
+  parts.trees.push(bushGeometriesAtDirection(surfaceDirection(point), seed, LAND_TOP_RADIUS + TREE_GROUND_LIFT))
+}
+
 export function addBlossomTree(parts: PocketParts, point: UnitPoint, seed: number) {
   addTree(parts, point, seed, BLOSSOM_COLOR)
 }
@@ -109,8 +117,32 @@ export function addLampPost(structure: TriangleSoup, point: UnitPoint) {
   lathe(structure, point, [{ radius: 0.21, height: 1.88 }, { radius: 0.1, height: 2.02 }, { radius: 0, height: 2.1 }], 6, LAMP_POLE_COLOR)
 }
 
+function hedgeSegmentFrame(frame: OrientedFrame, segmentCount: number, segment: number): OrientedFrame {
+  const segmentHalfLength = frame.halfLength / segmentCount
+  const along = -frame.halfLength + (segment + 0.5) * segmentHalfLength * 2
+  return { ...frame, centre: pointFromFrame(frame, along, 0), halfLength: segmentHalfLength }
+}
+
+function lengthwiseFrame(frame: OrientedFrame): OrientedFrame {
+  if (frame.halfLength >= frame.halfWidth) return frame
+  return { centre: frame.centre, alongAxis: frame.acrossAxis, acrossAxis: [-frame.acrossAxis[1], frame.acrossAxis[0]], halfLength: frame.halfWidth, halfWidth: frame.halfLength }
+}
+
 export function addHedge(structure: TriangleSoup, frame: OrientedFrame, height = 0.55) {
-  prism(structure, frame, -0.05, height, HEDGE_COLOR, HEDGE_COLOR)
+  const hedge = lengthwiseFrame(frame)
+  const segmentCount = Math.max(1, Math.round((hedge.halfLength * 2) / HEDGE_SEGMENT_LENGTH))
+  for (let segment = 0; segment < segmentCount; segment++) {
+    const roll = stableRandom(segment * 7.3 + hedge.centre[0] * 13.1 + hedge.centre[1] * 5.7)
+    const wall = HEDGE_COLORS[segment % HEDGE_COLORS.length]
+    prism(structure, hedgeSegmentFrame(hedge, segmentCount, segment), -0.05, height * (1 - HEDGE_HEIGHT_VARIATION * roll), wall, HEDGE_TOP_COLOR)
+  }
+}
+
+function addFlower(details: TriangleSoup, centre: UnitPoint, headColor: Color, height: number) {
+  const mound = rectangleRing(frameAt(centre, 0.11, 0.11))
+  const head = rectangleRing(frameAt(centre, 0.07, 0.07))
+  pyramidRoof(details, mound, SAND_LIFT, 0.14, 0, FLOWER_LEAF_COLOR)
+  pyramidRoof(details, head, SAND_LIFT + 0.1, height, 0, headColor)
 }
 
 export function addFlowerBed(parts: PocketParts, frame: OrientedFrame, seed: number) {
@@ -122,8 +154,7 @@ export function addFlowerBed(parts: PocketParts, frame: OrientedFrame, seed: num
     for (let row = 0; row < rows; row++) {
       const along = -frame.halfLength + ((column + 0.5) / columns) * frame.halfLength * 2
       const across = -frame.halfWidth + ((row + 0.5) / rows) * frame.halfWidth * 2
-      const blossom = frameAt(pointFromFrame(frame, along, across), 0.07, 0.07)
-      prism(parts.details, blossom, SAND_LIFT, SAND_LIFT + 0.2 + random.range(0, 0.1), new Color(random.pick(FLOWER_COLORS)), new Color(random.pick(FLOWER_COLORS)))
+      addFlower(parts.details, pointFromFrame(frame, along, across), new Color(random.pick(FLOWER_COLORS)), 0.1 + random.range(0, 0.1))
     }
   }
 }

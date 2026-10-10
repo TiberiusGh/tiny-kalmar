@@ -61,3 +61,11 @@ export function wallBox(soup: TriangleSoup, wall: WallSurface, spec: WallBoxSpec
   facingQuad(soup, [at(right, spec.bottom, spec.backOutset), at(right, spec.bottom, spec.frontOutset), at(right, top, spec.frontOutset), at(right, top, spec.backOutset)], wall.alongDirection, color)
   facingQuad(soup, [at(left, spec.bottom, spec.backOutset), at(right, spec.bottom, spec.backOutset), at(right, spec.bottom, spec.frontOutset), at(left, spec.bottom, spec.frontOutset)], up.clone().negate(), color)
 }
+
+export function wallUp(wall: WallSurface, fraction: number) {
+  return wall.pointAt(fraction, 1, 0).sub(wall.pointAt(fraction, 0, 0))
+}
+
+export function wallFacet(soup: TriangleSoup, wall: WallSurface, corners: [number, number, number][], facing: Vector3, color: Color) {
+  facingQuad(soup, corners.map(([fraction, height, outset]) => wall.pointAt(fraction, height, outset)), facing, color)
+}

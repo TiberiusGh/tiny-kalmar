@@ -2,7 +2,7 @@ import { Color, ShapeUtils, Vector2 } from 'three'
 import type { UnitPoint } from '../sphericalGeometry'
 import { stableRandom } from '../meshParts'
 import { addDoor, addWindowRow, slotCount, type WindowDressing } from './facade'
-import { addBalcony, addDrainpipe, addGutter } from './houseTrim'
+import { addBalcony, addCornice, addDrainpipe, addEaveShadow, addFascia, addGutter, addPlinthBand, addStringCourse } from './houseTrim'
 import { orientedFrame, outsetRing, pointFromFrame, pointInFrame, subFrame, withoutNearDuplicates, type OrientedFrame } from './orientedFrame'
 import { constantHeight, lathe, parapetedRoof, prism, pyramidRoof, surfacePoint, wallBand, type HeightAt } from './primitives'
 import { trimColorFor, type BuildingStyle } from './palette'
@@ -43,6 +43,9 @@ const CHIMNEY_HALF_SIZE = 0.07
 const CHIMNEY_STYLE_COUNT = 3
 const CHIMNEY_POT_COLOR = new Color('#4a4038')
 const CHIMNEY_BAND_COLOR = new Color('#efe6d2')
+const CORNICE_OUTSET = 0.06
+const PYRAMID_CORNICE_OUTSET = 0.05
+const STRING_COURSE_GAP = 0.145
 const SHUTTER_SHARE = 0.3
 const SHUTTER_COLORS = ['#4f7a5a', '#3d4f7a', '#7a3b32', '#2f5d62'].map((hex) => new Color(hex))
 const BALCONY_SHARE = 0.25
@@ -201,6 +204,19 @@ function hasBalcony(style: BuildingStyle, levels: number) {
   return levels >= 2 && stableRandom(style.seed + 23) < BALCONY_SHARE
 }
 
+function addFacadeBands(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, style: BuildingStyle, levels: number, shape: RoofShape, trim: Color) {
+  addPlinthBand(soup, start, end, PLINTH_HEIGHT, style.plinth)
+  for (let level = 1; level < levels; level++) {
+    addStringCourse(soup, start, end, FIRST_WINDOW_HEIGHT + level * LEVEL_HEIGHT - STRING_COURSE_GAP, trim)
+  }
+  if (shape === 'gable') {
+    addFascia(soup, start, end, style.wallHeight, EAVE_OVERHANG, trim)
+    addEaveShadow(soup, start, end, style.wallHeight, style.facade)
+    return
+  }
+  addCornice(soup, start, end, style.wallHeight, shape === 'flat' ? CORNICE_OUTSET : PYRAMID_CORNICE_OUTSET, trim)
+}
+
 function addFacadeDetails(soup: TriangleSoup, ring: UnitPoint[], frame: OrientedFrame, style: BuildingStyle, options: HouseOptions, shape: RoofShape) {
   const edgeIndices = facadeEdgeIndices(ring, frame, shape === 'gable', options.streetFacing)
   if (edgeIndices.length === 0) return
@@ -217,6 +233,7 @@ function addFacadeDetails(soup: TriangleSoup, ring: UnitPoint[], frame: Oriented
       const row = { ...HOUSE_WINDOW_ROW, bottomHeight: FIRST_WINDOW_HEIGHT + level * LEVEL_HEIGHT }
       addWindowRow(soup, start, end, row, hasDoor && level === 0 ? doorSlot : -1, dressing)
     }
+    addFacadeBands(soup, start, end, style, levels, shape, trim)
     if (shape !== 'flat') addGutter(soup, start, end, style.wallHeight)
     if (facadeNumber === 0) addDrainpipe(soup, start, end, style.wallHeight)
     if (!hasDoor) return

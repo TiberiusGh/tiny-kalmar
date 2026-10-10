@@ -1,6 +1,7 @@
 import { Color } from 'three'
 import type { UnitPoint } from '../sphericalGeometry'
 import type { TriangleSoup } from './triangleSoup'
+import { addRecessedOpening } from './recessedOpening'
 import { wallBox, wallPanel, wallSurface, type WallSurface } from './wallTrim'
 
 export interface WindowRow {
@@ -12,6 +13,7 @@ export interface WindowRow {
 
 export interface WindowDressing {
   trim?: Color
+  reveal?: Color
   shutter?: Color
 }
 
@@ -20,20 +22,24 @@ const WINDOW_PANE_COLOR = new Color('#34475c')
 const STEP_COLOR = new Color('#b9b2a4')
 const LAMP_GLASS_COLOR = new Color('#ffe9a8')
 const FRAME_MARGIN = 0.03
-const FRAME_OUTSET = 0.01
-const PANE_OUTSET = 0.015
-const MULLION_OUTSET = 0.02
+const FRAME_DEPTH = 0.06
+const MULLION_OUTSET = 0.012
+const REVEAL_DARKNESS = 0.7
 const MULLION_THICKNESS = 0.014
 const MULLION_MINIMUM_WIDTH = 0.18
 const MULLION_MINIMUM_HEIGHT = 0.22
-const SILL_OVERHANG = 0.05
+const SILL_OVERHANG = 0.03
 const SILL_HEIGHT = 0.035
-const SILL_DEPTH = 0.05
+const SILL_DEPTH = 0.09
 const SHUTTER_WIDTH = 0.07
 const SHUTTER_OUTSET = 0.014
 const STEP_HEIGHT = 0.08
 const STEP_DEPTH = 0.13
 const LAMP_SIZE = 0.05
+
+function revealFor(trim: Color) {
+  return trim.clone().multiplyScalar(REVEAL_DARKNESS)
+}
 
 export function slotCount(start: UnitPoint, end: UnitPoint, spacing: number) {
   const wallLength = Math.hypot(end[0] - start[0], end[1] - start[1])
@@ -47,7 +53,7 @@ function addMullions(soup: TriangleSoup, wall: WallSurface, centreFraction: numb
 }
 
 function addSill(soup: TriangleSoup, wall: WallSurface, centreFraction: number, row: WindowRow, trim: Color) {
-  const spec = { centreFraction, width: row.width + SILL_OVERHANG * 2, bottom: row.bottomHeight - FRAME_MARGIN - SILL_HEIGHT, height: SILL_HEIGHT, backOutset: 0, frontOutset: SILL_DEPTH }
+  const spec = { centreFraction, width: row.width + SILL_OVERHANG * 2, bottom: row.bottomHeight - SILL_HEIGHT, height: SILL_HEIGHT, backOutset: 0, frontOutset: SILL_DEPTH, isSolid: true }
   wallBox(soup, wall, spec, trim)
 }
 
@@ -61,8 +67,8 @@ function addShutters(soup: TriangleSoup, wall: WallSurface, centreFraction: numb
 export function addWindow(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, row: WindowRow, dressing: WindowDressing = {}) {
   const wall = wallSurface(start, end)
   const trim = dressing.trim ?? DEFAULT_TRIM_COLOR
-  wallPanel(soup, wall, centreFraction, row.width + FRAME_MARGIN * 2, row.bottomHeight - FRAME_MARGIN, row.height + FRAME_MARGIN * 2, FRAME_OUTSET, trim)
-  wallPanel(soup, wall, centreFraction, row.width, row.bottomHeight, row.height, PANE_OUTSET, WINDOW_PANE_COLOR)
+  const opening = { centreFraction, width: row.width, bottom: row.bottomHeight, height: row.height, frameMargin: FRAME_MARGIN, depth: FRAME_DEPTH, hasBottomFrame: false }
+  addRecessedOpening(soup, wall, opening, { frame: trim, reveal: dressing.reveal ?? revealFor(trim), infill: WINDOW_PANE_COLOR })
   addMullions(soup, wall, centreFraction, row, trim)
   addSill(soup, wall, centreFraction, row, trim)
   if (dressing.shutter) addShutters(soup, wall, centreFraction, row, dressing.shutter)
@@ -82,10 +88,10 @@ function addPorchLamp(soup: TriangleSoup, wall: WallSurface, doorFraction: numbe
   wallBox(soup, wall, spec, LAMP_GLASS_COLOR)
 }
 
-export function addDoor(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, doorWidth: number, doorHeight: number, doorColor: Color, trim = DEFAULT_TRIM_COLOR) {
+export function addDoor(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, doorWidth: number, doorHeight: number, doorColor: Color, trim = DEFAULT_TRIM_COLOR, reveal = revealFor(trim)) {
   const wall = wallSurface(start, end)
-  wallPanel(soup, wall, centreFraction, doorWidth + FRAME_MARGIN * 2, 0, doorHeight + FRAME_MARGIN, FRAME_OUTSET, trim)
-  wallPanel(soup, wall, centreFraction, doorWidth, 0, doorHeight, PANE_OUTSET, doorColor)
+  const opening = { centreFraction, width: doorWidth, bottom: 0, height: doorHeight, frameMargin: FRAME_MARGIN, depth: FRAME_DEPTH, hasBottomFrame: false }
+  addRecessedOpening(soup, wall, opening, { frame: trim, reveal, infill: doorColor })
   wallBox(soup, wall, { centreFraction, width: doorWidth + 0.16, bottom: 0, height: STEP_HEIGHT, backOutset: 0, frontOutset: STEP_DEPTH, isSolid: true }, STEP_COLOR)
   addPorchLamp(soup, wall, centreFraction, doorWidth, doorHeight)
 }
