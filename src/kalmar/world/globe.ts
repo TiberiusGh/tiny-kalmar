@@ -51,3 +51,9 @@ export function unitsInFrame(axes: TangentAxes, direction: Vector3): UnitPoint {
 export function surfaceDistance(from: Vector3, to: Vector3) {
   return Math.acos(MathUtils.clamp(from.dot(to), -1, 1)) * SEA_RADIUS
 }
+
+export function rotationFacing(point: GlobePoint, target: Vector3) {
+  const axes = placementAxes({ ...point, rotationDegrees: 0 })
+  const towardTarget = target.clone().addScaledVector(axes.up, -target.dot(axes.up))
+  return MathUtils.radToDeg(Math.atan2(towardTarget.dot(axes.north), towardTarget.dot(axes.east)))
+}

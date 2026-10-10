@@ -99,4 +99,4 @@ function build(parts: PocketParts) {
   addManorNeighbourhood(parts)
 }
 
-export const manor: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }
+export const manor: PocketKit = { build, flatRadius: 9, waterBodies: [], places: {} }

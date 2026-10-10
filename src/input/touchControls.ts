@@ -4,7 +4,6 @@ import { idleMovement, type MovementInput } from './keyboard'
 import { isTouchDevice } from './touchDevice'
 
 const OUTLINE = '#2b2a33'
-const JOYSTICK_ZONE_WIDTH_FRACTION = 0.45
 const JOYSTICK_RADIUS_PIXELS = 58
 const JOYSTICK_DEADZONE = 0.12
 const FULL_WALK_FRACTION = 0.7
@@ -50,6 +49,28 @@ interface TouchPoint {
 
 function isCanvasTouch(event: PointerEvent) {
   return event.pointerType === 'touch' && event.target instanceof HTMLCanvasElement
+}
+
+function startsJoystick(clientX: number, clientY: number): boolean {
+  const element = document.elementFromPoint(clientX, clientY)
+  if (element) {
+    const buttonClasses = ['tp-jump-button', 'tp-emote-button', 'tp-talk-button']
+    for (const buttonClass of buttonClasses) {
+      if (element.classList.contains(buttonClass) || element.closest('.' + buttonClass)) {
+        return false
+      }
+    }
+    if (element.closest('.tp-emote-row')) {
+      return false
+    }
+  }
+
+  const isPortrait = window.innerHeight > window.innerWidth
+  if (isPortrait) {
+    return clientY > window.innerHeight / 2
+  } else {
+    return clientX < window.innerWidth / 2 && clientY > window.innerHeight / 2
+  }
 }
 
 function distanceBetween(first: TouchPoint, second: TouchPoint) {
@@ -135,13 +156,9 @@ export function createTouchControls(options: {
     moveKnob({ x: 0, y: 0 })
   }
 
-  function isInJoystickZone(event: PointerEvent) {
-    return event.clientX < window.innerWidth * JOYSTICK_ZONE_WIDTH_FRACTION
-  }
-
   function handlePointerDown(event: PointerEvent) {
     if (!isCanvasTouch(event)) return
-    if (joystickPointerId === null && isInJoystickZone(event)) return startJoystick(event)
+    if (joystickPointerId === null && startsJoystick(event.clientX, event.clientY)) return startJoystick(event)
     cameraPointers.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
 

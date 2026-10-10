@@ -64,4 +64,4 @@ function build(parts: PocketParts) {
   addGreenery(parts)
 }
 
-export const ovreStaden: PocketKit = { build, flatRadius: 9, waterBodies: [], places }
+export const ovreStaden: PocketKit = { build, flatRadius: 10, waterBodies: [], places }

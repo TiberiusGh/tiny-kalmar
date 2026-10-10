@@ -8,7 +8,8 @@
     "typecheck": "tsc --noEmit",
     "server": "node server/relay.ts",
     "serve": "npm run build && node server/relay.ts",
-    "start": "node server/relay.ts & vite --host"
+    "start": "node server/relay.ts & vite --host",
+    "test": "vitest run"
   },
   "dependencies": {
     "three": "^0.186.1",
@@ -21,6 +22,7 @@
     "@types/ws": "^8.18.2",
     "polygon-clipping": "^0.15.7",
     "typescript": "^7.0.2",
-    "vite": "^8.3.4"
+    "vite": "^8.3.4",
+    "vitest": "^5.0.3"
   }
 }

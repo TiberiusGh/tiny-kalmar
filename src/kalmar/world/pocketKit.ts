@@ -30,6 +30,7 @@ export interface PocketKit {
   flatRadius: number
   waterBodies: WaterBodyDefinition[]
   places: Record<string, UnitPoint>
+  walkRoutes?: UnitPoint[][]
 }
 
 export function emptyPocketParts(): PocketParts {

@@ -3,7 +3,7 @@ import type { en } from './en'
 export const sv: Record<keyof typeof en, any> = {
   hud: {
     controlsHint: 'WASD gå · Shift spring · Space hoppa · dra för att titta · E prata · Q uppdrag · L utstyrsel · 1–5 emojis',
-    touchHint: 'Vänster tumme: gå · dra för att titta · nyp för zoom',
+    touchHint: 'Dra nedtill för att gå · dra upptill för att titta · nyp för zoom',
     questsPill: '📜 Uppdrag {completed}/{total}',
     questCount: '{completed}/{total}',
   },

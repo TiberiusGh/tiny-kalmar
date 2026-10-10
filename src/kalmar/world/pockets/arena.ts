@@ -144,4 +144,4 @@ function build(parts: PocketParts) {
   addArenaSurroundings(parts)
 }
 
-export const arena: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }
+export const arena: PocketKit = { build, flatRadius: 11, waterBodies: [], places: {} }

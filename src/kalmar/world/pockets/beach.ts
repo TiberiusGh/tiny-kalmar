@@ -92,7 +92,7 @@ function build(parts: PocketParts) {
 
 export const beach: PocketKit = {
   build,
-  flatRadius: 12,
+  flatRadius: 7,
   places: {},
   waterBodies: [{ points: [[11, -1], [11.5, 5]], radii: [7, 6.5] }],
 }

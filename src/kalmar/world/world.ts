@@ -24,7 +24,7 @@ const FOAM_PULSE_SECONDS = 3
 const FOAM_BRIGHT_COLOR = new Color('#f6fcf9')
 const FOAM_DIM_COLOR = new Color('#c4ece3')
 
-function builtParts(pocket: Pocket) {
+export function builtParts(pocket: Pocket) {
   const parts = emptyPocketParts()
   withSurfaceMapping(placementMapping(pocket), () => pocket.kit.build(parts))
   return parts
@@ -64,7 +64,7 @@ function foamMesh() {
 
 export function createKalmarWorld() {
   const entries = Object.entries<Pocket>(pockets).map(([name, pocket]) => ({ name, parts: builtParts(pocket) }))
-  const chunks = entries.map(({ name, parts }) => chunkOf(name, parts))
+  const chunks = entries.filter(({ parts }) => meshGeometries(parts).length > 0).map(({ name, parts }) => chunkOf(name, parts))
   const interiorRoofs = entries.flatMap(({ name, parts }) => interiorRoofMeshes(name, parts))
   const meadowTrees = meadowTreeGeometries()
   const grass = createGrass({ roots: entries.flatMap(({ parts }) => parts.grassRoots) })

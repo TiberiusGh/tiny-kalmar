@@ -114,4 +114,4 @@ function build(parts: PocketParts) {
   addStationNeighbourhood(parts)
 }
 
-export const station: PocketKit = { build, flatRadius: 12, waterBodies: [], places: {} }
+export const station: PocketKit = { build, flatRadius: 10, waterBodies: [], places: {} }

@@ -27,7 +27,7 @@ function build(parts: PocketParts) {
 
 export const gamlaStan: PocketKit = {
   build,
-  flatRadius: 12,
+  flatRadius: 13,
   waterBodies: [],
   places: { Stortorget: [0, 0], 'Kalmar domkyrka': [0, 4], 'Lilla Torget': [6, -3], Jordbroporten: [-6, -5.6] },
 }

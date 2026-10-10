@@ -1,0 +1,176 @@
+import { BufferGeometry, DoubleSide, Ray, Triangle, Vector3 } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
+import { MeshBVH } from 'three-mesh-bvh'
+import { describe, expect, test } from 'vitest'
+import { SEA_RADIUS } from '../src/kalmar/projection'
+import { globeDirection, surfaceDistance } from '../src/kalmar/world/globe'
+import { meshComponents, type MeshComponent } from './support/components'
+import { failureReport, localPoint, pocketsUnderTest, testWorld, type BuiltPocket } from './support/worldFixture'
+
+const TOUCH_TOLERANCE = 0.12
+const PENETRATION_DEPTH = 0.12
+const MINIMUM_CONTAINER_SIZE = 0.6
+const TRUNK_CLEARANCE = 1.3
+const CROWN_REACH = 2
+
+function positionsOnly(geometry: BufferGeometry) {
+  const stripped = new BufferGeometry()
+  stripped.setAttribute('position', (geometry.index ? geometry.toNonIndexed() : geometry).getAttribute('position'))
+  return stripped
+}
+
+function pocketGeometry(built: BuiltPocket) {
+  const pieces = [built.structure, built.details, ...built.trees.flatMap((tree) => [tree.trunk, ...tree.crowns])].filter((piece): piece is BufferGeometry => piece !== null)
+  return mergeGeometries(pieces.map(positionsOnly))
+}
+
+function componentIdsPerVertex(components: MeshComponent[], vertexCount: number) {
+  const ids = new Int32Array(vertexCount)
+  components.forEach((component, componentId) => {
+    for (const triangle of component.triangleIndices) ids.fill(componentId, triangle * 3, triangle * 3 + 3)
+  })
+  return ids
+}
+
+function createTouchQuery(geometry: BufferGeometry, componentIds: Int32Array) {
+  const bvh = new MeshBVH(geometry)
+  const index = geometry.index!
+  const closest = new Vector3()
+  return function touchesOtherComponent(point: Vector3, ownComponent: number) {
+    return bvh.shapecast({
+      intersectsBounds: (box) => box.distanceToPoint(point) <= TOUCH_TOLERANCE,
+      intersectsTriangle: (triangle: Triangle, triangleIndex: number) => {
+        if (componentIds[index.getX(triangleIndex * 3)] === ownComponent) return false
+        return triangle.closestPointToPoint(point, closest).distanceTo(point) <= TOUCH_TOLERANCE
+      },
+    })
+  }
+}
+
+function createGroundQuery() {
+  const { planet, waterCollider } = testWorld()
+  const groundBvh = new MeshBVH(positionsOnly(planet.collisionGeometry))
+  const closest = new Vector3()
+  const touches = (bvh: MeshBVH, point: Vector3) =>
+    bvh.shapecast({
+      intersectsBounds: (box) => box.distanceToPoint(point) <= TOUCH_TOLERANCE,
+      intersectsTriangle: (triangle: Triangle) => triangle.closestPointToPoint(point, closest).distanceTo(point) <= TOUCH_TOLERANCE,
+    })
+  return (point: Vector3) => touches(groundBvh, point) || touches(waterCollider.bvh, point)
+}
+
+function isClosedSolid(component: MeshComponent) {
+  const edgeUses = new Map<string, number>()
+  const key = (vertex: Vector3) => `${Math.round(vertex.x * 1000)},${Math.round(vertex.y * 1000)},${Math.round(vertex.z * 1000)}`
+  for (let corner = 0; corner < component.vertices.length; corner += 3) {
+    const keys = [0, 1, 2].map((offset) => key(component.vertices[corner + offset]))
+    for (const [first, second] of [[0, 1], [1, 2], [2, 0]]) {
+      const edge = [keys[first], keys[second]].sort().join('|')
+      edgeUses.set(edge, (edgeUses.get(edge) ?? 0) + 1)
+    }
+  }
+  return [...edgeUses.values()].every((uses) => uses === 2)
+}
+
+function solidContainer(component: MeshComponent) {
+  const geometry = new BufferGeometry().setFromPoints(component.vertices)
+  const bvh = new MeshBVH(geometry)
+  const ray = new Ray()
+  return {
+    bounds: component.bounds,
+    containsDeeply(point: Vector3) {
+      if (!component.bounds.containsPoint(point)) return false
+      ray.set(point, new Vector3(0.577, 0.577, 0.577))
+      const crossings = bvh.raycast(ray, DoubleSide).length
+      if (crossings % 2 === 0) return false
+      return (bvh.closestPointToPoint(point, {})?.distance ?? 0) > PENETRATION_DEPTH
+    },
+  }
+}
+
+function centreOf(component: MeshComponent) {
+  return component.bounds.getCenter(new Vector3())
+}
+
+function piercesWaterSurface(component: MeshComponent) {
+  const radii = component.vertices.map((vertex) => vertex.length())
+  return Math.min(...radii) < SEA_RADIUS && Math.max(...radii) > SEA_RADIUS
+}
+
+function floatingFailures(built: BuiltPocket) {
+  const geometry = pocketGeometry(built)
+  const components = meshComponents(geometry)
+  const componentIds = componentIdsPerVertex(components, geometry.getAttribute('position').count)
+  const touchesOther = createTouchQuery(geometry, componentIds)
+  const touchesGround = createGroundQuery()
+  return components.flatMap((component, componentId) => {
+    const isSupported = piercesWaterSurface(component) || component.vertices.some((vertex) => touchesGround(vertex) || touchesOther(vertex, componentId))
+    if (isSupported) return []
+    return [`${built.id} ${JSON.stringify(localPoint(built.pocket, centreOf(component)))} floating piece (${component.vertices.length / 3} triangles)`]
+  })
+}
+
+function penetrationFailures(built: BuiltPocket) {
+  if (!built.structure) return []
+  const structureComponents = meshComponents(positionsOnly(built.structure))
+  const treeComponents = built.trees.flatMap((tree) => meshComponents(mergeGeometries([tree.trunk, ...tree.crowns].map(positionsOnly))))
+  const intruders = [...structureComponents, ...treeComponents]
+  const containers = structureComponents.filter((component) => isClosedSolid(component) && component.bounds.getSize(new Vector3()).length() > MINIMUM_CONTAINER_SIZE)
+  const failures: string[] = []
+  for (const container of containers) {
+    const solid = solidContainer(container)
+    for (const intruder of intruders) {
+      if (intruder === container || !intruder.bounds.intersectsBox(solid.bounds)) continue
+      const buriedVertex = intruder.vertices.find((vertex) => solid.containsDeeply(vertex))
+      if (!buriedVertex) continue
+      failures.push(`${built.id} ${JSON.stringify(localPoint(built.pocket, buriedVertex))} piece (${intruder.vertices.length / 3} tris) sticks into solid at ${JSON.stringify(localPoint(built.pocket, centreOf(container)))}`)
+    }
+  }
+  return failures
+}
+
+function treesUnderStructureFailures(built: BuiltPocket) {
+  const { collider } = testWorld()
+  return built.trees.flatMap((tree, treeIndex) => {
+    tree.trunk.computeBoundingBox()
+    const base = tree.trunk.boundingBox!.getCenter(new Vector3())
+    const up = base.clone().normalize()
+    const start = base.clone().addScaledVector(up, TRUNK_CLEARANCE)
+    const hit = collider.raycastFirst(start, up, CROWN_REACH)
+    if (!hit) return []
+    return [`${built.id} ${JSON.stringify(localPoint(built.pocket, base))} tree ${treeIndex} grows into something ${(TRUNK_CLEARANCE + hit.distance).toFixed(1)} above its base`]
+  })
+}
+
+const DISC_TOLERANCE = 0.5
+
+function outsideDiscFailures(built: BuiltPocket) {
+  const centre = globeDirection(built.pocket)
+  const limit = built.pocket.kit.flatRadius + DISC_TOLERANCE
+  const pieces = [built.structure, ...built.trees.map((tree) => tree.trunk)].filter((piece): piece is BufferGeometry => piece !== null)
+  return pieces.flatMap((piece) => {
+    const positions = piece.getAttribute('position')
+    const failures: string[] = []
+    for (let index = 0; index < positions.count; index += 3) {
+      const vertex = new Vector3().fromBufferAttribute(positions, index)
+      const distance = surfaceDistance(centre, vertex.clone().normalize())
+      if (distance > limit && vertex.length() > SEA_RADIUS - 0.2) failures.push(`${built.id} ${JSON.stringify(localPoint(built.pocket, vertex))} is ${distance.toFixed(1)} from the centre (flatRadius ${built.pocket.kit.flatRadius})`)
+    }
+    return failures.slice(0, 5)
+  })
+}
+
+describe.each(pocketsUnderTest().map((built) => [built.id, built] as const))('pocket %s', (_, built) => {
+  test('content stays inside its flat disc', () => {
+    expect(failureReport('Outside the disc', outsideDiscFailures(built))).toBe('')
+  })
+  test('no floating pieces', () => {
+    expect(failureReport('Floating pieces', floatingFailures(built))).toBe('')
+  })
+  test('no pieces stuck inside other solids', () => {
+    expect(failureReport('Penetrations', penetrationFailures(built))).toBe('')
+  })
+  test('trees are not under or inside structures', () => {
+    expect(failureReport('Trees in structures', treesUnderStructureFailures(built))).toBe('')
+  })
+})

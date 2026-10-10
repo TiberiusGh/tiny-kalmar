@@ -1,7 +1,7 @@
 export const en = {
   hud: {
     controlsHint: 'WASD move · Shift sprint · Space jump · drag to look · E talk · Q quests · L outfit · 1–5 emotes',
-    touchHint: 'Left thumb: move · drag to look · pinch to zoom',
+    touchHint: 'Drag low to walk · drag high to look · pinch to zoom',
     questsPill: '📜 Quests {completed}/{total}',
     questCount: '{completed}/{total}',
   },

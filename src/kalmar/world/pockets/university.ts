@@ -73,7 +73,7 @@ function build(parts: PocketParts) {
 
 export const university: PocketKit = {
   build,
-  flatRadius: 12,
+  flatRadius: 10,
   places: {},
   waterBodies: [
     {

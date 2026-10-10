@@ -19,7 +19,7 @@ function build(parts: PocketParts) {
 
 export const kattrumpan: PocketKit = {
   build,
-  flatRadius: 9,
+  flatRadius: 11,
   waterBodies: [{ points: BASIN_POINTS, radii: BASIN_RADII }],
   places,
 }

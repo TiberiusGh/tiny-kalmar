@@ -104,6 +104,7 @@ export const npcDefinitions: NpcDefinition[] = [
     color: '#7b2d8e',
     voicePitch: 280,
     location: { place: 'Kalmar slott', offset: [1, -3] },
+    walkLoopRadius: 0.05,
     facingYaw: 2.03,
     idleLines: [
       { sv: 'Jag förenade Norden. Sedan blev jag trött.', en: 'I united the North. Then I got tired.' },

@@ -1,6 +1,0 @@
-export { allotments } from './vignettes/allotments'
-export { kiosk } from './vignettes/kiosk'
-export { midsummer } from './vignettes/midsummer'
-export { picnic } from './vignettes/picnic'
-export { playground } from './vignettes/playground'
-export { windmill } from './vignettes/windmill'
