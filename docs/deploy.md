@@ -14,7 +14,7 @@ Access the game at `http://localhost:3005`
 ### Using Docker Compose
 
 ```bash
-docker-compose up -d
+docker compose up -d --build
 ```
 
 ## Environment Variables

@@ -1,6 +1,7 @@
 services:
   tiny-planet:
     build: .
+    pull_policy: build
     ports:
       - '3005:3005'
     environment:
