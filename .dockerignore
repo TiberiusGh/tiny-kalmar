@@ -13,3 +13,4 @@ scratch
 .DS_Store
 *.log
 npm-debug.log*
+assets
