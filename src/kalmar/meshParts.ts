@@ -1,6 +1,6 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Mesh } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { toonMaterial } from '../render/toonMaterial'
+import { toonMaterial, type SurfaceVariation } from '../render/toonMaterial'
 
 export function paintedGeometry(geometry: BufferGeometry, color: Color) {
   const vertexCount = geometry.getAttribute('position').count
@@ -19,8 +19,8 @@ export function pick<T>(items: T[], seed: number) {
   return items[Math.floor(stableRandom(seed) * items.length)]
 }
 
-export function mergedMesh(name: string, geometries: BufferGeometry[], castShadow: boolean) {
-  const mesh = new Mesh(mergeGeometries(geometries), toonMaterial({ vertexColors: true }))
+export function mergedMesh(name: string, geometries: BufferGeometry[], castShadow: boolean, variation: SurfaceVariation = 'standard') {
+  const mesh = new Mesh(mergeGeometries(geometries), toonMaterial({ vertexColors: true, variation }))
   mesh.name = name
   mesh.castShadow = castShadow
   mesh.receiveShadow = true

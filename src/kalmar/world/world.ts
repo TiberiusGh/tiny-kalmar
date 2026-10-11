@@ -36,7 +36,7 @@ function meshGeometries(parts: PocketParts) {
 }
 
 function chunkOf(name: string, parts: PocketParts): PocketChunk {
-  const mesh = mergedMesh(`pocket-${name}`, meshGeometries(parts), true)
+  const mesh = mergedMesh(`pocket-${name}`, meshGeometries(parts), true, 'pocket')
   mesh.geometry.computeBoundingSphere()
   const sphere = mesh.geometry.boundingSphere!
   const radius = sphere.radius / SEA_RADIUS + CHUNK_MARGIN_RADIANS
@@ -78,7 +78,7 @@ export function createKalmarWorld() {
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.map((chunk) => chunk.mesh), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false), mergedMesh('meadow-trees', meadowTrees.flatMap((tree) => [tree.trunk, ...tree.crowns]), true), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
+  group.add(...chunks.map((chunk) => chunk.mesh), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-trees', meadowTrees.flatMap((tree) => [tree.trunk, ...tree.crowns]), true), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2

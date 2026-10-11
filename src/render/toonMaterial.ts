@@ -1,6 +1,6 @@
 import { Color, DataTexture, MeshToonMaterial, NearestFilter, RedFormat, type ColorRepresentation } from 'three'
 
-export type SurfaceVariation = 'standard' | 'ground' | 'none'
+export type SurfaceVariation = 'standard' | 'ground' | 'pocket' | 'gravel' | 'none'
 
 let sharedGradientMap: DataTexture | null = null
 
@@ -15,6 +15,7 @@ function threeToneGradientMap() {
 
 const NOISE_FUNCTIONS = /* glsl */ `
 varying vec3 vSurfaceWorldPosition;
+varying float vSurfaceUpness;
 
 float surfaceHash(vec3 cell) {
   return fract(sin(dot(cell, vec3(127.1, 311.7, 74.7))) * 43758.5453);
@@ -28,6 +29,34 @@ float surfaceNoise(vec3 point) {
   float topFront = mix(surfaceHash(cell + vec3(0.0, 1.0, 0.0)), surfaceHash(cell + vec3(1.0, 1.0, 0.0)), blend.x);
   float topBack = mix(surfaceHash(cell + vec3(0.0, 1.0, 1.0)), surfaceHash(cell + vec3(1.0, 1.0, 1.0)), blend.x);
   return mix(mix(bottomFront, bottomBack, blend.z), mix(topFront, topBack, blend.z), blend.y);
+}
+
+vec2 cobbleCell(vec3 point) {
+  vec3 baseCell = floor(point);
+  float nearestDistance = 1000.0;
+  float secondNearestDistance = 1000.0;
+  float nearestRandom = 0.0;
+  for (int offsetX = -1; offsetX <= 1; offsetX++) {
+    for (int offsetY = -1; offsetY <= 1; offsetY++) {
+      for (int offsetZ = -1; offsetZ <= 1; offsetZ++) {
+        vec3 cell = baseCell + vec3(float(offsetX), float(offsetY), float(offsetZ));
+        vec3 featureOffset = vec3(
+          surfaceHash(cell + vec3(19.1, 7.7, 3.3)),
+          surfaceHash(cell + vec3(5.5, 11.3, 23.9)),
+          surfaceHash(cell + vec3(41.3, 13.1, 87.7))
+        );
+        float distanceToFeature = length(cell + featureOffset - point);
+        if (distanceToFeature < nearestDistance) {
+          secondNearestDistance = nearestDistance;
+          nearestDistance = distanceToFeature;
+          nearestRandom = surfaceHash(cell + vec3(91.7, 53.3, 17.9));
+        } else if (distanceToFeature < secondNearestDistance) {
+          secondNearestDistance = distanceToFeature;
+        }
+      }
+    }
+  }
+  return vec2(secondNearestDistance - nearestDistance, nearestRandom);
 }
 `
 
@@ -50,8 +79,25 @@ diffuseColor.rgb = mix(diffuseColor.rgb, patched, greenness);
 diffuseColor.rgb *= 1.0 + fineGrain * 0.07;
 `
 
+const POCKET_VARIATION = `${STANDARD_VARIATION}
+float saturationOfSurface = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+float lumaOfSurface = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
+float isPaving = step(0.92, vSurfaceUpness) * step(saturationOfSurface, 0.3) * step(0.35, lumaOfSurface) * step(lumaOfSurface, 0.82);
+vec2 cobble = cobbleCell(vSurfaceWorldPosition * 2.6);
+float mortar = 1.0 - smoothstep(0.03, 0.09, cobble.x);
+vec3 paved = diffuseColor.rgb * (0.94 + cobble.y * 0.12) * (1.0 - mortar * 0.3);
+diffuseColor.rgb = mix(diffuseColor.rgb, paved, isPaving);
+`
+
+const GRAVEL_VARIATION = `${STANDARD_VARIATION}
+float speckle = surfaceNoise(vSurfaceWorldPosition * 14.0);
+diffuseColor.rgb *= 0.95 + step(0.72, speckle) * 0.1 - step(speckle, 0.18) * 0.08;
+`
+
 function variationShader(variation: SurfaceVariation) {
   if (variation === 'ground') return GROUND_VARIATION
+  if (variation === 'pocket') return POCKET_VARIATION
+  if (variation === 'gravel') return GRAVEL_VARIATION
   return STANDARD_VARIATION
 }
 
@@ -59,8 +105,8 @@ function withSurfaceVariation(material: MeshToonMaterial, variation: SurfaceVari
   if (variation === 'none') return material
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vSurfaceWorldPosition;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSurfaceWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;')
+      .replace('#include <common>', '#include <common>\nvarying vec3 vSurfaceWorldPosition;\nvarying float vSurfaceUpness;')
+      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSurfaceWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSurfaceUpness = dot(normalize(mat3(modelMatrix) * objectNormal), normalize((modelMatrix * vec4(transformed, 1.0)).xyz));')
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${NOISE_FUNCTIONS}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${variationShader(variation)}`)

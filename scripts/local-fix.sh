@@ -10,7 +10,7 @@ log="$logDirectory/$(basename "$ticket" .md)-$(date +%H%M%S).log"
 
 OLLAMA_API_BASE="${OLLAMA_API_BASE:-http://127.0.0.1:11434}" aider \
   --model "${LOCAL_MODEL:-ollama_chat/qwen3-coder:30b}" \
-  --edit-format diff \
+  --edit-format "${EDIT_FORMAT:-diff}" \
   --no-auto-commits --no-dirty-commits --yes-always \
   --no-show-model-warnings --no-check-update --no-analytics --no-pretty --no-stream \
   --map-tokens 0 \
