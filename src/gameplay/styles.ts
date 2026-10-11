@@ -71,6 +71,7 @@ html.touch .tp-hint { pointer-events: none; white-space: normal; text-align: cen
 .tp-marker-key { margin-top: 5px; padding: 0 8px; font-size: 12px; background: #fffaf0; border: 2px solid ${OUTLINE};
   border-radius: 6px; display: none; }
 .tp-marker.in-range .tp-marker-key { display: block; }
+.tp-prompt-label { padding: 4px 12px; font-size: 15px; white-space: nowrap; }
 
 @media (max-width: 700px), (max-height: 500px) {
   .tp-checklist { width: min(250px, 62vw); }

@@ -12,12 +12,14 @@ export interface Avatar {
   setOutfit(outfit: Outfit): void
   update(motion: AvatarMotion): void
   playGesture(name: GestureName): void
+  setSeated(isSeated: boolean): void
   dispose(): void
 }
 
 const MODEL_SCALE = 0.53
 const LANDING_SQUASH_SECONDS = 0.25
 const LANDING_SQUASH_DEPTH = 0.16
+const SEATED_BODY_DROP = 0.26
 
 export function createAvatar(outfit: Outfit): Avatar {
   const assets = avatarAssets()
@@ -52,6 +54,7 @@ export function createAvatar(outfit: Outfit): Avatar {
     locomotion.update(motion)
     trackLanding(motion)
     applySquash()
+    body.position.y = -SEATED_BODY_DROP * locomotion.seatedWeight()
   }
 
   function dispose() {
@@ -60,5 +63,5 @@ export function createAvatar(outfit: Outfit): Avatar {
     rig.skeleton.dispose()
   }
 
-  return { object, setOutfit: wardrobe.apply, update, playGesture: locomotion.playGesture, dispose }
+  return { object, setOutfit: wardrobe.apply, update, playGesture: locomotion.playGesture, setSeated: locomotion.setSeated, dispose }
 }

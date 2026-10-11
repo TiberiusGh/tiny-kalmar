@@ -8,6 +8,8 @@ import { createDialogBox } from './dialogBox'
 import { createElement } from './dom'
 import { createEmoteMenu, type EmoteChoice } from './emoteMenu'
 import { createHud } from './hud'
+import { createInteractionPrompt } from './interactionPrompt'
+import { chooseInteraction, type InteractionPoint } from './interactions'
 import { createNpcs, type Npc } from './npcs'
 import { projectToScreen, useLineOfSightTest } from './projection'
 import { createQuestLog, type ActiveStep } from './quests'
@@ -33,6 +35,8 @@ export function createGameplay(options: {
   createAvatar: (outfit: Outfit) => Avatar
   isLineOfSightBlocked: (from: Vector3, to: Vector3) => boolean
   emoteChoices: EmoteChoice[]
+  interactionPoints: InteractionPoint[]
+  isPlayerBusy: () => boolean
 }) {
   const { scene, camera, planet, footprints, createAvatar } = options
 
@@ -48,6 +52,7 @@ export function createGameplay(options: {
   const speechBubble = createSpeechBubble(container, camera)
   const emoteMenu = createEmoteMenu(container, options.emoteChoices)
   const questMarkers = createQuestMarkers(container, camera, npcs, talkTo)
+  const interactionPrompt = createInteractionPrompt(container, camera, interact)
 
   let talkingNpc: Npc | undefined
   let pointerDownPoint = { x: 0, y: 0, milliseconds: 0 }
@@ -128,7 +133,7 @@ export function createGameplay(options: {
     if (event.code === 'Escape') emoteMenu.close()
     if (dialogBox.isOpen()) return handleDialogKey(event)
     if (event.code !== 'KeyE') return
-    talkToNearestNpc()
+    interact()
   }
 
   function handleDialogKey(event: KeyboardEvent) {
@@ -186,6 +191,7 @@ export function createGameplay(options: {
     if (dialogBox.isOpen()) {
       speechBubble.update(frame.deltaSeconds, undefined)
       questMarkers.update([], undefined)
+      interactionPrompt.update(undefined)
       return
     }
 
@@ -193,6 +199,7 @@ export function createGameplay(options: {
     speechBubble.update(frame.deltaSeconds, hasQuestStep ? undefined : attendedNpc)
     const markedNpcIds = npcs.filter((npc) => questLog.activeStepFor(npc.definition.id)).map((npc) => npc.definition.id)
     questMarkers.update(markedNpcIds, attendedNpc?.definition.id)
+    interactionPrompt.update(availableInteraction())
   }
 
   function talkToNearestNpc() {
@@ -206,9 +213,28 @@ export function createGameplay(options: {
     return questLog.activeStepFor(nearbyNpc.definition.id) !== undefined
   }
 
+  function availableInteraction() {
+    if (!playerPosition) return undefined
+    if (options.isPlayerBusy()) return undefined
+    return chooseInteraction({ points: options.interactionPoints, playerPosition, canTalkToNpc: canTalkToNearbyNpc() })
+  }
+
+  function interact() {
+    const interaction = availableInteraction()
+    if (interaction) return interaction.onActivate()
+    talkToNearestNpc()
+  }
+
+  function touchActionLabel() {
+    if (canTalkToNearbyNpc()) return t('touch.talk')
+    const interaction = availableInteraction()
+    if (!interaction) return undefined
+    return localized(interaction.label)
+  }
+
   function isDialogOpen() {
     return dialogBox.isOpen()
   }
 
-  return { update, isDialogOpen, toggleEmoteMenu, closeEmoteMenu: emoteMenu.close, talkToNearestNpc, canTalkToNearbyNpc }
+  return { update, isDialogOpen, toggleEmoteMenu, closeEmoteMenu: emoteMenu.close, interact, touchActionLabel }
 }

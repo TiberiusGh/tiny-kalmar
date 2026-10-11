@@ -1,3 +1,4 @@
+import { applySeatedLegs } from './avatarSeatedPose'
 import { createGesturePlayer, type GestureName } from './avatarGestures'
 import { AnimationAction, AnimationMixer, LoopRepeat, type AnimationClip, type Object3D } from 'three'
 
@@ -31,6 +32,7 @@ const FIDGET_CYCLE_SECONDS = 14
 const FIDGET_START_SECONDS = 8
 const WEIGHT_SMOOTHING = 0.15
 const WEIGHT_EPSILON = 1e-4
+const SEATED_BLEND_SECONDS = 0.3
 
 function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(maximum, Math.max(minimum, value))
@@ -91,6 +93,8 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
   const gestures = createGesturePlayer(mixer, clips, root)
   const weights: ClipWeights = { idle: 1, fidget: 0, walk: 0, run: 0 }
   let stillSeconds = 0
+  let isSeated = false
+  let seatedWeight = 0
 
   function trackStillness(motion: AvatarMotion) {
     const isStill = motion.horizontalSpeed < STILL_SPEED && !motion.inAir
@@ -127,6 +131,17 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
     applyToActions(motion, gestures.update(motion))
     mixer.update(motion.deltaSeconds)
     gestures.applyPose()
+    trackSeated(motion.deltaSeconds)
+    if (seatedWeight > 0) applySeatedLegs(root, seatedWeight)
+  }
+
+  function trackSeated(deltaSeconds: number) {
+    const step = deltaSeconds / SEATED_BLEND_SECONDS
+    seatedWeight = clamp(seatedWeight + (isSeated ? step : -step), 0, 1)
+  }
+
+  function setSeated(seated: boolean) {
+    isSeated = seated
   }
 
   function dispose() {
@@ -134,5 +149,5 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
     mixer.uncacheRoot(root)
   }
 
-  return { update, dispose, playGesture: gestures.play }
+  return { update, dispose, playGesture: gestures.play, setSeated, seatedWeight: () => seatedWeight }
 }

@@ -49,7 +49,7 @@ function reprojectedFacing(facing: Vector3, up: Vector3) {
   return new Vector3().crossVectors(up, right.normalize()).normalize()
 }
 
-function orientationFrom(facing: Vector3, up: Vector3) {
+export function orientationFrom(facing: Vector3, up: Vector3) {
   const right = new Vector3().crossVectors(facing, up).normalize()
   const back = facing.clone().negate()
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(right, up, back))

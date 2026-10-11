@@ -9,7 +9,9 @@ export const ROOM_CAPACITY = 15
 export const PEER_ID_LENGTH = 4
 export const EMOTE_COUNT = 5
 export const GESTURE_COUNT = 4
-export const EMOTE_ID_LIMIT = EMOTE_COUNT + GESTURE_COUNT
+export const ACTIVITY_NAMES = ['sit', 'stand', 'bell'] as const
+export type ActivityName = (typeof ACTIVITY_NAMES)[number]
+export const EMOTE_ID_LIMIT = EMOTE_COUNT + GESTURE_COUNT + ACTIVITY_NAMES.length
 export const MAX_OUTFIT_BYTES = 1024
 export const MAX_FRAME_BYTES = 1 + 12 + 8 + 1 + 2 + MAX_OUTFIT_BYTES + 1
 
@@ -33,6 +35,14 @@ const QUATERNION_SCALE = 32767
 
 const textEncoder = new TextEncoder()
 const strictTextDecoder = new TextDecoder('utf-8', { fatal: true })
+
+export function activityEmoteId(activity: ActivityName) {
+  return EMOTE_COUNT + GESTURE_COUNT + ACTIVITY_NAMES.indexOf(activity)
+}
+
+export function activityOfEmoteId(emoteId: number): ActivityName | undefined {
+  return ACTIVITY_NAMES[emoteId - EMOTE_COUNT - GESTURE_COUNT]
+}
 
 export function roundToHundredths(value: number) {
   return Math.round(value * 100) / 100

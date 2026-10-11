@@ -6,7 +6,7 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addDiscPad, addPad, addTree, frameAt, LAWN_LIFT, PLAZA_LIFT } from '../../decor'
 import type { PocketParts } from '../../pocketKit'
 import { addTerrace } from '../../terraces'
-import { addTerraceRamp, addTerraceTopPad } from '../shared/terraceRamp'
+import { addTerraceTopPad } from '../shared/terraceTopPad'
 
 const CONCRETE = new Color('#8e8478')
 const BRONZE = new Color('#8a5a3c')
@@ -20,9 +20,9 @@ const TERRACE_HALF_LENGTH = 2.4
 const TERRACE_HALF_WIDTH = 0.95
 const TERRACE_NORTH_OFFSET = -1
 const TERRACE_FRONT_NORTH_OFFSET = TERRACE_NORTH_OFFSET + TERRACE_HALF_WIDTH
-const RAMP_EAST_OFFSET = 1.9
-const RAMP_RUN = 1.2
-const RAMP_COLOR = new Color('#a6c27a')
+const STAIR_EAST_OFFSET = 1.9
+const STAIR_RUN = 0.84
+const STAIR_WIDTH = 1.1
 const TERRACE_TOP = new Color('#8fd069')
 const WALL_PANELS = [
   { eastOffset: -1.35, northOffset: -1.35, headingDegrees: 8 },
@@ -76,24 +76,17 @@ function addGroundAndPark(parts: PocketParts, centre: UnitPoint) {
 
 function addMonumentTerrace(parts: PocketParts, centre: UnitPoint) {
   const frame = frameAt([centre[0], centre[1] + TERRACE_NORTH_OFFSET], TERRACE_HALF_LENGTH, TERRACE_HALF_WIDTH)
-  addTerrace(parts, { frame, height: TERRACE_HEIGHT, topColor: TERRACE_TOP, stairs: [] })
+  addTerrace(parts, { frame, height: TERRACE_HEIGHT, topColor: TERRACE_TOP, stairs: [{ side: 'acrossEnd', offset: STAIR_EAST_OFFSET, width: STAIR_WIDTH }] })
   addTerraceTopPad(parts, frame, TERRACE_HEIGHT, TERRACE_TOP)
   parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
-  addTerraceRamp(parts, {
-    foot: [centre[0] + RAMP_EAST_OFFSET, centre[1] + TERRACE_FRONT_NORTH_OFFSET + RAMP_RUN],
-    top: [centre[0] + RAMP_EAST_OFFSET, centre[1] + TERRACE_FRONT_NORTH_OFFSET],
-    halfWidth: 0.45,
-    height: TERRACE_HEIGHT,
-    color: RAMP_COLOR,
-  })
 }
 
 export function terraceTopRoute(centre: UnitPoint): UnitPoint[] {
   const frontNorthing = centre[1] + TERRACE_FRONT_NORTH_OFFSET
   return [
-    [centre[0] + RAMP_EAST_OFFSET, frontNorthing + RAMP_RUN + 0.8],
-    [centre[0] + RAMP_EAST_OFFSET, frontNorthing + RAMP_RUN / 2],
-    [centre[0] + RAMP_EAST_OFFSET, frontNorthing - 0.25],
+    [centre[0] + STAIR_EAST_OFFSET, frontNorthing + STAIR_RUN + 0.8],
+    [centre[0] + STAIR_EAST_OFFSET, frontNorthing + STAIR_RUN / 2],
+    [centre[0] + STAIR_EAST_OFFSET, frontNorthing - 0.25],
   ]
 }
 

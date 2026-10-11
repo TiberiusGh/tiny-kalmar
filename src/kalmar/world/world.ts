@@ -7,6 +7,7 @@ import { SEA_RADIUS } from '../projection'
 import { withSurfaceMapping } from '../surfaceMapping'
 import { placementMapping } from './globe'
 import { pockets, type Pocket } from './layout'
+import { benchSeatsOf } from './benchSeats'
 import { alvarGeometries, meadowGrassRoots, meadowTreeGeometries } from './meadow'
 import { pathGeometries } from './paths'
 import { emptyPocketParts, type PocketParts } from './pocketKit'
@@ -27,6 +28,7 @@ const FOAM_DIM_COLOR = new Color('#c4ece3')
 export function builtParts(pocket: Pocket) {
   const parts = emptyPocketParts()
   withSurfaceMapping(placementMapping(pocket), () => pocket.kit.build(parts))
+  parts.seats = benchSeatsOf(parts.structure)
   return parts
 }
 
@@ -100,6 +102,7 @@ export function createKalmarWorld() {
     group,
     collisionGeometries: [...entries.flatMap(({ parts }) => collisionOf(parts)), ...withoutColors(pathGeometries()), ...withoutColors(meadowTrees.map((tree) => tree.trunk))],
     footprints: entries.flatMap(({ parts }) => parts.footprints),
+    benchSeats: entries.flatMap(({ parts }) => parts.seats),
     update(frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) {
       grass.update(frame)
       pulseFoam(frame.elapsedSeconds)

@@ -29,10 +29,14 @@ import { createToonPipeline } from './render/toonPipeline'
 import { createSky, SKY_HORIZON_COLOR } from './render/sky'
 import { createMultiplayer, EMOTE_EMOJIS } from './network/multiplayer'
 import { createGameplay } from './gameplay/gameplay'
+import { createActivities } from './gameplay/activities/activities'
+import { ringBell } from './gameplay/activities/bellSound'
 import { createTownsfolk } from './gameplay/townsfolk'
 import { createBirds } from './world/birds'
 import { kalmarFlocks } from './kalmar/world/skyLife'
 import { pathRoutes } from './kalmar/world/pathRoutes'
+import { createMuteButton, createSoundscape } from './audio/soundscape'
+import { ambienceAmountsAt, footstepSurfaceAt } from './kalmar/world/surfaceSound'
 
 const SUN_OFFSET_IN_LOCAL_FRAME = new Vector3(0.3, 1, 0.22).normalize()
 const SUN_DISTANCE = 30
@@ -147,7 +151,15 @@ let outfit = loadOutfit()
 const avatar = createAvatar(outfit)
 scene.add(avatar.object)
 
-const multiplayer = createMultiplayer({ scene, createAvatar, serverUrl: serverUrl(), localAvatar: avatar })
+const multiplayer = createMultiplayer({ scene, createAvatar, serverUrl: serverUrl(), localAvatar: avatar, onRemoteBell: ringBell })
+const activities = createActivities({
+  scene,
+  planet,
+  avatar,
+  seats: props.benchSeats,
+  teleport: controller.teleport,
+  announce: multiplayer.announce,
+})
 const outfitMenu = createOutfitMenu({
   initialOutfit: outfit,
   onChange: (changedOutfit) => {
@@ -156,6 +168,7 @@ const outfitMenu = createOutfitMenu({
     saveOutfit(changedOutfit)
   },
 })
+createMuteButton()
 const gameplay = createGameplay({
   scene,
   camera,
@@ -164,10 +177,13 @@ const gameplay = createGameplay({
   createAvatar,
   isLineOfSightBlocked,
   emoteChoices: emoteChoices(),
+  interactionPoints: activities.interactionPoints,
+  isPlayerBusy: activities.isPlayerBusy,
 })
 
 const townsfolk = createTownsfolk({ scene, planet, routes: pathRoutes, createAvatar })
 const birds = createBirds({ scene, flocks: kalmarFlocks() })
+const soundscape = createSoundscape({ footstepSurfaceAt, ambienceAmountsAt })
 
 const keyboard = createKeyboard()
 const followCamera = createFollowCamera(camera, collider, renderer.domElement)
@@ -175,7 +191,7 @@ const touchControls = createTouchControls({
   onOrbit: followCamera.orbit,
   onZoom: followCamera.zoom,
   onEmoteMenu: () => gameplay.toggleEmoteMenu(),
-  onTalk: gameplay.talkToNearestNpc,
+  onTalk: gameplay.interact,
 })
 const pipeline = createToonPipeline({ renderer, scene, camera })
 
@@ -187,7 +203,7 @@ window.addEventListener('keydown', (event) => {
   if (gestureIndex >= 0) multiplayer.gesture(gestureIndex)
 })
 
-if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, camera, avatar, controller, planet, placeDirection, collider } })
+if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { activities, scene, camera, avatar, controller, planet, placeDirection, collider } })
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight
@@ -204,10 +220,17 @@ function frame(timestamp: number) {
   const deltaSeconds = Math.min(timer.getDelta(), 0.1)
   const elapsedSeconds = timer.getElapsed()
   const isInputBlocked = gameplay.isDialogOpen() || outfitMenu.isOpen()
-  touchControls.update({ isInputBlocked, canTalk: gameplay.canTalkToNearbyNpc() })
+  touchControls.update({ isInputBlocked, actionLabel: gameplay.touchActionLabel() })
   const movement = isInputBlocked ? idleMovement : combineMovement(keyboard.readMovement(), touchControls.readMovement())
 
   const character = controller.update(deltaSeconds, movement, followCamera.forward())
+  activities.update({ deltaSeconds, character, movement })
+  soundscape.update({
+    deltaSeconds,
+    position: character.position,
+    horizontalSpeed: character.horizontalSpeed,
+    inAir: character.inAir,
+  })
   avatar.object.position.copy(character.position)
   avatar.object.quaternion.copy(character.quaternion)
   avatar.update({ deltaSeconds, horizontalSpeed: character.horizontalSpeed, inAir: character.inAir })

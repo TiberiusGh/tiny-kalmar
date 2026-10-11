@@ -6,6 +6,8 @@ import type { CharacterState } from '../character/controller'
 import { t } from '../i18n'
 import {
   EMOTE_COUNT,
+  activityEmoteId,
+  activityOfEmoteId,
   MEDIUM_AIR,
   MEDIUM_GROUND,
   ROOM_PREFIX,
@@ -14,6 +16,7 @@ import {
   mergeState,
   roundToHundredths,
   splitPeerId,
+  type ActivityName,
   type PeerState,
 } from './protocol.ts'
 
@@ -180,6 +183,7 @@ export function createMultiplayer(options: {
   createAvatar: (outfit: Outfit) => Avatar
   serverUrl: string
   localAvatar: Avatar
+  onRemoteBell?: (distanceToRinger: number) => void
 }) {
   const { scene, localAvatar } = options
 
@@ -317,7 +321,15 @@ export function createMultiplayer(options: {
     applyIncomingState(peer, incoming)
     if (incoming.emote === undefined) return
     if (incoming.emote < EMOTE_COUNT) showRemoteEmote(peer, incoming.emote)
-    else peer.avatar?.playGesture(GESTURE_NAMES[incoming.emote - EMOTE_COUNT])
+    else if (incoming.emote < EMOTE_COUNT + GESTURE_NAMES.length) peer.avatar?.playGesture(GESTURE_NAMES[incoming.emote - EMOTE_COUNT])
+    else showRemoteActivity(peer, activityOfEmoteId(incoming.emote)!)
+  }
+
+  function showRemoteActivity(peer: RemotePeer, activity: ActivityName) {
+    if (!peer.avatar) return
+    if (activity === 'sit') peer.avatar.setSeated(true)
+    if (activity === 'stand') peer.avatar.setSeated(false)
+    if (activity === 'bell') options.onRemoteBell?.(peer.avatar.object.position.distanceTo(localPosition))
   }
 
   function removePeer(peerId: string) {
@@ -502,8 +514,12 @@ export function createMultiplayer(options: {
     if (isJoined) sendBinary(encodeState({ emote: EMOTE_COUNT + gestureIndex }))
   }
 
+  function announce(activity: ActivityName) {
+    if (isJoined) sendBinary(encodeState({ emote: activityEmoteId(activity) }))
+  }
+
   updateStatus()
   connect()
 
-  return { update, emote, gesture }
+  return { update, emote, gesture, announce }
 }

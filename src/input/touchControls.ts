@@ -203,9 +203,10 @@ export function createTouchControls(options: {
     }
   }
 
-  function update(frame: { isInputBlocked: boolean; canTalk: boolean }) {
+  function update(frame: { isInputBlocked: boolean; actionLabel: string | undefined }) {
     root.classList.toggle('blocked', frame.isInputBlocked)
-    talkButton.classList.toggle('visible', frame.canTalk)
+    talkButton.classList.toggle('visible', frame.actionLabel !== undefined)
+    if (frame.actionLabel !== undefined && talkButton.textContent !== frame.actionLabel) talkButton.textContent = frame.actionLabel
     if (!frame.isInputBlocked) return
     releaseJoystick()
   }

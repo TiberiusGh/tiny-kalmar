@@ -6,7 +6,7 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { frameAt } from '../../decor'
 import type { PocketParts } from '../../pocketKit'
 import { addTerrace } from '../../terraces'
-import { addTerraceRamp, addTerraceTopPad } from '../shared/terraceRamp'
+import { addTerraceTopPad } from '../shared/terraceTopPad'
 
 const STONE = new Color('#d8d2bf')
 const SLATE = new Color('#4e4b4a')
@@ -16,10 +16,9 @@ const GATE_CENTRE: UnitPoint = [-7.7, -5.9]
 const WALL_HEADING_DEGREES = 130
 const RAMPART_HALF_WIDTH = 0.8
 const RAMPART_HEIGHT = 0.8
-const RAMP_HALF_WIDTH = 0.55
-const RAMP_SIDE = -1
-const RAMP_RUN = 2.4
-const RAMP_COLOR = new Color('#8fb560')
+const STAIR_WIDTH = 1.2
+const STAIR_SIDE = -1
+const STAIR_RUN = 1.68
 const RAMPART_END_GAP = 0.9
 const PASSAGE_HALF_WIDTH = 0.85
 const PASSAGE_HEIGHT = 1.5
@@ -50,23 +49,15 @@ function rampartFrame(gate: OrientedFrame, startAlong: number, endAlong: number)
   return frameAt(centre, Math.abs(endAlong - startAlong) / 2, RAMPART_HALF_WIDTH, WALL_HEADING_DEGREES)
 }
 
-function addRampart(parts: PocketParts, frame: OrientedFrame, hasRamp: boolean) {
+function addRampart(parts: PocketParts, frame: OrientedFrame, hasStairs: boolean) {
   addTerrace(parts, {
     frame,
     height: RAMPART_HEIGHT,
     topColor: GRASS,
-    stairs: [],
+    stairs: hasStairs ? [{ side: 'acrossStart', offset: 0, width: STAIR_WIDTH }] : [],
   })
   addTerraceTopPad(parts, frame, RAMPART_HEIGHT, GRASS)
   parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
-  if (!hasRamp) return
-  addTerraceRamp(parts, {
-    foot: pointFromFrame(frame, 0, -(RAMPART_HALF_WIDTH + RAMP_RUN)),
-    top: pointFromFrame(frame, 0, -RAMPART_HALF_WIDTH),
-    halfWidth: RAMP_HALF_WIDTH,
-    height: RAMPART_HEIGHT,
-    color: RAMP_COLOR,
-  })
 }
 
 function addGatehouse(parts: PocketParts, gate: OrientedFrame) {
@@ -91,7 +82,7 @@ export function addCityWall(parts: PocketParts) {
   const gate = gateFrame()
   const wallStart = PASSAGE_HALF_WIDTH + PIER_WIDTH
   for (const side of [-1, 1]) {
-    addRampart(parts, rampartFrame(gate, side * wallStart, side * (BASTION_DISTANCE - RAMPART_END_GAP)), side === RAMP_SIDE)
+    addRampart(parts, rampartFrame(gate, side * wallStart, side * (BASTION_DISTANCE - RAMPART_END_GAP)), side === STAIR_SIDE)
     addBastion(parts, pointFromFrame(gate, side * BASTION_DISTANCE, 0))
   }
   addGatehouse(parts, gate)
@@ -101,8 +92,8 @@ export function rampartRoute(): UnitPoint[] {
   const frame = rampartFrame(gateFrame(), -(PASSAGE_HALF_WIDTH + PIER_WIDTH), -(BASTION_DISTANCE - RAMPART_END_GAP))
   return [
     [-4.4, -3.2],
-    pointFromFrame(frame, 0, -(RAMPART_HALF_WIDTH + RAMP_RUN + 1.2)),
-    pointFromFrame(frame, 0, -(RAMPART_HALF_WIDTH + RAMP_RUN / 2)),
+    pointFromFrame(frame, 0, -(RAMPART_HALF_WIDTH + STAIR_RUN + 1.2)),
+    pointFromFrame(frame, 0, -(RAMPART_HALF_WIDTH + STAIR_RUN / 2)),
     pointFromFrame(frame, 0, 0),
     pointFromFrame(frame, frame.halfLength - 0.3, 0),
   ]

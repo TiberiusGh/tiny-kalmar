@@ -4,6 +4,7 @@ import { pointFromFrame, rectangleRing, type OrientedFrame } from '../buildings/
 import { lathe, prism, pyramidRoof, surfacePoint } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import { pick, stableRandom } from '../meshParts'
+import { registerBenchSeat } from './benchSeats'
 import { box, localSpace } from './propShapes'
 import { BLOSSOM_COLOR, LEAF_COLORS, bushGeometriesAtDirection, treeGeometriesAtDirection } from '../ground/trees'
 import { LAND_TOP_RADIUS } from '../projection'
@@ -106,6 +107,7 @@ export function addBench(structure: TriangleSoup, centre: UnitPoint, headingDegr
     box(structure, space, { along: side * 0.31, across: 0.02, halfLength: 0.025, halfWidth: 0.1, bottom: 0.25, top: 0.3 }, BENCH_SEAT_COLOR)
     box(structure, space, { along: side * 0.31, across: -0.02, halfLength: 0.02, halfWidth: 0.02, bottom: 0.2, top: 0.25 }, BENCH_FRAME_COLOR)
   }
+  registerBenchSeat(structure, { position: space.position(0, 0.02, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize() })
 }
 
 export function addLampPost(structure: TriangleSoup, point: UnitPoint) {

@@ -21,7 +21,7 @@ function worldPositionOf(object: Object3D) {
   return object.getWorldPosition(new Vector3())
 }
 
-function aimBone(bone: Object3D, child: Object3D, direction: Vector3, weight: number, rootQuaternion: Quaternion) {
+export function aimBone(bone: Object3D, child: Object3D, direction: Vector3, weight: number, rootQuaternion: Quaternion) {
   if (bone.parent === null) return
   const targetWorld = direction.clone().applyQuaternion(rootQuaternion).normalize()
   const currentWorld = worldPositionOf(child).sub(worldPositionOf(bone)).normalize()
