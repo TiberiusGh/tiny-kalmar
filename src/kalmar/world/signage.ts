@@ -4,6 +4,7 @@ import { pockets, pocketEntrances, type Pocket, type PocketId } from './layout'
 import type { PocketParts } from './pocketKit'
 import { headingToward } from './signLabels'
 import { addSignpost } from './furnitureProps'
+import { farjestadenQuayCentre, MAINLAND_QUAY_CENTRE } from './pockets/dessiBerths'
 
 type SignTarget = PocketId | { text: string; toward: UnitPoint }
 
@@ -63,7 +64,7 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
     { at: [3.2, 6.8], targets: ['varvsholmen', 'olandsbron'] },
     { at: [-6.8, 2.8], targets: ['malmen', 'varvsholmen'] },
     { at: [-5.8, -5.6], targets: ['sjofartsmuseum', 'malmen'] },
-    { at: [6.4, 3.4], targets: ['olandsbron', 'varvsholmen'] },
+    { at: [6.9, 1], targets: ['olandsbron', 'varvsholmen'] },
   ],
   station: [
     { at: [4.2, 4.7], targets: ['kattrumpan', via('station', 'kattrumpan', 'gamlaStan')] },
@@ -77,26 +78,28 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
     { at: [5.8, -6.9], targets: ['sjofartsmuseum', 'hospital'] },
   ],
   kattrumpan: [{ at: 'besideFirstEntrance', targets: ['gamlaStan', 'station'] }],
-  slottet: [{ at: 'besideFirstEntrance', targets: ['gamlaStan', 'arena'] }],
+  slottet: [{ at: [1, 10], targets: ['gamlaStan', 'arena'] }],
   university: [{ at: 'besideFirstEntrance', targets: ['gamlaStan', 'station'] }],
   varvsholmen: [{ at: 'besideFirstEntrance', targets: ['ovreStaden', 'olandsbron'] }],
   malmen: [{ at: 'besideFirstEntrance', targets: ['ovreStaden', 'arena'] }],
   hospital: [{ at: 'besideFirstEntrance', targets: ['arena', 'malmen'] }],
   fredriksskans: [{ at: 'besideFirstEntrance', targets: ['slottet', 'stenso'] }],
-  ango: [{ at: 'besideFirstEntrance', targets: ['station', 'badet'] }],
+  ango: [{ at: [-3.1, 2.9], targets: ['station', 'badet'] }],
   sjofartsmuseum: [{ at: 'besideFirstEntrance', targets: ['manor', 'badet'] }],
   badet: [{ at: 'besideFirstEntrance', targets: ['ango', 'sjofartsmuseum'] }],
   borgholm: [{ at: 'besideFirstEntrance', targets: ['farjestaden'] }],
   alvaret: [{ at: 'besideFirstEntrance', targets: ['farjestaden', 'eketorp'] }],
   eketorp: [{ at: 'besideFirstEntrance', targets: ['alvaret'] }],
+  olandsbron: [{ at: [2.8, 5], targets: [{ text: 'Dessi-båten', toward: MAINLAND_QUAY_CENTRE }, { text: 'Färjestaden', toward: [0, -6.4] }] }],
+  farjestaden: [{ at: [-2, 2.3], targets: [{ text: 'Dessi-båten', toward: farjestadenQuayCentre() }, 'borgholm', 'alvaret'] }],
 }
 
 const PLAQUES: Partial<Record<PocketId, PlaqueSpec[]>> = {
-  gamlaStan: [{ at: [0.95, 6.0], facingDegrees: 270, text: 'Kalmar domkyrka' }],
+  gamlaStan: [{ at: [0.6, 6.0], facingDegrees: 270, text: 'Kalmar domkyrka' }],
   slottet: [{ at: [-8.6, 2.5], facingDegrees: 180, text: 'Kalmar slott' }],
   ovreStaden: [
     { at: [3.8, -5.2], facingDegrees: 180, text: 'Kalmar teater' },
-    { at: [3.0, 4.4], facingDegrees: 270, text: 'Gamla vattentornet' },
+    { at: [5.6, 3.9], facingDegrees: 105, text: 'Gamla vattentornet' },
   ],
   kattrumpan: [
     { at: [-2, 3], facingDegrees: 270, text: 'Tullhuset' },

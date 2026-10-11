@@ -2,7 +2,9 @@ import { Color } from 'three'
 import { lathe } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
+import { frameAt } from './decor'
 import { addFaceLabel } from './signLabels'
+import { recordSolid } from './solidFootprints'
 import type { SignLabel } from './pocketKit'
 import { beam, box, dome, localSpace, polygonBoard, post, seedFromPoint } from './propShapes'
 
@@ -96,6 +98,7 @@ function addBoardLabels(labels: SignLabel[], boardSpace: ReturnType<typeof local
 }
 
 export function addSignpost(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0, options?: SignpostOptions) {
+  recordSolid('signpost', frameAt(point, 0.1, 0.1, headingDegrees))
   lathe(structure, point, [{ radius: 0.1, height: 0 }, { radius: 0.08, height: 0.12 }], 6, SIGN_STONE)
   post(structure, point, 0.04, 0.1, 1.75, SIGN_WOOD)
   const boardCount = options ? options.texts.length : BOARD_HEADING_OFFSETS.length

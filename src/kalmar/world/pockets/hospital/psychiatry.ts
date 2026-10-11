@@ -16,9 +16,11 @@ const COURTYARD_BLOCKS = [
   { westX: 0.2, eastX: 2.6 },
   { westX: 4, eastX: 6.4 },
 ]
-const HUB = { westX: 2.6, eastX: 4, height: 4.9 }
+const BUILDING_HEIGHT = 3.7
+const HUB = { westX: 2.6, eastX: 4 }
 const HUB_CENTRE_X = (HUB.westX + HUB.eastX) / 2
-const WING_HEIGHT = 3.7
+const GROUND_FLOOR_WINDOWS_START = 0.5
+const ABOVE_CANOPY_WINDOWS_START = 2.05
 const ROOF_THICKNESS = 0.16
 const GLASS_LINK = { westX: -1, eastX: 0.2, centreY: -4.7, halfDepth: 0.4, height: 1.6 }
 const CANOPY_HEIGHT = 1.6
@@ -29,7 +31,6 @@ const COLORS = {
   castConcrete: new Color('#f4f3ee'),
   plinth: new Color('#b9bec2'),
   greenRoof: new Color('#7fa35c'),
-  hubRoof: new Color('#8d969d'),
   goldScreen: new Color('#c9a448'),
   canopy: new Color('#e9edef'),
   post: new Color('#c9cfd3'),
@@ -58,14 +59,14 @@ function addCourtyardBlock(parts: PocketParts, block: { westX: number; eastX: nu
   const halfWidth = (block.eastX - block.westX) / 2
   const sideHalfDepth = BLOCK_HALF_DEPTH - WALL_THICKNESS
   const wallHalfDepth = WALL_THICKNESS / 2
-  addSolid(parts, [centreX, SOUTH_Y + wallHalfDepth], halfWidth, wallHalfDepth, WING_HEIGHT, COLORS.greenRoof)
-  addSolid(parts, [centreX, NORTH_Y - wallHalfDepth], halfWidth, wallHalfDepth, WING_HEIGHT, COLORS.greenRoof)
-  addSolid(parts, [block.westX + wallHalfDepth, BLOCK_CENTRE_Y], wallHalfDepth, sideHalfDepth, WING_HEIGHT, COLORS.greenRoof)
-  addSolid(parts, [block.eastX - wallHalfDepth, BLOCK_CENTRE_Y], wallHalfDepth, sideHalfDepth, WING_HEIGHT, COLORS.greenRoof)
+  addSolid(parts, [centreX, SOUTH_Y + wallHalfDepth], halfWidth, wallHalfDepth, BUILDING_HEIGHT, COLORS.greenRoof)
+  addSolid(parts, [centreX, NORTH_Y - wallHalfDepth], halfWidth, wallHalfDepth, BUILDING_HEIGHT, COLORS.greenRoof)
+  addSolid(parts, [block.westX + wallHalfDepth, BLOCK_CENTRE_Y], wallHalfDepth, sideHalfDepth, BUILDING_HEIGHT, COLORS.greenRoof)
+  addSolid(parts, [block.eastX - wallHalfDepth, BLOCK_CENTRE_Y], wallHalfDepth, sideHalfDepth, BUILDING_HEIGHT, COLORS.greenRoof)
 }
 
-function addStoreyWindows(parts: PocketParts, ring: UnitPoint[], height: number) {
-  for (let bottomHeight = 0.5; bottomHeight + WINDOW_ROW.height < height - 0.2; bottomHeight += 0.85) {
+function addStoreyWindows(parts: PocketParts, ring: UnitPoint[], height: number, firstRowHeight: number) {
+  for (let bottomHeight = firstRowHeight; bottomHeight + WINDOW_ROW.height < height - 0.2; bottomHeight += 0.85) {
     const row = { ...WINDOW_ROW, bottomHeight }
     ring.forEach((corner, index) => addWindowRow(parts.details, corner, ring[(index + 1) % ring.length], row))
   }
@@ -82,16 +83,16 @@ function addGoldScreens(parts: PocketParts, centre: UnitPoint, halfLength: numbe
 function addCourtyardBlockFacades(parts: PocketParts, block: { westX: number; eastX: number }) {
   const centre: UnitPoint = [blockCentreX(block), BLOCK_CENTRE_Y]
   const halfWidth = (block.eastX - block.westX) / 2
-  addStoreyWindows(parts, rectangleRing(frameAt(centre, halfWidth, BLOCK_HALF_DEPTH)), WING_HEIGHT)
-  addGoldScreens(parts, centre, halfWidth, BLOCK_HALF_DEPTH, WING_HEIGHT)
+  addStoreyWindows(parts, rectangleRing(frameAt(centre, halfWidth, BLOCK_HALF_DEPTH)), BUILDING_HEIGHT, GROUND_FLOOR_WINDOWS_START)
+  addGoldScreens(parts, centre, halfWidth, BLOCK_HALF_DEPTH, BUILDING_HEIGHT)
 }
 
 function addHub(parts: PocketParts) {
   const halfWidth = (HUB.eastX - HUB.westX) / 2
-  addSolid(parts, [HUB_CENTRE_X, BLOCK_CENTRE_Y], halfWidth, BLOCK_HALF_DEPTH, HUB.height, COLORS.hubRoof)
+  addSolid(parts, [HUB_CENTRE_X, BLOCK_CENTRE_Y], halfWidth, BLOCK_HALF_DEPTH, BUILDING_HEIGHT, COLORS.greenRoof)
   const ring = rectangleRing(frameAt([HUB_CENTRE_X, BLOCK_CENTRE_Y], halfWidth, BLOCK_HALF_DEPTH))
   addDoor(parts.details, ring[2], ring[3], 0.5, 1.3, 1.1, COLORS.door, COLORS.trim)
-  addGoldScreens(parts, [HUB_CENTRE_X, BLOCK_CENTRE_Y], halfWidth, BLOCK_HALF_DEPTH, HUB.height)
+  addStoreyWindows(parts, ring, BUILDING_HEIGHT, ABOVE_CANOPY_WINDOWS_START)
 }
 
 function addEntranceCanopy(parts: PocketParts) {

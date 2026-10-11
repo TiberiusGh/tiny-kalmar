@@ -1,7 +1,7 @@
 import { Color } from 'three'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addDiscPad, addLampPost, addMeadowGrass, addTrees, frameAt, PLAZA_LIFT } from '../decor'
-import { addFlagPole, addLane, addSignpost } from '../furniture'
+import { addFlagPole, addLane } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addFarjestadenDessiQuay } from './dessiQuays'
 import { FARJESTADEN_LANE } from './dessiBerths'
@@ -31,7 +31,6 @@ function build(parts: PocketParts) {
   addWaterPark(parts)
   addFerrisWheel(parts, WHEEL_HUB)
   addRollerCoaster(parts)
-  addSignpost(parts.structure, [-2, 2.3], 90)
   addFlagPole(parts.structure, [-4.6, -1.6])
   addLampPost(parts.structure, [-1.0, 1.2])
   addBench(parts.structure, [1.4, 1.1], 0)

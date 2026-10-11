@@ -3,6 +3,8 @@ import { flatCap } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
 import { box, loft, localSpace, scaledOutline, type LocalSpace } from './propShapes'
+import { frameAt } from './decor'
+import { recordSolid } from './solidFootprints'
 
 export type CarStyle = 'hatchback' | 'estate' | 'taxi'
 
@@ -188,6 +190,7 @@ function addTaxiSign(structure: TriangleSoup, space: LocalSpace, style: CarStyle
 }
 
 export function addCar(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, bodyColor: Color, style: CarStyle = 'hatchback') {
+  recordSolid('car', frameAt(point, 0.8, 0.38, headingDegrees))
   const space = localSpace(point, headingDegrees)
   addWheelRows(structure, space, CAR_WHEEL_POSITIONS, [CAR_WHEEL_ACROSS, -CAR_WHEEL_ACROSS], CAR_WHEEL_RADIUS, CAR_WHEEL_WIDTH)
   addCarBody(structure, space, bodyColor)
@@ -279,6 +282,7 @@ function addBusDestinationSign(structure: TriangleSoup, space: LocalSpace) {
 }
 
 export function addBus(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, bodyColor: Color) {
+  recordSolid('bus', frameAt(point, 1.3, 0.45, headingDegrees))
   const space = localSpace(point, headingDegrees)
   addWheelRows(structure, space, BUS_WHEEL_POSITIONS, [BUS_WHEEL_ACROSS, -BUS_WHEEL_ACROSS], BUS_WHEEL_RADIUS, BUS_WHEEL_WIDTH)
   addBusBody(structure, space, bodyColor)
@@ -405,6 +409,7 @@ function addAmbulanceLightBar(structure: TriangleSoup, space: LocalSpace) {
 }
 
 export function addAmbulance(structure: TriangleSoup, point: UnitPoint, headingDegrees: number) {
+  recordSolid('ambulance', frameAt(point, 0.95, 0.42, headingDegrees))
   const space = localSpace(point, headingDegrees)
   addWheelRows(structure, space, AMBULANCE_WHEEL_POSITIONS, [AMBULANCE_WHEEL_ACROSS, -AMBULANCE_WHEEL_ACROSS], AMBULANCE_WHEEL_RADIUS, AMBULANCE_WHEEL_WIDTH)
   addAmbulanceUnderbody(structure, space)

@@ -13,6 +13,7 @@ import { pathGeometries } from './paths'
 import { emptyPocketParts, type PocketParts } from './pocketKit'
 import { addPocketSignage } from './signage'
 import { signLabelGroup } from './signLabelMeshes'
+import { withSolidFootprints } from './solidFootprints'
 import { foamGeometries, shallowGeometries } from './waterMeshes'
 
 interface PocketChunk {
@@ -31,8 +32,10 @@ const FOAM_DIM_COLOR = new Color('#c4ece3')
 export function builtParts(pocket: Pocket) {
   const parts = emptyPocketParts()
   withSurfaceMapping(placementMapping(pocket), () => {
-    pocket.kit.build(parts)
-    addPocketSignage(pocket, parts)
+    withSolidFootprints(parts.solids, () => {
+      pocket.kit.build(parts)
+      addPocketSignage(pocket, parts)
+    })
   })
   parts.seats = benchSeatsOf(parts.structure)
   return parts

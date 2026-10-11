@@ -3,6 +3,8 @@ import type { OrientedFrame } from '../buildings/orientedFrame'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
 import { box, cuboid, dome, localSpace, polygonBoard, post, type LocalSpace } from './propShapes'
+import { frameAt } from './decor'
+import { recordSolid } from './solidFootprints'
 
 const STALL_WOOD = new Color('#a37650')
 const STALL_TOP = new Color('#d9b88a')
@@ -40,6 +42,7 @@ export function addAwning(structure: TriangleSoup, space: LocalSpace, halfLength
 }
 
 export function addMarketStall(structure: TriangleSoup, frame: OrientedFrame, awningColor: Color) {
+  recordSolid('stall', frame)
   const space = localSpace(frame.centre, frameHeadingDegrees(frame))
   const { halfLength, halfWidth } = frame
   box(structure, space, { along: 0, across: 0, halfLength, halfWidth, bottom: 0, top: 0.62 }, STALL_WOOD, STALL_TOP)
@@ -67,6 +70,7 @@ function addBusSign(structure: TriangleSoup, space: LocalSpace) {
 }
 
 export function addBusStop(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
+  recordSolid('busStop', frameAt(point, 0.8, 0.3, headingDegrees))
   const space = localSpace(point, headingDegrees)
   box(structure, space, { along: 0, across: 0, halfLength: 0.9, halfWidth: 0.42, bottom: 1.72, top: 1.82 }, SHELTER_ROOF)
   box(structure, space, { along: 0, across: -0.3, halfLength: 0.8, halfWidth: 0.015, bottom: 0.3, top: 1.72 }, SHELTER_GLASS)

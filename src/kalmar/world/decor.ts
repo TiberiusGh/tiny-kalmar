@@ -1,7 +1,7 @@
 import { Color } from 'three'
 import { createSeededRandom } from '../../world/seededRandom'
 import { pointFromFrame, rectangleRing, type OrientedFrame } from '../buildings/orientedFrame'
-import { lathe, prism, pyramidRoof, surfacePoint } from '../buildings/primitives'
+import { lathe, pyramidRoof, surfacePoint } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import { pick, stableRandom } from '../meshParts'
 import { registerBenchSeat } from './benchSeats'
@@ -11,6 +11,7 @@ import { LAND_TOP_RADIUS } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
 import { surfaceDirection } from '../surfaceMapping'
 import type { PocketParts } from './pocketKit'
+import { recordSolid } from './solidFootprints'
 
 export const LAWN_LIFT = 0.03
 export const SAND_LIFT = 0.04
@@ -27,8 +28,8 @@ const LAMP_POLE_COLOR = new Color('#3f4a52')
 const LAMP_BASE_COLOR = new Color('#8a929a')
 const LAMP_GLASS_COLOR = new Color('#ffe9a8')
 const HEDGE_COLORS = [new Color('#4f9b55'), new Color('#5aa85c'), new Color('#468f50')]
-const HEDGE_TOP_COLOR = new Color('#74c068')
-const HEDGE_SEGMENT_LENGTH = 0.55
+const HEDGE_SEGMENT_LENGTH = 0.42
+const HEDGE_MINIMUM_BLOB_RADIUS = 0.3
 const HEDGE_HEIGHT_VARIATION = 0.14
 const FLOWER_LEAF_COLOR = new Color('#5aa85c')
 const SOIL_COLOR = new Color('#8a6a4c')
@@ -98,6 +99,7 @@ export function addMeadowGrass(parts: PocketParts, frame: OrientedFrame, bladeCo
 }
 
 export function addBench(structure: TriangleSoup, centre: UnitPoint, headingDegrees = 0) {
+  recordSolid('bench', frameAt(centre, 0.34, 0.15, headingDegrees))
   const space = localSpace(centre, headingDegrees)
   for (const across of [-0.03, 0.07]) box(structure, space, { along: 0, across, halfLength: 0.34, halfWidth: 0.045, bottom: 0.2, top: 0.25 }, BENCH_SEAT_COLOR)
   for (const bottom of [0.32, 0.42]) box(structure, space, { along: 0, across: -0.12, halfLength: 0.34, halfWidth: 0.02, bottom, top: bottom + 0.07 }, BENCH_SEAT_COLOR)
@@ -130,13 +132,25 @@ function lengthwiseFrame(frame: OrientedFrame): OrientedFrame {
   return { centre: frame.centre, alongAxis: frame.acrossAxis, acrossAxis: [-frame.acrossAxis[1], frame.acrossAxis[0]], halfLength: frame.halfWidth, halfWidth: frame.halfLength }
 }
 
+function shrubProfile(radius: number, height: number) {
+  return [
+    { radius: radius * 0.55, height: -0.05 },
+    { radius, height: height * 0.35 },
+    { radius: radius * 0.88, height: height * 0.72 },
+    { radius: radius * 0.45, height: height * 0.95 },
+    { radius: 0, height },
+  ]
+}
+
 export function addHedge(structure: TriangleSoup, frame: OrientedFrame, height = 0.55) {
   const hedge = lengthwiseFrame(frame)
+  const blobRadius = Math.max(hedge.halfWidth + 0.08, HEDGE_MINIMUM_BLOB_RADIUS)
   const segmentCount = Math.max(1, Math.round((hedge.halfLength * 2) / HEDGE_SEGMENT_LENGTH))
   for (let segment = 0; segment < segmentCount; segment++) {
     const roll = stableRandom(segment * 7.3 + hedge.centre[0] * 13.1 + hedge.centre[1] * 5.7)
-    const wall = HEDGE_COLORS[segment % HEDGE_COLORS.length]
-    prism(structure, hedgeSegmentFrame(hedge, segmentCount, segment), -0.05, height * (1 - HEDGE_HEIGHT_VARIATION * roll), wall, HEDGE_TOP_COLOR)
+    const blobHeight = height * (1 - HEDGE_HEIGHT_VARIATION * roll)
+    const centre = hedgeSegmentFrame(hedge, segmentCount, segment).centre
+    lathe(structure, centre, shrubProfile(blobRadius, blobHeight), 7, HEDGE_COLORS[segment % HEDGE_COLORS.length], roll * Math.PI)
   }
 }
 

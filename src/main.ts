@@ -40,6 +40,8 @@ import { createMuteButton, createSoundscape } from './audio/soundscape'
 import { ambienceAmountsAt, footstepSurfaceAt } from './kalmar/world/surfaceSound'
 
 const SUN_DISTANCE = 30
+const GROUND_PROBE_HEIGHT = 0.6
+const SUN_REFERENCE_AXIS = new Vector3(0, 1, 0)
 const CAPSULE_RADIUS = 0.22
 const CAPSULE_HEIGHT = 1.1
 const MAX_PIXEL_RATIO = isTouchDevice() ? 1.25 : 1.5
@@ -92,8 +94,16 @@ function isLineOfSightBlocked(from: Vector3, to: Vector3) {
   return collider.raycastFirst(from, offset.normalize(), distance - 0.3) !== null
 }
 
+function sunDirectionAbove(position: Vector3, elevation: number) {
+  const up = position.clone().normalize()
+  const reference = Math.abs(up.y) < 0.95 ? SUN_REFERENCE_AXIS : new Vector3(1, 0, 0)
+  const east = new Vector3().crossVectors(reference, up).normalize()
+  const north = new Vector3().crossVectors(up, east)
+  return east.multiplyScalar(0.3).addScaledVector(north, 0.22).addScaledVector(up, elevation).normalize()
+}
+
 function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState, elevation: number) {
-  const sunDirection = new Vector3(0.3, elevation, 0.22).normalize().applyQuaternion(character.quaternion)
+  const sunDirection = sunDirectionAbove(character.position, elevation)
   sun.target.position.copy(character.position)
   sun.position.copy(character.position).addScaledVector(sunDirection, SUN_DISTANCE)
 }
@@ -141,6 +151,16 @@ const props = createKalmarWorld()
 scene.add(props.group)
 const collider = createCollider([planet.collisionGeometry, ...props.collisionGeometries])
 
+function standingPosition(direction: Vector3) {
+  const ground = planet.surfacePosition(direction)
+  const up = ground.clone().normalize()
+  const probeStart = ground.clone().addScaledVector(up, GROUND_PROBE_HEIGHT)
+  const hit = collider.raycastFirst(probeStart, up.negate(), GROUND_PROBE_HEIGHT * 2)
+  return hit ? hit.point : ground
+}
+
+const groundedPlanet = { ...planet, surfacePosition: standingPosition }
+
 const controller = createCharacterController({
   collider,
   spawnPosition: planet.surfacePosition(spreadSpawnDirection(planet.spawnDirection)),
@@ -175,7 +195,7 @@ const outfitMenu = createOutfitMenu({
 const gameplay = createGameplay({
   scene,
   camera,
-  planet,
+  planet: groundedPlanet,
   footprints: props.footprints,
   createAvatar,
   isLineOfSightBlocked,
@@ -184,7 +204,7 @@ const gameplay = createGameplay({
   isPlayerBusy: activities.isPlayerBusy,
 })
 
-const townsfolk = createTownsfolk({ scene, planet, routes: pathRoutes, createAvatar })
+const townsfolk = createTownsfolk({ scene, planet: groundedPlanet, routes: pathRoutes, createAvatar })
 const birds = createBirds({ scene, flocks: kalmarFlocks() })
 const soundscape = createSoundscape({ footstepSurfaceAt, ambienceAmountsAt })
 

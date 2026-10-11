@@ -35,8 +35,8 @@ function addParking(parts: PocketParts) {
 
 function addAmbulanceBay(parts: PocketParts) {
   addPad(parts.details, frameAt([6, 3.1], 1.3, 1.6), PLAZA_LIFT, PARKING_PAD_COLOR)
-  addAmbulance(parts.structure, [6, 2.4], 90)
-  addAmbulance(parts.structure, [6, 3.9], 90)
+  addAmbulance(parts.structure, [5.45, 3.1], 90)
+  addAmbulance(parts.structure, [6.55, 3.1], 90)
 }
 
 function addGreenery(parts: PocketParts) {

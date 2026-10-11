@@ -5,6 +5,7 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBike } from '../../furniture'
 import { frameAt } from '../../decor'
 import type { PocketParts } from '../../pocketKit'
+import { recordSolid } from '../../solidFootprints'
 
 const RACK_COLOR = new Color('#6b727c')
 const POLE_COLOR = new Color('#e8e2d0')
@@ -13,6 +14,7 @@ const WARM_WHITE = new Color('#f6f2e8')
 
 export function addKiosk(parts: PocketParts, centre: UnitPoint, headingDegrees: number, wallColor: Color, awningColor: Color) {
   const frame = frameAt(centre, 0.8, 0.55, headingDegrees)
+  recordSolid('kiosk', frame)
   prism(parts.structure, frame, 0, 1.2, wallColor, wallColor)
   pyramidRoof(parts.structure, rectangleRing(frame), 1.2, 0.45, 0.12, awningColor)
   const counter = frameAt(pointFromFrame(frame, 0, -0.62), 0.7, 0.07, headingDegrees)

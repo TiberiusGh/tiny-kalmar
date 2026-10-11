@@ -7,6 +7,7 @@ import { orientedFrame, outsetRing, pointFromFrame, pointInFrame, subFrame, with
 import { constantHeight, flatCap, lathe, parapetedRoof, prism, pyramidRoof, surfacePoint, wallBand, type HeightAt } from './primitives'
 import { trimColorFor, type BuildingStyle } from './palette'
 import type { TriangleSoup } from './triangleSoup'
+import { recordSolid } from '../world/solidFootprints'
 
 type RoofShape = 'gable' | 'pyramid' | 'flat'
 
@@ -287,6 +288,7 @@ function addPavedApron(details: TriangleSoup, ring: UnitPoint[], style: Building
 export function addHouse(structure: TriangleSoup, details: TriangleSoup, outline: UnitPoint[], style: BuildingStyle, options: HouseOptions) {
   const ring = withoutNearDuplicates(outline, NEAR_DUPLICATE_DISTANCE)
   const frame = orientedFrame(ring)
+  recordSolid('building', frame)
   const shape = options.roofShape ?? roofShape(ring, frame)
   addPavedApron(details, ring, style)
   if (shape === 'gable') {
