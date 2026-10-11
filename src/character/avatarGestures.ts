@@ -31,16 +31,16 @@ const CANCEL_SPEED = 0.5
 function sixSevenAims(seconds: number): ArmAims {
   const bob = Math.sin(seconds * Math.PI * 2 * 2)
   return {
-    left: { upperArm: new Vector3(0.35, -0.8, 0.45), foreArm: new Vector3(0.15, 0.25 + 0.5 * bob, 1) },
-    right: { upperArm: new Vector3(-0.35, -0.8, 0.45), foreArm: new Vector3(-0.15, 0.25 - 0.5 * bob, 1) },
+    left: { upperArm: new Vector3(0.35, -0.8, 0.45), foreArm: new Vector3(0.15, 0.25 + 0.5 * bob, 1), palm: new Vector3(0, 1, 0) },
+    right: { upperArm: new Vector3(-0.35, -0.8, 0.45), foreArm: new Vector3(-0.15, 0.25 - 0.5 * bob, 1), palm: new Vector3(0, 1, 0) },
   }
 }
 
 function cheerAims(seconds: number): ArmAims {
   const bob = Math.sin(seconds * Math.PI * 2 * 2.5)
   return {
-    left: { upperArm: new Vector3(0.45, 1, 0.1), foreArm: new Vector3(0.3, 1, 0.15 + 0.25 * bob) },
-    right: { upperArm: new Vector3(-0.45, 1, 0.1), foreArm: new Vector3(-0.3, 1, 0.15 + 0.25 * bob) },
+    left: { upperArm: new Vector3(0.45, 1, 0.1), foreArm: new Vector3(0.3, 1, 0.15 + 0.25 * bob), palm: new Vector3(0, 0, 1) },
+    right: { upperArm: new Vector3(-0.45, 1, 0.1), foreArm: new Vector3(-0.3, 1, 0.15 + 0.25 * bob), palm: new Vector3(0, 0, 1) },
   }
 }
 
