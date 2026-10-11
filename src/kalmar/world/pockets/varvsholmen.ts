@@ -83,7 +83,7 @@ function addQuayYard(parts: PocketParts) {
   addPad(parts.details, frameAt([3.4, -4.6], 2, 0.9), PLAZA_LIFT, QUAY_STONE)
   addCrates(parts.structure, [2.4, -4.2])
   addLampPost(parts.structure, [1.6, -3.4])
-  addLampPost(parts.structure, [-2.6, 2.8])
+  addLampPost(parts.structure, [-3.2, 4.5])
 }
 
 function build(parts: PocketParts) {

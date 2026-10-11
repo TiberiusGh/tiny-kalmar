@@ -40,6 +40,7 @@ const WHEEL_SEGMENTS = 8
 const BARREL_HEIGHT = 0.52
 
 export function addPlanter(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
+  recordSolid('planter', frameAt(point, 0.36, 0.17, headingDegrees))
   const space = localSpace(point, headingDegrees)
   box(structure, space, { along: 0, across: 0, halfLength: 0.36, halfWidth: 0.17, bottom: 0, top: 0.28 }, PLANTER_WOOD, PLANTER_SOIL)
   box(structure, space, { along: 0, across: 0, halfLength: 0.3, halfWidth: 0.12, bottom: 0.26, top: 0.36 }, PLANTER_LEAVES)
@@ -60,6 +61,7 @@ function addWheel(structure: TriangleSoup, space: ReturnType<typeof localSpace>,
 }
 
 export function addBike(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
+  recordSolid('bike', frameAt(point, 0.42, 0.06, headingDegrees))
   const space = localSpace(point, headingDegrees, PAVING_CLEARANCE)
   const frameColor = BIKE_COLORS[seedFromPoint(point) % BIKE_COLORS.length]
   const rearHub = space.position(-0.3, 0, 0.21)
@@ -112,6 +114,7 @@ export function addSignpost(structure: TriangleSoup, point: UnitPoint, headingDe
 }
 
 export function addFlagPole(structure: TriangleSoup, point: UnitPoint) {
+  recordSolid('flagPole', frameAt(point, 0.08, 0.08))
   const space = localSpace(point, 0)
   lathe(structure, point, [{ radius: 0.06, height: 0 }, { radius: 0.035, height: 3.2 }], 6, POLE_WHITE)
   dome(structure, point, 0.07, 3.2, POLE_GOLD)
@@ -125,6 +128,7 @@ export function addFlagPole(structure: TriangleSoup, point: UnitPoint) {
 }
 
 export function addCrates(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
+  recordSolid('crates', frameAt(point, 0.45, 0.22, headingDegrees))
   const space = localSpace(point, headingDegrees)
   const crates = [
     { along: -0.2, across: 0, bottom: 0, turn: 0 },
@@ -148,6 +152,7 @@ function barrelProfile(bottom: number, top: number, extraRadius: number) {
 }
 
 export function addBarrel(structure: TriangleSoup, point: UnitPoint) {
+  recordSolid('barrel', frameAt(point, 0.16, 0.16))
   const staveHeights = [0, 0.13, 0.26, 0.39, BARREL_HEIGHT]
   lathe(structure, point, staveHeights.map((height) => ({ radius: barrelRadiusAt(height), height })), 8, BARREL_WOOD)
   lathe(structure, point, [{ radius: barrelRadiusAt(BARREL_HEIGHT), height: BARREL_HEIGHT }, { radius: 0, height: BARREL_HEIGHT }], 8, BARREL_HOOP)

@@ -74,10 +74,12 @@ export function addDiscPad(soup: TriangleSoup, centre: UnitPoint, radius: number
 }
 
 export function addTree(parts: PocketParts, point: UnitPoint, seed: number, crownColor = pick(LEAF_COLORS, seed)) {
+  recordSolid('tree', frameAt(point, 0.15, 0.15))
   parts.trees.push(treeGeometriesAtDirection(surfaceDirection(point), seed, LAND_TOP_RADIUS + TREE_GROUND_LIFT, crownColor))
 }
 
 export function addBush(parts: PocketParts, point: UnitPoint, seed: number) {
+  recordSolid('bush', frameAt(point, 0.25, 0.25))
   parts.trees.push(bushGeometriesAtDirection(surfaceDirection(point), seed, LAND_TOP_RADIUS + TREE_GROUND_LIFT))
 }
 
@@ -113,6 +115,7 @@ export function addBench(structure: TriangleSoup, centre: UnitPoint, headingDegr
 }
 
 export function addLampPost(structure: TriangleSoup, point: UnitPoint) {
+  recordSolid('lampPost', frameAt(point, 0.15, 0.15))
   lathe(structure, point, [{ radius: 0.13, height: 0 }, { radius: 0.09, height: 0.18 }, { radius: 0.05, height: 0.3 }, { radius: 0.04, height: 1.5 }], 6, LAMP_POLE_COLOR)
   lathe(structure, point, [{ radius: 0.15, height: 0.3 }, { radius: 0.15, height: 0.36 }, { radius: 0.06, height: 0.4 }], 6, LAMP_BASE_COLOR)
   lathe(structure, point, [{ radius: 0.07, height: 1.1 }, { radius: 0.07, height: 1.16 }], 6, LAMP_BASE_COLOR)

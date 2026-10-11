@@ -20,6 +20,7 @@ export const outfitMenuStyle = `
 .outfit-swatch { width: 26px; height: 26px; padding: 0; border-radius: 50%; border: 2px solid ${OUTLINE}; cursor: pointer; }
 .outfit-swatch.selected { outline: 3px solid ${OUTLINE}; outline-offset: 2px; }
 .outfit-hint { margin-top: 8px; font-size: 11px; opacity: 0.6; text-align: center; }
+html.touch .outfit-hint { display: none; }
 .outfit-settings-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
 .outfit-panel .mute-button { position: static !important; width: 40px; height: 40px; }
 html.touch .outfit-toggle { top: calc(52px + env(safe-area-inset-top)); bottom: auto; right: calc(12px + env(safe-area-inset-right)); }

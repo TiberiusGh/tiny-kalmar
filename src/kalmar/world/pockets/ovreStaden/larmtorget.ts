@@ -18,7 +18,7 @@ const COLORS = {
   umbrellas: ['#e2674f', '#f2c744', '#4f9be2'].map((hex) => new Color(hex)),
 }
 
-const BOLLARDS: UnitPoint[] = [[-3.4, 3.4], [3.4, 3.4], [3.4, -3.3], [-4.0, -2.0]]
+const BOLLARDS: UnitPoint[] = [[-3.4, 3.4], [2.6, 2.6], [3.4, -3.3], [-4.0, -2.0]]
 
 function addFountain(parts: PocketParts) {
   const basin = [{ radius: 1.0, height: 0 }, { radius: 1.0, height: 0.34 }, { radius: 0.85, height: 0.34 }, { radius: 0.85, height: 0.18 }]
@@ -41,7 +41,7 @@ export function addLarmtorget(parts: PocketParts) {
   addSquare(parts.details, frameAt([0, 0.2], 3.6, 3.0), 'cobble')
   addFountain(parts)
   CAFE_TABLES.forEach((table, index) => addCafeTable(parts, table, COLORS.umbrellas[index]))
-  addPlanter(parts.structure, [-1.8, 3.2])
+  addPlanter(parts.structure, [-1.5, 3.2])
   addPlanter(parts.structure, [2.6, -3.1], 90)
   addBench(parts.structure, [-0.2, -3.4], 0)
   addBench(parts.structure, [1.8, 3.4], 180)

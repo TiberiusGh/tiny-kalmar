@@ -3,6 +3,8 @@ import { flatCap } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
 import { beam, box, flatRing, loft, localSpace, post, scaledOutline, SEA_LEVEL_HEIGHT, segmentSpace } from './propShapes'
+import { frameAt } from './decor'
+import { recordSolid } from './solidFootprints'
 
 const TRIM_WHITE = new Color('#f7f4ea')
 const BOAT_INSIDE = new Color('#d9b88a')
@@ -30,10 +32,12 @@ function insetScale(length: number, width: number) {
 }
 
 export function addBoatOnLand(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color) {
+  recordSolid('boatOnLand', frameAt(point, length / 2, length / 5.2, headingDegrees))
   addBoat(structure, point, headingDegrees, length, hullColor, HULL_DEPTH)
 }
 
 export function addBoat(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color, waterlineHeight = SEA_LEVEL_HEIGHT) {
+  if (waterlineHeight === SEA_LEVEL_HEIGHT) recordSolid('boat', frameAt(point, length / 2, length / 5.2, headingDegrees))
   addBoatHull(structure, point, headingDegrees, length, hullColor, waterlineHeight)
   const space = localSpace(point, headingDegrees)
   const width = length / 2.6

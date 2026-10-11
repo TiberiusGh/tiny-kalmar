@@ -38,11 +38,13 @@ export function addParasol(parts: PocketParts, point: UnitPoint, color: Color) {
 }
 
 export function addFlag(parts: PocketParts, point: UnitPoint, color: Color) {
+  recordSolid('flagPole', frameAt(point, 0.06, 0.06))
   lathe(parts.structure, point, [{ radius: 0.05, height: 0 }, { radius: 0.04, height: 2.6 }], 5, POLE_COLOR)
   prism(parts.structure, frameAt([point[0] + 0.3, point[1]], 0.3, 0.02), 1.9, 2.55, color, color)
 }
 
 export function addCafeTable(parts: PocketParts, point: UnitPoint, tableColor: Color) {
+  recordSolid('cafeTable', frameAt(point, 0.69, 0.4))
   lathe(parts.structure, point, [{ radius: 0.05, height: 0 }, { radius: 0.05, height: 0.55 }], 5, RACK_COLOR)
   lathe(parts.structure, point, [{ radius: 0.4, height: 0.55 }, { radius: 0.4, height: 0.62 }, { radius: 0, height: 0.62 }], 8, tableColor)
   for (const side of [-1, 1]) prism(parts.structure, frameAt([point[0] + side * 0.55, point[1]], 0.14, 0.14), 0, 0.32, tableColor, tableColor)
