@@ -9,6 +9,13 @@ import type { Outfit } from './outfit'
 interface PlacedMesh {
   mesh: SkinnedMesh
   partMaterial: PartMaterial
+  materialName: string
+}
+
+const EYEBROWS_MATERIAL_NAME = 'Eyebrows'
+
+function isScalpHair({ partMaterial, materialName }: PlacedMesh) {
+  return partMaterial.role === 'hair' && materialName !== EYEBROWS_MATERIAL_NAME
 }
 
 interface PlacedPart {
@@ -33,7 +40,7 @@ export function createWardrobe(rig: AvatarRig, assets: AvatarAssets) {
       mesh.frustumCulled = false
       rig.root.add(mesh)
       mesh.bind(rig.skeleton, partMesh.bindMatrix)
-      return { mesh, partMaterial: definition.materials[partMesh.materialName] }
+      return { mesh, partMaterial: definition.materials[partMesh.materialName], materialName: partMesh.materialName }
     })
     return { partId, placedMeshes }
   }
@@ -43,8 +50,9 @@ export function createWardrobe(rig: AvatarRig, assets: AvatarAssets) {
       removePart(slot)
       placedParts.set(slot, placePart(slot, outfit[slot]))
     }
-    placedParts.get(slot)!.placedMeshes.forEach(({ mesh, partMaterial }) => {
-      mesh.material = roleMaterial(slot, partMaterial, outfit)
+    placedParts.get(slot)!.placedMeshes.forEach((placedMesh) => {
+      placedMesh.mesh.material = roleMaterial(slot, placedMesh.partMaterial, outfit)
+      placedMesh.mesh.visible = !(outfit.hidesScalpHair && isScalpHair(placedMesh))
     })
   }
 

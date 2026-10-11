@@ -171,7 +171,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 170,
     location: { place: 'Psykiatrin', offset: [0, 0] },
     facingYaw: 0,
-    outfit: { head: 'head-short', hairColor: '#2b1d14', skinColor: '#f7d7bd', top: 'top-tee', topColor: '#b9d8ee', bottom: 'bottom-jeans', bottomColor: '#b9d8ee', shoes: 'shoes-sneakers', shoesColor: '#f2f2f2', accessories: ['glasses', 'beard'] },
+    outfit: { head: 'head-short', hairColor: '#2b1d14', skinColor: '#f7d7bd', top: 'top-tee', topColor: '#b9d8ee', bottom: 'bottom-jeans', bottomColor: '#b9d8ee', shoes: 'shoes-sneakers', shoesColor: '#f2f2f2', accessories: ['glasses', 'beard', 'sideHair'], hidesScalpHair: true },
     idleLines: [
       { sv: 'Hej! Jag är sjuksköterska på barn- och ungdomspsykiatrins akutvård här. Och ja, jag byggde hela den här planeten.', en: "Hi! I'm a nurse in child and adolescent emergency psychiatry here. And yes, I built this whole planet." },
       { sv: 'På dagarna sjukvård, på kvällarna datavetenskap. Jag pluggar till 2027.', en: 'Healthcare by day, computer science by night. I study until 2027.' },

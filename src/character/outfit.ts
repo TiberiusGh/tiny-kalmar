@@ -12,6 +12,7 @@ export interface Outfit {
   shoes: string
   shoesColor: string
   accessories?: Accessory[]
+  hidesScalpHair?: boolean
 }
 
 export type ColorKey = 'skinColor' | 'hairColor' | 'topColor' | 'bottomColor' | 'shoesColor'
