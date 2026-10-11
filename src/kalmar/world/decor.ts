@@ -1,9 +1,10 @@
 import { Color } from 'three'
 import { createSeededRandom } from '../../world/seededRandom'
-import { pointFromFrame, rectangleRing, type OrientedFrame } from '../buildings/orientedFrame'
-import { lathe, pyramidRoof, surfacePoint } from '../buildings/primitives'
+import { pointFromFrame, type OrientedFrame } from '../buildings/orientedFrame'
+import { lathe, surfacePoint } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import { pick, stableRandom } from '../meshParts'
+import { addFlower } from './flowers'
 import { registerBenchSeat } from './benchSeats'
 import { box, localSpace } from './propShapes'
 import { BLOSSOM_COLOR, LEAF_COLORS, bushGeometriesAtDirection, treeGeometriesAtDirection } from '../ground/trees'
@@ -31,9 +32,9 @@ const HEDGE_COLORS = [new Color('#4f9b55'), new Color('#5aa85c'), new Color('#46
 const HEDGE_SEGMENT_LENGTH = 0.42
 const HEDGE_MINIMUM_BLOB_RADIUS = 0.3
 const HEDGE_HEIGHT_VARIATION = 0.14
-const FLOWER_LEAF_COLOR = new Color('#5aa85c')
+const FLOWER_SPACING = 0.22
+const FLOWER_JITTER = 0.05
 const SOIL_COLOR = new Color('#8a6a4c')
-const FLOWER_COLORS = ['#f06a8b', '#f5c542', '#ffffff', '#b58be0', '#ff9d4d']
 
 export function frameAt(centre: UnitPoint, halfLength: number, halfWidth: number, headingDegrees = 0): OrientedFrame {
   const heading = (headingDegrees * Math.PI) / 180
@@ -157,23 +158,18 @@ export function addHedge(structure: TriangleSoup, frame: OrientedFrame, height =
   }
 }
 
-function addFlower(details: TriangleSoup, centre: UnitPoint, headColor: Color, height: number) {
-  const mound = rectangleRing(frameAt(centre, 0.11, 0.11))
-  const head = rectangleRing(frameAt(centre, 0.07, 0.07))
-  pyramidRoof(details, mound, SAND_LIFT, 0.14, 0, FLOWER_LEAF_COLOR)
-  pyramidRoof(details, head, SAND_LIFT + 0.1, height, 0, headColor)
-}
-
 export function addFlowerBed(parts: PocketParts, frame: OrientedFrame, seed: number) {
   const random = createSeededRandom(seed)
   addPad(parts.details, frame, SAND_LIFT, SOIL_COLOR)
-  const columns = Math.max(1, Math.floor(frame.halfLength / 0.25))
-  const rows = Math.max(1, Math.floor(frame.halfWidth / 0.25))
+  const columns = Math.max(1, Math.floor((frame.halfLength * 2) / FLOWER_SPACING))
+  const rows = Math.max(1, Math.floor((frame.halfWidth * 2) / FLOWER_SPACING))
   for (let column = 0; column < columns; column++) {
     for (let row = 0; row < rows; row++) {
       const along = -frame.halfLength + ((column + 0.5) / columns) * frame.halfLength * 2
       const across = -frame.halfWidth + ((row + 0.5) / rows) * frame.halfWidth * 2
-      addFlower(parts.details, pointFromFrame(frame, along, across), new Color(random.pick(FLOWER_COLORS)), 0.1 + random.range(0, 0.1))
+      const jitter = FLOWER_JITTER
+      const point = pointFromFrame(frame, along + random.range(-jitter, jitter), across + random.range(-jitter, jitter))
+      addFlower(parts.details, point, SAND_LIFT, Math.floor(random.next() * 1e9))
     }
   }
 }
