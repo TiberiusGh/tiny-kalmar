@@ -110,7 +110,7 @@ const PLAQUES: Partial<Record<PocketId, PlaqueSpec[]>> = {
   university: [{ at: [1.6, -1.35], facingDegrees: 90, text: 'Universitetsbiblioteket' }],
   hospital: [{ at: [5.6, -0.6], facingDegrees: 90, text: 'Psykiatrin' }],
   eketorp: [
-    { at: [3, -4.2], facingDegrees: 270, text: 'Långe Jan' },
+    { at: [0, -3], facingDegrees: 0, text: 'Långe Jan' },
     { at: [-1.2, 3.2], facingDegrees: 90, text: 'Eketorps borg' },
   ],
   borgholm: [{ at: [1.45, -3.9], facingDegrees: 270, text: 'Borgholms slottsruin' }],
