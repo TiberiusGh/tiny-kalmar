@@ -12,6 +12,15 @@ export interface WaterBodyDefinition {
   closed?: boolean
 }
 
+export interface SignLabel {
+  text: string
+  position: Vector3
+  normal: Vector3
+  up: Vector3
+  width: number
+  style: 'board' | 'plaque'
+}
+
 export interface PocketParts {
   structure: TriangleSoup
   details: TriangleSoup
@@ -20,6 +29,7 @@ export interface PocketParts {
   grassRoots: GrassRoot[]
   interiorRoofs: InteriorRoof[]
   seats: BenchSeat[]
+  labels: SignLabel[]
 }
 
 export interface InteriorRoof {
@@ -36,5 +46,5 @@ export interface PocketKit {
 }
 
 export function emptyPocketParts(): PocketParts {
-  return { structure: new TriangleSoup(), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [] }
+  return { structure: new TriangleSoup(), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [] }
 }

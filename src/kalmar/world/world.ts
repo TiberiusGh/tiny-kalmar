@@ -11,10 +11,13 @@ import { benchSeatsOf } from './benchSeats'
 import { alvarGeometries, meadowGrassRoots, meadowTreeGeometries } from './meadow'
 import { pathGeometries } from './paths'
 import { emptyPocketParts, type PocketParts } from './pocketKit'
+import { addPocketSignage } from './signage'
+import { signLabelGroup } from './signLabelMeshes'
 import { foamGeometries, shallowGeometries } from './waterMeshes'
 
 interface PocketChunk {
   mesh: Mesh
+  labels: Group
   direction: Vector3
   visibleAboveDot: number
 }
@@ -27,7 +30,10 @@ const FOAM_DIM_COLOR = new Color('#c4ece3')
 
 export function builtParts(pocket: Pocket) {
   const parts = emptyPocketParts()
-  withSurfaceMapping(placementMapping(pocket), () => pocket.kit.build(parts))
+  withSurfaceMapping(placementMapping(pocket), () => {
+    pocket.kit.build(parts)
+    addPocketSignage(pocket, parts)
+  })
   parts.seats = benchSeatsOf(parts.structure)
   return parts
 }
@@ -42,7 +48,7 @@ function chunkOf(name: string, parts: PocketParts): PocketChunk {
   mesh.geometry.computeBoundingSphere()
   const sphere = mesh.geometry.boundingSphere!
   const radius = sphere.radius / SEA_RADIUS + CHUNK_MARGIN_RADIANS
-  return { mesh, direction: sphere.center.clone().normalize(), visibleAboveDot: Math.cos(Math.min(Math.PI, radius + VIEW_HORIZON_RADIANS)) }
+  return { mesh, labels: signLabelGroup(parts.labels), direction: sphere.center.clone().normalize(), visibleAboveDot: Math.cos(Math.min(Math.PI, radius + VIEW_HORIZON_RADIANS)) }
 }
 
 function doubleSided(mesh: Mesh) {
@@ -81,7 +87,7 @@ export function createKalmarWorld() {
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.map((chunk) => chunk.mesh), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-trees', meadowTrees.flatMap((tree) => [tree.trunk, ...tree.crowns]), true), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
+  group.add(...chunks.flatMap((chunk) => [chunk.mesh, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-trees', meadowTrees.flatMap((tree) => [tree.trunk, ...tree.crowns]), true), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2
@@ -90,7 +96,10 @@ export function createKalmarWorld() {
 
   function cullChunks(characterPosition: Vector3) {
     const characterDirection = characterPosition.clone().normalize()
-    for (const chunk of chunks) chunk.mesh.visible = chunk.direction.dot(characterDirection) > chunk.visibleAboveDot
+    for (const chunk of chunks) {
+      chunk.mesh.visible = chunk.direction.dot(characterDirection) > chunk.visibleAboveDot
+      chunk.labels.visible = chunk.mesh.visible
+    }
   }
 
   function hideRoofsAboveCharacter(characterPosition: Vector3) {

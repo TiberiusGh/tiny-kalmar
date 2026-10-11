@@ -2,6 +2,8 @@ import { Color } from 'three'
 import { lathe } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
+import { addFaceLabel } from './signLabels'
+import type { SignLabel } from './pocketKit'
 import { beam, box, dome, localSpace, polygonBoard, post, seedFromPoint } from './propShapes'
 
 const PLANTER_WOOD = new Color('#9a6b45')
@@ -20,6 +22,12 @@ const FLAG_YELLOW = new Color('#fecc00')
 const SIGN_WOOD = new Color('#6b4a33')
 const SIGN_STONE = new Color('#a39a8a')
 const SIGN_BOARDS = ['#f2c14e', '#f4f1e8'].map((hex) => new Color(hex))
+const BOARD_LENGTH = 0.55
+const BOARD_HEIGHT = 0.2
+const BOARD_HALF_THICKNESS = 0.02
+const FIRST_BOARD_BOTTOM = 1.42
+const BOARD_STEP = 0.26
+const BOARD_HEADING_OFFSETS = [0, 160]
 const CRATE_WOOD = new Color('#c68f55')
 const CRATE_BAND = new Color('#8f6236')
 const FRUIT_COLORS = ['#d9453d', '#f2a33a', '#7bbf5a'].map((hex) => new Color(hex))
@@ -71,14 +79,32 @@ export function addBike(structure: TriangleSoup, point: UnitPoint, headingDegree
   box(structure, space, { along: 0.36, across: 0, halfLength: 0.07, halfWidth: 0.1, bottom: 0.42, top: 0.55 }, BASKET)
 }
 
-export function addSignpost(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
+export interface SignpostOptions {
+  labels: SignLabel[]
+  texts: string[]
+  headings?: number[]
+}
+
+function signBoardOutline(): [number, number][] {
+  return [[-0.05, -BOARD_HALF_THICKNESS], [BOARD_LENGTH, -BOARD_HALF_THICKNESS], [BOARD_LENGTH + 0.09, 0], [BOARD_LENGTH, BOARD_HALF_THICKNESS], [-0.05, BOARD_HALF_THICKNESS]]
+}
+
+function addBoardLabels(labels: SignLabel[], boardSpace: ReturnType<typeof localSpace>, text: string, bottom: number) {
+  for (const side of [1, -1]) {
+    addFaceLabel(labels, boardSpace, { text, along: BOARD_LENGTH / 2, across: side * BOARD_HALF_THICKNESS, height: bottom + BOARD_HEIGHT / 2, faceAlong: 0, faceAcross: side, width: BOARD_LENGTH - 0.1, style: 'board' })
+  }
+}
+
+export function addSignpost(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0, options?: SignpostOptions) {
   lathe(structure, point, [{ radius: 0.1, height: 0 }, { radius: 0.08, height: 0.12 }], 6, SIGN_STONE)
-  post(structure, point, 0.045, 0.1, 1.7, SIGN_WOOD)
-  const arrowOutline: [number, number][] = [[-0.04, -0.08], [0.42, -0.08], [0.58, 0], [0.42, 0.08], [-0.04, 0.08]]
-  const boards = [{ headingOffset: 0, bottom: 1.4, color: SIGN_BOARDS[0] }, { headingOffset: 160, bottom: 1.15, color: SIGN_BOARDS[1] }]
-  for (const board of boards) {
-    const boardSpace = localSpace(point, headingDegrees + board.headingOffset)
-    polygonBoard(structure, boardSpace, arrowOutline, board.bottom, board.bottom + 0.18, board.color)
+  post(structure, point, 0.04, 0.1, 1.75, SIGN_WOOD)
+  const boardCount = options ? options.texts.length : BOARD_HEADING_OFFSETS.length
+  for (let index = 0; index < boardCount; index++) {
+    const bottom = FIRST_BOARD_BOTTOM - index * BOARD_STEP
+    const boardHeading = options?.headings?.[index] ?? headingDegrees + BOARD_HEADING_OFFSETS[index]
+    const boardSpace = localSpace(point, boardHeading)
+    polygonBoard(structure, boardSpace, signBoardOutline(), bottom, bottom + BOARD_HEIGHT, SIGN_BOARDS[index % SIGN_BOARDS.length])
+    if (options) addBoardLabels(options.labels, boardSpace, options.texts[index], bottom)
   }
 }
 

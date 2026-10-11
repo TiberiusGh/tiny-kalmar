@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addHedge, addLampPost, addPad, addTrees, frameAt, PLAZA_LIFT } from '../../decor'
-import { addBin, addBollard, addBusStop, addCrossing, addLane, addManholeCover, addPlanter, addSignpost } from '../../furniture'
+import { addBin, addBollard, addBusStop, addCrossing, addLane, addManholeCover, addPlanter } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 import { addBikeRack } from '../shared/streetProps'
 
@@ -69,18 +69,11 @@ function addTrackSideHedges(parts: PocketParts) {
   addHedge(parts.structure, frameAt([7.8, 4.3], 1.2, 0.2))
 }
 
-function addEntranceSigns(parts: PocketParts) {
-  addSignpost(parts.structure, [4.2, 4.7])
-  addSignpost(parts.structure, [-5.4, 7])
-  addSignpost(parts.structure, [0, -7.4])
-}
-
 export function addStationNeighbourhood(parts: PocketParts) {
   addLanes(parts)
   addBusTerminal(parts)
   addStationForecourt(parts)
   addRoadFurniture(parts)
   addTrackSideHedges(parts)
-  addEntranceSigns(parts)
   addTrees(parts, [[-8, 3], [-7.2, 6.4], [7.4, 3.4], [8, -3.5], [8, -5.8], [-8.2, -3], [0.5, 8.4]], 5100)
 }

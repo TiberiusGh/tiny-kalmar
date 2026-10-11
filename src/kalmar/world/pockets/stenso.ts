@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { lathe } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addDiscPad, addMeadowGrass, addTrees, frameAt, PLAZA_LIFT } from '../decor'
-import { addLane, addSignpost } from '../furniture'
+import { addLane } from '../furniture'
 import { addHouseRow } from '../houseRows'
 import type { PocketKit, PocketParts, WaterBodyDefinition } from '../pocketKit'
 
@@ -47,7 +47,6 @@ function build(parts: PocketParts) {
   addFarmstead(parts)
   addTrees(parts, OAKS, 8400)
   addBench(parts.structure, [-1.5, 1.2], 90)
-  addSignpost(parts.structure, [1.8, -1.1], 0)
   addMeadowGrass(parts, frameAt([-3, -3.6], 1.2, 0.6), 30, 8410)
 }
 

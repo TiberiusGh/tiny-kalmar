@@ -1,6 +1,6 @@
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBlossomTree, addMeadowGrass, addTree, frameAt } from '../decor'
-import { addBike, addFlagPole, addLane, addPlanter, addSignpost } from '../furniture'
+import { addBike, addFlagPole, addLane, addPlanter } from '../furniture'
 import { addRealHouseRow, type RealHouseRow } from './realHouseRows'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addLarmtorget } from './ovreStaden/larmtorget'
@@ -49,7 +49,6 @@ function addStreetLife(parts: PocketParts) {
   BIKES.forEach((bike) => addBike(parts.structure, bike.point, bike.headingDegrees))
   PLANTERS.forEach((point) => addPlanter(parts.structure, point))
   addFlagPole(parts.structure, [8.0, -4.0])
-  addSignpost(parts.structure, [1.3, 4.5], 90)
 }
 
 function addGreenery(parts: PocketParts) {

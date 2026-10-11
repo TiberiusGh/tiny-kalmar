@@ -2,7 +2,7 @@ import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addLampPost, addTrees, frameAt } from '../../decor'
-import { addBike, addBin, addBollard, addFlagPole, addManholeCover, addMarketStall, addPlanter, addSignpost } from '../../furniture'
+import { addBike, addBin, addBollard, addFlagPole, addManholeCover, addMarketStall, addPlanter } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 
 const FLAG_BLUE = new Color('#2f6fb0')
@@ -42,7 +42,6 @@ export function addSquareProps(parts: PocketParts) {
   LAMPS.forEach((point) => addLampPost(parts.structure, point))
   PLANTERS.forEach((point) => addPlanter(parts.structure, point))
   addBike(parts.structure, [-3.7, 0.9], 90)
-  addSignpost(parts.structure, [3.4, -3.2], 20)
   BOLLARDS.forEach((point) => addBollard(parts.structure, point))
   BINS.forEach((point) => addBin(parts.structure, point))
   MANHOLES.forEach((point) => addManholeCover(parts.details, point))

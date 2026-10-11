@@ -1,7 +1,7 @@
 import { Color } from 'three'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addLampPost, addMeadowGrass, addPad, addTrees, frameAt, SAND_LIFT } from '../../decor'
-import { addLane, addSignpost } from '../../furniture'
+import { addLane } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 import { addCar, addFlag } from '../shared/streetProps'
 
@@ -57,7 +57,6 @@ export const ARENA_WALK_ROUTES: UnitPoint[][] = [
 ]
 
 const FLAG_SPOTS: UnitPoint[] = [[6.5, 2.4], [6.5, -2.4]]
-const SIGNPOST_SPOTS: UnitPoint[] = [[-3.7, 8.4], [8.2, 3.8], [-8.6, -3.7], [5.8, -6.9]]
 const LAMP_SPOTS: UnitPoint[] = [[-5.5, 7.4], [4.5, 7.2], [-7.6, 0], [8.9, -2], [-3, -7.4], [3, -7.4]]
 
 function carColor(index: number) {
@@ -79,7 +78,6 @@ export function addArenaSurroundings(parts: PocketParts) {
   ROAD_LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'cobble'))
   addParkingLots(parts)
   FLAG_SPOTS.forEach((spot, index) => addFlag(parts, spot, index % 2 === 0 ? COLORS.red : COLORS.white))
-  SIGNPOST_SPOTS.forEach((spot) => addSignpost(parts.structure, spot))
   LAMP_SPOTS.forEach((spot) => addLampPost(parts.structure, spot))
   addTrees(parts, [[-9.4, 5.4], [8.6, 6.2], [-5.2, -9.4], [9.8, -1.6]], 6100)
   addMeadowGrass(parts, frameAt([-8.4, 6], 1.5, 1.5), 40, 6201)

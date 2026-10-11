@@ -1,7 +1,7 @@
 import { Color } from 'three'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addLampPost, addTree, addTrees, frameAt } from '../../decor'
-import { addLane, addSignpost, addSquare } from '../../furniture'
+import { addLane, addSquare } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 
 const LANE_HALF_WIDTH = 0.75
@@ -19,7 +19,6 @@ export function addCourtyardPaving(parts: PocketParts) {
 }
 
 export function addEntranceFurniture(parts: PocketParts) {
-  for (const spot of [[3.2, 6.8], [-6.8, 2.8], [-5.8, -5.6], [6.4, 3.4]] as UnitPoint[]) addSignpost(parts.structure, spot)
   for (const spot of [[3.4, 2.8], [-3, -2.2], [-0.4, 2.8]] as UnitPoint[]) addLampPost(parts.structure, spot)
 }
 
