@@ -2,7 +2,8 @@ const OUTLINE = '#2b2a33'
 
 export const outfitMenuStyle = `
 .outfit-toggle, .outfit-panel { position: fixed; right: 16px; z-index: 20; font-family: 'Trebuchet MS', 'Avenir Next', system-ui, sans-serif; font-weight: 700; color: ${OUTLINE}; }
-.outfit-toggle { bottom: 16px; width: 46px; height: 46px; border-radius: 50%; font-size: 22px; cursor: pointer; background: #fffaf0; border: 3px solid ${OUTLINE}; box-shadow: 0 3px 0 ${OUTLINE}; }
+.outfit-toggle { bottom: 16px; width: 46px; height: 46px; border-radius: 50%; font-size: 22px; cursor: pointer; background: #fffaf0; border: 3px solid ${OUTLINE}; box-shadow: 0 3px 0 ${OUTLINE}; display: grid; place-items: center; padding: 0; }
+.outfit-toggle svg { width: 26px; height: 26px; display: block; margin: auto; }
 .outfit-toggle:active { transform: translateY(2px); box-shadow: 0 1px 0 ${OUTLINE}; }
 .outfit-panel { bottom: 76px; display: none; width: 280px; box-sizing: border-box; padding: 12px 14px 10px; border-radius: 16px; background: #fffaf0; border: 3px solid ${OUTLINE}; box-shadow: 0 4px 0 ${OUTLINE}; max-height: calc(100vh - 100px); overflow-y: auto; }
 .outfit-panel.open { display: block; }

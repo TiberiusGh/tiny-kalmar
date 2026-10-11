@@ -11,8 +11,8 @@ const STALL_AWNINGS = ['#c8353a', '#2f6fb0', '#f2c744'].map((hex) => new Color(h
 
 const STALLS: UnitPoint[] = [[-2.6, -4.4], [-1.3, -4.4]]
 const BENCHES: { centre: UnitPoint; heading: number }[] = [
-  { centre: [-2.5, 5.4], heading: 0 },
-  { centre: [2.5, 5.4], heading: 0 },
+  { centre: [-1.6, 6.1], heading: 0 },
+  { centre: [1.6, 6.1], heading: 0 },
   { centre: [5.6, -4.2], heading: 0 },
 ]
 const LAMPS: UnitPoint[] = [
@@ -20,11 +20,11 @@ const LAMPS: UnitPoint[] = [
 ]
 const PLANTERS: UnitPoint[] = [[-4.2, -0.5], [4.6, 1], [0.4, 6]]
 const TREES: UnitPoint[] = [
-  [-7.2, -2.7], [-11, 2], [-1.5, -9.4], [11.4, -5.5], [12, 2.2], [7.9, -6.6], [0.5, -11.5], [11, 6], [-11.5, 6], [-9, -9],
+  [-7.2, -2.7], [-11, 2], [-1.5, -9.4], [11.4, -5.5], [12, 2.2], [9.6, -7.4], [0.5, -11.5], [11, 6], [-11.5, 6], [-9, -9],
 ]
 
 const BOLLARDS: UnitPoint[] = [[-3.4, 5.9], [-2.6, 5.9], [3.4, 5.9], [2.6, 5.9]]
-const BINS: UnitPoint[] = [[-3.1, 5.2], [3.1, 5.2], [4.6, -4.1]]
+const BINS: UnitPoint[] = [[-4.2, 6.1], [4.2, 6.1], [4.6, -4.1]]
 const MANHOLES: UnitPoint[] = [[0.8, 2.6], [-1.6, -1.8]]
 
 function addSwedishFlag(parts: PocketParts, poleBase: UnitPoint) {

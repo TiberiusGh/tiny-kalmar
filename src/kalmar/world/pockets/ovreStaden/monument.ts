@@ -71,7 +71,7 @@ function addGroundAndPark(parts: PocketParts, centre: UnitPoint) {
   addDiscPad(parts.details, [centre[0], centre[1] - 0.9], 1.9, PLAZA_LIFT, COBBLES)
   addBench(parts.structure, [centre[0] + 2.3, centre[1] + 1.5], 0)
   addTree(parts, [centre[0] - 3.3, centre[1] - 1.4], 4203)
-  addTree(parts, [centre[0] + 3.4, centre[1] - 3.0], 4204)
+  addTree(parts, [centre[0] - 1.4, centre[1] - 3.4], 4204)
 }
 
 function addMonumentTerrace(parts: PocketParts, centre: UnitPoint) {

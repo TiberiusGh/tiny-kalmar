@@ -4,7 +4,7 @@ import { stableRandom } from '../meshParts'
 import { addDoor, addWindowRow, slotCount, type WindowDressing } from './facade'
 import { addBalcony, addCornice, addDrainpipe, addEaveShadow, addFascia, addGutter, addPlinthBand, addStringCourse } from './houseTrim'
 import { orientedFrame, outsetRing, pointFromFrame, pointInFrame, subFrame, withoutNearDuplicates, type OrientedFrame } from './orientedFrame'
-import { constantHeight, lathe, parapetedRoof, prism, pyramidRoof, surfacePoint, wallBand, type HeightAt } from './primitives'
+import { constantHeight, flatCap, lathe, parapetedRoof, prism, pyramidRoof, surfacePoint, wallBand, type HeightAt } from './primitives'
 import { trimColorFor, type BuildingStyle } from './palette'
 import type { TriangleSoup } from './triangleSoup'
 
@@ -51,6 +51,10 @@ const SHUTTER_COLORS = ['#4f7a5a', '#3d4f7a', '#7a3b32', '#2f5d62'].map((hex) =>
 const BALCONY_SHARE = 0.25
 const RIDGE_HALF_WIDTH = 0.035
 const RIDGE_DARKNESS = 0.78
+const APARTMENT_WALL_HEIGHT = 1.8
+const APRON_WIDTH = 0.75
+const APRON_LIFT = 0.05
+const APRON_COLOR = new Color('#cdbfa5')
 
 function isRoundRing(ring: UnitPoint[], frame: OrientedFrame) {
   if (ring.length < ROUND_MINIMUM_VERTICES) return false
@@ -244,10 +248,16 @@ function addFacadeDetails(soup: TriangleSoup, ring: UnitPoint[], frame: Oriented
   })
 }
 
+function addPavedApron(details: TriangleSoup, ring: UnitPoint[], style: BuildingStyle) {
+  if (style.wallHeight < APARTMENT_WALL_HEIGHT) return
+  flatCap(details, outsetRing(ring, APRON_WIDTH), APRON_LIFT, APRON_COLOR)
+}
+
 export function addHouse(structure: TriangleSoup, details: TriangleSoup, outline: UnitPoint[], style: BuildingStyle, options: HouseOptions) {
   const ring = withoutNearDuplicates(outline, NEAR_DUPLICATE_DISTANCE)
   const frame = orientedFrame(ring)
   const shape = options.roofShape ?? roofShape(ring, frame)
+  addPavedApron(details, ring, style)
   if (shape === 'gable') {
     addBaseWalls(structure, withRidgeCrossings(ring, frame), gableHeightAt(frame, style.wallHeight), style)
     addGableRoof(structure, ring, frame, style)

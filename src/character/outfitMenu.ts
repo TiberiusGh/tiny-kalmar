@@ -3,6 +3,13 @@ import { outfitMenuStyle } from './outfitMenuStyle'
 import { element, pickerRow, section, swatchRow } from './outfitMenuRows'
 import { randomOutfit, type Outfit } from './outfit'
 
+const OUTFIT_ICON_SVG =
+  '<svg viewBox="0 0 32 32" fill="none" stroke="#2b2a33" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round">' +
+  '<path d="M16 10.5 L16 8 a2.2 2.2 0 1 1 2.2 2.2" />' +
+  '<path d="M16 10.5 L7.5 16.5 L24.5 16.5 Z" />' +
+  '<path d="M13 15.5 L5 18.5 L8.5 22.5 L11 20.5 L11 27.5 L21 27.5 L21 20.5 L23.5 22.5 L27 18.5 L19 15.5 Q16 18.5 13 15.5 Z" fill="#f2a65a" />' +
+  '</svg>'
+
 function isTypingTarget(target: EventTarget | null) {
   if (!(target instanceof HTMLElement)) return false
   return target.matches('input, textarea, select, [contenteditable="true"]')
@@ -39,7 +46,9 @@ export function createOutfitMenu(options: { initialOutfit: Outfit; onChange(outf
   panel.append(randomButton, element('div', 'outfit-hint', t('outfit.hint')))
   sections.forEach((menuSection) => menuSection.refresh(outfit))
 
-  const toggleButton = element('button', 'outfit-toggle', '👕')
+  const toggleButton = element('button', 'outfit-toggle')
+  toggleButton.innerHTML = OUTFIT_ICON_SVG
+  toggleButton.setAttribute('aria-label', 'Utstyrsel / Outfit')
 
   function setOpen(nextOpen: boolean) {
     open = nextOpen

@@ -28,7 +28,7 @@ function addGull(parts: PocketParts, point: UnitPoint) {
 function addPaving(parts: PocketParts) {
   addDiscPad(parts.details, [0, 1.6], 2.4, PLAZA_LIFT, PLAZA_COLOR)
   addLane(parts.details, [[0, 9.3], [0, 4.5], [0, 1.6]], 0.9, 'cobble')
-  addLane(parts.details, [[9, 2.4], [6.4, 0.9], [3, 0.8], [0.4, 1.2]], 0.8, 'cobble')
+  addLane(parts.details, [[9, 2.4], [6.4, 0.9], [3, 0.8], [0, 1.6]], 0.8, 'cobble')
   addLane(parts.details, [[-8.8, 3.1], [-6, 1.8], [-3.5, 1.7], [0, 1.6]], 1, 'flagstone')
   addLane(parts.details, [[-6.7, -6.6], [-4, -4.2], [-1.5, -1.5], [0, 0.4]], 0.8, 'cobble')
   addLane(parts.details, [[6.2, -7], [3.6, -4], [1.5, -1.5], [0, 0.4]], 0.8, 'cobble')

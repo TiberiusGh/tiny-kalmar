@@ -32,7 +32,7 @@ const LANES: UnitPoint[][] = [
   [[0, 0.4], [-1.5, 1.5], [-2.6, 2.4]],
 ]
 
-const QUAY_BOLLARDS: UnitPoint[] = [[-0.6, 5.2], [-0.6, 6.0], [-0.6, 6.8], [-0.6, 7.6]]
+const QUAY_BOLLARDS: UnitPoint[] = [[-2.05, 5.9], [-2.05, 6.3], [-2.05, 6.7], [-2.05, 7.1]]
 
 function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'flagstone'))
