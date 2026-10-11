@@ -1,47 +1,50 @@
-import { BufferGeometry, ConeGeometry, CylinderGeometry, Mesh, Vector3 } from 'three'
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
-import { toonMaterial } from '../render/toonMaterial'
+import { ConeGeometry, CylinderGeometry, SphereGeometry } from 'three'
+import { coloredMesh, groupOf, movedTo } from './accessoryGeometry'
 
-export const CROWN_OFFSET = new Vector3(0, 0.21, 0.01)
-export const CROWN_SCALE = 1
-
-const CROWN_BAND_BOTTOM_RADIUS = 0.1
-const CROWN_BAND_TOP_RADIUS = 0.11
-const CROWN_BAND_HEIGHT = 0.06
-const CROWN_BAND_SEGMENTS = 10
-const CROWN_POINT_RADIUS = 0.025
-const CROWN_POINT_HEIGHT = 0.07
-const CROWN_POINT_COUNT = 5
+const CROWN_BAND_BOTTOM_RADIUS = 0.115
+const CROWN_BAND_TOP_RADIUS = 0.135
+const CROWN_BAND_HEIGHT = 0.07
+const CROWN_POINT_RADIUS = 0.028
+const CROWN_POINT_HEIGHT = 0.075
+const CROWN_POINT_COUNT = 6
+const CROWN_GEM_RADIUS = 0.016
 const CROWN_COLOR = '#f2c54a'
+const CROWN_RUBY_COLOR = '#d9262e'
+const CROWN_SAPPHIRE_COLOR = '#2f5fd0'
 
-function withoutUv(geometry: BufferGeometry) {
-  geometry.deleteAttribute('uv')
-  return geometry
+function pointAngle(index: number) {
+  return (index / CROWN_POINT_COUNT) * Math.PI * 2
 }
 
-function crownBandGeometry() {
-  return withoutUv(new CylinderGeometry(CROWN_BAND_TOP_RADIUS, CROWN_BAND_BOTTOM_RADIUS, CROWN_BAND_HEIGHT, CROWN_BAND_SEGMENTS, 1, true))
+function ringPosition(index: number, radius: number) {
+  return [Math.cos(pointAngle(index)) * radius, Math.sin(pointAngle(index)) * radius] as const
 }
 
 function crownPointGeometry(index: number) {
-  const angle = (index / CROWN_POINT_COUNT) * Math.PI * 2
-  const point = withoutUv(new ConeGeometry(CROWN_POINT_RADIUS, CROWN_POINT_HEIGHT, 4))
-  point.translate(
-    Math.cos(angle) * CROWN_BAND_TOP_RADIUS,
-    CROWN_BAND_HEIGHT / 2 + CROWN_POINT_HEIGHT / 2,
-    Math.sin(angle) * CROWN_BAND_TOP_RADIUS,
-  )
-  return point
+  const [x, z] = ringPosition(index, CROWN_BAND_TOP_RADIUS)
+  return movedTo(new ConeGeometry(CROWN_POINT_RADIUS, CROWN_POINT_HEIGHT, 4), x, CROWN_BAND_HEIGHT / 2 + CROWN_POINT_HEIGHT / 2, z)
 }
 
-function crownGeometries() {
-  const geometries = [crownBandGeometry()]
-  for (let index = 0; index < CROWN_POINT_COUNT; index++) geometries.push(crownPointGeometry(index))
-  return geometries
+function crownGemGeometry(index: number, height: number) {
+  const [x, z] = ringPosition(index, CROWN_BAND_TOP_RADIUS)
+  return movedTo(new SphereGeometry(CROWN_GEM_RADIUS, 8, 6), x, height, z)
 }
 
-export function crownMesh(): Mesh {
-  const merged = mergeGeometries(crownGeometries())
-  if (!merged) throw new Error('Could not merge the crown geometry')
-  return new Mesh(merged, toonMaterial({ color: CROWN_COLOR, variation: 'none' }))
+function crownGemGeometries(gemIndices: number[], height: number) {
+  return gemIndices.map((index) => crownGemGeometry(index, height))
+}
+
+function indexRange(count: number) {
+  return Array.from({ length: count }, (_, index) => index)
+}
+
+export function crownObject() {
+  const pointIndices = indexRange(CROWN_POINT_COUNT)
+  const band = new CylinderGeometry(CROWN_BAND_TOP_RADIUS, CROWN_BAND_BOTTOM_RADIUS, CROWN_BAND_HEIGHT, 14, 1, true)
+  const gold = coloredMesh([band, ...pointIndices.map(crownPointGeometry)], CROWN_COLOR)
+  const pointTipHeight = CROWN_BAND_HEIGHT / 2 + CROWN_POINT_HEIGHT + CROWN_GEM_RADIUS * 0.5
+  const rubies = coloredMesh(crownGemGeometries(pointIndices.filter((index) => index % 2 === 0), pointTipHeight), CROWN_RUBY_COLOR)
+  const sapphires = coloredMesh(crownGemGeometries(pointIndices.filter((index) => index % 2 === 1), pointTipHeight), CROWN_SAPPHIRE_COLOR)
+  const bandGems = coloredMesh(pointIndices.map((index) => crownGemGeometry(index, 0)), CROWN_RUBY_COLOR)
+  return groupOf(gold, rubies, sapphires, bandGems)
 }

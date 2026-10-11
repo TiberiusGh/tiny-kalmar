@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, test } from 'vitest'
 import { createAvatar } from '../src/character/avatar'
 import { avatarAssets, loadAvatarAssets } from '../src/character/avatarAssets'
 import { PART_SLOTS, partsFor } from '../src/character/avatarCatalog'
-import { parseOutfitJson, randomOutfit, sanitizeOutfit, DEFAULT_OUTFIT } from '../src/character/outfit'
+import { parseOutfitJson, randomOutfit, sanitizeOutfit, DEFAULT_OUTFIT, SKIN_COLORS } from '../src/character/outfit'
 
 const ROLES = ['skin', 'skinShade', 'hair', 'primary', 'fixed']
 
@@ -49,7 +49,7 @@ describe('outfits', () => {
   test('legacy and broken outfits fall back safely', () => {
     expect(parseOutfitJson('not json')).toEqual(DEFAULT_OUTFIT)
     const legacy = parseOutfitJson(JSON.stringify({ skinColor: '#d9a066', hairStyle: 3, shirtColor: '#e8524a' }))
-    expect(legacy.skinColor).toBe('#d9a066')
+    expect(legacy.skinColor).toBe(SKIN_COLORS[2])
     expect(legacy.topColor).toBe('#e8524a')
     expect(legacy.head).toBe(DEFAULT_OUTFIT.head)
   })

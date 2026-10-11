@@ -2,7 +2,6 @@ import { createElement } from '../gameplay/dom'
 import { t } from '../i18n'
 import { idleMovement, type MovementInput } from './keyboard'
 import { isTouchDevice } from './touchDevice'
-import { EMOTE_EMOJIS } from '../network/multiplayer'
 
 const OUTLINE = '#2b2a33'
 const JOYSTICK_RADIUS_PIXELS = 58
@@ -35,11 +34,6 @@ html.touch .tp-touch { display: block; }
 .tp-talk-button { right: calc(20px + env(safe-area-inset-right)); bottom: calc(118px + env(safe-area-inset-bottom)); min-width: 92px; height: 60px;
   padding: 0 18px; background: #ffd23f; display: none; }
 .tp-talk-button.visible { display: flex; animation: tp-bob 1s ease-in-out infinite; }
-.tp-touch.emotes-open .tp-talk-button { display: none; }
-.tp-emote-row { position: absolute; right: calc(20px + env(safe-area-inset-right)); bottom: calc(112px + env(safe-area-inset-bottom));
-  display: none; gap: 8px; }
-.tp-touch.emotes-open .tp-emote-row { display: flex; }
-.tp-emote-row .tp-touch-button { position: static; width: 56px; height: 56px; font-size: 26px; }
 `
 
 interface TouchPoint {
@@ -59,9 +53,6 @@ function startsJoystick(clientX: number, clientY: number): boolean {
       if (element.classList.contains(buttonClass) || element.closest('.' + buttonClass)) {
         return false
       }
-    }
-    if (element.closest('.tp-emote-row')) {
-      return false
     }
   }
 
@@ -95,7 +86,7 @@ function createTouchButton(className: string, label: string, parent: HTMLElement
 export function createTouchControls(options: {
   onOrbit: (deltaX: number, deltaY: number) => void
   onZoom: (radiusDelta: number) => void
-  onEmote: (index: number) => void
+  onEmoteMenu: () => void
   onTalk: () => void
 }) {
   injectTouchStyles()
@@ -112,15 +103,8 @@ export function createTouchControls(options: {
   createTouchButton('tp-jump-button', '⬆️', root, () => {
     lastJumpPressTime = performance.now()
   })
-  const emoteButton = createTouchButton('tp-emote-button', '😊', root, () => root.classList.toggle('emotes-open'))
+  const emoteButton = createTouchButton('tp-emote-button', '😊', root, options.onEmoteMenu)
   const talkButton = createTouchButton('tp-talk-button', t('touch.talk'), root, options.onTalk)
-  const emoteRow = createElement('div', 'tp-emote-row', root)
-  EMOTE_EMOJIS.forEach((icon, index) => {
-    createTouchButton('', icon, emoteRow, () => {
-      options.onEmote(index)
-      root.classList.remove('emotes-open')
-    })
-  })
   emoteButton.setAttribute('aria-label', 'emotes')
 
   function activate() {
@@ -213,7 +197,6 @@ export function createTouchControls(options: {
     talkButton.classList.toggle('visible', frame.canTalk)
     if (!frame.isInputBlocked) return
     releaseJoystick()
-    root.classList.remove('emotes-open')
   }
 
   return { readMovement, update }

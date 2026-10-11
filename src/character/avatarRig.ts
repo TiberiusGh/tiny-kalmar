@@ -6,6 +6,7 @@ export interface AvatarRig {
   root: Group
   skeleton: Skeleton
   headBone: Bone
+  bones: Map<string, Bone>
 }
 
 const HEAD_BONE_NAME = 'Head'
@@ -53,5 +54,5 @@ export function cloneRig(assets: AvatarAssets): AvatarRig {
   const headBone = bones.get(HEAD_BONE_NAME)!
   headBone.scale.setScalar(HEAD_SCALE)
   applyCartoonProportions(bones)
-  return { root, skeleton, headBone }
+  return { root, skeleton, headBone, bones }
 }

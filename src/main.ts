@@ -12,6 +12,8 @@ import {
 import { createCollider } from './physics/collider'
 import { createCharacterController, type CharacterState } from './character/controller'
 import { createAvatar } from './character/avatar'
+import { GESTURE_NAMES } from './character/avatarGestures'
+import { t } from './i18n'
 import { loadAvatarAssets } from './character/avatarAssets'
 import { loadOutfit, saveOutfit } from './character/outfit'
 import { createOutfitMenu } from './character/outfitMenu'
@@ -25,7 +27,7 @@ import { createKalmarWorld } from './kalmar/world/world'
 import { placeDirection } from './kalmar/world/places'
 import { createToonPipeline } from './render/toonPipeline'
 import { createSky, SKY_HORIZON_COLOR } from './render/sky'
-import { createMultiplayer } from './network/multiplayer'
+import { createMultiplayer, EMOTE_EMOJIS } from './network/multiplayer'
 import { createGameplay } from './gameplay/gameplay'
 import { createTownsfolk } from './gameplay/townsfolk'
 import { createBirds } from './world/birds'
@@ -39,6 +41,7 @@ const CAPSULE_HEIGHT = 1.1
 const MAX_PIXEL_RATIO = isTouchDevice() ? 1.25 : 1.5
 const SHADOW_MAP_SIZE = isTouchDevice() ? 1024 : 2048
 const EMOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5']
+const GESTURE_KEYS = ['Digit6', 'Digit7', 'Digit8', 'Digit9']
 
 function serverUrl() {
   const override = new URLSearchParams(location.search).get('server')
@@ -89,6 +92,18 @@ function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState) {
   sun.position.copy(character.position).addScaledVector(sunDirection, SUN_DISTANCE)
 }
 
+const GESTURE_ICONS = ['🤚', '⚖️', '🙌', '👉']
+
+function emoteChoices() {
+  const emojiChoices = EMOTE_EMOJIS.map((icon, index) => ({ icon, onChoose: () => multiplayer.emote(index) }))
+  const gestureChoices = GESTURE_NAMES.map((name, index) => ({
+    icon: GESTURE_ICONS[index],
+    caption: t(`gesture.${name}`),
+    onChoose: () => multiplayer.gesture(index),
+  }))
+  return [...emojiChoices, ...gestureChoices]
+}
+
 const avatarAssetsReady = loadAvatarAssets()
 
 const container = document.getElementById('app')!
@@ -134,6 +149,7 @@ const gameplay = createGameplay({
   footprints: props.footprints,
   createAvatar,
   isLineOfSightBlocked,
+  emoteChoices: emoteChoices(),
 })
 
 const townsfolk = createTownsfolk({ scene, planet, routes: pathRoutes, createAvatar })
@@ -144,7 +160,7 @@ const followCamera = createFollowCamera(camera, collider, renderer.domElement)
 const touchControls = createTouchControls({
   onOrbit: followCamera.orbit,
   onZoom: followCamera.zoom,
-  onEmote: multiplayer.emote,
+  onEmoteMenu: () => gameplay.toggleEmoteMenu(),
   onTalk: gameplay.talkToNearestNpc,
 })
 const pipeline = createToonPipeline({ renderer, scene, camera })
@@ -153,9 +169,11 @@ window.addEventListener('keydown', (event) => {
   if (gameplay.isDialogOpen() || outfitMenu.isOpen()) return
   const emoteIndex = EMOTE_KEYS.indexOf(event.code)
   if (emoteIndex >= 0) multiplayer.emote(emoteIndex)
+  const gestureIndex = GESTURE_KEYS.indexOf(event.code)
+  if (gestureIndex >= 0) multiplayer.gesture(gestureIndex)
 })
 
-if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, camera, controller, planet, placeDirection, collider } })
+if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { scene, camera, avatar, controller, planet, placeDirection, collider } })
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight

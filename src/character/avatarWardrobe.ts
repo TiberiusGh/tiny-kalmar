@@ -1,5 +1,5 @@
-import { Mesh, SkinnedMesh } from 'three'
-import { CROWN_OFFSET, CROWN_SCALE, crownMesh } from './avatarAccessories'
+import { SkinnedMesh, type Object3D } from 'three'
+import { ACCESSORIES, ACCESSORY_PLACEMENTS, type Accessory } from './accessoryCatalog'
 import type { AvatarAssets } from './avatarAssets'
 import { PART_SLOTS, findPart, type PartMaterial, type PartSlot } from './avatarCatalog'
 import { roleMaterial } from './avatarMaterials'
@@ -18,7 +18,7 @@ interface PlacedPart {
 
 export function createWardrobe(rig: AvatarRig, assets: AvatarAssets) {
   const placedParts = new Map<PartSlot, PlacedPart>()
-  let crown: Mesh | undefined
+  const attachedAccessories = new Map<Accessory, Object3D>()
 
   function removePart(slot: PartSlot) {
     placedParts.get(slot)?.placedMeshes.forEach(({ mesh }) => mesh.removeFromParent())
@@ -48,22 +48,26 @@ export function createWardrobe(rig: AvatarRig, assets: AvatarAssets) {
     })
   }
 
-  function attachCrown() {
-    if (crown) return
-    crown = crownMesh()
-    crown.position.copy(CROWN_OFFSET)
-    crown.scale.setScalar(CROWN_SCALE)
-    rig.headBone.add(crown)
+  function attachAccessory(accessory: Accessory) {
+    const placement = ACCESSORY_PLACEMENTS[accessory]
+    const object = placement.build()
+    object.position.copy(placement.position)
+    object.rotation.copy(placement.rotation)
+    object.scale.setScalar(placement.scale)
+    rig.bones.get(placement.boneName)!.add(object)
+    attachedAccessories.set(accessory, object)
+    return object
   }
 
-  function showCrown(worn: boolean) {
-    if (worn) attachCrown()
-    if (crown) crown.visible = worn
+  function showAccessory(accessory: Accessory, worn: boolean) {
+    if (worn && !attachedAccessories.has(accessory)) attachAccessory(accessory)
+    const object = attachedAccessories.get(accessory)
+    if (object) object.visible = worn
   }
 
   function apply(outfit: Outfit) {
     PART_SLOTS.forEach((slot) => dress(slot, outfit))
-    showCrown(outfit.accessory === 'crown')
+    ACCESSORIES.forEach((accessory) => showAccessory(accessory, outfit.accessories?.includes(accessory) === true))
   }
 
   return { apply }

@@ -1,4 +1,7 @@
+import { createGesturePlayer, type GestureName } from './avatarGestures'
 import { AnimationAction, AnimationMixer, LoopRepeat, type AnimationClip, type Object3D } from 'three'
+
+export type { GestureName }
 
 export interface AvatarMotion {
   deltaSeconds: number
@@ -85,6 +88,7 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
     walk: startedAction(mixer, clips.get('Walk')!),
     run: startedAction(mixer, clips.get('Run')!),
   }
+  const gestures = createGesturePlayer(mixer, clips)
   const weights: ClipWeights = { idle: 1, fidget: 0, walk: 0, run: 0 }
   let stillSeconds = 0
 
@@ -104,7 +108,7 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
     weights.run = approach(weights.run, target.run, deltaSeconds)
   }
 
-  function applyToActions(motion: AvatarMotion) {
+  function applyToActions(motion: AvatarMotion, gestureWeight: number) {
     const blend = normalized(weights)
     const entries: Array<[AnimationAction, number]> = [
       [actions.idle, blend.idle],
@@ -112,7 +116,7 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
       [actions.walk, blend.walk],
       [actions.run, blend.run],
     ]
-    entries.forEach(([action, weight]) => action.setEffectiveWeight(weight))
+    entries.forEach(([action, weight]) => action.setEffectiveWeight(weight * (1 - gestureWeight)))
     actions.walk.setEffectiveTimeScale(walkTimeScale(motion))
     actions.run.setEffectiveTimeScale(runTimeScale(motion))
   }
@@ -120,7 +124,7 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
   function update(motion: AvatarMotion) {
     trackStillness(motion)
     moveWeightsToward(targetWeights(motion, isFidgeting()), motion.deltaSeconds)
-    applyToActions(motion)
+    applyToActions(motion, gestures.update(motion))
     mixer.update(motion.deltaSeconds)
   }
 
@@ -129,5 +133,5 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
     mixer.uncacheRoot(root)
   }
 
-  return { update, dispose }
+  return { update, dispose, playGesture: gestures.play }
 }

@@ -98,7 +98,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 150,
     location: { place: 'Slottsön', offset: [0, 0] },
     facingYaw: 2.28,
-    outfit: { head: 'head-short', hairColor: '#5a3825', top: 'top-tunic', topColor: '#2f4a7a', bottom: 'bottom-jeans', bottomColor: '#33333d', shoes: 'shoes-boots', shoesColor: '#33333d' },
+    outfit: { head: 'head-short', hairColor: '#5a3825', top: 'top-tunic', topColor: '#2f64c8', bottom: 'bottom-jeans', bottomColor: '#fecc02', shoes: 'shoes-boots', shoesColor: '#33333d', accessories: ['guardHelmet', 'halberd'] },
     idleLines: [
       { sv: 'Halt! ...Nej, skämt. Gå på.', en: 'Halt! ...Just kidding. Carry on.' },
       { sv: 'Jag har stått här sedan 1100-talet. Känns det som.', en: 'I have stood here since the 1100s. Feels like it.' },
@@ -113,7 +113,7 @@ export const npcDefinitions: NpcDefinition[] = [
     location: { place: 'Kalmar slott', offset: [1, -3] },
     walkLoopRadius: 0.05,
     facingYaw: 2.03,
-    outfit: { head: 'head-updo', hairColor: '#d9c58a', top: 'top-gown', topColor: '#5b3a8c', bottom: 'bottom-gown', bottomColor: '#5b3a8c', shoes: 'shoes-loafers', shoesColor: '#33333d', accessory: 'crown' },
+    outfit: { head: 'head-updo', hairColor: '#d9c58a', top: 'top-gown', topColor: '#8e4fc8', bottom: 'bottom-gown', bottomColor: '#8e4fc8', shoes: 'shoes-loafers', shoesColor: '#33333d', accessories: ['crown', 'cape', 'sceptre'] },
     idleLines: [
       { sv: 'Jag förenade Norden. Sedan blev jag trött.', en: 'I united the North. Then I got tired.' },
       { sv: 'Ja, kronan är tung. Nej, jag lånar inte ut den.', en: 'Yes, the crown is heavy. No, I will not lend it.' },

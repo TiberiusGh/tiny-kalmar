@@ -6,6 +6,7 @@ import type { Footprint } from '../world/props'
 import { questDefinitions } from './content'
 import { createDialogBox } from './dialogBox'
 import { createElement } from './dom'
+import { createEmoteMenu, type EmoteChoice } from './emoteMenu'
 import { createHud } from './hud'
 import { createNpcs, type Npc } from './npcs'
 import { projectToScreen, useLineOfSightTest } from './projection'
@@ -22,6 +23,7 @@ const CLICK_MAX_DRAG_PIXELS = 6
 const CLICK_MAX_MILLISECONDS = 400
 const CLICK_PICK_RADIUS_PIXELS = 60
 const BODY_CENTER_HEIGHT = 0.55
+const PLAYER_PICK_RADIUS_PIXELS = 50
 
 export function createGameplay(options: {
   scene: Scene
@@ -30,6 +32,7 @@ export function createGameplay(options: {
   footprints: Footprint[]
   createAvatar: (outfit: Outfit) => Avatar
   isLineOfSightBlocked: (from: Vector3, to: Vector3) => boolean
+  emoteChoices: EmoteChoice[]
 }) {
   const { scene, camera, planet, footprints, createAvatar } = options
 
@@ -43,6 +46,7 @@ export function createGameplay(options: {
   const hud = createHud(container, questDefinitions)
   const dialogBox = createDialogBox(container, voice)
   const speechBubble = createSpeechBubble(container, camera)
+  const emoteMenu = createEmoteMenu(container, options.emoteChoices)
   const questMarkers = createQuestMarkers(container, camera, npcs, talkTo)
 
   let talkingNpc: Npc | undefined
@@ -83,6 +87,26 @@ export function createGameplay(options: {
     dialogBox.open(npc.definition, lines, () => completeStep(activeStep))
   }
 
+  function playerChestPosition() {
+    if (!playerPosition) return undefined
+    return playerPosition.clone().addScaledVector(playerPosition.clone().normalize(), BODY_CENTER_HEIGHT)
+  }
+
+  function playerPickDistance(clientX: number, clientY: number) {
+    const chestPosition = playerChestPosition()
+    if (!chestPosition) return Infinity
+    const screenPoint = projectToScreen(chestPosition, camera)
+    if (!screenPoint.isVisible) return Infinity
+    const distance = Math.hypot(screenPoint.x - clientX, screenPoint.y - clientY)
+    return distance < PLAYER_PICK_RADIUS_PIXELS ? distance : Infinity
+  }
+
+  function npcPickDistance(npc: Npc | undefined, clientX: number, clientY: number) {
+    if (!npc) return Infinity
+    const screenPoint = projectToScreen(npc.positionAbove(BODY_CENTER_HEIGHT), camera)
+    return Math.hypot(screenPoint.x - clientX, screenPoint.y - clientY)
+  }
+
   function npcUnderPointer(clientX: number, clientY: number) {
     let closestNpc: Npc | undefined
     let closestDistance = CLICK_PICK_RADIUS_PIXELS
@@ -100,6 +124,7 @@ export function createGameplay(options: {
 
   function handleKeyDown(event: KeyboardEvent) {
     if (event.repeat) return
+    if (event.code === 'Escape') emoteMenu.close()
     if (dialogBox.isOpen()) return handleDialogKey(event)
     if (event.code !== 'KeyE') return
     talkToNearestNpc()
@@ -121,8 +146,26 @@ export function createGameplay(options: {
     const dragDistance = Math.hypot(event.clientX - pointerDownPoint.x, event.clientY - pointerDownPoint.y)
     if (dragDistance > CLICK_MAX_DRAG_PIXELS) return
     if (performance.now() - pointerDownPoint.milliseconds > CLICK_MAX_MILLISECONDS) return
+    if (dialogBox.isOpen()) return
     const clickedNpc = npcUnderPointer(event.clientX, event.clientY)
+    const playerDistance = playerPickDistance(event.clientX, event.clientY)
+    const isPlayerClicked = playerDistance < npcPickDistance(clickedNpc, event.clientX, event.clientY)
+    if (isPlayerClicked) return toggleEmoteMenu()
+    emoteMenu.close()
     if (clickedNpc) talkTo(clickedNpc)
+  }
+
+  function toggleEmoteMenu() {
+    if (emoteMenu.isOpen()) return emoteMenu.close()
+    emoteMenu.open()
+  }
+
+  function keepEmoteMenuOnPlayer() {
+    if (!emoteMenu.isOpen()) return
+    const chestPosition = playerChestPosition()
+    const screenPoint = chestPosition && projectToScreen(chestPosition, camera)
+    if (!screenPoint?.isVisible) return emoteMenu.close()
+    emoteMenu.moveTo(screenPoint.x, screenPoint.y)
   }
 
   window.addEventListener('keydown', handleKeyDown, { capture: true })
@@ -132,6 +175,7 @@ export function createGameplay(options: {
   function update(frame: { deltaSeconds: number; elapsedSeconds: number; playerPosition: Vector3 }) {
     playerPosition = frame.playerPosition
     camera.updateMatrixWorld()
+    keepEmoteMenuOnPlayer()
 
     if (!dialogBox.isOpen()) talkingNpc = undefined
     const attendedNpc = talkingNpc ?? nearestNpcInRange()
@@ -165,5 +209,5 @@ export function createGameplay(options: {
     return dialogBox.isOpen()
   }
 
-  return { update, isDialogOpen, talkToNearestNpc, canTalkToNearbyNpc }
+  return { update, isDialogOpen, toggleEmoteMenu, closeEmoteMenu: emoteMenu.close, talkToNearestNpc, canTalkToNearbyNpc }
 }

@@ -1,3 +1,4 @@
+import type { Accessory } from './accessoryCatalog'
 import { playerPartIdsFor, type PartSlot } from './avatarCatalog'
 
 export interface Outfit {
@@ -10,12 +11,13 @@ export interface Outfit {
   bottomColor: string
   shoes: string
   shoesColor: string
-  accessory?: 'crown'
+  accessories?: Accessory[]
 }
 
 export type ColorKey = 'skinColor' | 'hairColor' | 'topColor' | 'bottomColor' | 'shoesColor'
 
-export const SKIN_COLORS = ['#ffdcb8', '#f1c27d', '#d9a066', '#b9794b', '#8d5524', '#5c3a21']
+export const SKIN_COLORS = ['#f7d7bd', '#ecbc8f', '#d79c6a', '#bd8152', '#a26c45', '#8a5a3a']
+const EARLIER_SKIN_COLORS = [['#ffdcb8', '#f1c27d', '#d9a066', '#b9794b', '#8d5524', '#5c3a21'], ['#f7d7bd', '#ecbc8f', '#d49a67', '#b57a4c', '#93603d', '#764a30']]
 export const HAIR_COLORS = ['#2b1d14', '#5a3825', '#a0522d', '#e0b050', '#d9d9d9', '#c0392b', '#3a7bd5', '#e76fa8']
 export const TOP_COLORS = ['#e8524a', '#f4a742', '#f2d64b', '#5cb85c', '#3fb8af', '#4a90e2', '#8e6bd8', '#f2f2f2', '#33333d']
 export const BOTTOM_COLORS = ['#2f4a7a', '#33333d', '#6b4f3a', '#7a8a5a', '#c9b79c', '#8a3b5e']
@@ -104,11 +106,19 @@ function validPart(source: Record<string, unknown>, slot: PartSlot, fallback: Ou
   return validChoice(source[slot], playerPartIdsFor(slot), fallback[slot])
 }
 
+function currentSkinColor(color: unknown) {
+  for (const palette of EARLIER_SKIN_COLORS) {
+    const index = palette.indexOf(String(color))
+    if (index >= 0) return SKIN_COLORS[index]
+  }
+  return color
+}
+
 export function sanitizeOutfit(value: unknown, fallback: Outfit): Outfit {
   if (typeof value !== 'object' || value === null) return fallback
   const source = value as Record<string, unknown>
   return {
-    skinColor: validColor(source, 'skinColor', fallback),
+    skinColor: validColor({ ...source, skinColor: currentSkinColor(source.skinColor) }, 'skinColor', fallback),
     head: validPart(source, 'head', fallback),
     hairColor: validColor(source, 'hairColor', fallback),
     top: validPart(source, 'top', fallback),
