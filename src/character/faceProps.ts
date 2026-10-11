@@ -83,7 +83,7 @@ function beardPoint(column: number, row: number) {
   const angle = spanAngle(column, BEARD_COLUMNS, BEARD_SPAN_DEGREES)
   const sideness = distanceFromCentre(angle, BEARD_SPAN_DEGREES)
   const bottom = -0.005 + 0.07 * sideness ** 2
-  const top = 0.055 + 0.03 * sideness + edgeJitter(column)
+  const top = 0.03 + 0.055 * sideness + edgeJitter(column)
   const height = MathUtils.lerp(bottom, top, row / BEARD_ROWS)
   const radii = headRadiiAt(height)
   return new Vector3(
