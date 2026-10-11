@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
-  EMOTE_COUNT,
+  EMOTE_ID_LIMIT,
   MAX_FRAME_BYTES,
   PEER_ID_LENGTH,
   ROOM_CAPACITY,
@@ -170,7 +170,7 @@ function handleTextMessage(client: Client, text: string) {
 
 function isAcceptableEmote(client: Client, state: PeerState) {
   if (state.emote === undefined) return true
-  if (state.emote >= EMOTE_COUNT) return false
+  if (state.emote >= EMOTE_ID_LIMIT) return false
   const now = Date.now()
   if (now - client.lastEmoteMilliseconds < MIN_EMOTE_INTERVAL_MILLISECONDS) return false
   client.lastEmoteMilliseconds = now

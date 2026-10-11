@@ -1,5 +1,5 @@
 import { Group } from 'three'
-import { createLocomotion, type AvatarMotion } from './avatarAnimation'
+import { createLocomotion, type AvatarMotion, type GestureName } from './avatarAnimation'
 import { avatarAssets } from './avatarAssets'
 import { cloneRig } from './avatarRig'
 import { createWardrobe } from './avatarWardrobe'
@@ -11,10 +11,11 @@ export interface Avatar {
   object: Group
   setOutfit(outfit: Outfit): void
   update(motion: AvatarMotion): void
+  playGesture(name: GestureName): void
   dispose(): void
 }
 
-const MODEL_HEIGHT_SCALE = 0.6
+const MODEL_HEIGHT_SCALE = 0.5
 const MODEL_WIDTH_SCALE = 0.68
 const LANDING_SQUASH_SECONDS = 0.25
 const LANDING_SQUASH_DEPTH = 0.16
@@ -60,5 +61,5 @@ export function createAvatar(outfit: Outfit): Avatar {
     rig.skeleton.dispose()
   }
 
-  return { object, setOutfit: wardrobe.apply, update, dispose }
+  return { object, setOutfit: wardrobe.apply, update, playGesture: locomotion.playGesture, dispose }
 }

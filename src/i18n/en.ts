@@ -1,12 +1,18 @@
 export const en = {
   hud: {
-    controlsHint: 'WASD move · Shift sprint · Space jump · drag to look · E talk · Q quests · L outfit · 1–5 emotes',
+    controlsHint: 'WASD move · Shift sprint · Space jump · drag to look · E talk · Q quests · L outfit · 1–5 emojis · 6–9 gestures · click yourself',
     touchHint: 'Drag low to walk · drag high to look · pinch to zoom',
     questsPill: '📜 Quests {completed}/{total}',
     questCount: '{completed}/{total}',
   },
   touch: {
     talk: 'Talk',
+  },
+  gesture: {
+    wave: 'Wave',
+    sixSeven: '6-7',
+    cheer: 'Cheer',
+    greet: 'Greet',
   },
   dialog: {
     prompt: 'E ▸',

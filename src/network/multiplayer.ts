@@ -1,3 +1,4 @@
+import { GESTURE_NAMES } from '../character/avatarGestures'
 import { CanvasTexture, Group, Quaternion, Scene, Sprite, SpriteMaterial, Vector3 } from 'three'
 import type { Avatar } from '../character/avatar'
 import { parseOutfitJson, type Outfit } from '../character/outfit'
@@ -300,7 +301,9 @@ export function createMultiplayer(options: {
       updateStatus()
     }
     applyIncomingState(peer, incoming)
-    if (incoming.emote !== undefined) showRemoteEmote(peer, incoming.emote)
+    if (incoming.emote === undefined) return
+    if (incoming.emote < EMOTE_COUNT) showRemoteEmote(peer, incoming.emote)
+    else peer.avatar?.playGesture(GESTURE_NAMES[incoming.emote - EMOTE_COUNT])
   }
 
   function removePeer(peerId: string) {
@@ -475,8 +478,18 @@ export function createMultiplayer(options: {
     if (isJoined) sendBinary(encodeState({ emote: emoteIndex }))
   }
 
+  function gesture(gestureIndex: number) {
+    if (!Number.isInteger(gestureIndex) || gestureIndex < 0 || gestureIndex >= GESTURE_NAMES.length) return
+    const now = performance.now()
+    if (now - lastEmoteMilliseconds < MIN_EMOTE_INTERVAL_MILLISECONDS) return
+    lastEmoteMilliseconds = now
+
+    localAvatar.playGesture(GESTURE_NAMES[gestureIndex])
+    if (isJoined) sendBinary(encodeState({ emote: EMOTE_COUNT + gestureIndex }))
+  }
+
   updateStatus()
   connect()
 
-  return { update, emote }
+  return { update, emote, gesture }
 }

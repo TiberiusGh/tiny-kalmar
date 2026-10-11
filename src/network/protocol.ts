@@ -8,6 +8,8 @@ export const ROOM_PREFIX = 'tiny-planet'
 export const ROOM_CAPACITY = 15
 export const PEER_ID_LENGTH = 4
 export const EMOTE_COUNT = 5
+export const GESTURE_COUNT = 4
+export const EMOTE_ID_LIMIT = EMOTE_COUNT + GESTURE_COUNT
 export const MAX_OUTFIT_BYTES = 1024
 export const MAX_FRAME_BYTES = 1 + 12 + 8 + 1 + 2 + MAX_OUTFIT_BYTES + 1
 
@@ -152,7 +154,7 @@ export function decodeState(bytes: Uint8Array): PeerState | null {
   if (mask & EMOTE_BIT) {
     if (remaining() < 1) return null
     const emote = view.getUint8(offset)
-    if (emote >= EMOTE_COUNT) return null
+    if (emote >= EMOTE_ID_LIMIT) return null
     state.emote = emote
     offset += 1
   }
