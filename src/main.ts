@@ -27,6 +27,10 @@ import { createToonPipeline } from './render/toonPipeline'
 import { createSky, SKY_HORIZON_COLOR } from './render/sky'
 import { createMultiplayer } from './network/multiplayer'
 import { createGameplay } from './gameplay/gameplay'
+import { createTownsfolk } from './gameplay/townsfolk'
+import { createBirds } from './world/birds'
+import { kalmarFlocks } from './kalmar/world/skyLife'
+import { pathRoutes } from './kalmar/world/pathRoutes'
 
 const SUN_OFFSET_IN_LOCAL_FRAME = new Vector3(0.3, 1, 0.22).normalize()
 const SUN_DISTANCE = 30
@@ -132,6 +136,9 @@ const gameplay = createGameplay({
   isLineOfSightBlocked,
 })
 
+const townsfolk = createTownsfolk({ scene, planet, routes: pathRoutes, createAvatar })
+const birds = createBirds({ scene, flocks: kalmarFlocks() })
+
 const keyboard = createKeyboard()
 const followCamera = createFollowCamera(camera, collider, renderer.domElement)
 const touchControls = createTouchControls({
@@ -178,6 +185,8 @@ function frame(timestamp: number) {
   keepSunAbovePlayer(sun, character)
   props.update({ elapsedSeconds, characterPosition: character.position, characterSpeed: character.horizontalSpeed })
   gameplay.update({ deltaSeconds, elapsedSeconds, playerPosition: character.position })
+  townsfolk.update({ deltaSeconds, playerPosition: character.position })
+  birds.update(elapsedSeconds)
   multiplayer.update({ deltaSeconds, elapsedSeconds, local: { ...character, outfit } })
 
   pipeline.render()

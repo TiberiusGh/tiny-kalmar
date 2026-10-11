@@ -61,6 +61,33 @@ export function randomOutfit(): Outfit {
   }
 }
 
+function hashText(text: string) {
+  let hash = 2166136261
+  for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619)
+  return hash >>> 0
+}
+
+function seededRandom(seed: number) {
+  let state = seed
+  return () => {
+    state = (state + 0x6d2b79f5) >>> 0
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state)
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed
+    return ((mixed ^ (mixed >>> 14)) >>> 0) / 4294967296
+  }
+}
+
+export function seededOutfit(seedText: string): Outfit {
+  const originalRandom = Math.random
+  // randomOutfit takes no seed, so swap Math.random to keep each NPC's look stable across reloads
+  Math.random = seededRandom(hashText(seedText))
+  try {
+    return randomOutfit()
+  } finally {
+    Math.random = originalRandom
+  }
+}
+
 function validChoice(value: unknown, options: string[], fallback: string) {
   if (typeof value !== 'string') return fallback
   return options.includes(value) ? value : fallback
