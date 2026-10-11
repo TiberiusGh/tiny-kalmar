@@ -1,4 +1,4 @@
-import type { Scene, Vector3 } from 'three'
+import type { PerspectiveCamera, Scene, Vector3 } from 'three'
 import type { Avatar } from '../../character/avatar'
 import type { CharacterState } from '../../character/controller'
 import type { MovementInput } from '../../input/keyboard'
@@ -8,6 +8,7 @@ import type { ActivityName } from '../../network/protocol'
 import { createBenchSitting } from './benchSitting'
 import { cathedralBellInteraction } from './cathedralBell'
 import { createFerryRide } from './ferryRide'
+import { createLighthouseLookout } from './lighthouseLookout'
 
 export function createActivities(options: {
   scene: Scene
@@ -20,12 +21,23 @@ export function createActivities(options: {
   const sitting = createBenchSitting(options)
   const ferry = createFerryRide(options)
   const bell = cathedralBellInteraction({ planet: options.planet, announceRinging: () => options.announce('bell') })
-  const interactionPoints = [...sitting.interactionPoints, ...ferry.interactionPoints, bell]
+  const lookout = createLighthouseLookout({ planet: options.planet })
+  const interactionPoints = [...sitting.interactionPoints, ...ferry.interactionPoints, bell, lookout.interactionPoint]
 
   function update(frame: { deltaSeconds: number; character: CharacterState; movement: MovementInput }) {
     sitting.update(frame)
     ferry.update(frame)
+    lookout.update(frame)
   }
 
-  return { interactionPoints, update, isPlayerBusy: () => sitting.isSeated() || ferry.isRiding() }
+  function applyCamera(camera: PerspectiveCamera) {
+    lookout.applyCamera(camera)
+  }
+
+  return {
+    interactionPoints,
+    update,
+    applyCamera,
+    isPlayerBusy: () => sitting.isSeated() || ferry.isRiding() || lookout.isActive(),
+  }
 }

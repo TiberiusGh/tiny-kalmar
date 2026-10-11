@@ -2,6 +2,11 @@ import { Color, DataTexture, MeshToonMaterial, NearestFilter, RedFormat, type Co
 
 export type SurfaceVariation = 'standard' | 'ground' | 'pocket' | 'gravel' | 'none'
 
+export const lampGlowUniform = { value: 0 }
+const LAMP_GLASS_LINEAR = new Color('#ffe9a8')
+
+type SurfaceShader = Parameters<NonNullable<MeshToonMaterial['onBeforeCompile']>>[0]
+
 let sharedGradientMap: DataTexture | null = null
 
 function threeToneGradientMap() {
@@ -94,11 +99,37 @@ float speckle = surfaceNoise(vSurfaceWorldPosition * 14.0);
 diffuseColor.rgb *= 0.95 + step(0.72, speckle) * 0.1 - step(speckle, 0.18) * 0.08;
 `
 
+const LAMP_UNIFORM_DECLARATION = /* glsl */ `
+uniform float lampGlow;
+uniform vec3 lampGlassColor;
+`
+
+const LAMP_SURFACE_TEST = /* glsl */ `
+#ifdef USE_COLOR
+float isLampSurface = 1.0 - step(0.06, distance(vColor.rgb, lampGlassColor));
+#else
+float isLampSurface = 0.0;
+#endif
+`
+
+const LAMP_EMISSION = /* glsl */ `
+totalEmissiveRadiance += lampGlassColor * isLampSurface * lampGlow * 1.8;
+`
+
 function variationShader(variation: SurfaceVariation) {
   if (variation === 'ground') return GROUND_VARIATION
   if (variation === 'pocket') return POCKET_VARIATION
   if (variation === 'gravel') return GRAVEL_VARIATION
   return STANDARD_VARIATION
+}
+
+function addLampGlow(shader: SurfaceShader) {
+  shader.uniforms.lampGlow = lampGlowUniform
+  shader.uniforms.lampGlassColor = { value: LAMP_GLASS_LINEAR }
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>${LAMP_UNIFORM_DECLARATION}`)
+    .replace('#include <color_fragment>', `#include <color_fragment>${LAMP_SURFACE_TEST}`)
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${LAMP_EMISSION}`)
 }
 
 function withSurfaceVariation(material: MeshToonMaterial, variation: SurfaceVariation) {
@@ -110,6 +141,7 @@ function withSurfaceVariation(material: MeshToonMaterial, variation: SurfaceVari
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${NOISE_FUNCTIONS}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${variationShader(variation)}`)
+    if (variation === 'pocket') addLampGlow(shader)
   }
   material.customProgramCacheKey = () => `surface-variation-${variation}`
   return material

@@ -7,6 +7,13 @@ const CLOUD_SHADE_COLOR = new Color('#c9e3e6')
 const SKY_RADIUS = 300
 const CLOUD_DRIFT_SPEED = 0.006
 
+export interface SkyColors {
+  horizon: Color
+  zenith: Color
+  cloudLight: Color
+  cloudShade: Color
+}
+
 const skyVertexShader = /* glsl */ `
 varying vec3 vDirection;
 
@@ -64,10 +71,10 @@ export function createSky(scene: Scene) {
   const material = new ShaderMaterial({
     uniforms: {
       up: { value: new Vector3(0, 1, 0) },
-      horizonColor: { value: SKY_HORIZON_COLOR },
-      zenithColor: { value: SKY_ZENITH_COLOR },
-      cloudLightColor: { value: CLOUD_LIGHT_COLOR },
-      cloudShadeColor: { value: CLOUD_SHADE_COLOR },
+      horizonColor: { value: SKY_HORIZON_COLOR.clone() },
+      zenithColor: { value: SKY_ZENITH_COLOR.clone() },
+      cloudLightColor: { value: CLOUD_LIGHT_COLOR.clone() },
+      cloudShadeColor: { value: CLOUD_SHADE_COLOR.clone() },
       time: { value: 0 },
     },
     vertexShader: skyVertexShader,
@@ -88,5 +95,12 @@ export function createSky(scene: Scene) {
     material.uniforms.time.value = frame.elapsedSeconds * CLOUD_DRIFT_SPEED
   }
 
-  return { update }
+  function setColors(colors: SkyColors) {
+    material.uniforms.horizonColor.value.copy(colors.horizon)
+    material.uniforms.zenithColor.value.copy(colors.zenith)
+    material.uniforms.cloudLightColor.value.copy(colors.cloudLight)
+    material.uniforms.cloudShadeColor.value.copy(colors.cloudShade)
+  }
+
+  return { update, setColors }
 }

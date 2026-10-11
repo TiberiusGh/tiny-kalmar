@@ -27,6 +27,7 @@ import { createKalmarWorld } from './kalmar/world/world'
 import { placeDirection } from './kalmar/world/places'
 import { createToonPipeline } from './render/toonPipeline'
 import { createSky, SKY_HORIZON_COLOR } from './render/sky'
+import { createTimeOfDay } from './render/timeOfDay'
 import { createMultiplayer, EMOTE_EMOJIS } from './network/multiplayer'
 import { createGameplay } from './gameplay/gameplay'
 import { createActivities } from './gameplay/activities/activities'
@@ -38,7 +39,6 @@ import { pathRoutes } from './kalmar/world/pathRoutes'
 import { createMuteButton, createSoundscape } from './audio/soundscape'
 import { ambienceAmountsAt, footstepSurfaceAt } from './kalmar/world/surfaceSound'
 
-const SUN_OFFSET_IN_LOCAL_FRAME = new Vector3(0.3, 1, 0.22).normalize()
 const SUN_DISTANCE = 30
 const CAPSULE_RADIUS = 0.22
 const CAPSULE_HEIGHT = 1.1
@@ -80,9 +80,10 @@ function createSun(scene: Scene) {
   sun.shadow.camera.far = 70
   sun.shadow.bias = -0.0015
   sun.shadow.normalBias = 0.3
+  const hemisphere = new HemisphereLight('#dff6ff', '#6b8f5e', 1.3)
   scene.add(sun, sun.target)
-  scene.add(new HemisphereLight('#dff6ff', '#6b8f5e', 1.3))
-  return sun
+  scene.add(hemisphere)
+  return { sun, hemisphere }
 }
 
 function isLineOfSightBlocked(from: Vector3, to: Vector3) {
@@ -91,8 +92,8 @@ function isLineOfSightBlocked(from: Vector3, to: Vector3) {
   return collider.raycastFirst(from, offset.normalize(), distance - 0.3) !== null
 }
 
-function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState) {
-  const sunDirection = SUN_OFFSET_IN_LOCAL_FRAME.clone().applyQuaternion(character.quaternion)
+function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState, elevation: number) {
+  const sunDirection = new Vector3(0.3, elevation, 0.22).normalize().applyQuaternion(character.quaternion)
   sun.target.position.copy(character.position)
   sun.position.copy(character.position).addScaledVector(sunDirection, SUN_DISTANCE)
 }
@@ -127,10 +128,12 @@ const avatarAssetsReady = loadAvatarAssets()
 const container = document.getElementById('app')!
 const renderer = createRenderer(container)
 const scene = new Scene()
-scene.fog = new Fog(SKY_HORIZON_COLOR, 32, 90)
+const fog = new Fog(SKY_HORIZON_COLOR, 32, 90)
+scene.fog = fog
 const camera = new PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 500)
-const sun = createSun(scene)
+const { sun, hemisphere } = createSun(scene)
 const sky = createSky(scene)
+const timeOfDay = createTimeOfDay({ sun, hemisphere, fog, sky })
 
 const planet = createKalmarPlanet()
 scene.add(planet.group)
@@ -236,8 +239,10 @@ function frame(timestamp: number) {
   avatar.update({ deltaSeconds, horizontalSpeed: character.horizontalSpeed, inAir: character.inAir })
 
   followCamera.update(character, deltaSeconds)
+  activities.applyCamera(camera)
   sky.update({ camera, up: character.up, elapsedSeconds })
-  keepSunAbovePlayer(sun, character)
+  const lighting = timeOfDay.update(elapsedSeconds)
+  keepSunAbovePlayer(sun, character, lighting.sunElevation)
   props.update({ elapsedSeconds, characterPosition: character.position, characterSpeed: character.horizontalSpeed })
   gameplay.update({ deltaSeconds, elapsedSeconds, playerPosition: character.position })
   townsfolk.update({ deltaSeconds, playerPosition: character.position })
