@@ -1,4 +1,5 @@
 import type { Localized } from '../i18n'
+import type { Outfit } from '../character/outfit'
 import type { UnitPoint } from '../kalmar/sphericalGeometry'
 
 export interface NpcLocation {
@@ -15,6 +16,7 @@ export interface NpcDefinition {
   facingYaw: number
   idleLines: Localized[]
   walkLoopRadius?: number
+  outfit?: Partial<Outfit>
 }
 
 export interface QuestStepDefinition {
@@ -40,6 +42,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 180,
     location: { place: 'Kalmar domkyrka', offset: [-3, 0] },
     facingYaw: 2.4,
+    outfit: { head: 'head-beard', top: 'top-jacket', topColor: '#33333d', bottom: 'bottom-jeans', bottomColor: '#33333d', shoes: 'shoes-loafers', shoesColor: '#33333d' },
     idleLines: [
       { sv: 'Psst. Domkyrkan har bra akustik. Även för viskningar.', en: 'Psst. The cathedral has great acoustics. Even for whispers.' },
       { sv: 'Jag har många trappsteg och en tung nyckelknippa. Det är ett heltidsjobb.', en: 'I have lots of steps and a heavy bunch of keys. It is a full-time job.' },
@@ -53,6 +56,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 340,
     location: { place: 'Larmtorget', offset: [1.5, 0.5] },
     facingYaw: -1.2,
+    outfit: { head: 'head-bob', top: 'top-tee', topColor: '#f2f2f2', bottom: 'bottom-skirt', bottomColor: '#4a90e2', shoes: 'shoes-sneakers' },
     idleLines: [
       { sv: 'Glass! Glass! Måsarna fick inte smaka.', en: 'Ice cream! Ice cream! The seagulls did not get a taste.' },
       { sv: 'Det är sommar i Kalmar. Eller så är det bara glassens fel.', en: 'It is summer in Kalmar. Or maybe it is just the ice cream.' },
@@ -66,6 +70,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 210,
     location: { place: 'Kajen', offset: [0, 0] },
     facingYaw: 1.4,
+    outfit: { head: 'head-farmer', top: 'top-overalls', topColor: '#2f4a7a', bottom: 'bottom-jeans', bottomColor: '#2f4a7a', shoes: 'shoes-boots', shoesColor: '#33333d' },
     idleLines: [
       { sv: 'Psst. Abborren kan höra dig.', en: 'Shh. The perch can hear you.' },
       { sv: 'Inte ett napp sedan tisdag. Sundet vilar.', en: 'Not a single bite since Tuesday. The strait is resting.' },
@@ -79,6 +84,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 310,
     location: { place: 'Unionsmonumentet', offset: [-1.5, -1] },
     facingYaw: 0.6,
+    outfit: { head: 'head-updo', top: 'top-jacket', topColor: '#2f4a7a', bottom: 'bottom-skirt', bottomColor: '#2f4a7a', shoes: 'shoes-loafers' },
     idleLines: [
       { sv: 'Här skrev man ihop tre länder år 1397. Stämplade nog tre gånger.', en: 'Three countries were glued together here in 1397. Probably stamped three times.' },
       { sv: 'Kronan sjönk 1676. Vi har kanonerna kvar.', en: 'The Kronan sank in 1676. We still have the cannons.' },
@@ -92,6 +98,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 150,
     location: { place: 'Slottsön', offset: [0, 0] },
     facingYaw: 2.28,
+    outfit: { head: 'head-short', hairColor: '#5a3825', top: 'top-tunic', topColor: '#2f4a7a', bottom: 'bottom-jeans', bottomColor: '#33333d', shoes: 'shoes-boots', shoesColor: '#33333d' },
     idleLines: [
       { sv: 'Halt! ...Nej, skämt. Gå på.', en: 'Halt! ...Just kidding. Carry on.' },
       { sv: 'Jag har stått här sedan 1100-talet. Känns det som.', en: 'I have stood here since the 1100s. Feels like it.' },
@@ -106,6 +113,7 @@ export const npcDefinitions: NpcDefinition[] = [
     location: { place: 'Kalmar slott', offset: [1, -3] },
     walkLoopRadius: 0.05,
     facingYaw: 2.03,
+    outfit: { head: 'head-updo', hairColor: '#d9c58a', top: 'top-gown', topColor: '#5b3a8c', bottom: 'bottom-gown', bottomColor: '#5b3a8c', shoes: 'shoes-loafers', shoesColor: '#33333d', accessory: 'crown' },
     idleLines: [
       { sv: 'Jag förenade Norden. Sedan blev jag trött.', en: 'I united the North. Then I got tired.' },
       { sv: 'Ja, kronan är tung. Nej, jag lånar inte ut den.', en: 'Yes, the crown is heavy. No, I will not lend it.' },
@@ -119,6 +127,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 230,
     location: { place: 'Stortorget', offset: [3.5, 0] },
     facingYaw: -0.4,
+    outfit: { head: 'head-spiky', top: 'top-tank', topColor: '#f2d64b', bottom: 'bottom-shorts', bottomColor: '#c9b79c', shoes: 'shoes-sandals' },
     idleLines: [
       { sv: 'Kartan säger att jag står i havet.', en: 'The map says I am standing in the sea.' },
       { sv: 'Alla gator här ser likadana ut. Charmiga, men likadana.', en: 'All the streets here look the same. Charming, but the same.' },
@@ -133,6 +142,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 470,
     location: { place: 'Gamla vattentornet', offset: [1.5, -1] },
     facingYaw: 0.2,
+    outfit: { head: 'head-short', top: 'top-hoodie', topColor: '#3fb8af', bottom: 'bottom-shorts', bottomColor: '#2f4a7a', shoes: 'shoes-sneakers' },
     idleLines: [
       { sv: 'Jag har tagit tid. Måsar flyger snabbare när man har pommes.', en: 'I timed them. Seagulls fly faster when you have chips.' },
       { sv: 'Den där heter Kenneth. Han är min ärkefiende.', en: 'That one is Kenneth. He is my arch-enemy.' },
@@ -147,6 +157,7 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 195,
     location: { place: 'Lilla Torget', offset: [-1, 0] },
     facingYaw: 2.0,
+    outfit: { head: 'head-mohawk', top: 'top-vest', bottom: 'bottom-ripped' },
     idleLines: [
       { sv: 'Den här sången handlar om Kalmar. Alla tolv verserna.', en: 'This song is about Kalmar. All twelve verses.' },
       { sv: 'Lägg en slant i gitarrfodralet. Eller en kanelbulle.', en: 'Put a coin in the guitar case. Or a cinnamon bun.' },

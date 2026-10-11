@@ -14,6 +14,7 @@ export interface PartDefinition {
   label: Localized
   file: string
   materials: Record<string, PartMaterial>
+  npcOnly?: boolean
 }
 
 interface Manifest {
@@ -30,6 +31,12 @@ export function partsFor(slot: PartSlot) {
 
 export function partIdsFor(slot: PartSlot) {
   return partsFor(slot).map((part) => part.id)
+}
+
+export function playerPartIdsFor(slot: PartSlot) {
+  return partsFor(slot)
+    .filter((part) => part.npcOnly !== true)
+    .map((part) => part.id)
 }
 
 export function findPart(slot: PartSlot, id: string) {

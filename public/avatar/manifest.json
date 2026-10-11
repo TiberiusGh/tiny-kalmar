@@ -146,6 +146,35 @@
             "color": "#31251c"
           }
         }
+      },
+      {
+        "id": "head-farmer",
+        "label": {
+          "sv": "Halmhatt",
+          "en": "Straw hat"
+        },
+        "file": "head-farmer.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "Eyebrows": {
+            "role": "hair"
+          },
+          "Beige": {
+            "role": "fixed",
+            "color": "#9c977c"
+          },
+          "Red": {
+            "role": "fixed",
+            "color": "#7c0f1f"
+          },
+          "Eye": {
+            "role": "fixed",
+            "color": "#31251c"
+          }
+        },
+        "npcOnly": true
       }
     ],
     "top": [
@@ -260,6 +289,85 @@
             "color": "#312e2b"
           }
         }
+      },
+      {
+        "id": "top-gown",
+        "label": {
+          "sv": "Klänning",
+          "en": "Gown"
+        },
+        "file": "top-gown.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "LimeGreen": {
+            "role": "primary"
+          },
+          "Gold": {
+            "role": "fixed",
+            "color": "#af8749"
+          }
+        },
+        "npcOnly": true
+      },
+      {
+        "id": "top-tunic",
+        "label": {
+          "sv": "Livrock",
+          "en": "Tunic"
+        },
+        "file": "top-tunic.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "DarkBrown": {
+            "role": "primary"
+          },
+          "Gold": {
+            "role": "fixed",
+            "color": "#af8749"
+          },
+          "LightBrown": {
+            "role": "fixed",
+            "color": "#6e4624"
+          },
+          "Black": {
+            "role": "fixed",
+            "color": "#312e2b"
+          },
+          "Metal": {
+            "role": "fixed",
+            "color": "#747474"
+          }
+        },
+        "npcOnly": true
+      },
+      {
+        "id": "top-overalls",
+        "label": {
+          "sv": "Hängselbyxor",
+          "en": "Overalls"
+        },
+        "file": "top-overalls.glb",
+        "materials": {
+          "Skin": {
+            "role": "skin"
+          },
+          "LightBlue": {
+            "role": "primary"
+          },
+          "Brown": {
+            "role": "fixed",
+            "color": "#756440"
+          },
+          "Beige": {
+            "role": "fixed",
+            "color": "#9c977c"
+          }
+        },
+        "npcOnly": true
       }
     ],
     "bottom": [
@@ -345,17 +453,21 @@
         }
       },
       {
-        "id": "bottom-leggings",
+        "id": "bottom-gown",
         "label": {
-          "sv": "Leggings",
-          "en": "Leggings"
+          "sv": "Klänning",
+          "en": "Gown"
         },
-        "file": "bottom-leggings.glb",
+        "file": "bottom-gown.glb",
         "materials": {
-          "Orange": {
+          "Skin": {
+            "role": "skin"
+          },
+          "LimeGreen": {
             "role": "primary"
           }
-        }
+        },
+        "npcOnly": true
       }
     ],
     "shoes": [
@@ -422,23 +534,6 @@
           },
           "Black": {
             "role": "primary"
-          }
-        }
-      },
-      {
-        "id": "shoes-platform",
-        "label": {
-          "sv": "Plattformskängor",
-          "en": "Platform boots"
-        },
-        "file": "shoes-platform.glb",
-        "materials": {
-          "Black": {
-            "role": "primary"
-          },
-          "Grey": {
-            "role": "fixed",
-            "color": "#3f3f3f"
           }
         }
       }

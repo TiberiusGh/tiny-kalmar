@@ -1,5 +1,5 @@
 import { localized } from '../i18n'
-import { findPart, partIdsFor, type PartSlot } from './avatarCatalog'
+import { findPart, playerPartIdsFor, type PartSlot } from './avatarCatalog'
 import { COLOR_PALETTES, type ColorKey, type Outfit } from './outfit'
 
 export interface MenuRow {
@@ -21,7 +21,7 @@ function wrappedIndex(index: number, count: number) {
 }
 
 export function pickerRow(slot: PartSlot, getOutfit: () => Outfit, changeOutfit: ChangeOutfit): MenuRow {
-  const partIds = partIdsFor(slot)
+  const partIds = playerPartIdsFor(slot)
   const row = element('div', 'outfit-picker')
   const previousButton = element('button', 'outfit-arrow', '◀')
   const valueElement = element('div', 'outfit-value')

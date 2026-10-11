@@ -1,4 +1,5 @@
-import { SkinnedMesh } from 'three'
+import { Mesh, SkinnedMesh } from 'three'
+import { CROWN_OFFSET, CROWN_SCALE, crownMesh } from './avatarAccessories'
 import type { AvatarAssets } from './avatarAssets'
 import { PART_SLOTS, findPart, type PartMaterial, type PartSlot } from './avatarCatalog'
 import { roleMaterial } from './avatarMaterials'
@@ -17,6 +18,7 @@ interface PlacedPart {
 
 export function createWardrobe(rig: AvatarRig, assets: AvatarAssets) {
   const placedParts = new Map<PartSlot, PlacedPart>()
+  let crown: Mesh | undefined
 
   function removePart(slot: PartSlot) {
     placedParts.get(slot)?.placedMeshes.forEach(({ mesh }) => mesh.removeFromParent())
@@ -46,8 +48,22 @@ export function createWardrobe(rig: AvatarRig, assets: AvatarAssets) {
     })
   }
 
+  function attachCrown() {
+    if (crown) return
+    crown = crownMesh()
+    crown.position.copy(CROWN_OFFSET)
+    crown.scale.setScalar(CROWN_SCALE)
+    rig.headBone.add(crown)
+  }
+
+  function showCrown(worn: boolean) {
+    if (worn) attachCrown()
+    if (crown) crown.visible = worn
+  }
+
   function apply(outfit: Outfit) {
     PART_SLOTS.forEach((slot) => dress(slot, outfit))
+    showCrown(outfit.accessory === 'crown')
   }
 
   return { apply }

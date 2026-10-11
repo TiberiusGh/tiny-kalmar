@@ -115,7 +115,7 @@ export function createNpcs(options: {
 
   return npcDefinitions.map((definition) => {
     const placement = findPlacement({ definition, planet, footprints, claimedPositions })
-    const avatar = createAvatar(seededOutfit(definition.id))
+    const avatar = createAvatar({ ...seededOutfit(definition.id), ...definition.outfit })
     scene.add(avatar.object)
     const startDirection = placement.walkLoop ? placement.walkLoop.waypoints[0] : placement.direction
     return createNpc({ definition, startDirection, walkLoop: placement.walkLoop, planet, avatar })

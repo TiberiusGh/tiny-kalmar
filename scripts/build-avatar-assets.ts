@@ -78,7 +78,7 @@ async function buildPart(part: SourcePart, reference: RestPose) {
   applyReferenceRestPose(document, reference)
   const file = `${part.id}.glb`
   await writeCompacted(document, file)
-  return { id: part.id, label: part.label, file, materials }
+  return { id: part.id, label: part.label, file, materials, ...(part.npcOnly ? { npcOnly: true } : {}) }
 }
 
 async function buildAnimations() {

@@ -1,4 +1,4 @@
-import { Bone, Group, Skeleton, SkinnedMesh } from 'three'
+import { Bone, Group, Mesh, Skeleton } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import type { AvatarAssets } from './avatarAssets'
 
@@ -22,12 +22,12 @@ const CARTOON_BONE_SCALES: Record<string, [number, number, number]> = {
   'Foot.R': [1.2, 1.2, 1.2],
 }
 
-function removeAnchorMeshes(root: Group) {
-  const anchorMeshes: SkinnedMesh[] = []
+function removeTemplateMeshes(root: Group) {
+  const templateMeshes: Mesh[] = []
   root.traverse((object) => {
-    if (object instanceof SkinnedMesh) anchorMeshes.push(object)
+    if (object instanceof Mesh) templateMeshes.push(object)
   })
-  anchorMeshes.forEach((mesh) => mesh.removeFromParent())
+  templateMeshes.forEach((mesh) => mesh.removeFromParent())
 }
 
 function bonesByName(root: Group) {
@@ -47,7 +47,7 @@ function applyCartoonProportions(bones: Map<string, Bone>) {
 
 export function cloneRig(assets: AvatarAssets): AvatarRig {
   const root = clone(assets.rigTemplate) as Group
-  removeAnchorMeshes(root)
+  removeTemplateMeshes(root)
   const bones = bonesByName(root)
   const skeleton = new Skeleton(assets.boneNames.map((name) => bones.get(name)!), assets.boneInverses)
   const headBone = bones.get(HEAD_BONE_NAME)!

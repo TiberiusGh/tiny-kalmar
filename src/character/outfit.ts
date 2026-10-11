@@ -1,4 +1,4 @@
-import { partIdsFor, type PartSlot } from './avatarCatalog'
+import { playerPartIdsFor, type PartSlot } from './avatarCatalog'
 
 export interface Outfit {
   skinColor: string
@@ -10,6 +10,7 @@ export interface Outfit {
   bottomColor: string
   shoes: string
   shoesColor: string
+  accessory?: 'crown'
 }
 
 export type ColorKey = 'skinColor' | 'hairColor' | 'topColor' | 'bottomColor' | 'shoesColor'
@@ -33,13 +34,13 @@ const LEGACY_COLOR_KEYS: Partial<Record<ColorKey, string>> = { topColor: 'shirtC
 
 export const DEFAULT_OUTFIT: Outfit = {
   skinColor: SKIN_COLORS[1],
-  head: partIdsFor('head')[0],
+  head: playerPartIdsFor('head')[0],
   hairColor: HAIR_COLORS[1],
-  top: partIdsFor('top')[0],
+  top: playerPartIdsFor('top')[0],
   topColor: TOP_COLORS[5],
-  bottom: partIdsFor('bottom')[0],
+  bottom: playerPartIdsFor('bottom')[0],
   bottomColor: BOTTOM_COLORS[0],
-  shoes: partIdsFor('shoes')[0],
+  shoes: playerPartIdsFor('shoes')[0],
   shoesColor: SHOES_COLORS[0],
 }
 
@@ -50,13 +51,13 @@ function pickRandom<T>(options: T[]): T {
 export function randomOutfit(): Outfit {
   return {
     skinColor: pickRandom(SKIN_COLORS),
-    head: pickRandom(partIdsFor('head')),
+    head: pickRandom(playerPartIdsFor('head')),
     hairColor: pickRandom(HAIR_COLORS),
-    top: pickRandom(partIdsFor('top')),
+    top: pickRandom(playerPartIdsFor('top')),
     topColor: pickRandom(TOP_COLORS),
-    bottom: pickRandom(partIdsFor('bottom')),
+    bottom: pickRandom(playerPartIdsFor('bottom')),
     bottomColor: pickRandom(BOTTOM_COLORS),
-    shoes: pickRandom(partIdsFor('shoes')),
+    shoes: pickRandom(playerPartIdsFor('shoes')),
     shoesColor: pickRandom(SHOES_COLORS),
   }
 }
@@ -100,7 +101,7 @@ function validColor(source: Record<string, unknown>, key: ColorKey, fallback: Ou
 }
 
 function validPart(source: Record<string, unknown>, slot: PartSlot, fallback: Outfit) {
-  return validChoice(source[slot], partIdsFor(slot), fallback[slot])
+  return validChoice(source[slot], playerPartIdsFor(slot), fallback[slot])
 }
 
 export function sanitizeOutfit(value: unknown, fallback: Outfit): Outfit {

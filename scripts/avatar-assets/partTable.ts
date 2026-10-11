@@ -10,6 +10,7 @@ export interface SourcePart {
   character: string
   meshSuffix: 'Head' | 'Body' | 'Legs' | 'Feet'
   roles: Record<string, MaterialRole>
+  npcOnly?: boolean
 }
 
 export const sourceParts: SourcePart[] = [
@@ -32,13 +33,16 @@ export const sourceParts: SourcePart[] = [
   { slot: 'bottom', id: 'bottom-swim', label: { sv: 'Badshorts', en: 'Swim shorts' }, gender: 'men', character: 'Beach', meshSuffix: 'Legs', roles: { Skin: 'skin', Red_Dark: 'primary', White: 'fixed' } },
   { slot: 'bottom', id: 'bottom-ripped', label: { sv: 'Slitna jeans', en: 'Ripped jeans' }, gender: 'men', character: 'Punk', meshSuffix: 'Legs', roles: { Skin: 'skin', LightBlue: 'primary' } },
   { slot: 'bottom', id: 'bottom-skirt', label: { sv: 'Kjol', en: 'Skirt' }, gender: 'women', character: 'Formal', meshSuffix: 'Legs', roles: { Skin: 'skin', LimeGreen: 'primary' } },
-  { slot: 'bottom', id: 'bottom-leggings', label: { sv: 'Leggings', en: 'Leggings' }, gender: 'women', character: 'Casual', meshSuffix: 'Legs', roles: { Orange: 'primary' } },
 
   { slot: 'shoes', id: 'shoes-sneakers', label: { sv: 'Gympaskor', en: 'Sneakers' }, gender: 'men', character: 'Casual_2', meshSuffix: 'Feet', roles: { Red_Dark: 'primary', White: 'fixed' } },
   { slot: 'shoes', id: 'shoes-sandals', label: { sv: 'Flip-flops', en: 'Flip-flops' }, gender: 'men', character: 'Beach', meshSuffix: 'Feet', roles: { Skin: 'skin', Red_Dark: 'primary' } },
   { slot: 'shoes', id: 'shoes-boots', label: { sv: 'Kängor', en: 'Boots' }, gender: 'men', character: 'Farmer', meshSuffix: 'Feet', roles: { Brown: 'primary', Brown2: 'fixed' } },
   { slot: 'shoes', id: 'shoes-loafers', label: { sv: 'Finskor', en: 'Dress shoes' }, gender: 'men', character: 'Punk', meshSuffix: 'Feet', roles: { Skin: 'skin', Black: 'primary' } },
-  { slot: 'shoes', id: 'shoes-platform', label: { sv: 'Plattformskängor', en: 'Platform boots' }, gender: 'women', character: 'Punk', meshSuffix: 'Feet', roles: { Black: 'primary', Grey: 'fixed' } },
+  { slot: 'head', id: 'head-farmer', label: { sv: 'Halmhatt', en: 'Straw hat' }, gender: 'men', character: 'Farmer', meshSuffix: 'Head', roles: { Skin: 'skin', Eyebrows: 'hair', Beige: 'fixed', Red: 'fixed', Eye: 'fixed' }, npcOnly: true },
+  { slot: 'top', id: 'top-gown', label: { sv: 'Klänning', en: 'Gown' }, gender: 'women', character: 'Formal', meshSuffix: 'Body', roles: { Skin: 'skin', LimeGreen: 'primary', Gold: 'fixed' }, npcOnly: true },
+  { slot: 'bottom', id: 'bottom-gown', label: { sv: 'Klänning', en: 'Gown' }, gender: 'women', character: 'Formal', meshSuffix: 'Legs', roles: { Skin: 'skin', LimeGreen: 'primary' }, npcOnly: true },
+  { slot: 'top', id: 'top-tunic', label: { sv: 'Livrock', en: 'Tunic' }, gender: 'women', character: 'Medieval', meshSuffix: 'Body', roles: { Skin: 'skin', DarkBrown: 'primary', Gold: 'fixed', LightBrown: 'fixed', Black: 'fixed', Metal: 'fixed' }, npcOnly: true },
+  { slot: 'top', id: 'top-overalls', label: { sv: 'Hängselbyxor', en: 'Overalls' }, gender: 'men', character: 'Farmer', meshSuffix: 'Body', roles: { Skin: 'skin', LightBlue: 'primary', Brown: 'fixed', Beige: 'fixed' }, npcOnly: true },
 ]
 
 export const KEPT_ANIMATIONS = ['Idle', 'Idle_Neutral', 'Walk', 'Run', 'Wave', 'Interact']
