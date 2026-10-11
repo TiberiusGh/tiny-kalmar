@@ -2,7 +2,7 @@ import type { UnitPoint } from '../../sphericalGeometry'
 import { addMeadowGrass, addTrees, frameAt } from '../decor'
 import { addLane } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
-import { addLangeJan } from './eketorp/langeJan'
+import { addLangeJan, LANGE_JAN_BASE } from './eketorp/langeJan'
 import { addOttenby } from './eketorp/ottenby'
 import { addRingFort } from './eketorp/ringFort'
 
@@ -27,7 +27,12 @@ function build(parts: PocketParts) {
 export const eketorp: PocketKit = {
   build,
   flatRadius: 5,
-  places: { 'Eketorps borg': [0, 1], 'Långe Jan': [2.2, -3.6] },
+  places: {
+    'Eketorps borg': [0, 1],
+    'Långe Jan': [2.2, -3.6],
+    'Långe Jan fyrtorn': LANGE_JAN_BASE,
+    'Långe Jan dörr': [LANGE_JAN_BASE[0], LANGE_JAN_BASE[1] - 0.95],
+  },
   waterBodies: [],
   walkRoutes: [
     [[0, 4.2], [0, 0]],

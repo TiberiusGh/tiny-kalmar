@@ -21,7 +21,7 @@ export function createActivities(options: {
   const sitting = createBenchSitting(options)
   const ferry = createFerryRide(options)
   const bell = cathedralBellInteraction({ planet: options.planet, announceRinging: () => options.announce('bell') })
-  const lookout = createLighthouseLookout({ planet: options.planet })
+  const lookout = createLighthouseLookout({ planet: options.planet, avatar: options.avatar })
   const interactionPoints = [...sitting.interactionPoints, ...ferry.interactionPoints, bell, lookout.interactionPoint]
 
   function update(frame: { deltaSeconds: number; character: CharacterState; movement: MovementInput }) {
