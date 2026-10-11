@@ -42,6 +42,7 @@ const MAX_PIXEL_RATIO = isTouchDevice() ? 1.25 : 1.5
 const SHADOW_MAP_SIZE = isTouchDevice() ? 1024 : 2048
 const EMOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5']
 const GESTURE_KEYS = ['Digit6', 'Digit7', 'Digit8', 'Digit9']
+const SPAWN_SPREAD_UNITS = 1.6
 
 function serverUrl() {
   const override = new URLSearchParams(location.search).get('server')
@@ -92,6 +93,19 @@ function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState) {
   sun.position.copy(character.position).addScaledVector(sunDirection, SUN_DISTANCE)
 }
 
+export function spreadSpawnDirection(direction: Vector3) {
+  const helper = Math.abs(direction.y) > 0.9 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0)
+  const east = new Vector3().crossVectors(helper, direction).normalize()
+  const north = new Vector3().crossVectors(direction, east)
+  const bearing = Math.random() * Math.PI * 2
+  const distance = Math.sqrt(Math.random()) * SPAWN_SPREAD_UNITS
+  const offset = east
+    .multiplyScalar(Math.cos(bearing))
+    .addScaledVector(north, Math.sin(bearing))
+    .multiplyScalar(distance / planet.radius)
+  return direction.clone().add(offset).normalize()
+}
+
 const GESTURE_ICONS = ['🤚', '⚖️', '🙌', '👉']
 
 function emoteChoices() {
@@ -122,7 +136,7 @@ const collider = createCollider([planet.collisionGeometry, ...props.collisionGeo
 
 const controller = createCharacterController({
   collider,
-  spawnPosition: planet.surfacePosition(planet.spawnDirection),
+  spawnPosition: planet.surfacePosition(spreadSpawnDirection(planet.spawnDirection)),
   capsuleRadius: CAPSULE_RADIUS,
   capsuleHeight: CAPSULE_HEIGHT,
   waterSurfaceRadius: planet.waterRadius,
