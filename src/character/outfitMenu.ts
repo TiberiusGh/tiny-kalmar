@@ -15,7 +15,16 @@ function isTypingTarget(target: EventTarget | null) {
   return target.matches('input, textarea, select, [contenteditable="true"]')
 }
 
-export function createOutfitMenu(options: { initialOutfit: Outfit; onChange(outfit: Outfit): void }) {
+function settingsSection(settings: HTMLElement[]) {
+  const container = element('div', 'outfit-section')
+  container.appendChild(element('div', 'outfit-section-title', t('outfit.settings')))
+  const row = element('div', 'outfit-settings-row')
+  settings.forEach((setting) => row.appendChild(setting))
+  container.appendChild(row)
+  return container
+}
+
+export function createOutfitMenu(options: { initialOutfit: Outfit; settings?: HTMLElement[]; onChange(outfit: Outfit): void }) {
   let outfit = { ...options.initialOutfit }
   let open = false
 
@@ -41,9 +50,11 @@ export function createOutfitMenu(options: { initialOutfit: Outfit; onChange(outf
   const randomButton = element('button', 'outfit-random', t('outfit.random'))
   randomButton.onclick = () => changeOutfit(randomOutfit())
   const panel = element('div', 'outfit-panel')
+  if (options.settings) panel.appendChild(settingsSection(options.settings))
   panel.appendChild(element('div', 'outfit-title', t('outfit.title')))
   sections.forEach((menuSection) => panel.appendChild(menuSection.element))
-  panel.append(randomButton, element('div', 'outfit-hint', t('outfit.hint')))
+  panel.append(randomButton)
+  panel.appendChild(element('div', 'outfit-hint', t('outfit.hint')))
   sections.forEach((menuSection) => menuSection.refresh(outfit))
 
   const toggleButton = element('button', 'outfit-toggle')

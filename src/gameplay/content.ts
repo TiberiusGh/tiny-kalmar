@@ -164,6 +164,22 @@ export const npcDefinitions: NpcDefinition[] = [
       { sv: 'Måsarna är min körsektion. Ostämd, men entusiastisk.', en: 'The seagulls are my choir. Out of tune, but enthusiastic.' },
     ],
   },
+  {
+    id: 'tiberius',
+    name: 'Tiberius',
+    color: '#4a90e2',
+    voicePitch: 170,
+    location: { place: 'Psykiatrin', offset: [0, 0] },
+    facingYaw: 0,
+    outfit: { head: 'head-short', hairColor: '#2b1d14', top: 'top-tee', topColor: '#9cc3e0', bottom: 'bottom-jeans', bottomColor: '#9cc3e0', shoes: 'shoes-sneakers', shoesColor: '#f2f2f2' },
+    idleLines: [
+      { sv: 'Hej! Jag jobbar här på nya psykiatrin. Och ja, jag byggde hela den här planeten.', en: 'Hi! I work here at the new psychiatry building. And yes, I built this whole planet.' },
+      { sv: 'Visste du att Kalmarunionen bildades här 1397? Tre kungariken, ett slott.', en: 'Did you know the Kalmar Union was formed here in 1397? Three kingdoms, one castle.' },
+      { sv: 'Ölandsbron var Europas längsta bro när den invigdes 1972. Över sex kilometer!', en: 'The Öland Bridge was the longest in Europe when it opened in 1972. Over six kilometres!' },
+      { sv: 'Husen här är byggda av kod, sten för sten.', en: 'The houses here are built from code, stone by stone.' },
+      { sv: 'Ta hand om dig själv, och om varandra.', en: 'Take care of yourself, and of each other.' },
+    ],
+  },
 ]
 
 export const questDefinitions: QuestDefinition[] = [

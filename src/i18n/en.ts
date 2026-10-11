@@ -33,6 +33,7 @@ export const en = {
     bottom: 'Bottoms',
     shoes: 'Shoes',
     random: 'Random',
+    settings: 'Settings',
     hint: 'L to toggle, Esc to close',
   },
   multiplayer: {

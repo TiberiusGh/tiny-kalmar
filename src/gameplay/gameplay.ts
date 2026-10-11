@@ -17,7 +17,7 @@ import { createQuestMarkers } from './questMarkers'
 import { createSpeechBubble } from './speechBubble'
 import { injectGameplayStyles } from './styles'
 import { createVoice } from './voice'
-import { localized, mountLanguageToggle, t } from '../i18n'
+import { localized, t } from '../i18n'
 
 const INTERACTION_RANGE = 2.5
 const END_CARD_DELAY_MS = 4500
@@ -42,7 +42,6 @@ export function createGameplay(options: {
 
   useLineOfSightTest(options.isLineOfSightBlocked)
   injectGameplayStyles()
-  mountLanguageToggle()
   const container = createElement('div', 'tp-gameplay', document.body)
   const voice = createVoice()
   const npcs = createNpcs({ scene, planet, footprints, createAvatar })

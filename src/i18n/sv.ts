@@ -35,6 +35,7 @@ export const sv: Record<keyof typeof en, any> = {
     bottom: 'Underdel',
     shoes: 'Skor',
     random: 'Slumpa',
+    settings: 'Inställningar',
     hint: 'L för att slå på/av, Esc för att stänga',
   },
   multiplayer: {

@@ -1,81 +1,44 @@
 import { currentLanguage, setLanguage } from './language'
 
-const TOGGLE_STYLE = `
-.tp-language-toggle {
-  position: fixed;
-  top: calc(48px + env(safe-area-inset-top));
-  right: calc(12px + env(safe-area-inset-right));
-  z-index: 11;
-  padding: 6px 12px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.92);
-  font-family: system-ui, sans-serif;
-  font-size: 13px;
-  font-weight: 600;
-  color: #2b2b36;
-  border: none;
-  cursor: pointer;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
-  pointer-events: auto;
-}
-
-.tp-language-toggle:hover {
-  background: rgba(255, 255, 255, 0.98);
-}
-
-.tp-language-toggle .lang-button {
-  background: none;
-  border: none;
-  padding: 0;
-  margin: 0 4px;
-  cursor: pointer;
-  color: #2b2b36;
-  font-weight: 600;
-  font-size: 13px;
-}
-
-.tp-language-toggle .lang-button.active {
-  text-decoration: underline;
-}
-
-.tp-language-toggle .lang-separator {
-  margin: 0 2px;
-  color: #9b9bab;
-}
+const LANGUAGE_SWITCH_STYLE = `
+.language-switch { display: inline-flex; gap: 6px; }
+.language-switch .lang-button { font: inherit; font-size: 14px; padding: 5px 14px; border-radius: 999px; border: 3px solid #2b2a33; background: #fffaf0; color: #2b2a33; box-shadow: 0 2px 0 #2b2a33; cursor: pointer; }
+.language-switch .lang-button.active { background: #f2a65a; }
 `
 
-export function mountLanguageToggle(): void {
+let languageSwitchStyleInjected = false
+
+function injectLanguageSwitchStyle() {
+  if (languageSwitchStyleInjected) return
+  languageSwitchStyleInjected = true
   const styleElement = document.createElement('style')
-  styleElement.textContent = TOGGLE_STYLE
+  styleElement.textContent = LANGUAGE_SWITCH_STYLE
   document.head.appendChild(styleElement)
+}
 
+export function createLanguageSwitch(): HTMLElement {
+  injectLanguageSwitchStyle()
   const container = document.createElement('div')
-  container.className = 'tp-language-toggle'
+  container.className = 'language-switch'
 
-  const svButton = document.createElement('button')
-  svButton.className = 'lang-button'
-  svButton.textContent = 'SV'
-  svButton.onclick = () => setLanguage('sv')
+  const swedishButton = document.createElement('button')
+  swedishButton.className = 'lang-button'
+  swedishButton.textContent = 'SV'
+  swedishButton.onclick = () => setLanguage('sv')
 
-  const separator = document.createElement('span')
-  separator.className = 'lang-separator'
-  separator.textContent = '|'
+  const englishButton = document.createElement('button')
+  englishButton.className = 'lang-button'
+  englishButton.textContent = 'EN'
+  englishButton.onclick = () => setLanguage('en')
 
-  const enButton = document.createElement('button')
-  enButton.className = 'lang-button'
-  enButton.textContent = 'EN'
-  enButton.onclick = () => setLanguage('en')
-
-  container.appendChild(svButton)
-  container.appendChild(separator)
-  container.appendChild(enButton)
+  container.append(swedishButton, englishButton)
 
   function updateActiveState() {
-    const lang = currentLanguage()
-    svButton.classList.toggle('active', lang === 'sv')
-    enButton.classList.toggle('active', lang === 'en')
+    const language = currentLanguage()
+    swedishButton.classList.toggle('active', language === 'sv')
+    englishButton.classList.toggle('active', language === 'en')
   }
 
   updateActiveState()
-  document.body.appendChild(container)
+  return container
 }

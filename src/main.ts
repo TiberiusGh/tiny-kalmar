@@ -13,7 +13,7 @@ import { createCollider } from './physics/collider'
 import { createCharacterController, type CharacterState } from './character/controller'
 import { createAvatar } from './character/avatar'
 import { GESTURE_NAMES } from './character/avatarGestures'
-import { t } from './i18n'
+import { createLanguageSwitch, t } from './i18n'
 import { loadAvatarAssets } from './character/avatarAssets'
 import { loadOutfit, saveOutfit } from './character/outfit'
 import { createOutfitMenu } from './character/outfitMenu'
@@ -165,13 +165,13 @@ const activities = createActivities({
 })
 const outfitMenu = createOutfitMenu({
   initialOutfit: outfit,
+  settings: [createLanguageSwitch(), createMuteButton()],
   onChange: (changedOutfit) => {
     outfit = changedOutfit
     avatar.setOutfit(changedOutfit)
     saveOutfit(changedOutfit)
   },
 })
-createMuteButton()
 const gameplay = createGameplay({
   scene,
   camera,
