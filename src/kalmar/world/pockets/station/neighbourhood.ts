@@ -10,7 +10,7 @@ import { addBikeRack } from '../shared/streetProps'
 const LANE_HALF_WIDTH = 0.8
 const BUS_BAY_CENTRES: UnitPoint[] = [[-4.9, -8], [-3.4, -8], [-1.9, -8]]
 const BUS_COLORS = [new Color('#3e8e5a'), new Color('#3e8e5a'), new Color('#e8e2d0')]
-const BUS_BAY_NORTH = -7.9
+const BUS_BAY_NORTH = -7.65
 const BUS_HEADING_DEGREES = 90
 
 const COLORS = {
