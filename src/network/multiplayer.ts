@@ -40,7 +40,7 @@ const EMOTE_VISIBLE_DISTANCE = 20
 const MIN_EMOTE_INTERVAL_MILLISECONDS = 350
 const ONLINE_PILL_STYLE_ID = 'tp-online-pill-styles'
 const ONLINE_PILL_STYLES =
-  '@media (max-width: 600px) { .tp-online-pill { font-size: 11px !important; padding: 4px 9px !important; top: calc(8px + env(safe-area-inset-top)) !important; right: auto !important; left: 50% !important; transform: translateX(-50%); } }'
+  '@media (max-width: 600px) { .tp-online-pill { font-size: 11px !important; padding: 4px 9px !important; } }'
 
 interface ActiveEmote {
   sprite: Sprite

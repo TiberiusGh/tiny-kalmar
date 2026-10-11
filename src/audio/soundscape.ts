@@ -29,11 +29,6 @@ const MUTE_BUTTON_CSS = `
   cursor: pointer;
   z-index: 10;
 }
-html.touch .mute-button {
-  top: calc(140px + env(safe-area-inset-top));
-  right: calc(12px + env(safe-area-inset-right));
-  bottom: auto;
-}
 `
 
 interface AmbienceAmounts {

@@ -5,7 +5,7 @@ import { npcHeadPosition, type Npc } from './npcs'
 import { projectToScreen, screenTransform } from './projection'
 import { createTypewriter } from './typewriter'
 
-const CHARACTERS_PER_SECOND = 18
+const CHARACTERS_PER_SECOND = 45
 const MINIMUM_READING_SECONDS = 4
 const READING_SECONDS_BASE = 1.5
 const READING_SECONDS_PER_CHARACTER = 0.07
