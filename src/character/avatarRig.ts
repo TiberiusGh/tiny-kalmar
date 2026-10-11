@@ -13,12 +13,8 @@ const HEAD_BONE_NAME = 'Head'
 const HEAD_SCALE = 1.6
 
 const CARTOON_BONE_SCALES: Record<string, [number, number, number]> = {
-  'UpperArmL': [1.3, 1, 1.3],
-  'UpperArmR': [1.3, 1, 1.3],
-  'UpperLegL': [1.25, 1, 1.25],
-  'UpperLegR': [1.25, 1, 1.25],
-  'WristL': [1.25, 1.25, 1.25],
-  'WristR': [1.25, 1.25, 1.25],
+  'WristL': [1.1, 1.1, 1.1],
+  'WristR': [1.1, 1.1, 1.1],
   'FootL': [1.2, 1.2, 1.2],
   'FootR': [1.2, 1.2, 1.2],
 }

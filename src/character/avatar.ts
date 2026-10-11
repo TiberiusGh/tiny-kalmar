@@ -15,8 +15,7 @@ export interface Avatar {
   dispose(): void
 }
 
-const MODEL_HEIGHT_SCALE = 0.5
-const MODEL_WIDTH_SCALE = 0.68
+const MODEL_SCALE = 0.53
 const LANDING_SQUASH_SECONDS = 0.25
 const LANDING_SQUASH_DEPTH = 0.16
 
@@ -27,7 +26,7 @@ export function createAvatar(outfit: Outfit): Avatar {
   const model = new Group()
   const rig = cloneRig(assets)
   model.rotation.y = Math.PI
-  model.scale.set(MODEL_WIDTH_SCALE, MODEL_HEIGHT_SCALE, MODEL_WIDTH_SCALE)
+  model.scale.setScalar(MODEL_SCALE)
   model.add(rig.root)
   body.add(model)
   object.add(body)
