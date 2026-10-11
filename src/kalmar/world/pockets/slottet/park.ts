@@ -4,16 +4,17 @@ import { buildingFootprints } from '../../../buildings/footprints'
 import { circleRing } from '../../../buildings/orientedFrame'
 import { lathe, prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
-import { addBench, addBlossomTree, addDiscPad, addFlowerBed, addHedge, addLampPost, addMeadowGrass, addTrees, frameAt, LAWN_LIFT, PLAZA_LIFT } from '../../decor'
+import { addBench, addBlossomTree, addDiscPad, addFlowerBed, addHedge, addLampPost, addMeadowGrass, addTrees, frameAt, LAWN_LIFT } from '../../decor'
 import { addFlagPole } from '../../furniture'
 import type { PocketParts, WaterBodyDefinition } from '../../pocketKit'
+import { BANDSTAND_BASE_HEIGHT, TERRACE_CENTRE, addBandstandTerrace } from './bandstandTerrace'
 
 export const pondWaterBody: WaterBodyDefinition = { points: [[11.7, -0.4], [11.7, 2.2]], radii: [1, 1] }
 
-const BANDSTAND_CENTRE: UnitPoint = [-0.5, -11.7]
+const BANDSTAND_CENTRE: UnitPoint = TERRACE_CENTRE
 const BANDSTAND_RADIUS = 1.15
-const BANDSTAND_FLOOR_HEIGHT = 0.22
-const BANDSTAND_ROOF_HEIGHT = 1.8
+const BANDSTAND_FLOOR_HEIGHT = BANDSTAND_BASE_HEIGHT + 0.22
+const BANDSTAND_ROOF_HEIGHT = BANDSTAND_BASE_HEIGHT + 1.8
 const POST_COUNT = 6
 const FLOOR_COLOR = new Color('#d8c9a6')
 const POST_COLOR = new Color('#f3efe2')
@@ -24,7 +25,7 @@ const BEAK_COLOR = new Color('#f0a43a')
 const DUCK_POSITIONS: UnitPoint[] = [[11.5, 0.5], [11.9, 1.2], [11.3, 1.5]]
 const BIG_TREES: UnitPoint[] = [[-12.3, -2.2], [-12.4, 2.0], [-11.0, 6.8], [-7.2, 10.2], [-1.5, 12.0], [4.0, 11.4], [-9.4, -2.8], [-7.6, -5.0], [-6.5, -7.8], [8.6, -9.0], [9.8, -8.6], [10.5, 7.2]]
 const BLOSSOM_TREES: UnitPoint[] = [[-8.6, -9.9], [-3.2, -11.4]]
-const FLOWER_BEDS: UnitPoint[] = [[-2.4, -11.6], [-4.0, -12.2]]
+const FLOWER_BEDS: UnitPoint[] = [[4.4, -11.2], [-4.0, -12.2]]
 const BENCHES: { point: UnitPoint; heading: number }[] = [
   { point: [-7.7, -6.4], heading: 45 },
   { point: [-12.0, -4.6], heading: 90 },
@@ -38,8 +39,7 @@ const HEDGES: { centre: UnitPoint; halfLength: number; heading: number }[] = [
 const LAMPS: UnitPoint[] = [[-8.9, -8.0], [-3.0, -10.9], [2.0, -10.9], [10.3, -0.8], [-11.9, 3.0], [-4.5, 11.0], [3.0, 11.0]]
 
 function addBandstand(parts: PocketParts) {
-  addDiscPad(parts.details, BANDSTAND_CENTRE, BANDSTAND_RADIUS + 0.7, PLAZA_LIFT, FLOOR_COLOR)
-  lathe(parts.structure, BANDSTAND_CENTRE, [{ radius: BANDSTAND_RADIUS, height: -0.1 }, { radius: BANDSTAND_RADIUS, height: BANDSTAND_FLOOR_HEIGHT }, { radius: 0, height: BANDSTAND_FLOOR_HEIGHT }], 8, FLOOR_COLOR)
+  lathe(parts.structure, BANDSTAND_CENTRE, [{ radius: BANDSTAND_RADIUS, height: BANDSTAND_BASE_HEIGHT }, { radius: BANDSTAND_RADIUS, height: BANDSTAND_FLOOR_HEIGHT }, { radius: 0, height: BANDSTAND_FLOOR_HEIGHT }], 8, FLOOR_COLOR)
   for (let post = 0; post < POST_COUNT; post++) {
     const angle = (post / POST_COUNT) * Math.PI * 2
     const base: UnitPoint = [BANDSTAND_CENTRE[0] + Math.cos(angle) * (BANDSTAND_RADIUS - 0.12), BANDSTAND_CENTRE[1] + Math.sin(angle) * (BANDSTAND_RADIUS - 0.12)]
@@ -59,6 +59,7 @@ function addDucks(parts: PocketParts) {
 
 export function addStadsparken(parts: PocketParts) {
   addDiscPad(parts.details, [-5.2, -10.9], 1.8, LAWN_LIFT, LAWN_COLOR)
+  addBandstandTerrace(parts)
   addBandstand(parts)
   addDucks(parts)
   addTrees(parts, BIG_TREES, 7100)

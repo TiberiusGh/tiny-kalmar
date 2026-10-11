@@ -1,4 +1,5 @@
 import type { UnitPoint } from '../../../sphericalGeometry'
+import { BANDSTAND_TERRACE_ROUTE } from './bandstandTerrace'
 import { BRIDGE_APPROACH, BRIDGE_FOOT, ENTRANCES, RING_LANE, STADSPARKEN_LANE_POINT } from './paths'
 
 export const QUEEN_SPOT: UnitPoint = [0.3, -0.85]
@@ -27,10 +28,11 @@ function routeToStadsparken(entrance: UnitPoint): UnitPoint[] {
 }
 
 export function walkRoutes(): UnitPoint[][] {
-  return Object.values(ENTRANCES).flatMap((entrance) => [
+  const entranceRoutes = Object.values(ENTRANCES).flatMap((entrance) => [
     routeToCastle(entrance, [0, 0]),
     routeToCastle(entrance, PLACES['Kalmar slott']),
     [...ringBetween(entrance, BRIDGE_FOOT), PLACES.Slottsön],
     routeToStadsparken(entrance),
   ])
+  return [...entranceRoutes, BANDSTAND_TERRACE_ROUTE]
 }

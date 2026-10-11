@@ -4,16 +4,17 @@ import { addBike, addFlagPole, addLane, addPlanter, addSignpost } from '../furni
 import { addRealHouseRow, type RealHouseRow } from './realHouseRows'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addLarmtorget } from './ovreStaden/larmtorget'
-import { addUnionMonument } from './ovreStaden/monument'
+import { addUnionMonument, terraceTopRoute } from './ovreStaden/monument'
 import { addKalmarTheatre } from './ovreStaden/theatre'
 import { addWaterTower } from './ovreStaden/waterTower'
 
 const MONUMENT_CENTRE: UnitPoint = [-4.4, -4]
+const MONUMENT_PLACE: UnitPoint = [MONUMENT_CENTRE[0] + 1.5, MONUMENT_CENTRE[1] + 2.3]
 const WATER_TOWER_CENTRE: UnitPoint = [4.2, 3]
 const WATER_TOWER_PLACE: UnitPoint = [5.2, 5.3]
 const THEATRE_CENTRE: UnitPoint = [5.6, -5.2]
 
-const places: Record<string, UnitPoint> = { Larmtorget: [0, 0], Unionsmonumentet: MONUMENT_CENTRE, 'Gamla vattentornet': WATER_TOWER_PLACE }
+const places: Record<string, UnitPoint> = { Larmtorget: [0, 0], Unionsmonumentet: MONUMENT_PLACE, 'Gamla vattentornet': WATER_TOWER_PLACE }
 
 const LANES: { points: UnitPoint[]; halfWidth: number }[] = [
   { points: [[0, 8.5], [0, 5.2], [0, 3.5], [0, 0]], halfWidth: 0.8 },
@@ -75,6 +76,8 @@ const walkRoutes: UnitPoint[][] = [
   [[-8.3, 1.8], [-5, 0.8], [-2.6, -0.2], [0, 0]],
   [[-1.1, -8.4], [-1.3, -4.5], [-0.6, -2], [0, 0]],
   [[-1.1, -8.4], [-1.3, -4.5], [-3.2, -3.4], [-4.4, -2.6]],
+  [[-1.1, -8.4], [-1.3, -4.5], [-3.2, -3.4], [-4.4, -2.6], MONUMENT_PLACE],
+  [MONUMENT_PLACE, ...terraceTopRoute(MONUMENT_CENTRE)],
 ]
 
 export const ovreStaden: PocketKit = { build, flatRadius: 10, waterBodies: [], places, walkRoutes }

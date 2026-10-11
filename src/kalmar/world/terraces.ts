@@ -28,6 +28,7 @@ const BASE_HEIGHT = -0.3
 const MAXIMUM_STEP_RISE = 0.25
 const STEP_DEPTH = 0.42
 const COPING_MARGIN = 0.06
+const COPING_WIDTH = 0.12
 const COPING_BOTTOM_DROP = 0.08
 const COPING_TOP_RISE = 0.02
 const PLINTH_MARGIN = 0.05
@@ -58,14 +59,16 @@ function addTerraceBody(parts: PocketParts, terrace: TerraceDefinition): void {
   const { frame, height } = terrace
   const topColor = terrace.topColor ?? TOP_COLOR
   prism(parts.structure, frame, BASE_HEIGHT, height, WALL_COLOR, topColor)
-  prism(
-    parts.structure,
-    expandFrame(frame, COPING_MARGIN),
-    height - COPING_BOTTOM_DROP,
-    height + COPING_TOP_RISE,
-    COPING_COLOR,
-    COPING_COLOR,
-  )
+  for (const strip of copingStrips(expandFrame(frame, COPING_MARGIN))) {
+    prism(
+      parts.structure,
+      strip,
+      height - COPING_BOTTOM_DROP,
+      height + COPING_TOP_RISE,
+      COPING_COLOR,
+      COPING_COLOR,
+    )
+  }
   prism(
     parts.structure,
     expandFrame(frame, PLINTH_MARGIN),
@@ -83,6 +86,35 @@ function expandFrame(frame: OrientedFrame, margin: number): OrientedFrame {
     acrossAxis: frame.acrossAxis,
     halfLength: frame.halfLength + margin,
     halfWidth: frame.halfWidth + margin,
+  }
+}
+
+function copingStrips(frame: OrientedFrame): OrientedFrame[] {
+  const halfCopingWidth = COPING_WIDTH / 2
+  const acrossOffset = frame.halfWidth - halfCopingWidth
+  const alongOffset = frame.halfLength - halfCopingWidth
+  const acrossStripHalfWidth = frame.halfWidth - COPING_WIDTH
+  return [
+    copingStripAt(frame, 0, acrossOffset, frame.halfLength, halfCopingWidth),
+    copingStripAt(frame, 0, -acrossOffset, frame.halfLength, halfCopingWidth),
+    copingStripAt(frame, alongOffset, 0, halfCopingWidth, acrossStripHalfWidth),
+    copingStripAt(frame, -alongOffset, 0, halfCopingWidth, acrossStripHalfWidth),
+  ]
+}
+
+function copingStripAt(
+  frame: OrientedFrame,
+  along: number,
+  across: number,
+  halfLength: number,
+  halfWidth: number,
+): OrientedFrame {
+  return {
+    centre: pointFromFrame(frame, along, across),
+    alongAxis: frame.alongAxis,
+    acrossAxis: frame.acrossAxis,
+    halfLength,
+    halfWidth,
   }
 }
 

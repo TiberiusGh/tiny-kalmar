@@ -5,18 +5,22 @@ import { lathe, prism, pyramidRoof, surfacePoint } from '../../../buildings/prim
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { frameAt } from '../../decor'
 import type { PocketParts } from '../../pocketKit'
+import { addTerrace } from '../../terraces'
+import { addTerraceRamp, addTerraceTopPad } from '../shared/terraceRamp'
 
 const STONE = new Color('#d8d2bf')
-const DARK_STONE = new Color('#c4c4bc')
 const SLATE = new Color('#4e4b4a')
 const COPPER = new Color('#6fa08c')
 const GRASS = new Color('#6fa64a')
 const GATE_CENTRE: UnitPoint = [-7.7, -5.9]
 const WALL_HEADING_DEGREES = 130
-const WALL_HALF_THICKNESS = 0.4
-const WALL_HEIGHT = 2.2
-const MERLON_HEIGHT = 0.35
-const MERLON_SPACING = 0.7
+const RAMPART_HALF_WIDTH = 0.8
+const RAMPART_HEIGHT = 0.8
+const RAMP_HALF_WIDTH = 0.55
+const RAMP_SIDE = -1
+const RAMP_RUN = 2.4
+const RAMP_COLOR = new Color('#8fb560')
+const RAMPART_END_GAP = 0.9
 const PASSAGE_HALF_WIDTH = 0.85
 const PASSAGE_HEIGHT = 1.5
 const PIER_WIDTH = 1
@@ -26,9 +30,9 @@ const BASTION_DISTANCE = 4.4
 const BASTION_PROFILE = [
   { radius: 1.45, height: -0.3 },
   { radius: 1.45, height: 0.1 },
-  { radius: 1.1, height: 0.9 },
-  { radius: 0.9, height: 1.1 },
-  { radius: 0, height: 1.1 },
+  { radius: 1.1, height: RAMPART_HEIGHT },
+  { radius: 0.9, height: RAMPART_HEIGHT },
+  { radius: 0, height: RAMPART_HEIGHT },
 ]
 const GATE_DOME = [
   { radius: 0.3, height: GATEHOUSE_HEIGHT + 0.6 },
@@ -41,15 +45,28 @@ function gateFrame(): OrientedFrame {
   return frameAt(GATE_CENTRE, PASSAGE_HALF_WIDTH + PIER_WIDTH, GATEHOUSE_HALF_DEPTH, WALL_HEADING_DEGREES)
 }
 
-function addWallStretch(parts: PocketParts, gate: OrientedFrame, startAlong: number, endAlong: number) {
+function rampartFrame(gate: OrientedFrame, startAlong: number, endAlong: number): OrientedFrame {
   const centre = pointFromFrame(gate, (startAlong + endAlong) / 2, 0)
-  const frame = frameAt(centre, Math.abs(endAlong - startAlong) / 2, WALL_HALF_THICKNESS, WALL_HEADING_DEGREES)
-  prism(parts.structure, frame, -0.3, WALL_HEIGHT, STONE, DARK_STONE)
-  for (let along = -frame.halfLength + 0.2; along < frame.halfLength - 0.1; along += MERLON_SPACING) {
-    const merlon = frameAt(pointFromFrame(frame, along, 0), 0.2, WALL_HALF_THICKNESS, WALL_HEADING_DEGREES)
-    prism(parts.structure, merlon, WALL_HEIGHT, WALL_HEIGHT + MERLON_HEIGHT, STONE, STONE)
-  }
+  return frameAt(centre, Math.abs(endAlong - startAlong) / 2, RAMPART_HALF_WIDTH, WALL_HEADING_DEGREES)
+}
+
+function addRampart(parts: PocketParts, frame: OrientedFrame, hasRamp: boolean) {
+  addTerrace(parts, {
+    frame,
+    height: RAMPART_HEIGHT,
+    topColor: GRASS,
+    stairs: [],
+  })
+  addTerraceTopPad(parts, frame, RAMPART_HEIGHT, GRASS)
   parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
+  if (!hasRamp) return
+  addTerraceRamp(parts, {
+    foot: pointFromFrame(frame, 0, -(RAMPART_HALF_WIDTH + RAMP_RUN)),
+    top: pointFromFrame(frame, 0, -RAMPART_HALF_WIDTH),
+    halfWidth: RAMP_HALF_WIDTH,
+    height: RAMPART_HEIGHT,
+    color: RAMP_COLOR,
+  })
 }
 
 function addGatehouse(parts: PocketParts, gate: OrientedFrame) {
@@ -74,8 +91,19 @@ export function addCityWall(parts: PocketParts) {
   const gate = gateFrame()
   const wallStart = PASSAGE_HALF_WIDTH + PIER_WIDTH
   for (const side of [-1, 1]) {
-    addWallStretch(parts, gate, side * wallStart, side * BASTION_DISTANCE)
+    addRampart(parts, rampartFrame(gate, side * wallStart, side * (BASTION_DISTANCE - RAMPART_END_GAP)), side === RAMP_SIDE)
     addBastion(parts, pointFromFrame(gate, side * BASTION_DISTANCE, 0))
   }
   addGatehouse(parts, gate)
+}
+
+export function rampartRoute(): UnitPoint[] {
+  const frame = rampartFrame(gateFrame(), -(PASSAGE_HALF_WIDTH + PIER_WIDTH), -(BASTION_DISTANCE - RAMPART_END_GAP))
+  return [
+    [-4.4, -3.2],
+    pointFromFrame(frame, 0, -(RAMPART_HALF_WIDTH + RAMP_RUN + 1.2)),
+    pointFromFrame(frame, 0, -(RAMPART_HALF_WIDTH + RAMP_RUN / 2)),
+    pointFromFrame(frame, 0, 0),
+    pointFromFrame(frame, frame.halfLength - 0.3, 0),
+  ]
 }

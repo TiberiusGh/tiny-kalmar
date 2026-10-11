@@ -28,6 +28,11 @@ const FLOOR_MIN_UPWARDNESS = 0.7
 const GROUND_PROBE_START = 0.25
 const GROUND_PROBE_REACH = 0.12
 const LOST_WORLD_RADIUS_FACTOR = 1.5
+const STEP_UP_HEIGHT = 0.3
+const STEP_UP_PROBE_AHEAD = 0.12
+const STEP_UP_MINIMUM_RISE = 0.02
+const STEP_UP_CLEARANCE = 0.01
+const STEP_UP_NUDGE_SHARE = 0.5
 
 function tangentDirection(vector: Vector3, up: Vector3) {
   return vector.clone().addScaledVector(up, -vector.dot(up))
@@ -177,6 +182,33 @@ export function createCharacterController(options: {
     return true
   }
 
+  function stepUpRiseAhead(movement: Vector3) {
+    const ahead = tangentDirection(movement, up)
+    if (ahead.lengthSq() < 1e-8) return null
+    ahead.normalize()
+    const probeOrigin = position.clone().addScaledVector(ahead, capsuleRadius + STEP_UP_PROBE_AHEAD).addScaledVector(up, STEP_UP_HEIGHT + STEP_UP_CLEARANCE)
+    const hit = collider.raycastFirst(probeOrigin, up.clone().negate(), STEP_UP_HEIGHT + STEP_UP_CLEARANCE)
+    if (!hit) return null
+    if (Math.abs(hit.normal.dot(up)) < FLOOR_MIN_UPWARDNESS) return null
+    const rise = hit.point.clone().sub(position).dot(up)
+    if (rise < STEP_UP_MINIMUM_RISE || rise > STEP_UP_HEIGHT) return null
+    return rise
+  }
+
+  function hasHeadroomAfterRise(rise: number) {
+    const headTop = position.clone().addScaledVector(up, capsuleHeight)
+    return collider.raycastFirst(headTop, up, rise + STEP_UP_CLEARANCE) === null
+  }
+
+  function stepUpOntoLedge(movement: Vector3, velocityBeforeContact: Vector3) {
+    const rise = stepUpRiseAhead(movement)
+    if (rise === null || !hasHeadroomAfterRise(rise)) return false
+    const ahead = tangentDirection(movement, up).normalize()
+    position.addScaledVector(up, rise + STEP_UP_CLEARANCE).addScaledVector(ahead, capsuleRadius * STEP_UP_NUDGE_SHARE)
+    velocity.copy(tangentDirection(velocityBeforeContact, up))
+    return true
+  }
+
   function physicsTick(input: MovementInput, cameraForward: Vector3) {
     previousPosition.copy(position)
     previousFacing.copy(facing)
@@ -207,6 +239,7 @@ export function createCharacterController(options: {
     velocity.clampLength(0, capsuleRadius * 0.9 * SUBSTEPS)
 
     touchedWallLastTick = false
+    const velocityBeforeContact = velocity.clone()
     for (let substep = 0; substep < SUBSTEPS; substep++) {
       position.addScaledVector(velocity, 1 / SUBSTEPS)
       const correction = pushCapsuleOutOfGeometry()
@@ -214,6 +247,7 @@ export function createCharacterController(options: {
       slideAlongContact(correction)
     }
 
+    if (onFloor && isMoving && touchedWallLastTick) stepUpOntoLedge(movement, velocityBeforeContact)
     groundIgnoreTicks = Math.max(0, groundIgnoreTicks - 1)
     onFloor = probeGround()
 

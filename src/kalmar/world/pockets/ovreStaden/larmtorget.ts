@@ -50,7 +50,7 @@ export function addLarmtorget(parts: PocketParts) {
   addLampPost(parts.structure, [-2.6, -1.6])
   addLampPost(parts.structure, [3.0, -2.4])
   BOLLARDS.forEach((point) => addBollard(parts.structure, point))
-  addBin(parts.structure, [-2.6, -3.3])
+  addBin(parts.structure, [-2.2, -2.3])
   addBin(parts.structure, [2.4, 3.2])
   addManholeCover(parts.details, [0.9, 1.4])
 }

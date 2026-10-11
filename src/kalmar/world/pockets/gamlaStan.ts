@@ -4,7 +4,7 @@ import { rectangleRing } from '../../buildings/orientedFrame'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addMeadowGrass, frameAt } from '../decor'
 import type { PocketKit, PocketParts } from '../pocketKit'
-import { addCityWall } from './gamlaStan/cityWall'
+import { addCityWall, rampartRoute } from './gamlaStan/cityWall'
 import { addTownHouses } from './gamlaStan/houseRows'
 import { addSquareProps } from './gamlaStan/squareProps'
 import { ENTRANCE_APPROACHES, addStreets } from './gamlaStan/streets'
@@ -30,10 +30,11 @@ function addCathedralOnSquare(parts: PocketParts) {
 }
 
 function walkRoutes(): UnitPoint[][] {
-  return Object.values(ENTRANCE_APPROACHES).flatMap((approach) => {
+  const approachRoutes = Object.values(ENTRANCE_APPROACHES).flatMap((approach) => {
     const toCentre = approach.map((point): UnitPoint => [point[0], point[1]])
     return [toCentre, ...TAILS_FROM_CENTRE.map((tail) => [...toCentre, ...tail])]
   })
+  return [...approachRoutes, rampartRoute()]
 }
 
 function build(parts: PocketParts) {
