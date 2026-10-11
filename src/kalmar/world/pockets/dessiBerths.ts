@@ -3,12 +3,12 @@ import type { UnitPoint } from '../../sphericalGeometry'
 export const DESSI_LENGTH = 2.8
 export const DESSI_DECK_HEIGHT_ABOVE_SEA = 0.4
 
-export const MAINLAND_ROUTE_POINTS: UnitPoint[] = [[4.8, 1.75], [4.6, 0.55]]
+export const MAINLAND_ROUTE_POINTS: UnitPoint[] = [[4.8, 1.45], [4.6, 0.55]]
 export const MAINLAND_QUAY_CENTRE: UnitPoint = [5.1, 3.75]
 export const MAINLAND_QUAY_HEADING_DEGREES = 270
 export const MAINLAND_QUAY_HALF_SIZE: UnitPoint = [0.55, 0.8]
 
-export const FARJESTADEN_ROUTE_POINTS: UnitPoint[] = [[-9.4, 2.2], [-7.4, 2.2]]
+export const FARJESTADEN_ROUTE_POINTS: UnitPoint[] = [[-10, 3.2], [-9, 2.7], [-8.2, 2.4]]
 export const FARJESTADEN_QUAY_TIP: UnitPoint = [-5.7, 2.2]
 export const FARJESTADEN_QUAY_HEADING_DEGREES = 180
 export const FARJESTADEN_QUAY_HALF_SIZE: UnitPoint = [0.65, 0.45]
