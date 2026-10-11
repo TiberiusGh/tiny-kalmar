@@ -1,4 +1,5 @@
 import { AnimationClip, BufferGeometry, Group, Matrix4, SkinnedMesh, type Material } from 'three'
+import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { PART_SLOTS, manifest, partsFor, type PartDefinition } from './avatarCatalog'
@@ -42,9 +43,17 @@ function skinnedMeshesOf(scene: Group) {
   return meshes
 }
 
+function smoothShaded(geometry: BufferGeometry): BufferGeometry {
+  const smoothed = geometry.clone()
+  smoothed.deleteAttribute('normal')
+  const merged = mergeVertices(smoothed, 1e-4)
+  merged.computeVertexNormals()
+  return merged
+}
+
 function partMeshOf(mesh: SkinnedMesh): PartMesh {
   const material = mesh.material as Material
-  return { geometry: mesh.geometry, materialName: material.name, bindMatrix: mesh.bindMatrix.clone() }
+  return { geometry: smoothShaded(mesh.geometry), materialName: material.name, bindMatrix: mesh.bindMatrix.clone() }
 }
 
 async function loadPartMeshes(loader: GLTFLoader, readFile: ReadAssetFile, part: PartDefinition) {

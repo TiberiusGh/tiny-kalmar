@@ -1,5 +1,5 @@
 #!/bin/sh
-# usage: scripts/local-fix.sh <ticket.md> "<test command>" <files to edit...>
+# usage: [LOCAL_MODEL=deepseek/deepseek-flash] scripts/local-fix.sh <ticket.md> "<test command>" <files to edit...>
 set -u
 ticket="$1"
 testCommand="$2"
