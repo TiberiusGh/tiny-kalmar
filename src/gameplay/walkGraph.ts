@@ -1,0 +1,122 @@
+import { Vector3 } from 'three'
+import { SEA_RADIUS } from '../kalmar/projection'
+import { placementMapping } from '../kalmar/world/globe'
+import type { Pocket } from '../kalmar/world/layout'
+import type { PathRoute } from '../kalmar/world/pathRoutes'
+
+export interface WalkRoute {
+  directions: Vector3[]
+  distances: number[]
+  totalDistance: number
+  lateralLimit: number
+  stopDistances: number[]
+  startNode: number
+  endNode: number
+}
+
+export interface NodeDeparture {
+  routeIndex: number
+  fromStart: boolean
+}
+
+export interface WalkGraph {
+  routes: WalkRoute[]
+  nodeDepartures: NodeDeparture[][]
+}
+
+interface RouteGeometry {
+  directions: Vector3[]
+  lateralLimit: number
+}
+
+const JOIN_DISTANCE = 3
+const SAMPLE_SPACING = 0.9
+const WORLD_LATERAL_FRACTION = 0.45
+const POCKET_LATERAL_LIMIT = 0.35
+const STOP_DISTANCE = 2
+const MINIMUM_ROUTE_DIRECTIONS = 2
+
+function arcDistance(from: Vector3, to: Vector3) {
+  return from.angleTo(to) * SEA_RADIUS
+}
+
+function cumulativeDistances(directions: Vector3[]) {
+  const distances = [0]
+  for (let index = 1; index < directions.length; index++) {
+    distances.push(distances[index - 1] + arcDistance(directions[index - 1], directions[index]))
+  }
+  return distances
+}
+
+function densifiedSegment(from: Vector3, to: Vector3) {
+  const steps = Math.max(1, Math.ceil(arcDistance(from, to) / SAMPLE_SPACING))
+  return Array.from({ length: steps }, (_, step) => from.clone().lerp(to, step / steps).normalize())
+}
+
+function densified(directions: Vector3[]) {
+  const dense = directions.slice(0, -1).flatMap((direction, index) => densifiedSegment(direction, directions[index + 1]))
+  return [...dense, directions[directions.length - 1].clone()]
+}
+
+function worldGeometry(route: PathRoute): RouteGeometry {
+  return { directions: route.directions, lateralLimit: route.halfWidth * WORLD_LATERAL_FRACTION }
+}
+
+function pocketGeometries(pocket: Pocket): RouteGeometry[] {
+  const mapping = placementMapping(pocket)
+  return (pocket.kit.walkRoutes ?? [])
+    .filter((points) => points.length >= MINIMUM_ROUTE_DIRECTIONS)
+    .map((points) => ({ directions: densified(points.map((point) => mapping.directionAt(point))), lateralLimit: POCKET_LATERAL_LIMIT }))
+}
+
+function placeDirections(pockets: Pocket[]) {
+  return pockets.flatMap((pocket) => {
+    const mapping = placementMapping(pocket)
+    return Object.values(pocket.kit.places).map((point) => mapping.directionAt(point))
+  })
+}
+
+function stopDistancesNear(directions: Vector3[], distances: number[], places: Vector3[]) {
+  const stops: number[] = []
+  for (const place of places) {
+    let nearestIndex = 0
+    let nearestDistance = Infinity
+    directions.forEach((direction, index) => {
+      const distance = arcDistance(direction, place)
+      if (distance < nearestDistance) [nearestIndex, nearestDistance] = [index, distance]
+    })
+    if (nearestDistance < STOP_DISTANCE) stops.push(distances[nearestIndex])
+  }
+  return stops.sort((first, second) => first - second)
+}
+
+function nodeIndexFor(nodeCentres: Vector3[], direction: Vector3) {
+  const existing = nodeCentres.findIndex((centre) => arcDistance(centre, direction) < JOIN_DISTANCE)
+  if (existing >= 0) return existing
+  nodeCentres.push(direction.clone())
+  return nodeCentres.length - 1
+}
+
+export function buildWalkGraph(worldRoutes: PathRoute[], pockets: Pocket[]): WalkGraph {
+  const geometries = [...worldRoutes.map(worldGeometry), ...pockets.flatMap(pocketGeometries)]
+  const places = placeDirections(pockets)
+  const nodeCentres: Vector3[] = []
+  const routes = geometries.map(({ directions, lateralLimit }): WalkRoute => {
+    const distances = cumulativeDistances(directions)
+    return {
+      directions,
+      distances,
+      totalDistance: distances[distances.length - 1],
+      lateralLimit,
+      stopDistances: stopDistancesNear(directions, distances, places),
+      startNode: nodeIndexFor(nodeCentres, directions[0]),
+      endNode: nodeIndexFor(nodeCentres, directions[directions.length - 1]),
+    }
+  })
+  const nodeDepartures: NodeDeparture[][] = nodeCentres.map(() => [])
+  routes.forEach((route, routeIndex) => {
+    nodeDepartures[route.startNode].push({ routeIndex, fromStart: true })
+    nodeDepartures[route.endNode].push({ routeIndex, fromStart: false })
+  })
+  return { routes, nodeDepartures }
+}
