@@ -59,6 +59,6 @@ export function addCustomsHouse(parts: PocketParts) {
   addFacades(parts, ring)
   addArcadeAwnings(parts)
   addClockCupola(parts)
-  addFlagPole(parts.structure, [-0.6, 5.2])
+  addFlagPole(parts.structure, [-1.1, 5.3])
   parts.footprints.push(...buildingFootprints(ring))
 }

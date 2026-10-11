@@ -77,8 +77,8 @@ export function addSportsGround(parts: PocketParts) {
 
 export function addGroundFurniture(parts: PocketParts) {
   addTrees(parts, OAK_SPOTS, 8200)
-  addFlagPole(parts.structure, [1.2, -4.2])
-  addLampPost(parts.structure, [-1.4, 3.6])
-  addLampPost(parts.structure, [3.1, 3.7])
+  addFlagPole(parts.structure, [1.7, -4.2])
+  addLampPost(parts.structure, [-1.0, 3.7])
+  addLampPost(parts.structure, [2.9, 4.4])
   addBench(parts.structure, [-3.6, 0.2], 270)
 }

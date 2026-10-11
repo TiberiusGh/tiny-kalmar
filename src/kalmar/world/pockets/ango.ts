@@ -55,7 +55,7 @@ const FENCED_GARDENS: UnitPoint[][] = [
 
 const WATER_EDGE_JETTY: [UnitPoint, UnitPoint] = [[-4.2, 0], [-5.9, 0]]
 
-const UTILITY_POLES: UnitPoint[] = [[-2.2, 4.4], [-1, 2.4], [0.9, 0.9]]
+const UTILITY_POLES: UnitPoint[] = [[-1.5, 5.1], [-0.3, 2.6], [0.9, 0.9]]
 const LAMP_POLES: { point: UnitPoint; heading: number }[] = [{ point: [-3, -0.9], heading: 180 }, { point: [4.4, 0.6], heading: 0 }]
 
 function woodenStyle(house: WoodenHouse): BuildingStyle {
@@ -91,11 +91,11 @@ function addStreetFurniture(parts: PocketParts) {
   UTILITY_POLES.forEach((point) => addUtilityPole(parts.structure, point))
   addStreetWires(parts.structure, UTILITY_POLES)
   LAMP_POLES.forEach((pole) => addPoleWithLamp(parts.structure, pole.point, pole.heading))
-  addBin(parts.structure, [-0.4, 0.9])
+  addBin(parts.structure, [0.4, 1.4])
 }
 
 function addVillageGreen(parts: PocketParts) {
-  addBench(parts.structure, [-1, 0.9], 90)
+  addBench(parts.structure, [-1.7, 0.7], 90)
   addTrees(parts, [[1.2, 1.4], [6.2, 1.2]], 6200)
   addMeadowGrass(parts, frameAt([2.2, -1.8], 0.8, 0.8), 30, 6201)
 }

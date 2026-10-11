@@ -113,7 +113,7 @@ function addPlatformAndCanopy(parts: PocketParts) {
 }
 
 function addPlatformBins(parts: PocketParts) {
-  for (const along of [-3.4, 3.4]) addBin(parts.structure, [along, 0.7])
+  for (const point of [[-3.8, 0], [4.5, 1.35]] as UnitPoint[]) addBin(parts.structure, point)
 }
 
 function addTrack(soup: TriangleSoup, trackY: number) {

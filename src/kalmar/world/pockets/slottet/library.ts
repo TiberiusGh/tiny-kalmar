@@ -28,6 +28,6 @@ export function addLibrary(parts: PocketParts) {
   ring.forEach((corner, index) => addWindowRow(parts.details, corner, ring[(index + 1) % ring.length], WINDOW_ROW))
   addDoor(parts.details, ring[2], ring[3], 0.5, 0.7, 1, GLASS_COLOR)
   parts.footprints.push(...buildingFootprints(ring))
-  addBench(parts.structure, [9.4, 6.4], 135)
+  addBench(parts.structure, [8.5, 5.9], 135)
   addFlowerBed(parts, frameAt([6.8, 9.8], 0.7, 0.3, 135), 741)
 }

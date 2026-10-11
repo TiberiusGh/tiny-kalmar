@@ -6,7 +6,7 @@ import { addBin, addBollard, addLane, addManholeCover, addSquare } from '../../f
 import type { PocketParts } from '../../pocketKit'
 
 const GULL_POSTS: UnitPoint[] = [[-2.6, -7.6], [0.6, -7.6], [-4.8, -7.4], [3, -7.6]]
-const LAMP_SPOTS: UnitPoint[] = [[-5.6, 3.1], [-3, 0.4], [1.2, 3.8], [-2.4, -6.4], [0.9, -6.4], [4, 0.2]]
+const LAMP_SPOTS: UnitPoint[] = [[-5.6, 3.1], [-3, 0.4], [1.2, 3.8], [-2.4, -6.4], [0.9, -6.4], [3.8, -0.2]]
 const BENCHES: { point: UnitPoint; heading: number }[] = [
   { point: [-4.4, -6.9], heading: 90 },
   { point: [2.2, -6.6], heading: 90 },
@@ -17,8 +17,8 @@ const GULL_COLOR = new Color('#fdfdfb')
 const PLAZA_COLOR = new Color('#e3d6b8')
 const TREE_SPOTS: UnitPoint[] = [[3.8, 8.7], [-6.6, 8.6], [9.6, -3.4], [5.4, -9]]
 
-const QUAY_BOLLARDS: UnitPoint[] = [[-1.6, -8.1], [1.6, -8.1], [3.8, -8.1]]
-const BINS: UnitPoint[] = [[-4.1, -6.5], [2.6, -6.2], [-4.4, 0.8]]
+const QUAY_BOLLARDS: UnitPoint[] = [[-2.2, -7.5], [1.6, -8.1], [3.8, -8.1]]
+const BINS: UnitPoint[] = [[-4.1, -6.5], [2.6, -6.2], [-4.2, 0.5]]
 
 function addGull(parts: PocketParts, point: UnitPoint) {
   prism(parts.structure, frameAt(point, 0.05, 0.05), 0, 0.75, POST_COLOR, POST_COLOR)

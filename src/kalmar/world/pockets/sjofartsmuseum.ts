@@ -110,7 +110,7 @@ function addGarden(parts: PocketParts) {
   addFlagPole(parts.structure, [-2.3, 4.6])
   addFlowerBed(parts, frameAt([-0.6, 1.3], 0.5, 0.25), 7101)
   addFlowerBed(parts, frameAt([1.5, 1.3], 0.5, 0.25), 7102)
-  addBench(parts.structure, [-1.6, 0.9], 90)
+  addBench(parts.structure, [-1.4, 1.5], 90)
 }
 
 function addBoundary(parts: PocketParts) {

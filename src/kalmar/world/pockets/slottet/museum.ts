@@ -50,7 +50,7 @@ function addForecourt(parts: PocketParts) {
   lathe(parts.structure, sculptureCentre, [{ radius: 0.3, height: 0 }, { radius: 0.3, height: 0.35 }], 6, SCULPTURE_BASE_COLOR)
   lathe(parts.structure, sculptureCentre, [{ radius: 0.2, height: 0.35 }, { radius: 0.34, height: 0.8 }, { radius: 0.12, height: 1.2 }, { radius: 0, height: 1.35 }], 7, SCULPTURE_COLOR)
   addBench(parts.structure, [10.6, -2.1], 0)
-  addLampPost(parts.structure, [9.4, -5.5])
+  addLampPost(parts.structure, [8.1, -5.1])
   addLampPost(parts.structure, [10.2, -2.9])
   addFlowerBed(parts, frameAt([10.2, -6.6], 0.7, 0.3), 731)
 }

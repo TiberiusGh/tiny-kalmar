@@ -48,7 +48,7 @@ function addGreenery(parts: PocketParts) {
 function addStreetFurniture(parts: PocketParts) {
   addBench(parts.structure, [-1.5, 1.2], 90)
   addBench(parts.structure, [-3.9, -0.6], 0)
-  addBin(parts.structure, [-3.7, -1.4])
+  addBin(parts.structure, [-4.1, -1.3])
   for (const point of [[-1.8, 3], [2.0, 3], [-1.8, -0.9], [4.6, 1.2]] as UnitPoint[]) addLampPost(parts.structure, point)
 }
 

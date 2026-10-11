@@ -5,6 +5,7 @@ import { TriangleSoup } from '../buildings/triangleSoup'
 import type { treeGeometriesAtDirection } from '../ground/trees'
 import type { UnitPoint } from '../sphericalGeometry'
 import type { BenchSeat } from './benchSeats'
+import type { LaneRecord } from './laneRecords'
 import type { SolidFootprint } from './solidFootprints'
 
 export interface WaterBodyDefinition {
@@ -32,6 +33,7 @@ export interface PocketParts {
   seats: BenchSeat[]
   labels: SignLabel[]
   solids: SolidFootprint[]
+  lanes: LaneRecord[]
 }
 
 export interface InteriorRoof {
@@ -48,5 +50,5 @@ export interface PocketKit {
 }
 
 export function emptyPocketParts(): PocketParts {
-  return { structure: new TriangleSoup(), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [], solids: [] }
+  return { structure: new TriangleSoup(), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [], solids: [], lanes: [] }
 }

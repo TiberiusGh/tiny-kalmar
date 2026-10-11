@@ -1,8 +1,8 @@
 import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
-import { addBench, addHedge, addLampPost, addPad, addTrees, frameAt, PLAZA_LIFT } from '../../decor'
-import { addBin, addBollard, addBusStop, addCrossing, addLane, addManholeCover, addPlanter } from '../../furniture'
+import { addHedge, addLampPost, addPad, addTrees, frameAt, PLAZA_LIFT } from '../../decor'
+import { addBin, addBollard, addBusStop, addCrossing, addLane, addManholeCover } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 import { addBus } from '../../vehicles'
 import { addBikeRack } from '../shared/streetProps'
@@ -27,7 +27,7 @@ const LANES: UnitPoint[][] = [
 ]
 
 const FORECOURT_BOLLARDS: UnitPoint[] = [[-0.6, -4.5], [0.4, -4.5], [4.8, -6.4], [5.6, -6.4]]
-const BINS: UnitPoint[] = [[-1.0, -5.6], [-6.4, -6.6], [4.2, -4.6], [2.2, 1.8]]
+const BINS: UnitPoint[] = [[-1.3, -4.5], [-6.4, -6.6], [5.1, -4.1], [2.2, 1.8]]
 
 function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'cobble'))
@@ -46,9 +46,7 @@ function addBusTerminal(parts: PocketParts) {
 function addStationForecourt(parts: PocketParts) {
   addPad(parts.details, frameAt([1.5, -5.6], 5, 0.9), PLAZA_LIFT, COLORS.plaza)
   addBikeRack(parts, [3.4, -6.9], 0, 4)
-  addBench(parts.structure, [-1.6, -5.1], 180)
-  addPlanter(parts.structure, [0.6, -5.2])
-  for (const spot of [[1.2, -6.1], [4.6, -4.4]] as UnitPoint[]) addLampPost(parts.structure, spot)
+  for (const spot of [[1.0, -6.7], [4.6, -4.4]] as UnitPoint[]) addLampPost(parts.structure, spot)
 }
 
 function addRoadFurniture(parts: PocketParts) {

@@ -51,5 +51,5 @@ function addDeckSegment(structure: TriangleSoup, segment: DeckSegment, north: nu
 
 export function addBridge(structure: TriangleSoup, north: number) {
   SEGMENTS.forEach((segment) => addDeckSegment(structure, segment, north, segment.startHeight === segment.endHeight))
-  for (const side of [-1, 1]) addLampPost(structure, [SEGMENTS[2].endEast + 0.2, north + side * LAMP_OFFSET])
+  for (const side of [-1, 1]) addLampPost(structure, [SEGMENTS[2].endEast + 1, north + side * LAMP_OFFSET])
 }

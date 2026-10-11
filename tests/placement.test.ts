@@ -5,6 +5,7 @@ import { LAND_TOP_RADIUS } from '../src/kalmar/projection'
 import type { UnitPoint } from '../src/kalmar/sphericalGeometry'
 import { placementMapping, surfaceDistance } from '../src/kalmar/world/globe'
 import { distanceOutsidePaths } from '../src/kalmar/world/pathRoutes'
+import type { LaneRecord } from '../src/kalmar/world/laneRecords'
 import type { SolidFootprint } from '../src/kalmar/world/solidFootprints'
 import { terrainSampleAt } from '../src/kalmar/world/terrain'
 import { shoreAt } from '../src/kalmar/world/water'
@@ -14,6 +15,8 @@ const MAXIMUM_TOUCH = 0.06
 const GROUND_TOLERANCE = 0.08
 const BUILDING_WALL_MARGIN = 0.2
 const FLOATING_KINDS = ['boat']
+const LANE_ALLOWED_KINDS = ['car', 'bus', 'ambulance', 'bike', 'building']
+const LANE_EDGE_MARGIN = 0.05
 const SELF_FOOTPRINTED_KINDS = ['building', 'stall', 'kiosk']
 
 function dot(first: UnitPoint, second: UnitPoint) {
@@ -90,6 +93,26 @@ function pathFailures(built: BuiltPocket) {
     .map((solid) => `${describeSolid(built, solid)} stands on a walking path`)
 }
 
+function distanceToSegment(point: UnitPoint, start: UnitPoint, end: UnitPoint) {
+  const segment: UnitPoint = [end[0] - start[0], end[1] - start[1]]
+  const lengthSquared = dot(segment, segment)
+  const fraction = lengthSquared === 0 ? 0 : Math.min(1, Math.max(0, dot([point[0] - start[0], point[1] - start[1]], segment) / lengthSquared))
+  return Math.hypot(point[0] - (start[0] + segment[0] * fraction), point[1] - (start[1] + segment[1] * fraction))
+}
+
+function isOnLane(lane: LaneRecord, point: UnitPoint) {
+  const segmentDistances = lane.points.slice(1).map((end, index) => distanceToSegment(point, lane.points[index], end))
+  const nearest = Math.min(...segmentDistances, ...lane.points.map((corner) => Math.hypot(point[0] - corner[0], point[1] - corner[1])))
+  return nearest < lane.halfWidth - LANE_EDGE_MARGIN
+}
+
+function laneFailures(built: BuiltPocket) {
+  return landedSolids(built)
+    .filter((solid) => !LANE_ALLOWED_KINDS.includes(solid.kind))
+    .filter((solid) => built.parts.lanes.some((lane) => isOnLane(lane, solid.frame.centre)))
+    .map((solid) => `${describeSolid(built, solid)} stands on a lane`)
+}
+
 function isInsideBuilding(built: BuiltPocket, direction: Vector3) {
   return built.parts.footprints.some((footprint) => surfaceDistance(direction, footprint.position.clone().normalize()) < footprint.radius - BUILDING_WALL_MARGIN)
 }
@@ -117,6 +140,10 @@ describe.each(pocketsUnderTest().map((built) => [built.id, built] as const))('pl
 
   test('objects stay off the walking paths', () => {
     expect(failureReport('Objects on paths', pathFailures(built), 500)).toBe('')
+  })
+
+  test('objects stay off the lanes and streets', () => {
+    expect(failureReport('Objects on lanes', laneFailures(built), 500)).toBe('')
   })
 
   test('objects are not inside buildings', () => {

@@ -3,6 +3,7 @@ import type { OrientedFrame } from '../buildings/orientedFrame'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
 import { addDiscPad, addPad } from './decor'
+import { recordLane } from './laneRecords'
 import { segmentFrame, segmentSpace } from './propShapes'
 
 export type PavingStyle = 'cobble' | 'flagstone' | 'gravel' | 'asphalt'
@@ -53,6 +54,7 @@ function addCentreLine(details: TriangleSoup, start: UnitPoint, end: UnitPoint) 
 }
 
 export function addLane(details: TriangleSoup, points: UnitPoint[], halfWidth: number, style: PavingStyle) {
+  recordLane({ points, halfWidth, style })
   const { surface, kerb } = PAVING_COLORS[style]
   const surfaceHalfWidth = halfWidth - KERB_WIDTH
   const endPoints = [points[0], points[points.length - 1]]

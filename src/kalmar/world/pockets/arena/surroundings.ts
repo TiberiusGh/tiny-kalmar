@@ -57,8 +57,8 @@ export const ARENA_WALK_ROUTES: UnitPoint[][] = [
   [...HOSPITAL_CONNECTOR, ...ringArc(300, 360).slice(1), ...PITCH_APPROACH],
 ]
 
-const FLAG_SPOTS: UnitPoint[] = [[6.5, 2.4], [6.5, -2.4]]
-const LAMP_SPOTS: UnitPoint[] = [[-5.5, 7.4], [4.5, 7.2], [-7.6, 0], [8.9, -2], [-3, -7.4], [3, -7.4]]
+const FLAG_SPOTS: UnitPoint[] = [[6.2, 2.3], [6.2, -2.3]]
+const LAMP_SPOTS: UnitPoint[] = [[-5.5, 7.4], [4.5, 7.2], [-6.8, 0], [8.9, -2], [-3, -7.4], [2.1, -7.2]]
 
 function carColor(index: number) {
   return new Color(COLORS.carPalette[index % COLORS.carPalette.length])

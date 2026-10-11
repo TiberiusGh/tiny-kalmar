@@ -19,7 +19,7 @@ export function addCourtyardPaving(parts: PocketParts) {
 }
 
 export function addEntranceFurniture(parts: PocketParts) {
-  for (const spot of [[3.4, 2.8], [-3, -2.2], [-0.4, 2.8]] as UnitPoint[]) addLampPost(parts.structure, spot)
+  for (const spot of [[3.4, 2.8], [-3.4, -1.6], [-0.4, 2.8]] as UnitPoint[]) addLampPost(parts.structure, spot)
 }
 
 export function addStreetTrees(parts: PocketParts) {
