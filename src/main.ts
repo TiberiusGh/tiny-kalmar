@@ -35,6 +35,7 @@ import { ringBell } from './gameplay/activities/bellSound'
 import { createTownsfolk } from './gameplay/townsfolk'
 import { createBirds } from './world/birds'
 import { kalmarFlocks } from './kalmar/world/skyLife'
+import { pockets, type Pocket } from './kalmar/world/layout'
 import { pathRoutes } from './kalmar/world/pathRoutes'
 import { createMuteButton, createSoundscape } from './audio/soundscape'
 import { ambienceAmountsAt, footstepSurfaceAt } from './kalmar/world/surfaceSound'
@@ -205,7 +206,7 @@ const gameplay = createGameplay({
   isPlayerBusy: activities.isPlayerBusy,
 })
 
-const townsfolk = createTownsfolk({ scene, planet: groundedPlanet, routes: pathRoutes, createAvatar })
+const townsfolk = createTownsfolk({ scene, planet: groundedPlanet, routes: pathRoutes, pockets: Object.values<Pocket>(pockets), createAvatar })
 const birds = createBirds({ scene, flocks: kalmarFlocks() })
 const soundscape = createSoundscape({ footstepSurfaceAt, ambienceAmountsAt })
 
@@ -227,7 +228,7 @@ window.addEventListener('keydown', (event) => {
   if (gestureIndex >= 0) multiplayer.gesture(gestureIndex)
 })
 
-if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { activities, scene, camera, avatar, controller, planet, placeDirection, collider } })
+if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { townsfolk, activities, scene, camera, avatar, controller, planet, placeDirection, collider } })
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight
