@@ -75,8 +75,8 @@ uniform vec3 outlineColor;
 
 varying vec2 vUv;
 
-const float FADE_START_DISTANCE = 18.0;
-const float FADE_END_DISTANCE = 48.0;
+const float FADE_START_DISTANCE = 12.0;
+const float FADE_END_DISTANCE = 36.0;
 
 float hash(vec2 cell) {
   return fract(sin(dot(cell, vec2(127.1, 311.7))) * 43758.5453);
@@ -164,9 +164,15 @@ vec3 colorGrade(vec3 color) {
   return clamp(color, 0.0, 1.0);
 }
 
+const float INK_SURFACE_DARKENING = 0.38;
+
+vec3 inkFor(vec3 gradedSurface) {
+  return min(outlineColor, gradedSurface * INK_SURFACE_DARKENING);
+}
+
 void main() {
   vec4 sceneColor = linearToOutputTexel(texture2D(colorTexture, vUv));
-  vec3 inkedColor = mix(sceneColor.rgb, outlineColor, outlineStrength(vUv));
-  gl_FragColor = vec4(colorGrade(inkedColor), 1.0);
+  vec3 gradedColor = colorGrade(sceneColor.rgb);
+  gl_FragColor = vec4(mix(gradedColor, inkFor(gradedColor), outlineStrength(vUv)), 1.0);
 }
 `

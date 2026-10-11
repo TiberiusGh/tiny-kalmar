@@ -12,7 +12,7 @@ const MAIN_HALF_LENGTH = 4.4
 const MAIN_HALF_WIDTH = 1.5
 const MAIN_HEIGHT = 2.7
 const ATRIUM_CENTRE: UnitPoint = [-4.4, 2.4]
-const TOWER_CENTRE: UnitPoint = [-4.6, -3.3]
+const TOWER_CENTRE: UnitPoint = [-5.6, -3.3]
 const TOWER_HEIGHT = 4.6
 
 const COLORS = {

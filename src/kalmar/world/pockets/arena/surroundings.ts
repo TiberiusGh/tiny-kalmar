@@ -3,7 +3,8 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { addLampPost, addMeadowGrass, addPad, addTrees, frameAt, SAND_LIFT } from '../../decor'
 import { addLane } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
-import { addCar, addFlag } from '../shared/streetProps'
+import { addCar } from '../../vehicles'
+import { addFlag } from '../shared/streetProps'
 
 const LANE_HALF_WIDTH = 0.8
 const RING_HALF_EAST = 8
@@ -63,8 +64,15 @@ function carColor(index: number) {
   return new Color(COLORS.carPalette[index % COLORS.carPalette.length])
 }
 
+function carStyle(carIndex: number) {
+  return carIndex % 5 === 0 ? 'estate' : 'hatchback'
+}
+
 function addParkingRow(parts: PocketParts, firstEast: number, carCount: number, north: number, colorOffset: number) {
-  for (let car = 0; car < carCount; car++) addCar(parts, [firstEast + car * CAR_SPACING, north], 90, carColor(car + colorOffset))
+  for (let car = 0; car < carCount; car++) {
+    const point: UnitPoint = [firstEast + car * CAR_SPACING, north]
+    addCar(parts.structure, point, 90, carColor(car + colorOffset), carStyle(car))
+  }
 }
 
 function addParkingLots(parts: PocketParts) {

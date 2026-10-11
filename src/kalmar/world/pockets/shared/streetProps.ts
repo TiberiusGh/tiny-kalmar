@@ -6,28 +6,10 @@ import { addBike } from '../../furniture'
 import { frameAt } from '../../decor'
 import type { PocketParts } from '../../pocketKit'
 
-const CAR_HALF_LENGTH = 0.8
-const CAR_HALF_WIDTH = 0.38
-const CAR_BODY_TOP = 0.42
-const CAR_CABIN_TOP = 0.78
-const WHEEL_COLOR = new Color('#2b2f35')
-const GLASS_COLOR = new Color('#9bd0ea')
 const RACK_COLOR = new Color('#6b727c')
 const POLE_COLOR = new Color('#e8e2d0')
 const BIKE_SPACING = 0.5
 const WARM_WHITE = new Color('#f6f2e8')
-
-export function addCar(parts: PocketParts, point: UnitPoint, headingDegrees: number, bodyColor: Color) {
-  const frame = frameAt(point, CAR_HALF_LENGTH, CAR_HALF_WIDTH, headingDegrees)
-  prism(parts.structure, frame, 0.1, CAR_BODY_TOP, bodyColor, bodyColor)
-  const cabinCentre = pointFromFrame(frame, -0.1, 0)
-  prism(parts.structure, frameAt(cabinCentre, 0.42, CAR_HALF_WIDTH - 0.04, headingDegrees), CAR_BODY_TOP, CAR_CABIN_TOP, GLASS_COLOR, bodyColor)
-  for (const along of [-0.5, 0.5]) {
-    for (const side of [-1, 1]) {
-      prism(parts.structure, frameAt(pointFromFrame(frame, along, side * CAR_HALF_WIDTH), 0.14, 0.04, headingDegrees), 0, 0.25, WHEEL_COLOR, WHEEL_COLOR)
-    }
-  }
-}
 
 export function addKiosk(parts: PocketParts, centre: UnitPoint, headingDegrees: number, wallColor: Color, awningColor: Color) {
   const frame = frameAt(centre, 0.8, 0.55, headingDegrees)

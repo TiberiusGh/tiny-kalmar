@@ -4,14 +4,16 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addHedge, addLampPost, addPad, addTrees, frameAt, PLAZA_LIFT } from '../../decor'
 import { addBin, addBollard, addBusStop, addCrossing, addLane, addManholeCover, addPlanter } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
+import { addBus } from '../../vehicles'
 import { addBikeRack } from '../shared/streetProps'
 
 const LANE_HALF_WIDTH = 0.8
 const BUS_BAY_CENTRES: UnitPoint[] = [[-4.9, -8], [-3.4, -8], [-1.9, -8]]
 const BUS_COLORS = [new Color('#3e8e5a'), new Color('#3e8e5a'), new Color('#e8e2d0')]
+const BUS_BAY_NORTH = -7.9
+const BUS_HEADING_DEGREES = 90
 
 const COLORS = {
-  busWindow: new Color('#9bd0ea'),
   terminalRoof: new Color('#f3efe2'),
   terminalPost: new Color('#6b727c'),
   plaza: new Color('#eadcbd'),
@@ -31,19 +33,13 @@ function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'cobble'))
 }
 
-function addBus(parts: PocketParts, centre: UnitPoint, color: Color) {
-  const frame = frameAt(centre, 1.0, 0.5, 90)
-  prism(parts.structure, frame, 0.15, 1.3, color, color)
-  prism(parts.details, frameAt([centre[0] + 0.51, centre[1]], 0.01, 0.8), 0.7, 1.05, COLORS.busWindow, COLORS.busWindow)
-}
-
 function addBusTerminal(parts: PocketParts) {
   addPad(parts.details, frameAt([-3.6, -8], 2.6, 1.5), PLAZA_LIFT, new Color('#c9c2b2'))
   prism(parts.structure, frameAt([-4.2, -6.6], 3, 0.5), 2, 2.12, COLORS.terminalRoof, COLORS.terminalRoof)
   for (const along of [-7.14, -1.26]) {
     for (const north of [-6.16, -7.04]) prism(parts.structure, frameAt([along, north], 0.06, 0.06), 0, 2, COLORS.terminalPost, COLORS.terminalPost)
   }
-  BUS_BAY_CENTRES.forEach((centre, index) => addBus(parts, [centre[0], -7.9], BUS_COLORS[index]))
+  BUS_BAY_CENTRES.forEach((centre, index) => addBus(parts.structure, [centre[0], BUS_BAY_NORTH], BUS_HEADING_DEGREES, BUS_COLORS[index]))
   addBusStop(parts.structure, [-7, -6], 0)
 }
 
