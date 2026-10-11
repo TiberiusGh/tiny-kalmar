@@ -12,7 +12,7 @@ import { failureReport, localPoint, testWorld } from './support/worldFixture'
 const PROBE_HEIGHT = 2.5
 const OBSTACLE_CLEARANCE = 0.2
 const RIBBON_MINIMUM_LIFT = 0.01
-const RIBBON_MAXIMUM_LIFT = 0.16
+const RIBBON_MAXIMUM_LIFT = 0.06
 const FOREIGN_POCKET_INSET = 0.9
 const LANE_SEARCH_HEIGHT = 0.3
 

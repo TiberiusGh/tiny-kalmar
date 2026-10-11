@@ -57,7 +57,8 @@ function interiorRoofMeshes(name: string, parts: PocketParts) {
 
 function collisionOf(parts: PocketParts) {
   const walls = parts.structure.isEmpty() ? [] : [parts.structure.toCollisionGeometry()]
-  return [...walls, ...withoutColors(parts.trees.map((tree) => tree.trunk))]
+  const walkableDecals = parts.details.isEmpty() ? [] : [parts.details.toCollisionGeometry()]
+  return [...walls, ...walkableDecals, ...withoutColors(parts.trees.map((tree) => tree.trunk))]
 }
 
 function foamMesh() {
@@ -97,7 +98,7 @@ export function createKalmarWorld() {
 
   return {
     group,
-    collisionGeometries: [...entries.flatMap(({ parts }) => collisionOf(parts)), ...withoutColors(meadowTrees.map((tree) => tree.trunk))],
+    collisionGeometries: [...entries.flatMap(({ parts }) => collisionOf(parts)), ...withoutColors(pathGeometries()), ...withoutColors(meadowTrees.map((tree) => tree.trunk))],
     footprints: entries.flatMap(({ parts }) => parts.footprints),
     update(frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) {
       grass.update(frame)

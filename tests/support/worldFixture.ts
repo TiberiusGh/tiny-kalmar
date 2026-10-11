@@ -6,6 +6,7 @@ import type { PocketParts } from '../../src/kalmar/world/pocketKit'
 import { builtParts } from '../../src/kalmar/world/world'
 import { waterSurfaceGeometries } from '../../src/kalmar/world/waterMeshes'
 import { meadowTreeGeometries } from '../../src/kalmar/world/meadow'
+import { pathGeometries } from '../../src/kalmar/world/paths'
 import { createCollider } from '../../src/physics/collider'
 import { withoutColors } from '../../src/kalmar/meshParts'
 
@@ -41,7 +42,8 @@ function buildWorld() {
   const meadowTrees = meadowTreeGeometries()
   const structureGeometries = builtPockets.flatMap((built) => (built.structure ? [built.structure] : []))
   const trunkGeometries = [...builtPockets.flatMap((built) => built.trees.map((tree) => tree.trunk)), ...meadowTrees.map((tree) => tree.trunk)]
-  const collider = createCollider([planet.collisionGeometry, ...withoutColors([...structureGeometries, ...trunkGeometries])])
+  const decalGeometries = builtPockets.flatMap((built) => (built.details ? [built.details] : []))
+  const collider = createCollider([planet.collisionGeometry, ...withoutColors([...structureGeometries, ...decalGeometries, ...pathGeometries(), ...trunkGeometries])])
   const groundCollider = createCollider([planet.collisionGeometry])
   const waterCollider = createCollider(waterSurfaceGeometries())
   return { planet, builtPockets, meadowTrees, collider, groundCollider, waterCollider }

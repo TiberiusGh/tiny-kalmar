@@ -4,8 +4,8 @@ import { pathRoutes } from './pathRoutes'
 import { terrainRadiusAt } from './terrain'
 
 const EDGE_WIDTH_UNITS = 0.2
-const EDGE_LIFT = 0.065
-const SURFACE_LIFT = 0.07
+const EDGE_LIFT = 0.025
+const SURFACE_LIFT = 0.03
 const EDGE_COLOR = new Color('#cdbf9d')
 const SURFACE_COLOR = new Color('#eee4cb')
 
