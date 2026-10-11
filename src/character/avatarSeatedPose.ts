@@ -1,9 +1,13 @@
 import { Quaternion, Vector3, type Object3D } from 'three'
-import { aimBone } from './avatarAimPose'
+import { aimBone, applyArmAims } from './avatarAimPose'
 
 const THIGH_DIRECTION = new Vector3(0, -0.08, 1)
 const SHIN_DIRECTION = new Vector3(0, -1, 0.12)
 const SIDES = ['L', 'R']
+const HANDS_ON_THIGHS = {
+  left: { upperArm: new Vector3(0.12, -1, 0.3), foreArm: new Vector3(0.05, -0.3, 1), palm: new Vector3(0, -1, 0) },
+  right: { upperArm: new Vector3(-0.12, -1, 0.3), foreArm: new Vector3(-0.05, -0.3, 1), palm: new Vector3(0, -1, 0) },
+}
 
 interface LegBones {
   upperLeg: Object3D
@@ -65,4 +69,5 @@ export function applySeatedLegs(root: Object3D, weight: number): void {
     const bones = legBones(root, side)
     if (bones) seatLeg(bones, weight, rootQuaternion)
   }
+  applyArmAims(root, HANDS_ON_THIGHS, weight)
 }

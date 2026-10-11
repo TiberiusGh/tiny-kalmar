@@ -161,10 +161,12 @@ function createStatusPill() {
     position: 'fixed',
     top: 'calc(12px + env(safe-area-inset-top))',
     right: 'calc(12px + env(safe-area-inset-right))',
-    padding: '6px 12px',
+    padding: '5px 13px',
     borderRadius: '999px',
-    background: 'rgba(20, 30, 40, 0.55)',
-    font: '600 13px system-ui, sans-serif',
+    background: '#fffaf0',
+    border: '3px solid #2b2a33',
+    boxShadow: '0 3px 0 #2b2a33',
+    font: "700 13px 'Trebuchet MS', 'Avenir Next', system-ui, sans-serif",
     whiteSpace: 'nowrap',
     pointerEvents: 'none',
     zIndex: '10',
@@ -212,11 +214,11 @@ export function createMultiplayer(options: {
   function updateStatus() {
     if (!isJoined) {
       statusPill.textContent = t('multiplayer.offline')
-      statusPill.style.color = '#c9d1d9'
+      statusPill.style.color = '#8a8f98'
       return
     }
     statusPill.textContent = `● ${t('multiplayer.online')} · ${playersLabel(peers.size + 1)}`
-    statusPill.style.color = '#8dffb0'
+    statusPill.style.color = '#2f7d4a'
   }
 
   function sendText(payload: object) {

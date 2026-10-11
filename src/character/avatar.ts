@@ -21,7 +21,7 @@ export interface Avatar {
 const MODEL_SCALE = 0.53
 const LANDING_SQUASH_SECONDS = 0.25
 const LANDING_SQUASH_DEPTH = 0.16
-const SEATED_BODY_DROP = 0.26
+const SEATED_BODY_DROP = 0.19
 
 export function createAvatar(outfit: Outfit): Avatar {
   const assets = avatarAssets()

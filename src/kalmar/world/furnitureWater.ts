@@ -6,6 +6,7 @@ import { beam, box, flatRing, loft, localSpace, post, scaledOutline, SEA_LEVEL_H
 
 const TRIM_WHITE = new Color('#f7f4ea')
 const BOAT_INSIDE = new Color('#d9b88a')
+const FLOOR_ABOVE_WATERLINE = 0.02
 const BOAT_BENCH = new Color('#a37650')
 const OAR_WOOD = new Color('#c9a56a')
 const DECK_WOOD = new Color('#9a7a58')
@@ -48,11 +49,13 @@ export function addBoatHull(structure: TriangleSoup, point: UnitPoint, headingDe
   const inner = scaledOutline(outer, inset.along, inset.across)
   const keel = scaledOutline(outer, 0.7, 0.45)
   const [bottom, top] = [waterlineHeight - HULL_DEPTH, waterlineHeight + HULL_FREEBOARD]
-  const floor = bottom + 0.08
+  const floor = waterlineHeight + FLOOR_ABOVE_WATERLINE
   loft(structure, space, { outline: keel, height: bottom }, { outline: outer, height: top - 0.05 }, hullColor)
   loft(structure, space, { outline: outer, height: top - 0.05 }, { outline: outer, height: top }, TRIM_WHITE)
   loft(structure, space, { outline: inner, height: top }, { outline: scaledOutline(keel, inset.along, inset.across), height: floor }, BOAT_INSIDE, true)
   flatRing(structure, space, outer, inner, top, TRIM_WHITE)
+  const floorOutline = scaledOutline(keel, inset.along, inset.across)
+  flatCap(structure, floorOutline.map(([along, across]) => space.point(along, across)), floor, BOAT_INSIDE)
   flatCap(structure, keel.map(([along, across]) => space.point(along, across)), bottom, hullColor, true)
   for (const alongFraction of BOAT_BENCH_FRACTIONS) {
     box(structure, space, { along: length * alongFraction, across: 0, halfLength: 0.07, halfWidth: width / 2 - 0.05, bottom: top - 0.14, top: top - 0.09 }, BOAT_BENCH)
