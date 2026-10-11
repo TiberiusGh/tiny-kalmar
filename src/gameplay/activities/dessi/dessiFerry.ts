@@ -3,8 +3,9 @@ import type { CharacterState } from '../../../character/controller'
 import { SEA_RADIUS } from '../../../kalmar/projection'
 import type { ActivityName } from '../../../network/protocol'
 import type { InteractionPoint } from '../../interactions'
+import { orientedBoxObstacle, type Obstacle } from '../../../physics/orientedBoxObstacle'
 import { placeCharacter, smoothedProgress } from '../rideMotion'
-import { AFT_DECK_POSITION, createDessiModel } from './dessiModel'
+import { AFT_DECK_POSITION, createDessiModel, DESSI_HULL_BOX } from './dessiModel'
 import { dessiDirectionAt, dessiHeadingAt, farjestadenLanding, mainlandLanding, type QuayLanding } from './dessiRoute'
 
 type Berth = 'mainland' | 'farjestaden'
@@ -52,7 +53,7 @@ function otherBerth(berth: Berth): Berth {
   return berth === 'mainland' ? 'farjestaden' : 'mainland'
 }
 
-export function createDessiFerry(options: { scene: Scene; teleport: (target: Vector3) => void; announce: (activity: ActivityName) => void }) {
+export function createDessiFerry(options: { scene: Scene; teleport: (target: Vector3) => void; addObstacle: (obstacle: Obstacle) => void; announce: (activity: ActivityName) => void }) {
   const vessel = new Group()
   const bobbing = new Group()
   bobbing.add(createDessiModel())
@@ -137,6 +138,7 @@ export function createDessiFerry(options: { scene: Scene; teleport: (target: Vec
     { position: farjestadenLanding.position, radius: INTERACTION_RADIUS, label: { sv: 'Ta Dessi till Kalmar', en: 'Take Dessi to Kalmar' }, onActivate: () => board('farjestaden') },
   ]
 
+  options.addObstacle(orientedBoxObstacle({ ...DESSI_HULL_BOX, matrixWorld: () => vessel.matrixWorld, isSolid: () => crossing?.carriesPlayer !== true }))
   poseMoored()
   return {
     interactionPoints,

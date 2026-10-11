@@ -1,6 +1,7 @@
 import type { PerspectiveCamera, Scene, Vector3 } from 'three'
 import type { Avatar } from '../../character/avatar'
 import type { CharacterState } from '../../character/controller'
+import type { Obstacle } from '../../physics/orientedBoxObstacle'
 import type { MovementInput } from '../../input/keyboard'
 import type { BenchSeat } from '../../kalmar/world/benchSeats'
 import type { Planet } from '../../planet/planet'
@@ -17,6 +18,7 @@ export function createActivities(options: {
   avatar: Avatar
   seats: BenchSeat[]
   teleport: (target: Vector3) => void
+  addObstacle: (obstacle: Obstacle) => void
   announce: (activity: ActivityName) => void
 }) {
   const sitting = createBenchSitting(options)

@@ -29,6 +29,15 @@ const QUAY_BOTTOM_HEIGHT = -0.3
 const FENDER_THICKNESS = 0.1
 const BOLLARD_HALF_SIZE = 0.07
 const BOLLARD_HEIGHT = 0.22
+const POST_HALF_THICKNESS = 0.02
+const POST_HALF_WIDTH = 0.04
+const BOARD_HALF_THICKNESS = 0.03
+const BOARD_HALF_WIDTH = 0.3
+const BOARD_BOTTOM = 0.45
+const BOARD_TOP = 0.85
+const BOARD_CENTRE_HEIGHT = (BOARD_BOTTOM + BOARD_TOP) / 2
+const BOARD_LABEL_WIDTH = 0.54
+const LABEL_LINE_OFFSET = 0.09
 
 function addBollards(parts: PocketParts, centre: UnitPoint, headingDegrees: number, along: number, halfWidth: number) {
   for (const side of [-1, 1]) {
@@ -39,15 +48,21 @@ function addBollards(parts: PocketParts, centre: UnitPoint, headingDegrees: numb
 
 function addTimetableLabels(parts: PocketParts, position: UnitPoint, headingDegrees: number, destination: string) {
   const space = localSpace(position, headingDegrees, QUAY_TOP_HEIGHT)
+  const lines = [
+    { text: 'Dessi', height: BOARD_CENTRE_HEIGHT + LABEL_LINE_OFFSET },
+    { text: `till ${destination}`, height: BOARD_CENTRE_HEIGHT - LABEL_LINE_OFFSET },
+  ]
   for (const side of [1, -1]) {
-    addFaceLabel(parts.labels, space, { text: `Dessi → ${destination}`, along: side * 0.03, across: 0, height: 0.65, faceAlong: side, faceAcross: 0, width: 0.48, style: 'board' })
+    for (const { text, height } of lines) {
+      addFaceLabel(parts.labels, space, { text, along: side * BOARD_HALF_THICKNESS, across: 0, height, faceAlong: side, faceAcross: 0, width: BOARD_LABEL_WIDTH, style: 'board' })
+    }
   }
 }
 
 function addTimetableSign(parts: PocketParts, centre: UnitPoint, headingDegrees: number, along: number, across: number, destination: string) {
   const position = pointAlongFrame(centre, headingDegrees, along, across)
-  prism(parts.structure, frameAt(position, 0.04, 0.04, headingDegrees), QUAY_TOP_HEIGHT, QUAY_TOP_HEIGHT + 0.75, COLORS.signPost, COLORS.signPost)
-  prism(parts.structure, frameAt(position, 0.03, 0.26, headingDegrees), QUAY_TOP_HEIGHT + 0.5, QUAY_TOP_HEIGHT + 0.8, COLORS.signBoard, COLORS.signBoard)
+  prism(parts.structure, frameAt(position, POST_HALF_THICKNESS, POST_HALF_WIDTH, headingDegrees), QUAY_TOP_HEIGHT, QUAY_TOP_HEIGHT + BOARD_TOP, COLORS.signPost, COLORS.signPost)
+  prism(parts.structure, frameAt(position, BOARD_HALF_THICKNESS, BOARD_HALF_WIDTH, headingDegrees), QUAY_TOP_HEIGHT + BOARD_BOTTOM, QUAY_TOP_HEIGHT + BOARD_TOP, COLORS.signBoard, COLORS.signBoard)
   addTimetableLabels(parts, position, headingDegrees, destination)
 }
 

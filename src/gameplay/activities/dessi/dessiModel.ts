@@ -1,9 +1,11 @@
 import { CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type BufferGeometry } from 'three'
 import { mergedMesh } from '../../../kalmar/meshParts'
+import { DESSI_LENGTH } from '../../../kalmar/world/pockets/dessiBerths'
 import { bikeRackParts } from './dessiBikes'
 import { boxPart, cylinderPart, hullPart } from './dessiParts'
 
-export const DESSI_MODEL_SCALE = 0.72
+const MODEL_LENGTH = 5
+export const DESSI_MODEL_SCALE = DESSI_LENGTH / MODEL_LENGTH
 const AFT_DECK_CENTRE_ALONG = -1.55
 const DECK_TOP = 0.55
 const SUN_DECK_TOP = 1.52
@@ -105,6 +107,7 @@ function nameTexture() {
 }
 
 function namePlates() {
+  if (typeof document === 'undefined') return []
   const material = new MeshBasicMaterial({ map: nameTexture(), transparent: true, depthWrite: false })
   return [1, -1].map((side) => {
     const plate = new Mesh(new PlaneGeometry(1.3, 0.32), material)
@@ -129,3 +132,10 @@ export function createDessiModel() {
 }
 
 export const AFT_DECK_POSITION = new Vector3(AFT_DECK_CENTRE_ALONG, DECK_TOP, 0).multiplyScalar(DESSI_MODEL_SCALE)
+
+export const DESSI_HULL_BOX = {
+  halfAlong: DESSI_LENGTH / 2,
+  halfAcross: (HULL_OFFSET + HULL_OUTLINE[1][1]) * DESSI_MODEL_SCALE,
+  bottom: HULL_BOTTOM * DESSI_MODEL_SCALE,
+  top: SUN_DECK_TOP * DESSI_MODEL_SCALE,
+}

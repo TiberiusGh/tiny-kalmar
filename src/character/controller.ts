@@ -1,6 +1,7 @@
 import { Box3, Line3, Matrix4, Quaternion, Vector3 } from 'three'
 import type { ExtendedTriangle } from 'three-mesh-bvh'
 import type { Collider } from '../physics/collider'
+import type { Obstacle } from '../physics/orientedBoxObstacle'
 import type { MovementInput } from '../input/keyboard'
 
 export interface CharacterState {
@@ -65,6 +66,7 @@ export function createCharacterController(options: {
   const { collider, capsuleRadius, capsuleHeight } = options
   const waterSurfaceRadius = options.waterSurfaceRadius ?? 0
   const spawnPosition = options.spawnPosition.clone()
+  const obstacles: Obstacle[] = []
 
   const position = spawnPosition.clone()
   const previousPosition = spawnPosition.clone()
@@ -119,7 +121,15 @@ export function createCharacterController(options: {
     facing = reprojectedFacing(facing, up)
   }
 
+  function pushOutOfObstacles() {
+    const push = new Vector3()
+    for (const obstacle of obstacles) push.add(obstacle.pushOut(position, capsuleRadius, capsuleHeight))
+    position.add(push)
+    return push
+  }
+
   function pushCapsuleOutOfGeometry() {
+    const obstaclePush = pushOutOfObstacles()
     capsuleSegment.start.copy(position).addScaledVector(up, capsuleRadius)
     capsuleSegment.end.copy(position).addScaledVector(up, capsuleHeight - capsuleRadius)
     capsuleBounds.makeEmpty().expandByPoint(capsuleSegment.start).expandByPoint(capsuleSegment.end)
@@ -141,7 +151,7 @@ export function createCharacterController(options: {
     const resolvedPosition = capsuleSegment.start.clone().addScaledVector(up, -capsuleRadius)
     const correction = floorContactLiftsStraightUp(resolvedPosition.sub(position))
     position.add(correction)
-    return correction
+    return correction.add(obstaclePush)
   }
 
   function floorContactLiftsStraightUp(correction: Vector3) {
@@ -278,5 +288,5 @@ export function createCharacterController(options: {
     return state
   }
 
-  return { state, update, teleport }
+  return { state, update, teleport, addObstacle: (obstacle: Obstacle) => obstacles.push(obstacle) }
 }
