@@ -10,10 +10,8 @@ import { frameAt } from '../../decor'
 import type { PocketParts } from '../../pocketKit'
 
 const SHORE_ROCKS: { point: UnitPoint; radius: number; height: number }[] = [
-  { point: [-1.5, -4.4], radius: 0.6, height: 0.45 },
   { point: [1.6, -4.5], radius: 0.5, height: 0.35 },
   { point: [3.2, -3.5], radius: 0.45, height: 0.4 },
-  { point: [-3.4, -3.2], radius: 0.55, height: 0.4 },
 ]
 const ROCK_COLOR = new Color('#8e8f93')
 const OBSERVATORY_WALL = new Color('#f4efe0')

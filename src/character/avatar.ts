@@ -1,5 +1,6 @@
 import { Group } from 'three'
 import { createLocomotion, type AvatarMotion, type GestureName } from './avatarAnimation'
+import { createRowing } from './avatarRowing'
 import { avatarAssets } from './avatarAssets'
 import { cloneRig } from './avatarRig'
 import { createWardrobe } from './avatarWardrobe'
@@ -13,6 +14,7 @@ export interface Avatar {
   update(motion: AvatarMotion): void
   playGesture(name: GestureName): void
   setSeated(isSeated: boolean): void
+  setRowing(isRowing: boolean): void
   dispose(): void
 }
 
@@ -36,6 +38,7 @@ export function createAvatar(outfit: Outfit): Avatar {
   const wardrobe = createWardrobe(rig, assets)
   wardrobe.apply(outfit)
   const locomotion = createLocomotion(rig.root, assets.clips)
+  const rowing = createRowing(object, rig.root)
   let wasInAir = false
   let landingSeconds = LANDING_SQUASH_SECONDS
 
@@ -52,9 +55,15 @@ export function createAvatar(outfit: Outfit): Avatar {
 
   function update(motion: AvatarMotion) {
     locomotion.update(motion)
+    rowing.update(motion.deltaSeconds)
     trackLanding(motion)
     applySquash()
     body.position.y = -SEATED_BODY_DROP * locomotion.seatedWeight()
+  }
+
+  function setRowing(isRowing: boolean) {
+    rowing.setRowing(isRowing)
+    locomotion.setSeated(isRowing)
   }
 
   function dispose() {
@@ -63,5 +72,5 @@ export function createAvatar(outfit: Outfit): Avatar {
     rig.skeleton.dispose()
   }
 
-  return { object, setOutfit: wardrobe.apply, update, playGesture: locomotion.playGesture, setSeated: locomotion.setSeated, dispose }
+  return { object, setOutfit: wardrobe.apply, update, playGesture: locomotion.playGesture, setSeated: locomotion.setSeated, setRowing, dispose }
 }

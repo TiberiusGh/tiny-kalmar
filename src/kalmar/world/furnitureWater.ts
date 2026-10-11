@@ -11,8 +11,9 @@ const OAR_WOOD = new Color('#c9a56a')
 const DECK_WOOD = new Color('#9a7a58')
 const PLANK_WOOD = new Color('#b08d66')
 const JETTY_POST = new Color('#5b4533')
-const HULL_DEPTH = 0.22
-const HULL_FREEBOARD = 0.3
+export const BOAT_BENCH_FRACTIONS = [-0.12, 0.2]
+export const HULL_DEPTH = 0.22
+export const HULL_FREEBOARD = 0.3
 const RIM_WIDTH = 0.06
 const JETTY_TOP = 0.05
 const JETTY_POST_SPACING = 1.2
@@ -32,6 +33,14 @@ export function addBoatOnLand(structure: TriangleSoup, point: UnitPoint, heading
 }
 
 export function addBoat(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color, waterlineHeight = SEA_LEVEL_HEIGHT) {
+  addBoatHull(structure, point, headingDegrees, length, hullColor, waterlineHeight)
+  const space = localSpace(point, headingDegrees)
+  const width = length / 2.6
+  const top = waterlineHeight + HULL_FREEBOARD
+  for (const side of [-1, 1]) beam(structure, space.position(-length * 0.1, side * (width / 2 + 0.28), top + 0.02), space.position(-length * 0.1 + 0.05, side * (width / 2 - 0.1), top - 0.02), 0.015, OAR_WOOD)
+}
+
+export function addBoatHull(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color, waterlineHeight = SEA_LEVEL_HEIGHT) {
   const space = localSpace(point, headingDegrees)
   const width = length / 2.6
   const outer = boatOutline(length, width)
@@ -45,10 +54,9 @@ export function addBoat(structure: TriangleSoup, point: UnitPoint, headingDegree
   loft(structure, space, { outline: inner, height: top }, { outline: scaledOutline(keel, inset.along, inset.across), height: floor }, BOAT_INSIDE, true)
   flatRing(structure, space, outer, inner, top, TRIM_WHITE)
   flatCap(structure, keel.map(([along, across]) => space.point(along, across)), bottom, hullColor, true)
-  for (const along of [-length * 0.12, length * 0.2]) {
-    box(structure, space, { along, across: 0, halfLength: 0.07, halfWidth: width / 2 - 0.05, bottom: top - 0.14, top: top - 0.09 }, BOAT_BENCH)
+  for (const alongFraction of BOAT_BENCH_FRACTIONS) {
+    box(structure, space, { along: length * alongFraction, across: 0, halfLength: 0.07, halfWidth: width / 2 - 0.05, bottom: top - 0.14, top: top - 0.09 }, BOAT_BENCH)
   }
-  for (const side of [-1, 1]) beam(structure, space.position(-length * 0.1, side * (width / 2 + 0.28), top + 0.02), space.position(-length * 0.1 + 0.05, side * (width / 2 - 0.1), top - 0.02), 0.015, OAR_WOOD)
 }
 
 function addPlanks(structure: TriangleSoup, space: ReturnType<typeof localSpace>, length: number, halfWidth: number) {

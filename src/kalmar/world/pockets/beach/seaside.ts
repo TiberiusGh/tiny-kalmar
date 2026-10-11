@@ -7,8 +7,8 @@ import { addHouseRow } from '../../houseRows'
 import type { PocketParts } from '../../pocketKit'
 
 const LANE_HALF_WIDTH = 0.75
-const PIER_START: UnitPoint = [2.2, 0]
-const PIER_END: UnitPoint = [6.2, 0]
+export const PIER_START: UnitPoint = [2.2, 0]
+export const PIER_END: UnitPoint = [6.2, 0]
 const PAVILION_CENTRE: UnitPoint = [6.3, 0]
 const SANDCASTLE_CENTRE: UnitPoint = [1.7, -2.6]
 const REED_SPOTS: UnitPoint[] = [[3, 3.6], [3.2, 4], [3, 4.4], [3.1, -4.2], [3, -4.7], [3.2, -5.1]]

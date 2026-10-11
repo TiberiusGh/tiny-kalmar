@@ -2,6 +2,7 @@ import type { UnitPoint } from '../../sphericalGeometry'
 import { addMeadowGrass, addTrees, frameAt } from '../decor'
 import { addLane } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
+import { addHarbour } from './eketorp/harbour'
 import { addLangeJan, LANGE_JAN_BASE } from './eketorp/langeJan'
 import { addOttenby } from './eketorp/ottenby'
 import { addRingFort } from './eketorp/ringFort'
@@ -20,6 +21,7 @@ function build(parts: PocketParts) {
   addRingFort(parts)
   addLangeJan(parts)
   addOttenby(parts)
+  addHarbour(parts)
   addTrees(parts, TREES, 8100)
   addMeadowGrass(parts, frameAt([0, 0], 4, 4), 80, 8201)
 }

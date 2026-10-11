@@ -329,6 +329,8 @@ export function createMultiplayer(options: {
     if (!peer.avatar) return
     if (activity === 'sit') peer.avatar.setSeated(true)
     if (activity === 'stand') peer.avatar.setSeated(false)
+    if (activity === 'rowing') peer.avatar.setRowing(true)
+    if (activity === 'stopRowing') peer.avatar.setRowing(false)
     if (activity === 'bell') options.onRemoteBell?.(peer.avatar.object.position.distanceTo(localPosition))
   }
 
