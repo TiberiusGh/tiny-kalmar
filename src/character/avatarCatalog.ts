@@ -1,5 +1,5 @@
 import type { Localized } from '../i18n/localized'
-import manifestJson from '../../public/avatar/manifest.json'
+import manifestJson from './avatarManifest.json'
 
 export type PartSlot = 'head' | 'top' | 'bottom' | 'shoes'
 export type MaterialRole = 'skin' | 'skinShade' | 'hair' | 'primary' | 'fixed'

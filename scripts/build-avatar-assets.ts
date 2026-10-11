@@ -8,6 +8,7 @@ import { KEPT_ANIMATIONS, REFERENCE_CHARACTER, sourceParts, type Gender, type Ma
 import { applyReferenceRestPose, restPoseOf, retargetPrimitives, type RestPose } from './avatar-assets/retarget.ts'
 
 const OUTPUT_DIRECTORY = 'public/avatar'
+const MANIFEST_FILE = 'src/character/avatarManifest.json'
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder })
 
 interface ManifestMaterial {
@@ -97,7 +98,7 @@ async function main() {
   const slots: Record<string, unknown[]> = { head: [], top: [], bottom: [], shoes: [] }
   for (const part of sourceParts) slots[part.slot].push(await buildPart(part, reference))
   await buildAnimations()
-  writeFileSync(`${OUTPUT_DIRECTORY}/manifest.json`, `${JSON.stringify({ animations: 'animations.glb', slots }, null, 2)}\n`)
+  writeFileSync(MANIFEST_FILE, `${JSON.stringify({ animations: 'animations.glb', slots }, null, 2)}\n`)
 }
 
 await main()
