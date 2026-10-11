@@ -3,10 +3,10 @@ import { terrainSampleAt, type SurfaceKind } from './terrain'
 
 const SURFACE_COLORS: Record<SurfaceKind, Color> = {
   seabed: new Color('#cdbf8c'),
-  beach: new Color('#f1e4b8'),
-  sand: new Color('#f1e4b8'),
-  meadow: new Color('#a5d97b'),
-  hill: new Color('#93cc6c'),
+  beach: new Color('#e9dcb6'),
+  sand: new Color('#e9dcb6'),
+  meadow: new Color('#9ec27e'),
+  hill: new Color('#8bb373'),
 }
 const MESH_DETAIL = 56
 

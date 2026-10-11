@@ -152,14 +152,15 @@ float outlineStrength(vec2 uv) {
 
 vec3 colorGrade(vec3 color) {
   float luma = dot(color, vec3(0.2126, 0.7152, 0.0722));
-  color = mix(vec3(luma), color, 1.1);
+  color = mix(vec3(luma), color, 0.87);
 
-  float shadowAmount = 1.0 - smoothstep(0.0, 0.5, luma);
-  float highlightAmount = smoothstep(0.5, 1.0, luma);
-  color += vec3(-0.02, 0.03, 0.04) * shadowAmount;
-  color += vec3(0.04, 0.02, -0.03) * highlightAmount;
+  float shadowAmount = 1.0 - smoothstep(0.0, 0.55, luma);
+  float highlightAmount = smoothstep(0.55, 1.0, luma);
+  color += vec3(-0.035, 0.015, 0.04) * shadowAmount;
+  color += vec3(0.03, 0.015, -0.02) * highlightAmount;
 
-  color = (color - 0.5) * 1.06 + 0.5;
+  color = (color - 0.5) * 0.94 + 0.5;
+  color = color * 0.93 + 0.07;
   return clamp(color, 0.0, 1.0);
 }
 

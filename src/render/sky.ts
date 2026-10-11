@@ -1,7 +1,7 @@
 import { BackSide, Color, Mesh, ShaderMaterial, SphereGeometry, Vector3, type Camera, type Scene } from 'three'
 
-export const SKY_HORIZON_COLOR = new Color('#d6f0e4')
-const SKY_ZENITH_COLOR = new Color('#5fb4c8')
+export const SKY_HORIZON_COLOR = new Color('#cdeee6')
+const SKY_ZENITH_COLOR = new Color('#6cc4c2')
 const CLOUD_LIGHT_COLOR = new Color('#fbfdf8')
 const CLOUD_SHADE_COLOR = new Color('#c9e3e6')
 const SKY_RADIUS = 300
