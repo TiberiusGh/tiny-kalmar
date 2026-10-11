@@ -10,7 +10,7 @@ import { addHouseRow, houseStyle } from '../../houseRows'
 import type { PocketParts } from '../../pocketKit'
 
 const HUTS: { centre: UnitPoint; halfLength: number; halfWidth: number; heading: number }[] = [
-  { centre: [-8.2, 5.8], halfLength: 1, halfWidth: 0.7, heading: 90 },
+  { centre: [-7.2, 6.8], halfLength: 1, halfWidth: 0.7, heading: 90 },
   { centre: [7.2, -2.6], halfLength: 1, halfWidth: 0.7, heading: 0 },
   { centre: [4.8, -8.4], halfLength: 1.1, halfWidth: 0.7, heading: 0 },
   { centre: [8.6, -0.4], halfLength: 0.9, halfWidth: 0.65, heading: 90 },
@@ -27,7 +27,7 @@ const NET_COLOR = new Color('#b59b6a')
 const SMOKEHOUSE_WALL = new Color('#7a4a3a')
 const SMOKEHOUSE_ROOF = new Color('#3f4247')
 const CHIMNEY_COLOR = new Color('#9a8c7e')
-const SMOKEHOUSE_FRAME = frameAt([8.6, 5.2], 0.7, 0.7)
+const SMOKEHOUSE_FRAME = frameAt([6.8, 5.4], 0.7, 0.7)
 
 function addHut(parts: PocketParts, hut: (typeof HUTS)[number], index: number) {
   const outline = rectangleRing(frameAt(hut.centre, hut.halfLength, hut.halfWidth, hut.heading))
@@ -40,7 +40,7 @@ function addSmokehouse(parts: PocketParts) {
   const ring = rectangleRing(SMOKEHOUSE_FRAME)
   prism(parts.structure, SMOKEHOUSE_FRAME, 0, 1.3, SMOKEHOUSE_WALL, SMOKEHOUSE_WALL)
   pyramidRoof(parts.structure, ring, 1.3, 0.7, 0.12, SMOKEHOUSE_ROOF)
-  prism(parts.structure, frameAt([8.8, 5.4], 0.14, 0.14), 1.2, 2.5, CHIMNEY_COLOR, CHIMNEY_COLOR)
+  prism(parts.structure, frameAt([7, 5.6], 0.14, 0.14), 1.2, 2.5, CHIMNEY_COLOR, CHIMNEY_COLOR)
   parts.footprints.push(...buildingFootprints(ring))
 }
 
@@ -63,7 +63,7 @@ function addFishStalls(parts: PocketParts) {
 
 function addBackHouses(parts: PocketParts) {
   addHouseRow(parts, { start: [-5, 7.1], headingDegrees: 0, widths: [1.7, 1.7], depth: 1.1, levels: [2, 1], palette: 'ochre' })
-  addHouseRow(parts, { start: [-9.2, -4.6], headingDegrees: 90, widths: [1.6, 1.6, 1.6], depth: 1.1, levels: [1, 2, 1], palette: 'falu' })
+  addHouseRow(parts, { start: [-9.2, -3.6], headingDegrees: 90, widths: [1.6, 1.6, 1.6], depth: 1.1, levels: [1, 2, 1], palette: 'falu' })
 }
 
 export function addFishingQuarter(parts: PocketParts) {

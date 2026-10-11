@@ -3,9 +3,11 @@ import { terrainSampleAt } from './terrain'
 import { distanceOutsidePaths } from './pathRoutes'
 import { globeDirection, surfaceDistance } from './globe'
 import { pockets, type Pocket, type PocketId } from './layout'
+import { SEA_RADIUS } from '../projection'
 import type { FootstepSurface } from '../../audio/footsteps'
 
 const STANDING_ABOVE_GROUND_UNITS = 0.015
+const WATER_MARGIN_UNITS = 0.05
 const POCKET_INFLUENCE_START_UNITS = 4
 const POCKET_INFLUENCE_RANGE_UNITS = 14
 const WIND_BASE_STRENGTH = 0.35
@@ -46,6 +48,7 @@ function closenessToNearestPocket(direction: Vector3, pocketIds: PocketId[]) {
 }
 
 export function footstepSurfaceAt(position: Vector3): FootstepSurface {
+  if (position.length() < SEA_RADIUS + WATER_MARGIN_UNITS) return 'water'
   const direction = position.clone().normalize()
   const sample = terrainSampleAt(direction)
   if (position.length() - sample.radius > STANDING_ABOVE_GROUND_UNITS) return 'stone'

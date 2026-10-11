@@ -1,3 +1,4 @@
+import { SEA_RADIUS } from '../kalmar/projection'
 import { Matrix4, Quaternion, Vector3, type Scene } from 'three'
 import type { Avatar } from '../character/avatar'
 import { seededOutfit, type Outfit } from '../character/outfit'
@@ -6,12 +7,11 @@ import type { PathRoute } from '../kalmar/world/pathRoutes'
 
 const WALKER_COUNT = 10
 const MINIMUM_ROUTE_DIRECTIONS = 12
-const ROUTE_STRIDE = 7
 const START_FRACTION_STEP = 0.37
 const WALK_SPEED = 1.05
 const PAUSE_SECONDS = 2.5
 const VISIBLE_DISTANCE = 18
-const PLANET_RADIUS = 25
+const PLANET_RADIUS = SEA_RADIUS
 const SIDEWAYS_FRACTION = 0.45
 
 interface RouteTravel {
@@ -135,8 +135,9 @@ function advanceWalker(walker: Walker, deltaSeconds: number) {
 
 function createWalkers(travels: RouteTravel[], createAvatar: (outfit: Outfit) => Avatar) {
   const walkers: Walker[] = []
-  for (let index = 0; index < WALKER_COUNT; index++) {
-    const travel = travels[(index * ROUTE_STRIDE) % travels.length]
+  const walkerCount = Math.min(WALKER_COUNT, travels.length)
+  for (let index = 0; index < walkerCount; index++) {
+    const travel = travels[Math.floor((index * travels.length) / walkerCount)]
     const startFraction = (index * START_FRACTION_STEP) % 1
     walkers.push({
       travel,

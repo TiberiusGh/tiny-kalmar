@@ -42,7 +42,8 @@ const setupCamera = `(async () => {
   camera.far = 1000
   camera.updateProjectionMatrix()
   const axes = globe.placementAxes(pocket)
-  const centre = axes.up.clone().multiplyScalar(25.6)
+  const projection = await import('/src/kalmar/projection.ts')
+  const centre = axes.up.clone().multiplyScalar(projection.LAND_TOP_RADIUS)
   world.controller.teleport(world.planet.surfacePosition(axes.up).addScaledVector(axes.up, 0.3))
   const distance = Math.max(8, pocket.kit.flatRadius * 1.9)
   window.__pocketView = { axes, centre, distance, bearing: 0 }

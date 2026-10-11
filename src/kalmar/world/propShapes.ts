@@ -9,6 +9,7 @@ export const SEA_LEVEL_HEIGHT = SEA_RADIUS - LAND_TOP_RADIUS
 
 export interface LocalSpace {
   headingDegrees: number
+  baseHeight: number
   point(along: number, across: number): UnitPoint
   position(along: number, across: number, height: number): Vector3
   frame(along: number, across: number, halfLength: number, halfWidth: number): OrientedFrame
@@ -23,7 +24,7 @@ export interface BoxSpec {
   top: number
 }
 
-export function localSpace(origin: UnitPoint, headingDegrees = 0): LocalSpace {
+export function localSpace(origin: UnitPoint, headingDegrees = 0, baseHeight = 0): LocalSpace {
   const heading = (headingDegrees * Math.PI) / 180
   const alongAxis: UnitPoint = [Math.cos(heading), Math.sin(heading)]
   const acrossAxis: UnitPoint = [-alongAxis[1], alongAxis[0]]
@@ -33,8 +34,9 @@ export function localSpace(origin: UnitPoint, headingDegrees = 0): LocalSpace {
   ]
   return {
     headingDegrees,
+    baseHeight,
     point,
-    position: (along, across, height) => surfacePoint(point(along, across), height),
+    position: (along, across, height) => surfacePoint(point(along, across), height + baseHeight),
     frame: (along, across, halfLength, halfWidth) => ({ centre: point(along, across), alongAxis, acrossAxis, halfLength, halfWidth }),
   }
 }
@@ -51,7 +53,7 @@ export function segmentFrame(start: UnitPoint, end: UnitPoint, halfWidth: number
 }
 
 export function box(soup: TriangleSoup, space: LocalSpace, spec: BoxSpec, wallColor: Color, capColor = wallColor) {
-  prism(soup, space.frame(spec.along, spec.across, spec.halfLength, spec.halfWidth), spec.bottom, spec.top, wallColor, capColor)
+  prism(soup, space.frame(spec.along, spec.across, spec.halfLength, spec.halfWidth), spec.bottom + space.baseHeight, spec.top + space.baseHeight, wallColor, capColor)
 }
 
 export function post(soup: TriangleSoup, point: UnitPoint, radius: number, bottom: number, top: number, color: Color, segmentCount = 6) {

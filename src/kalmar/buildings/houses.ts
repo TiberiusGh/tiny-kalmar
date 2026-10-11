@@ -15,6 +15,7 @@ export interface HouseOptions {
   hasDoor: boolean
   roofShape?: RoofShape
   streetFacing?: UnitPoint
+  blankSideWalls?: boolean
 }
 
 const SINK_DEPTH = 0.3
@@ -55,6 +56,8 @@ const APARTMENT_WALL_HEIGHT = 1.8
 const APRON_WIDTH = 0.75
 const APRON_LIFT = 0.05
 const APRON_COLOR = new Color('#cdbfa5')
+const SECONDARY_WINDOW_SPACING_FACTOR = 1.7
+const SIDE_WALL_DOT_LIMIT = 0.5
 
 function isRoundRing(ring: UnitPoint[], frame: OrientedFrame) {
   if (ring.length < ROUND_MINIMUM_VERTICES) return false
@@ -180,10 +183,18 @@ function levelCount(wallHeight: number) {
   return Math.max(1, Math.round((wallHeight - GROUND_LEVEL_BASE) / LEVEL_HEIGHT))
 }
 
+function outwardNormal(start: UnitPoint, end: UnitPoint, length: number): UnitPoint {
+  return [(end[1] - start[1]) / length, -(end[0] - start[0]) / length]
+}
+
 function facesStreet(start: UnitPoint, end: UnitPoint, length: number, streetFacing: UnitPoint) {
-  const outwardEast = (end[1] - start[1]) / length
-  const outwardNorth = -(end[0] - start[0]) / length
-  return outwardEast * streetFacing[0] + outwardNorth * streetFacing[1] > STREET_FACING_MINIMUM
+  const normal = outwardNormal(start, end, length)
+  return normal[0] * streetFacing[0] + normal[1] * streetFacing[1] > STREET_FACING_MINIMUM
+}
+
+function isSideWall(start: UnitPoint, end: UnitPoint, length: number, streetFacing: UnitPoint) {
+  const normal = outwardNormal(start, end, length)
+  return Math.abs(normal[0] * streetFacing[0] + normal[1] * streetFacing[1]) < SIDE_WALL_DOT_LIMIT
 }
 
 function facadeEdgeIndices(ring: UnitPoint[], frame: OrientedFrame, longSidesOnly: boolean, streetFacing?: UnitPoint) {
@@ -208,6 +219,10 @@ function hasBalcony(style: BuildingStyle, levels: number) {
   return levels >= 2 && stableRandom(style.seed + 23) < BALCONY_SHARE
 }
 
+function secondaryWindowRow(bottomHeight: number) {
+  return { ...HOUSE_WINDOW_ROW, spacing: HOUSE_WINDOW_ROW.spacing * SECONDARY_WINDOW_SPACING_FACTOR, bottomHeight }
+}
+
 function addFacadeBands(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, style: BuildingStyle, levels: number, shape: RoofShape, trim: Color) {
   addPlinthBand(soup, start, end, PLINTH_HEIGHT, style.plinth)
   for (let level = 1; level < levels; level++) {
@@ -219,6 +234,21 @@ function addFacadeBands(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, st
     return
   }
   addCornice(soup, start, end, style.wallHeight, shape === 'flat' ? CORNICE_OUTSET : PYRAMID_CORNICE_OUTSET, trim)
+}
+
+function addSecondaryWalls(soup: TriangleSoup, ring: UnitPoint[], mainEdgeIndices: number[], style: BuildingStyle, options: HouseOptions, levels: number, dressing: WindowDressing, shape: RoofShape) {
+  const trim = dressing.trim!
+  ring.forEach((start, edgeIndex) => {
+    if (mainEdgeIndices.includes(edgeIndex)) return
+    const end = ring[(edgeIndex + 1) % ring.length]
+    const length = Math.hypot(end[0] - start[0], end[1] - start[1])
+    if (length < MINIMUM_FACADE_LENGTH) return
+    if (options.blankSideWalls && options.streetFacing && isSideWall(start, end, length, options.streetFacing)) return
+    for (let level = 0; level < levels; level++) {
+      addWindowRow(soup, start, end, secondaryWindowRow(FIRST_WINDOW_HEIGHT + level * LEVEL_HEIGHT), -1, dressing)
+    }
+    addFacadeBands(soup, start, end, style, levels, shape, trim)
+  })
 }
 
 function addFacadeDetails(soup: TriangleSoup, ring: UnitPoint[], frame: OrientedFrame, style: BuildingStyle, options: HouseOptions, shape: RoofShape) {
@@ -246,6 +276,7 @@ function addFacadeDetails(soup: TriangleSoup, ring: UnitPoint[], frame: Oriented
     addDoor(soup, start, end, doorFraction, DOOR_WIDTH, DOOR_HEIGHT, new Color(DOOR_COLORS[style.seed % DOOR_COLORS.length]), trim)
     if (hasBalcony(style, levels)) addBalcony(soup, start, end, doorFraction, FIRST_WINDOW_HEIGHT + LEVEL_HEIGHT - 0.04, trim)
   })
+  addSecondaryWalls(soup, ring, edgeIndices, style, options, levels, dressing, shape)
 }
 
 function addPavedApron(details: TriangleSoup, ring: UnitPoint[], style: BuildingStyle) {

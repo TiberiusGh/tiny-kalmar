@@ -25,7 +25,7 @@ const BEAK_COLOR = new Color('#f0a43a')
 const DUCK_POSITIONS: UnitPoint[] = [[11.5, 0.5], [11.9, 1.2], [11.3, 1.5]]
 const BIG_TREES: UnitPoint[] = [[-12.3, -2.2], [-12.4, 2.0], [-11.0, 6.8], [-7.2, 10.2], [-1.5, 12.0], [4.0, 11.4], [-9.4, -2.8], [-7.6, -5.0], [-6.5, -7.8], [8.6, -9.0], [9.8, -8.6], [10.5, 7.2]]
 const BLOSSOM_TREES: UnitPoint[] = [[-8.6, -9.9], [-3.2, -11.4]]
-const FLOWER_BEDS: UnitPoint[] = [[4.4, -11.2], [-4.0, -12.2]]
+const FLOWER_BEDS: UnitPoint[] = [[6.4, -10.6], [-4.0, -12.2]]
 const BENCHES: { point: UnitPoint; heading: number }[] = [
   { point: [-7.7, -6.4], heading: 45 },
   { point: [-12.0, -4.6], heading: 90 },
@@ -36,7 +36,7 @@ const BENCHES: { point: UnitPoint; heading: number }[] = [
 const HEDGES: { centre: UnitPoint; halfLength: number; heading: number }[] = [
   { centre: [-3.6, -12.2], halfLength: 1.2, heading: 0 },
 ]
-const LAMPS: UnitPoint[] = [[-8.9, -8.0], [-3.0, -10.9], [2.0, -10.9], [10.3, -0.8], [-11.9, 3.0], [-4.5, 11.0], [3.0, 11.0]]
+const LAMPS: UnitPoint[] = [[-8.9, -8.0], [-3.0, -10.9], [2.0, -10.9], [10.3, -0.8], [-11.9, 1.2], [-4.5, 11.0], [3.0, 11.0]]
 
 function addBandstand(parts: PocketParts) {
   lathe(parts.structure, BANDSTAND_CENTRE, [{ radius: BANDSTAND_RADIUS, height: BANDSTAND_BASE_HEIGHT }, { radius: BANDSTAND_RADIUS, height: BANDSTAND_FLOOR_HEIGHT }, { radius: 0, height: BANDSTAND_FLOOR_HEIGHT }], 8, FLOOR_COLOR)

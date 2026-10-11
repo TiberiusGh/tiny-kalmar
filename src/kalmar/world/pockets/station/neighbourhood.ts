@@ -66,13 +66,13 @@ function addRoadFurniture(parts: PocketParts) {
 function addTrackSideHedges(parts: PocketParts) {
   addHedge(parts.structure, frameAt([-5, 6.1], 1.5, 0.2))
   addHedge(parts.structure, frameAt([0.2, 6.1], 1.3, 0.2))
-  addHedge(parts.structure, frameAt([6.8, 6.1], 1.2, 0.2))
+  addHedge(parts.structure, frameAt([7.8, 4.3], 1.2, 0.2))
 }
 
 function addEntranceSigns(parts: PocketParts) {
-  addSignpost(parts.structure, [6.3, 6.4])
+  addSignpost(parts.structure, [4.2, 4.7])
   addSignpost(parts.structure, [-5.4, 7])
-  addSignpost(parts.structure, [3.3, -8.4])
+  addSignpost(parts.structure, [0, -7.4])
 }
 
 export function addStationNeighbourhood(parts: PocketParts) {
@@ -82,5 +82,5 @@ export function addStationNeighbourhood(parts: PocketParts) {
   addRoadFurniture(parts)
   addTrackSideHedges(parts)
   addEntranceSigns(parts)
-  addTrees(parts, [[-8, 3], [-7.2, 6.4], [7, 6.2], [8, -3.5], [8, -5.8], [-8.2, -3], [0.5, 8.4]], 5100)
+  addTrees(parts, [[-8, 3], [-7.2, 6.4], [7.4, 3.4], [8, -3.5], [8, -5.8], [-8.2, -3], [0.5, 8.4]], 5100)
 }

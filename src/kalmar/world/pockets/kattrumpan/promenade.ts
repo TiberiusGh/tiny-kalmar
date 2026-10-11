@@ -15,7 +15,7 @@ const BENCHES: { point: UnitPoint; heading: number }[] = [
 const POST_COLOR = new Color('#6b4f3a')
 const GULL_COLOR = new Color('#fdfdfb')
 const PLAZA_COLOR = new Color('#e3d6b8')
-const TREE_SPOTS: UnitPoint[] = [[8.2, 6.6], [-7.6, 7.6], [9.6, -3.4], [5.4, -9]]
+const TREE_SPOTS: UnitPoint[] = [[3.8, 8.7], [-7.6, 7.6], [9.6, -3.4], [5.4, -9]]
 
 const QUAY_BOLLARDS: UnitPoint[] = [[-3.6, -8.1], [-1.6, -8.1], [1.6, -8.1], [3.8, -8.1]]
 const BINS: UnitPoint[] = [[-4.1, -6.5], [2.6, -6.2], [-4.4, 0.8]]

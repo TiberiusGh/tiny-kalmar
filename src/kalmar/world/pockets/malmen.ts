@@ -11,6 +11,7 @@ const LANES: UnitPoint[][] = [
   [[0.7, 5.9], [0.6, 3], HUB],
   [HUB, [3, -1.2], [5.5, -2.2]],
   [HUB, [-2.5, -1.8], [-5, -3.1]],
+  [[-4.6, -4.4], [-4.2, -3.3], [-3.75, -2.45]],
 ]
 
 const HOUSE_ROWS: RealHouseRow[] = [
@@ -21,7 +22,8 @@ const HOUSE_ROWS: RealHouseRow[] = [
   { start: [5.2, -3.9], headingDegrees: 180, widths: [1.5, 1.5], depth: 1.3, levels: [1, 2], palette: 'malmenTimber' },
 ]
 
-const walkRoutes: UnitPoint[][] = LANES.map((lane) => (lane[0] === HUB ? [...lane].reverse() : lane))
+const HOSPITAL_ROUTE: UnitPoint[] = [...LANES[3], [-2.5, -1.8], HUB]
+const walkRoutes: UnitPoint[][] = [...LANES.slice(0, 3).map((lane) => (lane[0] === HUB ? [...lane].reverse() : lane)), HOSPITAL_ROUTE]
 
 function build(parts: PocketParts) {
   LANES.forEach((points) => addLane(parts.details, points, 0.75, 'cobble'))

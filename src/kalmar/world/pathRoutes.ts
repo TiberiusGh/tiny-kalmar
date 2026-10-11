@@ -13,6 +13,7 @@ export interface PathRoute {
 
 const PATH_SPACING_UNITS = 0.9
 const EDGE_INSET = 0.85
+const STRAIGHT_EXIT_UNITS = 1.2
 const BOUNDS_MARGIN_UNITS = 6
 
 function edgePointTowards(pocket: Pocket, other: Pocket): UnitPoint {
@@ -44,9 +45,31 @@ function waypointDirection(waypoint: Exclude<PathWaypoint, { joinNearestPath: tr
   return placementMapping(pocket).directionAt(entrancePoint(waypoint.pocket, waypoint.entranceTowards))
 }
 
-function sampledDirections(waypoints: PathWaypoint[], baseRoutes: PathRoute[]) {
+function isEntrance(waypoint: PathWaypoint): waypoint is { pocket: PocketId; entranceTowards: PocketId } {
+  return 'entranceTowards' in waypoint
+}
+
+function outsideEntrance(waypoint: { pocket: PocketId; entranceTowards: PocketId }) {
+  const point = entrancePoint(waypoint.pocket, waypoint.entranceTowards)
+  const distance = Math.hypot(point[0], point[1]) || 1
+  const outward = (distance + STRAIGHT_EXIT_UNITS) / distance
+  return placementMapping(pockets[waypoint.pocket]).directionAt([point[0] * outward, point[1] * outward])
+}
+
+function controlDirections(waypoints: PathWaypoint[], baseRoutes: PathRoute[]) {
   const directions: Vector3[] = []
-  for (const waypoint of waypoints) directions.push(isJoin(waypoint) ? nearestPathSample(baseRoutes, directions[directions.length - 1]) : waypointDirection(waypoint))
+  waypoints.forEach((waypoint, index) => {
+    if (isJoin(waypoint)) return directions.push(nearestPathSample(baseRoutes, directions[directions.length - 1]))
+    const isLast = index === waypoints.length - 1
+    if (isEntrance(waypoint) && isLast) directions.push(outsideEntrance(waypoint))
+    directions.push(waypointDirection(waypoint))
+    if (isEntrance(waypoint) && index === 0) directions.push(outsideEntrance(waypoint))
+  })
+  return directions
+}
+
+function sampledDirections(waypoints: PathWaypoint[], baseRoutes: PathRoute[]) {
+  const directions = controlDirections(waypoints, baseRoutes)
   const controls = directions.map((direction) => direction.multiplyScalar(SEA_RADIUS))
   const curve = new CatmullRomCurve3(controls, false, 'centripetal')
   const count = Math.max(2, Math.ceil(curve.getLength() / PATH_SPACING_UNITS) + 1)

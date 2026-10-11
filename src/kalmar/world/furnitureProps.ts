@@ -25,6 +25,7 @@ const CRATE_BAND = new Color('#8f6236')
 const FRUIT_COLORS = ['#d9453d', '#f2a33a', '#7bbf5a'].map((hex) => new Color(hex))
 const BARREL_WOOD = new Color('#a06b3f')
 const BARREL_HOOP = new Color('#3f4a52')
+const PAVING_CLEARANCE = 0.065
 const WHEEL_SEGMENTS = 8
 const BARREL_HEIGHT = 0.52
 
@@ -49,7 +50,7 @@ function addWheel(structure: TriangleSoup, space: ReturnType<typeof localSpace>,
 }
 
 export function addBike(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
-  const space = localSpace(point, headingDegrees)
+  const space = localSpace(point, headingDegrees, PAVING_CLEARANCE)
   const frameColor = BIKE_COLORS[seedFromPoint(point) % BIKE_COLORS.length]
   const rearHub = space.position(-0.3, 0, 0.21)
   const frontHub = space.position(0.3, 0, 0.21)

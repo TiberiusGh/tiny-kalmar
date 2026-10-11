@@ -16,8 +16,8 @@ const TOWER_CENTRE: UnitPoint = [-4.6, -3.3]
 const TOWER_HEIGHT = 4.6
 
 const COLORS = {
-  white: new Color('#e0b84a'),
-  band: new Color('#c99a32'),
+  facadeYellow: new Color('#f2d35c'),
+  band: new Color('#dcb440'),
   glass: new Color('#9bd0ea'),
   glassDark: new Color('#6fa9cc'),
   mullion: new Color('#fbfaf5'),
@@ -40,7 +40,7 @@ function addWindowBands(parts: PocketParts, centre: UnitPoint, halfLength: numbe
 
 function addMainBlock(parts: PocketParts) {
   const frame = frameAt(MAIN_CENTRE, MAIN_HALF_LENGTH, MAIN_HALF_WIDTH)
-  prism(parts.structure, frame, -0.3, MAIN_HEIGHT, COLORS.white, COLORS.roof)
+  prism(parts.structure, frame, -0.3, MAIN_HEIGHT, COLORS.facadeYellow, COLORS.roof)
   for (const level of [1, 2]) prism(parts.details, frameAt(MAIN_CENTRE, MAIN_HALF_LENGTH + 0.03, MAIN_HALF_WIDTH + 0.03), level * 0.9 - 0.04, level * 0.9 + 0.04, COLORS.band, COLORS.band)
   addWindowBands(parts, MAIN_CENTRE, MAIN_HALF_LENGTH, MAIN_HALF_WIDTH, 3)
   const ring = rectangleRing(frame)
@@ -62,7 +62,7 @@ function addAtrium(parts: PocketParts) {
     for (const side of [-1, 1]) prism(parts.details, frameAt([ATRIUM_CENTRE[0] + column * 0.6, ATRIUM_CENTRE[1] + side * 1.23], 0.025, 0.02), 0, 3.4, COLORS.mullion, COLORS.mullion)
   }
   prism(parts.details, frameAt([ATRIUM_CENTRE[0] + 2.02, ATRIUM_CENTRE[1]], 0.02, 1.0), 0.4, 3.2, COLORS.glassDark, COLORS.glassDark)
-  prism(parts.structure, frameAt([ATRIUM_CENTRE[0], ATRIUM_CENTRE[1]], 2.1, 1.3), 3.4, 3.55, COLORS.white, COLORS.white)
+  prism(parts.structure, frameAt([ATRIUM_CENTRE[0], ATRIUM_CENTRE[1]], 2.1, 1.3), 3.4, 3.55, COLORS.facadeYellow, COLORS.facadeYellow)
 }
 
 const WALK_ROUTES: UnitPoint[][] = [

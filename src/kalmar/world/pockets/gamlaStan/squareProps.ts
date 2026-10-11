@@ -11,14 +11,14 @@ const STALL_AWNINGS = ['#c8353a', '#2f6fb0', '#f2c744'].map((hex) => new Color(h
 
 const STALLS: UnitPoint[] = [[-2.6, -4.4], [-1.3, -4.4]]
 const BENCHES: { centre: UnitPoint; heading: number }[] = [
-  { centre: [-1.6, 6.1], heading: 0 },
-  { centre: [1.6, 6.1], heading: 0 },
+  { centre: [-1.6, 6.1], heading: 180 },
+  { centre: [1.6, 6.1], heading: 180 },
   { centre: [5.6, -4.2], heading: 0 },
 ]
 const LAMPS: UnitPoint[] = [
   [-4.1, 4.6], [4.1, 4.6], [-4.1, -4.6], [4.1, -3.7], [9, -0.4], [6.1, -3.6], [-7.2, -3.6], [-4.1, 0.2], [1.6, -9], [-9, 2.4],
 ]
-const PLANTERS: UnitPoint[] = [[-4.2, -0.5], [4.6, 1], [0.4, 6]]
+const PLANTERS: UnitPoint[] = [[-4.2, -0.5], [4.6, 1]]
 const TREES: UnitPoint[] = [
   [-7.2, -2.7], [-11, 2], [-1.5, -9.4], [11.4, -5.5], [12, 2.2], [9.6, -7.4], [0.5, -11.5], [11, 6], [-11.5, 6], [-9, -9],
 ]

@@ -1,3 +1,4 @@
+import { LAND_TOP_RADIUS, SEA_RADIUS } from '../kalmar/projection'
 import { Group, Matrix4, Quaternion, Vector3, type Scene } from 'three'
 import { createBirdModel } from './birdModel'
 
@@ -38,8 +39,8 @@ const birdKindSettings = {
 
 const outerWingFlapFactor = 0.6
 
-const flockTangentRadius = 25
-const planetRadius = 25.6
+const flockTangentRadius = SEA_RADIUS
+const planetRadius = LAND_TOP_RADIUS
 const birdBankAngle = 0.25
 const birdAltitudeWaveAmplitude = 0.25
 const birdAltitudeWaveSpeed = 1.3

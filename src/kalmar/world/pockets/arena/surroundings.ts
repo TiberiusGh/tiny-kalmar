@@ -35,6 +35,7 @@ const SLOTTET_CONNECTOR: UnitPoint[] = [[-2.9, 8.9], [-3.2, 6.9], ringPoint(120)
 const MALMEN_CONNECTOR: UnitPoint[] = [[8.9, 2.8], [8, 1.6], ringPoint(0)]
 const STENSO_CONNECTOR: UnitPoint[] = [[-8.1, -4.7], [-7.3, -3.6], ringPoint(210)]
 const SJOFARTSMUSEUM_CONNECTOR: UnitPoint[] = [[6.9, -6.3], [6, -5], ringPoint(-30)]
+const HOSPITAL_CONNECTOR: UnitPoint[] = [[3, -8.9], [3.2, -7.4], ringPoint(-60)]
 const PITCH_APPROACH: UnitPoint[] = [[PITCH_EDGE_EAST, 0], [2.9, 1], [0, 1], [0, 0]]
 
 const ROAD_LANES: UnitPoint[][] = [
@@ -44,6 +45,7 @@ const ROAD_LANES: UnitPoint[][] = [
   MALMEN_CONNECTOR,
   STENSO_CONNECTOR,
   SJOFARTSMUSEUM_CONNECTOR,
+  HOSPITAL_CONNECTOR,
 ]
 
 export const ARENA_WALK_ROUTES: UnitPoint[][] = [
@@ -51,6 +53,7 @@ export const ARENA_WALK_ROUTES: UnitPoint[][] = [
   [...SJOFARTSMUSEUM_CONNECTOR, ...ringArc(-30, 0).slice(1), ...PITCH_APPROACH],
   [...SLOTTET_CONNECTOR, ...ringArc(120, 0).slice(1), ...PITCH_APPROACH],
   [...STENSO_CONNECTOR, ...ringArc(210, 360).slice(1), ...PITCH_APPROACH],
+  [...HOSPITAL_CONNECTOR, ...ringArc(300, 360).slice(1), ...PITCH_APPROACH],
 ]
 
 const FLAG_SPOTS: UnitPoint[] = [[6.5, 2.4], [6.5, -2.4]]
@@ -66,8 +69,8 @@ function addParkingRow(parts: PocketParts, firstEast: number, carCount: number, 
 }
 
 function addParkingLots(parts: PocketParts) {
-  addPad(parts.details, frameAt([-0.5, -8.7], 4, 1.1), SAND_LIFT, COLORS.asphalt)
-  addParkingRow(parts, -3.3, 7, -8.7, 0)
+  addPad(parts.details, frameAt([-1.4, -8.7], 3.1, 1.1), SAND_LIFT, COLORS.asphalt)
+  addParkingRow(parts, -3.3, 5, -8.7, 0)
   addPad(parts.details, frameAt([3.8, 8.5], 2.2, 0.9), SAND_LIFT, COLORS.asphalt)
   addParkingRow(parts, 2.2, 3, 8.5, 3)
 }

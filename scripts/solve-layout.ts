@@ -1,7 +1,7 @@
 import { MathUtils, Vector3 } from 'three'
 
-const PLANET_RADIUS = 25
-const TARGET_GAP = 2.2
+const PLANET_RADIUS = 24.5
+const TARGET_GAP = 1.0
 const ISLAND_LONGITUDE = 180
 const ISLAND_CENTRE_LATITUDE = -20
 const ISLAND_STRAIGHT_HALF_LENGTH = 19
@@ -12,6 +12,24 @@ const ISLAND_CLEARANCE = STRAIT_CENTRE_OFFSET + STRAIT_HALF_WIDTH + BEACH_WIDTH
 const ITERATIONS = 4000
 const PATH_MAXIMUM_GAP = 5
 const BADET_WATER_OVERLAP = 6
+
+const STARTING_POSITIONS: Record<string, { latitude: number; longitude: number }> = {
+  ovreStaden: { latitude: 33.9, longitude: 81.5 },
+  slottet: { latitude: 27.1, longitude: 15.6 },
+  kattrumpan: { latitude: 30.6, longitude: 307.6 },
+  station: { latitude: -9.9, longitude: 272.5 },
+  university: { latitude: 32.7, longitude: 246.1 },
+  varvsholmen: { latitude: 18.2, longitude: 125.2 },
+  manor: { latitude: -20.9, longitude: 116.8 },
+  malmen: { latitude: -8.8, longitude: 76.3 },
+  arena: { latitude: -28.6, longitude: 33 },
+  fredriksskans: { latitude: -5.6, longitude: 336.1 },
+  stenso: { latitude: -40.6, longitude: 341.1 },
+  ango: { latitude: -51.4, longitude: 290.4 },
+  sjofartsmuseum: { latitude: -49, longitude: 83.1 },
+  badet: { latitude: -80.5, longitude: 38.3 },
+  hospital: { latitude: -62, longitude: 60 },
+}
 
 interface PocketSpec {
   id: string
@@ -36,6 +54,7 @@ const mainland: PocketSpec[] = [
   { id: 'ango', radius: 7.5 },
   { id: 'sjofartsmuseum', radius: 6 },
   { id: 'badet', radius: 7 },
+  { id: 'hospital', radius: 8.5 },
 ]
 
 const islandStops: { id: string; radius: number; along: number }[] = [
@@ -96,6 +115,12 @@ function ringLocalDirection(east: number, north: number) {
 }
 
 const farjestadenAlong = islandStops.find((stop) => stop.id === 'farjestaden')!.along
+function startingDirection(id: string, index: number) {
+  const start = STARTING_POSITIONS[id]
+  if (!start) return seededStart(index)
+  return direction(start.latitude, start.longitude)
+}
+
 const islandPockets = [
   ...islandStops.map((stop) => ({ id: stop.id, radius: stop.radius, position: islandAxisPoint(stop.along), fixed: true })),
   { id: 'olandsbron', radius: 6.8, position: ringLocalDirection(-STRAIT_CENTRE_OFFSET, farjestadenAlong), fixed: true },
@@ -103,7 +128,7 @@ const islandPockets = [
 const mainlandPockets = mainland.map((spec, index) => ({
   id: spec.id,
   radius: spec.radius,
-  position: spec.fixed ? direction(spec.fixed.latitude, spec.fixed.longitude) : seededStart(index),
+  position: spec.fixed ? direction(spec.fixed.latitude, spec.fixed.longitude) : startingDirection(spec.id, index),
   fixed: Boolean(spec.fixed),
 }))
 const everything = [...mainlandPockets, ...islandPockets]

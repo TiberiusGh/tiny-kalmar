@@ -52,7 +52,7 @@ export function addHouseRow(parts: PocketParts, row: HouseRowDefinition) {
     const outline = [pointAt(from, 0), pointAt(from + width, 0), pointAt(from + width, row.depth), pointAt(from, row.depth)]
     from += width
     const style = houseStyle(row.palette, index, row.levels[index % row.levels.length])
-    addHouse(parts.structure, parts.details, outline, style, { hasChimney: index % 2 === 0, hasDoor: true, roofShape: 'gable', streetFacing })
+    addHouse(parts.structure, parts.details, outline, style, { hasChimney: index % 2 === 0, hasDoor: true, roofShape: 'gable', streetFacing, blankSideWalls: true })
     parts.footprints.push(...buildingFootprints(outline))
   })
 }
