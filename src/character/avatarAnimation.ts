@@ -88,7 +88,7 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
     walk: startedAction(mixer, clips.get('Walk')!),
     run: startedAction(mixer, clips.get('Run')!),
   }
-  const gestures = createGesturePlayer(mixer, clips)
+  const gestures = createGesturePlayer(mixer, clips, root)
   const weights: ClipWeights = { idle: 1, fidget: 0, walk: 0, run: 0 }
   let stillSeconds = 0
 
@@ -126,6 +126,7 @@ export function createLocomotion(root: Object3D, clips: Map<string, AnimationCli
     moveWeightsToward(targetWeights(motion, isFidgeting()), motion.deltaSeconds)
     applyToActions(motion, gestures.update(motion))
     mixer.update(motion.deltaSeconds)
+    gestures.applyPose()
   }
 
   function dispose() {

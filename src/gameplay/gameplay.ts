@@ -84,6 +84,7 @@ export function createGameplay(options: {
     if (!activeStep) return
     talkingNpc = npc
     const lines = activeStep.step.lines.map(localized)
+    hud.collapse()
     dialogBox.open(npc.definition, lines, () => completeStep(activeStep))
   }
 

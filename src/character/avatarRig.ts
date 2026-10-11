@@ -13,14 +13,14 @@ const HEAD_BONE_NAME = 'Head'
 const HEAD_SCALE = 1.6
 
 const CARTOON_BONE_SCALES: Record<string, [number, number, number]> = {
-  'UpperArm.L': [1.3, 1, 1.3],
-  'UpperArm.R': [1.3, 1, 1.3],
-  'UpperLeg.L': [1.25, 1, 1.25],
-  'UpperLeg.R': [1.25, 1, 1.25],
-  'Wrist.L': [1.25, 1.25, 1.25],
-  'Wrist.R': [1.25, 1.25, 1.25],
-  'Foot.L': [1.2, 1.2, 1.2],
-  'Foot.R': [1.2, 1.2, 1.2],
+  'UpperArmL': [1.3, 1, 1.3],
+  'UpperArmR': [1.3, 1, 1.3],
+  'UpperLegL': [1.25, 1, 1.25],
+  'UpperLegR': [1.25, 1, 1.25],
+  'WristL': [1.25, 1.25, 1.25],
+  'WristR': [1.25, 1.25, 1.25],
+  'FootL': [1.2, 1.2, 1.2],
+  'FootR': [1.2, 1.2, 1.2],
 }
 
 function removeTemplateMeshes(root: Group) {

@@ -13,9 +13,14 @@ const TOAST_GAP_MS = 400
 const HINT_VISIBLE_MS = 10000
 const CHECKLIST_IDLE_COLLAPSE_MS = 8000
 const CHECKLIST_PROGRESS_COLLAPSE_MS = 5000
+const PILL_PULSE_MS = 1200
 
 function isMousePointer(event: Event) {
   return event instanceof PointerEvent && event.pointerType === 'mouse'
+}
+
+function isCompactScreen() {
+  return window.matchMedia('(max-width: 700px), (max-height: 500px)').matches
 }
 
 export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
@@ -86,8 +91,14 @@ export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
     else cancelCollapse()
   }
 
+  function pulsePill() {
+    questsPill.classList.add('pulse')
+    window.setTimeout(() => questsPill.classList.remove('pulse'), PILL_PULSE_MS)
+  }
+
   function showAdvancedQuest(questIndex: number) {
     questCards.children[questIndex].classList.add('highlight')
+    if (isCompactScreen()) return pulsePill()
     setExpanded(true)
     collapseAfter(CHECKLIST_PROGRESS_COLLAPSE_MS)
   }
@@ -100,6 +111,11 @@ export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
     const advancedQuestIndex = indexOfAdvancedQuest(stepCounts)
     previousCompletedStepCounts = stepCounts
     if (advancedQuestIndex >= 0) showAdvancedQuest(advancedQuestIndex)
+  }
+
+  function collapse() {
+    cancelCollapse()
+    setExpanded(false)
   }
 
   questsPill.addEventListener('click', toggleChecklist)
@@ -144,7 +160,7 @@ export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
     hint.classList.add('faded')
   }, HINT_VISIBLE_MS)
 
-  return { renderChecklist, showToast, showEndCard }
+  return { renderChecklist, showToast, showEndCard, collapse }
 }
 
 function createEndCard(container: HTMLElement) {

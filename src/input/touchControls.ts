@@ -10,6 +10,10 @@ const FULL_WALK_FRACTION = 0.7
 const SPRINT_FRACTION = 0.85
 const PINCH_RADIUS_PER_PIXEL = 0.02
 const JUMP_REQUEST_WINDOW_MS = 120
+const JOYSTICK_ZONE_HEIGHT_SHARE_PORTRAIT = 0.33
+const JOYSTICK_ZONE_WIDTH_SHARE_PORTRAIT = 0.65
+const JOYSTICK_ZONE_HEIGHT_SHARE_LANDSCAPE = 0.45
+const JOYSTICK_ZONE_WIDTH_SHARE_LANDSCAPE = 0.33
 
 const TOUCH_STYLES = `
 .tp-touch { position: fixed; inset: 0; z-index: 9; pointer-events: none; display: none; user-select: none; -webkit-user-select: none;
@@ -45,6 +49,16 @@ function isCanvasTouch(event: PointerEvent) {
   return event.pointerType === 'touch' && event.target instanceof HTMLCanvasElement
 }
 
+function isInPortraitJoystickZone(clientX: number, clientY: number): boolean {
+  return clientY > window.innerHeight * (1 - JOYSTICK_ZONE_HEIGHT_SHARE_PORTRAIT)
+    && clientX < window.innerWidth * JOYSTICK_ZONE_WIDTH_SHARE_PORTRAIT
+}
+
+function isInLandscapeJoystickZone(clientX: number, clientY: number): boolean {
+  return clientY > window.innerHeight * JOYSTICK_ZONE_HEIGHT_SHARE_LANDSCAPE
+    && clientX < window.innerWidth * JOYSTICK_ZONE_WIDTH_SHARE_LANDSCAPE
+}
+
 function startsJoystick(clientX: number, clientY: number): boolean {
   const element = document.elementFromPoint(clientX, clientY)
   if (element) {
@@ -57,11 +71,8 @@ function startsJoystick(clientX: number, clientY: number): boolean {
   }
 
   const isPortrait = window.innerHeight > window.innerWidth
-  if (isPortrait) {
-    return clientY > window.innerHeight / 2
-  } else {
-    return clientX < window.innerWidth / 2 && clientY > window.innerHeight / 2
-  }
+  if (isPortrait) return isInPortraitJoystickZone(clientX, clientY)
+  return isInLandscapeJoystickZone(clientX, clientY)
 }
 
 function distanceBetween(first: TouchPoint, second: TouchPoint) {

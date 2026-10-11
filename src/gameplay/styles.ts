@@ -10,6 +10,7 @@ export const gameplayStyles = `
 .tp-quests-pill { font: inherit; font-size: 15px; color: ${OUTLINE}; padding: 7px 14px; cursor: pointer; pointer-events: auto;
   -webkit-tap-highlight-color: transparent; }
 .tp-quests-pill:active { transform: translateY(2px); box-shadow: 0 2px 0 ${OUTLINE}; }
+.tp-quests-pill.pulse { animation: tp-pill-pulse 0.4s ease-in-out 3; }
 .tp-quests-list { display: grid; grid-template-rows: 0fr; width: 100%; opacity: 0; visibility: hidden; pointer-events: none;
   max-height: calc(100vh - 90px); transition: grid-template-rows 0.3s ease, opacity 0.25s ease, visibility 0s 0.3s; }
 .tp-checklist.expanded .tp-quests-list { grid-template-rows: 1fr; opacity: 1; visibility: visible; pointer-events: auto;
@@ -71,6 +72,11 @@ html.touch .tp-hint { pointer-events: none; white-space: normal; text-align: cen
   border-radius: 6px; display: none; }
 .tp-marker.in-range .tp-marker-key { display: block; }
 
+@media (max-width: 700px), (max-height: 500px) {
+  .tp-checklist { width: min(250px, 62vw); }
+  .tp-quests-cards { max-height: 38vh; }
+}
+
 @media (max-width: 600px) {
   .tp-toast { top: 64px; max-width: calc(100vw - 32px); box-sizing: border-box; font-size: 16px; padding: 8px 14px;
     transform: translate(-50%, -200px); }
@@ -82,6 +88,7 @@ html.touch .tp-hint { pointer-events: none; white-space: normal; text-align: cen
 
 @keyframes tp-bob { 50% { transform: translateY(-6px); } }
 @keyframes tp-blink { 50% { opacity: 0.15; } }
+@keyframes tp-pill-pulse { 50% { transform: scale(1.12); background: #fff0b8; } }
 `
 
 export function injectGameplayStyles() {

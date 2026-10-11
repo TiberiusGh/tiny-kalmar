@@ -3,3 +3,4 @@ dist
 .aider*
 assets/characters/
 .DS_Store
+assets/ai-models/
