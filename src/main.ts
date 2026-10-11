@@ -181,6 +181,7 @@ const activities = createActivities({
   avatar,
   seats: props.benchSeats,
   teleport: controller.teleport,
+  addObstacle: controller.addObstacle,
   announce: multiplayer.announce,
 })
 const outfitMenu = createOutfitMenu({
