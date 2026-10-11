@@ -7,6 +7,7 @@ import type { Planet } from '../../planet/planet'
 import type { ActivityName } from '../../network/protocol'
 import { createBenchSitting } from './benchSitting'
 import { cathedralBellInteraction } from './cathedralBell'
+import { createDessiFerry } from './dessi/dessiFerry'
 import { createFerryRide } from './ferryRide'
 import { createLighthouseLookout } from './lighthouseLookout'
 
@@ -20,13 +21,15 @@ export function createActivities(options: {
 }) {
   const sitting = createBenchSitting(options)
   const ferry = createFerryRide(options)
+  const dessi = createDessiFerry(options)
   const bell = cathedralBellInteraction({ planet: options.planet, announceRinging: () => options.announce('bell') })
   const lookout = createLighthouseLookout({ planet: options.planet, avatar: options.avatar })
-  const interactionPoints = [...sitting.interactionPoints, ...ferry.interactionPoints, bell, lookout.interactionPoint]
+  const interactionPoints = [...sitting.interactionPoints, ...ferry.interactionPoints, ...dessi.interactionPoints, bell, lookout.interactionPoint]
 
   function update(frame: { deltaSeconds: number; character: CharacterState; movement: MovementInput }) {
     sitting.update(frame)
     ferry.update(frame)
+    dessi.update(frame)
     lookout.update(frame)
   }
 
@@ -38,6 +41,7 @@ export function createActivities(options: {
     interactionPoints,
     update,
     applyCamera,
-    isPlayerBusy: () => sitting.isSeated() || ferry.isRiding() || lookout.isActive(),
+    startRemoteDessi: dessi.startRemoteCrossing,
+    isPlayerBusy: () => sitting.isSeated() || ferry.isRiding() || dessi.isRiding() || lookout.isActive(),
   }
 }

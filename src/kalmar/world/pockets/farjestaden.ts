@@ -3,6 +3,8 @@ import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addDiscPad, addLampPost, addMeadowGrass, addTrees, frameAt, PLAZA_LIFT } from '../decor'
 import { addFlagPole, addLane, addSignpost } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
+import { addFarjestadenDessiQuay } from './dessiQuays'
+import { FARJESTADEN_LANE } from './dessiBerths'
 import { addEntrance } from './farjestaden/entrance'
 import { addFairground } from './farjestaden/fairground'
 import { addFerrisWheel } from './farjestaden/ferrisWheel'
@@ -21,6 +23,8 @@ const OAKS: UnitPoint[] = [[4.5, 4.0], [1.6, -4.6], [-2.6, -4.7], [5.1, 0.4], [-
 
 function build(parts: PocketParts) {
   for (const lane of LANES) addLane(parts.details, lane, LANE_HALF_WIDTH, 'gravel')
+  addLane(parts.details, FARJESTADEN_LANE, 0.5, 'gravel')
+  addFarjestadenDessiQuay(parts)
   addDiscPad(parts.details, [0, 0.2], 1.3, PLAZA_LIFT, PLAZA_COLOR)
   addFairground(parts)
   addEntrance(parts)
@@ -46,5 +50,6 @@ export const farjestaden: PocketKit = {
     [[0, -5.1], [0, -2.4], [0, 0.2], [0, 0]],
     [[-5.1, 0.2], [-2.3, 0.2], [-1.2, 0.2]],
     [[0, 0.2], [2.4, 0.4]],
+    FARJESTADEN_LANE,
   ],
 }

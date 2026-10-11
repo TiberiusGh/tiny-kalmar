@@ -186,6 +186,7 @@ export function createMultiplayer(options: {
   serverUrl: string
   localAvatar: Avatar
   onRemoteBell?: (distanceToRinger: number) => void
+  onRemoteDessi?: (towardsOland: boolean) => void
 }) {
   const { scene, localAvatar } = options
 
@@ -333,6 +334,8 @@ export function createMultiplayer(options: {
     if (activity === 'stand') peer.avatar.setSeated(false)
     if (activity === 'rowing') peer.avatar.setRowing(true)
     if (activity === 'stopRowing') peer.avatar.setRowing(false)
+    if (activity === 'dessiToOland') options.onRemoteDessi?.(true)
+    if (activity === 'dessiToKalmar') options.onRemoteDessi?.(false)
     if (activity === 'bell') options.onRemoteBell?.(peer.avatar.object.position.distanceTo(localPosition))
   }
 

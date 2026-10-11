@@ -5,6 +5,7 @@ import { addBoat, addFlagPole, addLane, addSignpost } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addDeck, addParapets, addPiers } from './olandsBridge/deck'
 import { addLamps } from './olandsBridge/lamps'
+import { addMainlandDessiQuay } from './dessiQuays'
 
 const GRAVEL_COLOR = new Color('#ecdcb4')
 const SAILBOAT_COLOR = new Color('#f4f1e8')
@@ -16,11 +17,12 @@ function build(parts: PocketParts) {
   addParapets(parts.structure)
   addPiers(parts.structure)
   addLamps(parts.structure)
+  addMainlandDessiQuay(parts)
   addLane(parts.details, ISLAND_END_LANE, 0.6, 'asphalt')
   addDiscPad(parts.details, [0, 6.7], 1.7, PLAZA_LIFT, GRAVEL_COLOR)
   addSignpost(parts.structure, [2.8, 5], 20)
   addFlagPole(parts.structure, [-1.8, 6.4])
-  addBoat(parts.structure, [3, 0.6], 80, 1.6, SAILBOAT_COLOR)
+  addBoat(parts.structure, [5.6, -1.9], 80, 1.6, SAILBOAT_COLOR)
   addBoat(parts.structure, [-3.2, -1], 100, 1.4, SAILBOAT_COLOR)
   addTrees(parts, MAINLAND_TREES, 4200)
   addMeadowGrass(parts, frameAt([0, 6.4], 4, 1), 40, 4301)

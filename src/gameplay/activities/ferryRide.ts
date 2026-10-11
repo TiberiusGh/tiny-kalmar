@@ -1,9 +1,10 @@
 import { Vector3 } from 'three'
 import type { Avatar } from '../../character/avatar'
-import { orientationFrom, type CharacterState } from '../../character/controller'
+import type { CharacterState } from '../../character/controller'
 import { SEA_RADIUS } from '../../kalmar/projection'
 import type { ActivityName } from '../../network/protocol'
 import type { InteractionPoint } from '../interactions'
+import { placeCharacter, smoothedProgress } from './rideMotion'
 import { badetJetty, ferryDirectionAt, ferryRouteLength, olandJetty, type Jetty } from './ferryRoute'
 
 const RIDE_SECONDS = 12
@@ -16,11 +17,6 @@ interface Ride {
   destination: Jetty
   isReversed: boolean
   elapsedSeconds: number
-}
-
-function smoothedProgress(progress: number) {
-  const smooth = progress * progress * (3 - 2 * progress)
-  return (progress + smooth) / 2
 }
 
 function travelDirection(from: Vector3, to: Vector3) {
@@ -39,13 +35,7 @@ export function createFerryRide(options: { avatar: Avatar; teleport: (target: Ve
   }
 
   function place(character: CharacterState, position: Vector3, facing: Vector3) {
-    const up = position.clone().normalize()
-    options.teleport(position)
-    character.position.copy(position)
-    character.up.copy(up)
-    character.quaternion.copy(orientationFrom(facing, up))
-    character.horizontalSpeed = 0
-    character.inAir = false
+    placeCharacter(options.teleport, character, position, facing)
   }
 
   function land(character: CharacterState, destination: Jetty) {

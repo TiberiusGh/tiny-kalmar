@@ -154,7 +154,7 @@ let outfit = loadOutfit()
 const avatar = createAvatar(outfit)
 scene.add(avatar.object)
 
-const multiplayer = createMultiplayer({ scene, createAvatar, serverUrl: serverUrl(), localAvatar: avatar, onRemoteBell: ringBell })
+const multiplayer = createMultiplayer({ scene, createAvatar, serverUrl: serverUrl(), localAvatar: avatar, onRemoteBell: ringBell, onRemoteDessi: (towardsOland) => activities.startRemoteDessi(towardsOland) })
 const activities = createActivities({
   scene,
   planet,
