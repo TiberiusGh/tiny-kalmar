@@ -5,12 +5,13 @@ import { frameAt } from '../decor'
 import type { PocketParts } from '../pocketKit'
 import {
   DESSI_DECK_HEIGHT_ABOVE_SEA,
+  farjestadenQuayCentre,
   FARJESTADEN_QUAY_HALF_SIZE,
   FARJESTADEN_QUAY_HEADING_DEGREES,
-  FARJESTADEN_QUAY_TIP,
   MAINLAND_QUAY_CENTRE,
   MAINLAND_QUAY_HEADING_DEGREES,
   MAINLAND_QUAY_HALF_SIZE,
+  pointAlongFrame,
 } from './dessiBerths'
 
 const COLORS = {
@@ -26,12 +27,6 @@ const QUAY_BOTTOM_HEIGHT = -0.3
 const FENDER_THICKNESS = 0.1
 const BOLLARD_HALF_SIZE = 0.07
 const BOLLARD_HEIGHT = 0.22
-
-function pointAlongFrame(centre: UnitPoint, headingDegrees: number, along: number, across: number): UnitPoint {
-  const heading = (headingDegrees * Math.PI) / 180
-  const alongAxis = [Math.cos(heading), Math.sin(heading)]
-  return [centre[0] + alongAxis[0] * along - alongAxis[1] * across, centre[1] + alongAxis[1] * along + alongAxis[0] * across]
-}
 
 function addBollards(parts: PocketParts, centre: UnitPoint, headingDegrees: number, along: number, halfWidth: number) {
   for (const side of [-1, 1]) {
@@ -61,7 +56,7 @@ export function addMainlandDessiQuay(parts: PocketParts) {
 
 export function addFarjestadenDessiQuay(parts: PocketParts) {
   const [halfLength] = FARJESTADEN_QUAY_HALF_SIZE
-  const centre = pointAlongFrame(FARJESTADEN_QUAY_TIP, FARJESTADEN_QUAY_HEADING_DEGREES, -halfLength, 0)
+  const centre = farjestadenQuayCentre()
   addQuay(parts, centre, FARJESTADEN_QUAY_HALF_SIZE, FARJESTADEN_QUAY_HEADING_DEGREES)
   addTimetableSign(parts, centre, FARJESTADEN_QUAY_HEADING_DEGREES, -halfLength + 0.15, 0.35)
 }

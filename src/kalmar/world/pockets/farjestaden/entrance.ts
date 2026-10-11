@@ -5,8 +5,8 @@ import { frameAt } from '../../decor'
 import type { PocketParts } from '../../pocketKit'
 
 const BUILDING_CENTRE: UnitPoint = [-3.5, -1.2]
-const CLOWN_POSITION: UnitPoint = [-4.4, 1.5]
-const GIRAFFE_POSITION: UnitPoint = [-2.3, 2]
+const CLOWN_POSITION: UnitPoint = [-1.7, 1.55]
+const GIRAFFE_POSITION: UnitPoint = [-1.9, -0.95]
 const CYPRESS_POSITIONS: UnitPoint[] = [[-4.7, -1.9], [-2.4, -1.9]]
 const WALL_HEIGHT = 0.8
 

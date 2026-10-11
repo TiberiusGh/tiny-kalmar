@@ -3,7 +3,7 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addFlowerBed, addHedge, addLampPost, addPad, addTree, frameAt, PLAZA_LIFT } from '../../decor'
 import { addBin, addLane, addSquare } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
-import { addAmbulance, addCar } from './vehicles'
+import { addAmbulance, addCar } from '../../vehicles'
 
 export const ENTRANCE_FROM_ARENA: UnitPoint = [-5.19, 5.03]
 export const ENTRANCE_FROM_MALMEN: UnitPoint = [2.46, 6.79]
@@ -15,7 +15,7 @@ const MALMEN_LANE: UnitPoint[] = [ENTRANCE_FROM_MALMEN, [2.9, 5], [3.3, 3], PSYC
 const CROSS_LANE: UnitPoint[] = [[-2.9, 0], [3.3, 0]]
 const AMBULANCE_BAY_LANE: UnitPoint[] = [[3.3, 2.6], [5.8, 2.6]]
 const CAR_COLORS = [new Color('#c9ccd1'), new Color('#2f4b6e'), new Color('#b8bcc2')]
-const TREE_POINTS: UnitPoint[] = [[-1, 4.6], [0.9, 3.3], [-0.2, 6.2], [-7, 3.4], [6.6, 5.2], [-2, 6.8], [6.6, -5.2]]
+const TREE_POINTS: UnitPoint[] = [[-1, 4.6], [0.9, 3.3], [-0.2, 6.2], [-7, 3.4], [6.6, 5.2], [-2, 6.8], [7.4, -2.6]]
 const PARKING_PAD_COLOR = new Color('#8b9097')
 const PARKING_CAR_ROWS = [-0.6, 0.5, 1.6]
 
@@ -30,13 +30,13 @@ function addLanes(parts: PocketParts) {
 
 function addParking(parts: PocketParts) {
   addPad(parts.details, frameAt([-6.2, 0.5], 1.1, 1.9), PLAZA_LIFT, PARKING_PAD_COLOR)
-  PARKING_CAR_ROWS.forEach((northOffset, index) => addCar(parts, [-6.2, northOffset], 0, CAR_COLORS[index]))
+  PARKING_CAR_ROWS.forEach((northOffset, index) => addCar(parts.structure, [-6.2, northOffset], 0, CAR_COLORS[index], index % 3 === 0 ? 'estate' : 'hatchback'))
 }
 
 function addAmbulanceBay(parts: PocketParts) {
   addPad(parts.details, frameAt([6, 3.1], 1.3, 1.6), PLAZA_LIFT, PARKING_PAD_COLOR)
-  addAmbulance(parts, [6, 2.4], 90)
-  addAmbulance(parts, [6, 3.9], 90)
+  addAmbulance(parts.structure, [6, 2.4], 90)
+  addAmbulance(parts.structure, [6, 3.9], 90)
 }
 
 function addGreenery(parts: PocketParts) {

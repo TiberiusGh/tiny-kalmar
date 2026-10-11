@@ -6,16 +6,18 @@ import { pockets } from '../../../kalmar/world/layout'
 import {
   FARJESTADEN_QUAY_HALF_SIZE,
   FARJESTADEN_QUAY_HEADING_DEGREES,
-  FARJESTADEN_QUAY_TIP,
+  farjestadenQuayCentre,
   FARJESTADEN_ROUTE_POINTS,
   MAINLAND_QUAY_CENTRE,
+  MAINLAND_QUAY_HALF_SIZE,
   MAINLAND_QUAY_HEADING_DEGREES,
   MAINLAND_ROUTE_POINTS,
+  pointAlongFrame,
 } from '../../../kalmar/world/pockets/dessiBerths'
-import { QUAY_TOP_HEIGHT } from '../../../kalmar/world/pockets/dessiQuays'
 
 const MIDDLE_POINT_IN_BRIDGE_FRAME: UnitPoint = [3.7, -0.15]
 const LANDING_LIFT = 0.1
+const LANDING_DISTANCE_BEHIND_QUAY = 0.4
 const FACING_PROBE_UNITS = 0.5
 
 const bridgeMapping = placementMapping(pockets.olandsbron)
@@ -50,8 +52,12 @@ export function dessiHeadingAt(fraction: number) {
   return tangent.addScaledVector(up, -tangent.dot(up)).normalize()
 }
 
+function pointBehindQuay(centre: UnitPoint, headingDegrees: number, halfLength: number): UnitPoint {
+  return pointAlongFrame(centre, headingDegrees, -(halfLength + LANDING_DISTANCE_BEHIND_QUAY), 0)
+}
+
 function landing(mapping: ReturnType<typeof placementMapping>, point: UnitPoint, towardsWaterDegrees: number): QuayLanding {
-  const position = mapping.directionAt(point).multiplyScalar(LAND_TOP_RADIUS + QUAY_TOP_HEIGHT + LANDING_LIFT)
+  const position = mapping.directionAt(point).multiplyScalar(LAND_TOP_RADIUS + LANDING_LIFT)
   const radians = (towardsWaterDegrees * Math.PI) / 180
   const ahead = mapping.directionAt([point[0] + Math.cos(radians) * FACING_PROBE_UNITS, point[1] + Math.sin(radians) * FACING_PROBE_UNITS])
   const up = position.clone().normalize()
@@ -59,11 +65,5 @@ function landing(mapping: ReturnType<typeof placementMapping>, point: UnitPoint,
   return { position, facing }
 }
 
-function farjestadenLandingPoint(): UnitPoint {
-  const radians = (FARJESTADEN_QUAY_HEADING_DEGREES * Math.PI) / 180
-  const back = FARJESTADEN_QUAY_HALF_SIZE[0]
-  return [FARJESTADEN_QUAY_TIP[0] - Math.cos(radians) * back, FARJESTADEN_QUAY_TIP[1] - Math.sin(radians) * back]
-}
-
-export const mainlandLanding = landing(bridgeMapping, MAINLAND_QUAY_CENTRE, MAINLAND_QUAY_HEADING_DEGREES)
-export const farjestadenLanding = landing(farjestadenMapping, farjestadenLandingPoint(), FARJESTADEN_QUAY_HEADING_DEGREES)
+export const mainlandLanding = landing(bridgeMapping, pointBehindQuay(MAINLAND_QUAY_CENTRE, MAINLAND_QUAY_HEADING_DEGREES, MAINLAND_QUAY_HALF_SIZE[0]), MAINLAND_QUAY_HEADING_DEGREES)
+export const farjestadenLanding = landing(farjestadenMapping, pointBehindQuay(farjestadenQuayCentre(), FARJESTADEN_QUAY_HEADING_DEGREES, FARJESTADEN_QUAY_HALF_SIZE[0]), FARJESTADEN_QUAY_HEADING_DEGREES)

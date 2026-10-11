@@ -19,7 +19,7 @@ const LANES: UnitPoint[][] = [
   [[0, 5.1], [0, 2.4], [0, 0.2], [0, -2.4], [0, -5.1]],
   [[0, 0.2], [2.4, 0.4]],
 ]
-const OAKS: UnitPoint[] = [[4.5, 4.0], [1.6, -4.6], [-2.6, -4.7], [5.1, 0.4], [-3.0, 5.0]]
+const OAKS: UnitPoint[] = [[4.5, 4.0], [1.6, -4.6], [-2.6, -4.7], [5.1, 0.4], [-1.3, 5.0]]
 
 function build(parts: PocketParts) {
   for (const lane of LANES) addLane(parts.details, lane, LANE_HALF_WIDTH, 'gravel')
@@ -31,7 +31,7 @@ function build(parts: PocketParts) {
   addWaterPark(parts)
   addFerrisWheel(parts, WHEEL_HUB)
   addRollerCoaster(parts)
-  addSignpost(parts.structure, [-3.4, 1.9], 90)
+  addSignpost(parts.structure, [-2, 2.3], 90)
   addFlagPole(parts.structure, [-4.6, -1.6])
   addLampPost(parts.structure, [-1.0, 1.2])
   addBench(parts.structure, [1.4, 1.1], 0)

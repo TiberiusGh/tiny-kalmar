@@ -9,7 +9,7 @@ import { addFlamingo, addTiger, addZebra } from './animals'
 const CAROUSEL_CENTRE: UnitPoint = [-1.7, -2.6]
 const FLAMINGO_POND_CENTRE: UnitPoint = [-1.6, 3.6]
 const FLAMINGO_POINTS: UnitPoint[] = [[-1.9, 3.5], [-1.4, 3.9], [-1.4, 3.2]]
-const TIGER_PEN_CENTRE: UnitPoint = [-3.6, 3.2]
+const TIGER_PEN_CENTRE: UnitPoint = [-3.2, 3.85]
 const ZEBRA_PEN_CENTRE: UnitPoint = [-3.8, -2.8]
 const CAROUSEL_STRIPES = ['#d9544c', '#f5c542', '#4fa7d9']
 const POND_COLOR = new Color('#6fb7d9')

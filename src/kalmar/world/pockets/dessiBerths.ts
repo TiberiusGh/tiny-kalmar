@@ -8,8 +8,18 @@ export const MAINLAND_QUAY_CENTRE: UnitPoint = [5.1, 3.75]
 export const MAINLAND_QUAY_HEADING_DEGREES = 270
 export const MAINLAND_QUAY_HALF_SIZE: UnitPoint = [0.55, 0.8]
 
-export const FARJESTADEN_ROUTE_POINTS: UnitPoint[] = [[-9.2, 3.33], [-8.05, 2.75]]
-export const FARJESTADEN_QUAY_TIP: UnitPoint = [-6.1, 1.8]
-export const FARJESTADEN_QUAY_HEADING_DEGREES = 154
+export const FARJESTADEN_ROUTE_POINTS: UnitPoint[] = [[-9.4, 2.2], [-7.6, 2.2]]
+export const FARJESTADEN_QUAY_TIP: UnitPoint = [-5.7, 2.2]
+export const FARJESTADEN_QUAY_HEADING_DEGREES = 180
 export const FARJESTADEN_QUAY_HALF_SIZE: UnitPoint = [0.65, 0.45]
-export const FARJESTADEN_LANE: UnitPoint[] = [[-5.1, 0.2], [-5.7, 0.7], [-5.6, 1.4]]
+export const FARJESTADEN_LANE: UnitPoint[] = [[-5.1, 0.2], [-3, 0.2], [-2.7, 1], [-3.4, 2], [-4.5, 2.2]]
+
+export function pointAlongFrame(centre: UnitPoint, headingDegrees: number, along: number, across: number): UnitPoint {
+  const heading = (headingDegrees * Math.PI) / 180
+  const alongAxis = [Math.cos(heading), Math.sin(heading)]
+  return [centre[0] + alongAxis[0] * along - alongAxis[1] * across, centre[1] + alongAxis[1] * along + alongAxis[0] * across]
+}
+
+export function farjestadenQuayCentre(): UnitPoint {
+  return pointAlongFrame(FARJESTADEN_QUAY_TIP, FARJESTADEN_QUAY_HEADING_DEGREES, -FARJESTADEN_QUAY_HALF_SIZE[0], 0)
+}

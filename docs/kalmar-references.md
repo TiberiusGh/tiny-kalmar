@@ -338,3 +338,12 @@ Ranked for silhouette variety and visibility from far:
 Runners-up: Solliden, Varvsholmen (crane), Stensö (boulder + canal), Ängö wooden houses, Malmen lane, Fredriksskans star fort.
 
 Not recommended without more research: Skälby, Kalmar Dämme, Giraffen, Kulturhus, Kalmar sjukhus, airport.
+
+## Psykiatrins hus (house 36), Länssjukhuset Kalmar [researched]
+
+- The new psychiatry building ("Nya psykiatrisjukhuset", house 36) stands inside the Länssjukhuset grounds, on former parking land; it opened in stages from March 2022 (Barometern, 12 Mar 2022), with later moves in 2025 (Nerven 2-2025, Sveriges Radio 6149424).
+- Eight storeys, roughly 25,000 m2 (SVT "Här invigs Kalmars nya psykiatrilokaler"; Krook & Tjäder).
+- Facade: white cast-in-place concrete with gold-coloured copper sheeting as sun and privacy screens, "white and gold" (Barometern; krooktjader.se/projekt/vard-omsorg/nya-psykiatrisjukhuset-kalmar).
+- Shape: low horizontal volume with soft rounded corners, three courtyard formations tied together by a central lift and stair hub (Krook & Tjäder). Part of the roof is a rehabilitation garden, other roofs are green roofs.
+- Deliberately placed inside the hospital campus (reduce stigma); won Kalmar's architecture and urban design prize in 2022.
+- Game version: two white courtyard blocks with gold vertical fins and green roofs, a taller hub with the entrance and canopy, joined to the main hospital wing by a glass link.
