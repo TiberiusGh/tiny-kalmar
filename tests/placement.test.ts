@@ -14,6 +14,7 @@ const MAXIMUM_TOUCH = 0.06
 const GROUND_TOLERANCE = 0.08
 const BUILDING_WALL_MARGIN = 0.2
 const FLOATING_KINDS = ['boat']
+const SELF_FOOTPRINTED_KINDS = ['building', 'stall', 'kiosk']
 
 function dot(first: UnitPoint, second: UnitPoint) {
   return first[0] * second[0] + first[1] * second[1]
@@ -96,7 +97,7 @@ function isInsideBuilding(built: BuiltPocket, direction: Vector3) {
 function buildingFailures(built: BuiltPocket) {
   const mapping = placementMapping(built.pocket)
   return landedSolids(built)
-    .filter((solid) => solid.kind !== 'building')
+    .filter((solid) => !SELF_FOOTPRINTED_KINDS.includes(solid.kind))
     .filter((solid) => isInsideBuilding(built, mapping.directionAt(solid.frame.centre)))
     .map((solid) => `${describeSolid(built, solid)} stands inside a building`)
 }

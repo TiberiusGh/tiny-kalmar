@@ -55,7 +55,7 @@ const FENCED_GARDENS: UnitPoint[][] = [
 
 const WATER_EDGE_JETTY: [UnitPoint, UnitPoint] = [[-4.2, 0], [-5.9, 0]]
 
-const UTILITY_POLES: UnitPoint[] = [[-2.2, 5.4], [-1, 2.4], [0.9, 0.9]]
+const UTILITY_POLES: UnitPoint[] = [[-2.2, 4.4], [-1, 2.4], [0.9, 0.9]]
 const LAMP_POLES: { point: UnitPoint; heading: number }[] = [{ point: [-3, -0.9], heading: 180 }, { point: [4.4, 0.6], heading: 0 }]
 
 function woodenStyle(house: WoodenHouse): BuildingStyle {
@@ -84,7 +84,7 @@ function addGardens(parts: PocketParts) {
 
 function addHarbourSide(parts: PocketParts) {
   addJetty(parts.structure, ...WATER_EDGE_JETTY, 0.4)
-  addBoat(parts.structure, [-6.7, 0.9], 90, 1.2, PAINTS.red)
+  addBoat(parts.structure, [-6.25, 0], 90, 1.2, PAINTS.red)
 }
 
 function addStreetFurniture(parts: PocketParts) {

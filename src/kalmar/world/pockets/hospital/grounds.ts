@@ -15,7 +15,7 @@ const MALMEN_LANE: UnitPoint[] = [ENTRANCE_FROM_MALMEN, [2.9, 5], [3.3, 3], PSYC
 const CROSS_LANE: UnitPoint[] = [[-2.9, 0], [3.3, 0]]
 const AMBULANCE_BAY_LANE: UnitPoint[] = [[3.3, 2.6], [5.8, 2.6]]
 const CAR_COLORS = [new Color('#c9ccd1'), new Color('#2f4b6e'), new Color('#b8bcc2')]
-const TREE_POINTS: UnitPoint[] = [[-1, 4.6], [0.9, 3.3], [-0.2, 6.2], [-7, 3.4], [6.6, 5.2], [-2, 6.8], [7.4, -2.6]]
+const TREE_POINTS: UnitPoint[] = [[-1, 4.6], [0.9, 3.3], [-0.2, 6.2], [-7, 3.4], [5.1, 4.7], [-2, 6.8], [7.4, -2.6]]
 const PARKING_PAD_COLOR = new Color('#8b9097')
 const PARKING_CAR_ROWS = [-0.6, 0.5, 1.6]
 

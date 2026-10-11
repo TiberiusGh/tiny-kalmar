@@ -12,7 +12,7 @@ import type { PocketParts } from '../../pocketKit'
 const HUTS: { centre: UnitPoint; halfLength: number; halfWidth: number; heading: number }[] = [
   { centre: [-7.2, 6.8], halfLength: 1, halfWidth: 0.7, heading: 90 },
   { centre: [7.2, -2.6], halfLength: 1, halfWidth: 0.7, heading: 0 },
-  { centre: [4.8, -8.4], halfLength: 1.1, halfWidth: 0.7, heading: 0 },
+  { centre: [4.3, -6.4], halfLength: 1.1, halfWidth: 0.7, heading: 0 },
   { centre: [8.6, -0.4], halfLength: 0.9, halfWidth: 0.65, heading: 90 },
 ]
 
@@ -22,7 +22,7 @@ const STALLS: { centre: UnitPoint; awning: string }[] = [
   { centre: [4.5, 2.6], awning: '#e8803a' },
 ]
 const CRATE_SPOTS: UnitPoint[] = [[-6.4, 5.4], [9.3, 1.2], [2.8, -7.4], [3.1, 4]]
-const BARREL_SPOTS: UnitPoint[] = [[-6.6, 6.2], [-6, 5.7], [5.4, -1.8], [-3.2, -7.6], [5.6, 3.6]]
+const BARREL_SPOTS: UnitPoint[] = [[-6.3, 4.6], [-5.3, 6.6], [5.4, -1.8], [-3.4, -6.6], [5.6, 3.6]]
 const NET_COLOR = new Color('#b59b6a')
 const SMOKEHOUSE_WALL = new Color('#7a4a3a')
 const SMOKEHOUSE_ROOF = new Color('#3f4247')

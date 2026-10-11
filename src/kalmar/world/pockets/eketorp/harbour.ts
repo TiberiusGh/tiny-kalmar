@@ -10,7 +10,6 @@ const SIDE: UnitPoint = [-AXIS[1], AXIS[0]]
 const AXIS_HEADING_DEGREES = 218
 const JETTY_HALF_WIDTH = 0.4
 const MOORED_BOATS = [
-  { along: 5.2, side: 0.9, headingOffset: 4, length: 1.1, color: new Color('#c8553d') },
   { along: 4.9, side: -0.9, headingOffset: -5, length: 0.95, color: new Color('#e9e3d2') },
 ]
 const BOLLARD_COLOR = new Color('#3a3a3f')

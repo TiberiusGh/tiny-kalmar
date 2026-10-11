@@ -37,7 +37,7 @@ const FLOWER_BEDS: UnitPoint[] = [[-2.4, 5.9], [1.4, -4.6], [-6, 1.2], [3, 6.2]]
 const LAMP_POSTS: UnitPoint[] = [[1.4, 0.9], [-0.9, 0.9], [-2.0, -0.4]]
 
 const LAMP_POLES: { point: UnitPoint; heading: number }[] = [{ point: [-1.3, -1.2], heading: 0 }, { point: [2.4, 0.9], heading: 180 }]
-const UTILITY_POLES: UnitPoint[] = [[0.6, 6.2], [0.9, 2.6], [1.1, -0.2]]
+const UTILITY_POLES: UnitPoint[] = [[-0.9, 6.2], [0.9, 2.6], [1.1, -0.2]]
 
 function woodenStyle(building: WoodenBuilding): BuildingStyle {
   const facade = new Color(building.facade)

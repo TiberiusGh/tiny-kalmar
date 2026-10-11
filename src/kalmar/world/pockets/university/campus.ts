@@ -73,7 +73,7 @@ function addWestCourtyard(parts: PocketParts) {
 function addCampusSquare(parts: PocketParts) {
   addPad(parts.details, frameAt(CAMPUS_SQUARE, 4.2, 1), PLAZA_LIFT, new Color('#e6dcc4'))
   addDiscPad(parts.details, [0, 0], 2.2, PLAZA_LIFT, new Color('#e6dcc4'))
-  for (const along of [-3.6, 3.4]) addLampPost(parts.structure, [along, -7.6])
+  for (const along of [-3.6, 3.4]) addLampPost(parts.structure, [along, -6.6])
   addBench(parts.structure, [-1.8, -5.6], 180)
   addBench(parts.structure, [-1.8, -7.4], 0)
   addBikeRack(parts, [1.2, -7.8], 0, 6)
@@ -114,6 +114,6 @@ export function addCampus(parts: PocketParts) {
   addWestCourtyard(parts)
   addAtriumGardens(parts)
   addWaterfront(parts)
-  addTrees(parts, [[-9, 2.6], [-9.2, 4.4], [9.4, 0.8], [6.8, -7.4], [-1.8, 8.4]], 7100)
+  addTrees(parts, [[-9, 2.6], [-9.2, 4.4], [8.9, 0.3], [6.8, -7.4], [-1.8, 8.4]], 7100)
   addMeadowGrass(parts, frameAt([-9, 2.4], 1, 1), 30, 7201)
 }
