@@ -1,7 +1,7 @@
 import { MathUtils, Vector3 } from 'three'
 
-const PLANET_RADIUS = 24.5
-const TARGET_GAP = 1.0
+const PLANET_RADIUS = 23.6
+const TARGET_GAP = 0.8
 const ISLAND_LONGITUDE = 180
 const ISLAND_CENTRE_LATITUDE = -20
 const ISLAND_STRAIGHT_HALF_LENGTH = 19
@@ -9,25 +9,28 @@ const STRAIT_CENTRE_OFFSET = 9.5
 const STRAIT_HALF_WIDTH = 3
 const BEACH_WIDTH = 1.5
 const ISLAND_CLEARANCE = STRAIT_CENTRE_OFFSET + STRAIT_HALF_WIDTH + BEACH_WIDTH
-const ITERATIONS = 4000
+const ITERATIONS = 12000
 const PATH_MAXIMUM_GAP = 5
 const BADET_WATER_OVERLAP = 6
+const LINK_GAP = 2
+const LINKS = new Set(['gamlaStan|ovreStaden', 'gamlaStan|slottet', 'gamlaStan|kattrumpan', 'gamlaStan|university', 'ovreStaden|slottet', 'ovreStaden|varvsholmen', 'ovreStaden|malmen', 'slottet|kattrumpan', 'slottet|arena', 'kattrumpan|station', 'kattrumpan|university', 'station|university', 'station|ango', 'varvsholmen|manor', 'manor|malmen', 'manor|sjofartsmuseum', 'malmen|arena', 'arena|stenso', 'stenso|ango', 'ango|badet', 'sjofartsmuseum|badet', 'borgholm|farjestaden', 'farjestaden|alvaret', 'alvaret|eketorp', 'hospital|arena', 'hospital|sjofartsmuseum', 'varvsholmen|olandsbron', 'manor|olandsbron'])
 
 const STARTING_POSITIONS: Record<string, { latitude: number; longitude: number }> = {
-  ovreStaden: { latitude: 33.9, longitude: 81.5 },
-  slottet: { latitude: 27.1, longitude: 15.6 },
-  kattrumpan: { latitude: 30.6, longitude: 307.6 },
-  station: { latitude: -9.9, longitude: 272.5 },
-  university: { latitude: 32.7, longitude: 246.1 },
-  varvsholmen: { latitude: 18.2, longitude: 125.2 },
-  manor: { latitude: -20.9, longitude: 116.8 },
-  malmen: { latitude: -8.8, longitude: 76.3 },
-  arena: { latitude: -28.6, longitude: 33 },
-  stenso: { latitude: -40.6, longitude: 341.1 },
-  ango: { latitude: -51.4, longitude: 290.4 },
-  sjofartsmuseum: { latitude: -49, longitude: 83.1 },
-  badet: { latitude: -80.5, longitude: 38.3 },
-  hospital: { latitude: -62, longitude: 60 },
+  gamlaStan: { latitude: 90, longitude: 0 },
+  ovreStaden: { latitude: 33.9, longitude: 64.6 },
+  slottet: { latitude: 26.9, longitude: 346.9 },
+  kattrumpan: { latitude: 2.3, longitude: 291.4 },
+  station: { latitude: -16.6, longitude: 242.8 },
+  university: { latitude: 32.3, longitude: 246.9 },
+  varvsholmen: { latitude: 40.2, longitude: 122.3 },
+  manor: { latitude: 1.7, longitude: 119.1 },
+  malmen: { latitude: -9.2, longitude: 79.6 },
+  arena: { latitude: -10.1, longitude: 33.5 },
+  stenso: { latitude: -47.3, longitude: 3.1 },
+  ango: { latitude: -44, longitude: 282.6 },
+  sjofartsmuseum: { latitude: -35.2, longitude: 112.3 },
+  hospital: { latitude: -49.6, longitude: 66.3 },
+  badet: { latitude: -77.9, longitude: 315.1 },
 }
 
 interface PocketSpec {
@@ -38,7 +41,7 @@ interface PocketSpec {
 }
 
 const mainland: PocketSpec[] = [
-  { id: 'gamlaStan', radius: 13, fixed: { latitude: 90, longitude: 0 } },
+  { id: 'gamlaStan', radius: 13 },
   { id: 'ovreStaden', radius: 10 },
   { id: 'slottet', radius: 13 },
   { id: 'kattrumpan', radius: 11 },
@@ -61,6 +64,10 @@ const islandStops: { id: string; radius: number; along: number }[] = [
   { id: 'alvaret', radius: 5.5, along: -6.5 },
   { id: 'eketorp', radius: 5, along: -19 },
 ]
+
+function isLinked(first: string, second: string) {
+  return LINKS.has(first + '|' + second) || LINKS.has(second + '|' + first)
+}
 
 function direction(latitude: number, longitude: number) {
   const latitudeRadians = MathUtils.degToRad(latitude)
@@ -140,6 +147,7 @@ for (let iteration = 0; iteration < ITERATIONS; iteration++) {
       const gap = surfaceDistance(pocket.position, other.position) - pocket.radius - other.radius
       if (gap < TARGET_GAP) tangentPush(pocket.position, other.position, (TARGET_GAP - gap) * 0.25)
       else tangentPush(pocket.position, other.position, (0.25 * cooling) / Math.max(1, gap * gap))
+      if (isLinked(pocket.id, other.id) && gap > LINK_GAP) tangentPush(pocket.position, other.position, -(gap - LINK_GAP) * 0.02 * cooling)
     }
     const islandGap = distanceToIslandAxis(pocket.position) - ISLAND_CLEARANCE - pocket.radius
     const wantedIslandGap = pocket.id === 'badet' ? -BADET_WATER_OVERLAP : TARGET_GAP

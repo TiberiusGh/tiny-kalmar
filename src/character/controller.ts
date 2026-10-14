@@ -28,6 +28,7 @@ const FACING_TURN_RATE = 0.18
 const FLOOR_MIN_UPWARDNESS = 0.7
 const GROUND_PROBE_START = 0.25
 const GROUND_PROBE_REACH = 0.12
+const GROUND_PROBE_SEAM_NUDGE = 0.01
 const LOST_WORLD_RADIUS_FACTOR = 1.5
 const STEP_UP_HEIGHT = 0.3
 const STEP_UP_PROBE_AHEAD = 0.12
@@ -179,10 +180,18 @@ export function createCharacterController(options: {
     return jumpPending || (isMoving && touchedWallLastTick)
   }
 
+  function raycastGroundBelow(feet: Vector3) {
+    const down = up.clone().negate()
+    const probeOrigin = feet.clone().addScaledVector(up, GROUND_PROBE_START)
+    const hit = collider.raycastFirst(probeOrigin, down, GROUND_PROBE_START + GROUND_PROBE_REACH)
+    if (hit) return hit
+    const sideways = tangentDirection(facing, up).normalize()
+    return collider.raycastFirst(probeOrigin.addScaledVector(sideways, GROUND_PROBE_SEAM_NUDGE), down, GROUND_PROBE_START + GROUND_PROBE_REACH)
+  }
+
   function probeGround() {
     if (groundIgnoreTicks > 0) return false
-    const probeOrigin = position.clone().addScaledVector(up, GROUND_PROBE_START)
-    const hit = collider.raycastFirst(probeOrigin, up.clone().negate(), GROUND_PROBE_START + GROUND_PROBE_REACH)
+    const hit = raycastGroundBelow(position)
     if (!hit) return false
     const hitUpwardness = Math.abs(hit.normal.dot(up))
     if (hitUpwardness < FLOOR_MIN_UPWARDNESS) return false

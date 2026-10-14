@@ -6,12 +6,12 @@ import type { PocketParts } from '../../pocketKit'
 import { addAmbulance, addCar } from '../../vehicles'
 
 export const ENTRANCE_FROM_ARENA: UnitPoint = [-5.19, 5.03]
-export const ENTRANCE_FROM_MALMEN: UnitPoint = [2.46, 6.79]
+export const ENTRANCE_FROM_SJOFARTSMUSEUM: UnitPoint = [2.46, 6.79]
 export const MAIN_SQUARE: UnitPoint = [-2.9, -1.4]
 export const PSYCHIATRY_SPOT: UnitPoint = [3.3, 0.4]
 
 const ARENA_LANE: UnitPoint[] = [ENTRANCE_FROM_ARENA, [-4.2, 4], [-2.9, 2.6], [-2.9, -0.2], MAIN_SQUARE]
-const MALMEN_LANE: UnitPoint[] = [ENTRANCE_FROM_MALMEN, [2.9, 5], [3.3, 3], PSYCHIATRY_SPOT]
+const SJOFARTSMUSEUM_LANE: UnitPoint[] = [ENTRANCE_FROM_SJOFARTSMUSEUM, [2.9, 5], [3.3, 3], PSYCHIATRY_SPOT]
 const CROSS_LANE: UnitPoint[] = [[-2.9, 0], [3.3, 0]]
 const AMBULANCE_BAY_LANE: UnitPoint[] = [[3.3, 2.6], [5.8, 2.6]]
 const CAR_COLORS = [new Color('#c9ccd1'), new Color('#2f4b6e'), new Color('#b8bcc2')]
@@ -21,7 +21,7 @@ const PARKING_CAR_ROWS = [-0.6, 0.5, 1.6]
 
 function addLanes(parts: PocketParts) {
   addLane(parts.details, ARENA_LANE, 0.9, 'asphalt')
-  addLane(parts.details, MALMEN_LANE, 0.9, 'asphalt')
+  addLane(parts.details, SJOFARTSMUSEUM_LANE, 0.9, 'asphalt')
   addLane(parts.details, CROSS_LANE, 0.9, 'asphalt')
   addLane(parts.details, AMBULANCE_BAY_LANE, 0.8, 'asphalt')
   addSquare(parts.details, frameAt(MAIN_SQUARE, 1.6, 0.9), 'flagstone')

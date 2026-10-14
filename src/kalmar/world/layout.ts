@@ -37,32 +37,32 @@ export interface WorldPath {
 }
 
 const ISLAND_LONGITUDE = 180
-const BRIDGE_POINT: GlobePoint = { latitude: -4.2, longitude: 158 }
-const FARJESTADEN_POINT: GlobePoint = { latitude: -5.3, longitude: ISLAND_LONGITUDE }
-const BADET_POINT: GlobePoint = { latitude: -77.9, longitude: 315.1 }
-const EKETORP_POINT: GlobePoint = { latitude: -64.4, longitude: ISLAND_LONGITUDE }
+const BRIDGE_POINT: GlobePoint = { latitude: -3.5, longitude: 157.2 }
+const FARJESTADEN_POINT: GlobePoint = { latitude: -4.7, longitude: ISLAND_LONGITUDE }
+const BADET_POINT: GlobePoint = { latitude: -73.7, longitude: 309.6 }
+const EKETORP_POINT: GlobePoint = { latitude: -66.1, longitude: ISLAND_LONGITUDE }
 
 export const pockets = {
-  gamlaStan: { kit: gamlaStan, latitude: 90, longitude: 0, rotationDegrees: -15 },
-  ovreStaden: { kit: ovreStaden, latitude: 33.9, longitude: 64.6, rotationDegrees: 15 },
-  slottet: { kit: slottet, latitude: 26.9, longitude: 346.9, rotationDegrees: 23 },
-  kattrumpan: { kit: kattrumpan, latitude: 2.3, longitude: 291.4, rotationDegrees: -3 },
-  station: { kit: station, latitude: -16.6, longitude: 242.8, rotationDegrees: -15 },
-  university: { kit: university, latitude: 32.3, longitude: 246.9, rotationDegrees: -28 },
-  varvsholmen: { kit: varvsholmen, latitude: 40.2, longitude: 122.3, rotationDegrees: 4 },
-  manor: { kit: manor, latitude: 1.7, longitude: 119.1, rotationDegrees: 10 },
-  malmen: { kit: malmen, latitude: -9.2, longitude: 79.6, rotationDegrees: 12 },
-  arena: { kit: arena, latitude: -10.1, longitude: 33.5, rotationDegrees: 13 },
-  stenso: { kit: stenso, latitude: -47.3, longitude: 3.1, rotationDegrees: 30 },
-  ango: { kit: ango, latitude: -44, longitude: 282.6, rotationDegrees: 1 },
-  sjofartsmuseum: { kit: sjofartsmuseum, latitude: -35.2, longitude: 112.3, rotationDegrees: 21 },
-  badet: { kit: beach, ...BADET_POINT, rotationDegrees: rotationFacing(BADET_POINT, globeDirection(EKETORP_POINT)) },
+  gamlaStan: { kit: gamlaStan, latitude: 58.4, longitude: 268.7, rotationDegrees: 90 },
+  ovreStaden: { kit: ovreStaden, latitude: 63.5, longitude: 105, rotationDegrees: -21 },
+  slottet: { kit: slottet, latitude: 36.4, longitude: 9.7, rotationDegrees: 34 },
+  kattrumpan: { kit: kattrumpan, latitude: 6.9, longitude: 308.9, rotationDegrees: 18 },
+  station: { kit: station, latitude: -34.4, longitude: 273.4, rotationDegrees: 21 },
+  university: { kit: university, latitude: 5.1, longitude: 240.4, rotationDegrees: -9 },
+  varvsholmen: { kit: varvsholmen, latitude: 15.7, longitude: 125.6, rotationDegrees: -16 },
+  manor: { kit: manor, latitude: -22.2, longitude: 114, rotationDegrees: -13 },
+  malmen: { kit: malmen, latitude: 21.7, longitude: 89.6, rotationDegrees: -12 },
+  arena: { kit: arena, latitude: -7.2, longitude: 53.9, rotationDegrees: -5 },
+  stenso: { kit: stenso, latitude: -12.2, longitude: 1.4, rotationDegrees: 5 },
+  ango: { kit: ango, latitude: -36, longitude: 328.4, rotationDegrees: 39 },
+  sjofartsmuseum: { kit: sjofartsmuseum, latitude: -48.7, longitude: 79.1, rotationDegrees: 8 },
+  badet: { kit: beach, ...BADET_POINT, rotationDegrees: rotationFacing(BADET_POINT, globeDirection(EKETORP_POINT)) - 30 },
   kalmarsund: { kit: kalmarsund, latitude: -20, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
-  borgholm: { kit: borgholm, latitude: 23.5, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
+  borgholm: { kit: borgholm, latitude: 26.1, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
   farjestaden: { kit: farjestaden, ...FARJESTADEN_POINT, rotationDegrees: 0 },
-  alvaret: { kit: alvaret, latitude: -34.9, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
+  alvaret: { kit: alvaret, latitude: -35.8, longitude: ISLAND_LONGITUDE, rotationDegrees: 0 },
   eketorp: { kit: eketorp, ...EKETORP_POINT, rotationDegrees: 0 },
-  hospital: { kit: hospital, latitude: -49.6, longitude: 66.3, rotationDegrees: 0 },
+  hospital: { kit: hospital, latitude: -48.1, longitude: 21.9, rotationDegrees: -92 },
   olandsbron: { kit: olandsBridge, ...BRIDGE_POINT, rotationDegrees: rotationFacing(BRIDGE_POINT, globeDirection(FARJESTADEN_POINT)) + 90 },
 } satisfies Record<string, Pocket>
 
@@ -73,13 +73,13 @@ export const pocketEntrances: Partial<Record<PocketId, Partial<Record<PocketId, 
   kattrumpan: { gamlaStan: [0, 9.35], slottet: [9.03, 2.43], station: [-6.66, -6.56], university: [-8.82, 3.11] },
   university: { gamlaStan: [0, 8.5], kattrumpan: [8.2, 2.24], station: [4.9, -6.95] },
   varvsholmen: { ovreStaden: [-4.74, 2.83], manor: [-1.17, -5.4], olandsbron: [4.71, -2.89] },
-  malmen: { ovreStaden: [0.66, 5.91], manor: [5.52, -2.22], arena: [-5.05, -3.15], hospital: [-4.6, -4.4] },
-  hospital: { arena: [-5.19, 5.03], malmen: [2.46, 6.79] },
-  arena: { slottet: [-2.93, 8.88], malmen: [8.93, 2.77], stenso: [-8.08, -4.7], sjofartsmuseum: [6.89, -6.32], hospital: [3, -8.9] },
+  malmen: { ovreStaden: [0.66, 5.91], manor: [5.52, -2.22], arena: [-5.05, -3.15] },
+  hospital: { arena: [-5.19, 5.03], sjofartsmuseum: [2.46, 6.79] },
+  arena: { slottet: [-2.93, 8.88], malmen: [8.93, 2.77], stenso: [-8.08, -4.7], hospital: [3, -8.9] },
   station: { kattrumpan: [5.29, 6.65], university: [-4.18, 7.4], ango: [2.35, -8.17] },
   ango: { station: [-2.78, 5.74], stenso: [6.37, -0.33], badet: [1.49, -6.2] },
   manor: { varvsholmen: [1.65, 7.47], malmen: [-7.51, 1.46], sjofartsmuseum: [-4.44, -6.23], olandsbron: [7.35, 2.14] },
-  sjofartsmuseum: { manor: [4.22, 2.87], arena: [-5.03, 0.83], badet: [-1.04, -4.99] },
+  sjofartsmuseum: { manor: [4.22, 2.87], hospital: [-5.03, 0.83], badet: [-1.04, -4.99] },
   stenso: { arena: [5.52, -0.09], ango: [-4.53, -3.16] },
   badet: { ango: [-0.11, -5.95], sjofartsmuseum: [-0.68, 5.91] },
   borgholm: { farjestaden: [0, -4.67] },
@@ -107,7 +107,6 @@ const LINKS: [PocketId, PocketId][] = [
   ['manor', 'sjofartsmuseum'],
   ['malmen', 'arena'],
   ['arena', 'stenso'],
-  ['arena', 'sjofartsmuseum'],
   ['stenso', 'ango'],
   ['ango', 'badet'],
   ['sjofartsmuseum', 'badet'],
@@ -115,7 +114,7 @@ const LINKS: [PocketId, PocketId][] = [
   ['farjestaden', 'alvaret'],
   ['alvaret', 'eketorp'],
   ['hospital', 'arena'],
-  ['hospital', 'malmen'],
+  ['hospital', 'sjofartsmuseum'],
 ]
 
 const BRIDGE_DECK_END = 6.4

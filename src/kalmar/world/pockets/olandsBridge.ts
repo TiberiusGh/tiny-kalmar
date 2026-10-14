@@ -20,7 +20,7 @@ function build(parts: PocketParts) {
   addMainlandDessiQuay(parts)
   addLane(parts.details, ISLAND_END_LANE, 0.6, 'asphalt')
   addDiscPad(parts.details, [0, 6.7], 1.7, PLAZA_LIFT, GRAVEL_COLOR)
-  addFlagPole(parts.structure, [-1.8, 6.4])
+  addFlagPole(parts.structure, [2.2, 6])
   addBoat(parts.structure, [5.6, -1.9], 80, 1.6, SAILBOAT_COLOR)
   addBoat(parts.structure, [-3.2, -1], 100, 1.4, SAILBOAT_COLOR)
   addTrees(parts, MAINLAND_TREES, 4200)
