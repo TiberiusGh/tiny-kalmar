@@ -4,13 +4,9 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { addDiscPad, frameAt, PLAZA_LIFT } from '../../decor'
 import { addFence } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
-import { addFlamingo, addTiger, addZebra } from './animals'
+import { FLAMINGO_POND, TIGER_PEN, ZEBRA_PEN, type PenShape } from './enclosures'
 
 const CAROUSEL_CENTRE: UnitPoint = [-1.7, -2.6]
-const FLAMINGO_POND_CENTRE: UnitPoint = [-1.6, 3.6]
-const FLAMINGO_POINTS: UnitPoint[] = [[-1.9, 3.5], [-1.4, 3.9], [-1.4, 3.2]]
-const TIGER_PEN_CENTRE: UnitPoint = [-3.2, 3.85]
-const ZEBRA_PEN_CENTRE: UnitPoint = [-3.8, -2.8]
 const CAROUSEL_STRIPES = ['#d9544c', '#f5c542', '#4fa7d9']
 const POND_COLOR = new Color('#6fb7d9')
 const CAROUSEL_COLORS = { base: new Color('#f4f1e8'), pole: new Color('#f5c542') }
@@ -28,7 +24,7 @@ function addCarousel(parts: PocketParts) {
   }
 }
 
-function penOutline(centre: UnitPoint, halfEast: number, halfNorth: number): UnitPoint[] {
+function penOutline({ centre, halfEast, halfNorth }: PenShape): UnitPoint[] {
   return [
     [centre[0] - halfEast, centre[1] - halfNorth], [centre[0] + halfEast, centre[1] - halfNorth],
     [centre[0] + halfEast, centre[1] + halfNorth], [centre[0] - halfEast, centre[1] + halfNorth], [centre[0] - halfEast, centre[1] - halfNorth],
@@ -36,15 +32,12 @@ function penOutline(centre: UnitPoint, halfEast: number, halfNorth: number): Uni
 }
 
 function addPens(parts: PocketParts) {
-  addFence(parts.structure, penOutline(TIGER_PEN_CENTRE, 1, 0.8), 'wood')
-  addTiger(parts, [TIGER_PEN_CENTRE[0] - 0.1, TIGER_PEN_CENTRE[1]], 20)
-  addFence(parts.structure, penOutline(ZEBRA_PEN_CENTRE, 0.9, 0.8), 'wood')
-  addZebra(parts, [ZEBRA_PEN_CENTRE[0] - 0.1, ZEBRA_PEN_CENTRE[1] + 0.2], 0)
+  addFence(parts.structure, penOutline(TIGER_PEN), 'wood')
+  addFence(parts.structure, penOutline(ZEBRA_PEN), 'wood')
 }
 
 function addFlamingoPond(parts: PocketParts) {
-  addDiscPad(parts.details, FLAMINGO_POND_CENTRE, 0.8, PLAZA_LIFT, POND_COLOR)
-  for (const point of FLAMINGO_POINTS) addFlamingo(parts, point)
+  addDiscPad(parts.details, FLAMINGO_POND.centre, FLAMINGO_POND.radius, PLAZA_LIFT, POND_COLOR)
 }
 
 export function addFairground(parts: PocketParts) {
