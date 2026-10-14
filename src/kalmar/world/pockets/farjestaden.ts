@@ -12,7 +12,7 @@ import { addWaterPark } from './farjestaden/waterPark'
 import { addRollerCoaster } from './farjestaden/rollerCoaster'
 
 const LANE_HALF_WIDTH = 0.7
-const WHEEL_HUB: UnitPoint = [3.6, 2]
+export const WHEEL_HUB: UnitPoint = [3.6, 2]
 const PLAZA_COLOR = new Color('#e8dcc0')
 const LANES: UnitPoint[][] = [
   [[-5.1, 0.2], [-2.3, 0.2], [0, 0.2]],

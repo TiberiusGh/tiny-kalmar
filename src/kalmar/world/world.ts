@@ -148,6 +148,7 @@ export function createKalmarWorld() {
     collisionGeometries: [...entries.flatMap(({ parts }) => collisionOf(parts)), ...withoutColors(pathGeometries()), ...withoutColors(meadowTrees.map((tree) => tree.trunk))],
     footprints: entries.flatMap(({ parts }) => parts.footprints),
     benchSeats: entries.flatMap(({ parts }) => parts.seats),
+    solidsByPocket: Object.fromEntries(entries.map(({ name, parts }) => [name, parts.solids])),
     update(frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) {
       grass.update(frame)
       pulseFoam(frame.elapsedSeconds)

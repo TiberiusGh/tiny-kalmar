@@ -50,11 +50,12 @@ export interface Wanderer {
   update(deltaSeconds: number): void
 }
 
+export const HARD_SEPARATION_FRACTION = 0.75
 const DESTINATION_ATTEMPTS = 12
 const ARRIVAL_DISTANCE = 0.1
 const PATH_SAMPLE_SPACING = 0.1
 const MINIMUM_SPEED_FRACTION = 0.3
-const BLOCKED_REST_SECONDS = { minimum: 1.5, maximum: 3.5 }
+const BLOCKED_REST_SECONDS = { minimum: 0.8, maximum: 2 }
 const INITIAL_REST_SECONDS = { minimum: 0.5, maximum: 4 }
 const HEAD_LOWERING_RATE = 1.4
 const HEAD_YAW_RATE = 1.6
@@ -112,8 +113,12 @@ export function createWanderer(options: WandererOptions): Wanderer {
   function isFreeOfNeighbours(candidate: UnitPoint) {
     return neighbours().every((neighbour) => {
       const candidateDistance = distanceBetween(candidate, neighbour)
-      return candidateDistance >= separation || candidateDistance >= distanceBetween(state.point, neighbour)
+      return candidateDistance >= separation * HARD_SEPARATION_FRACTION || candidateDistance >= distanceBetween(state.point, neighbour)
     })
+  }
+
+  function isFarFromNeighbours(point: UnitPoint) {
+    return neighbours().every((neighbour) => distanceBetween(point, neighbour) >= separation)
   }
 
   function isPathClear(from: UnitPoint, to: UnitPoint) {
@@ -131,7 +136,7 @@ export function createWanderer(options: WandererOptions): Wanderer {
       const angle = random.range(0, Math.PI * 2)
       const distance = random.range(minimum, maximum)
       const candidate: UnitPoint = [state.point[0] + Math.cos(angle) * distance, state.point[1] + Math.sin(angle) * distance]
-      if (isClear(candidate) && isPathClear(state.point, candidate)) return candidate
+      if (isClear(candidate) && isFarFromNeighbours(candidate) && isPathClear(state.point, candidate)) return candidate
     }
     return null
   }

@@ -80,7 +80,7 @@ const tigerSpec = memoized((): QuadrupedSpec => ({
   tailSwish: { amplitude: 0.5, speed: 2.2 },
   swingAmplitude: 0.5,
   strideRadiansPerUnit: 9,
-  modelScale: 1,
+  modelScale: 0.85,
 }))
 
 const zebraSpec = memoized((): QuadrupedSpec => ({

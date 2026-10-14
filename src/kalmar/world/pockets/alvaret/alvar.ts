@@ -1,5 +1,5 @@
 import { Color } from 'three'
-import { lathe, prism } from '../../../buildings/primitives'
+import { lathe } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addDiscPad, addMeadowGrass, frameAt, LAWN_LIFT } from '../../decor'
 import { addFence } from '../../furniture'

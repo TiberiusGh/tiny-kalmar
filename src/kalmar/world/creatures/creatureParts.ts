@@ -12,7 +12,7 @@ const DISC_SEGMENTS = 12
 let sharedMaterial: ReturnType<typeof toonMaterial> | null = null
 
 function creatureMaterial() {
-  if (!sharedMaterial) sharedMaterial = toonMaterial({ vertexColors: true })
+  if (!sharedMaterial) sharedMaterial = toonMaterial({ vertexColors: true, variation: 'none' })
   return sharedMaterial
 }
 
