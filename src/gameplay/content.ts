@@ -111,7 +111,7 @@ export const npcDefinitions: NpcDefinition[] = [
     color: '#7b2d8e',
     voicePitch: 280,
     location: { place: 'Kalmar slott', offset: [1, -3] },
-    walkLoopRadius: 0.05,
+    walkLoopRadius: 1.3,
     facingYaw: 2.03,
     outfit: { head: 'head-updo', hairColor: '#d9c58a', top: 'top-gown', topColor: '#8e4fc8', bottom: 'bottom-gown', bottomColor: '#8e4fc8', shoes: 'shoes-loafers', shoesColor: '#33333d', accessories: ['crown', 'cape', 'sceptre'] },
     idleLines: [
@@ -125,7 +125,7 @@ export const npcDefinitions: NpcDefinition[] = [
     name: 'Turisten Tom',
     color: '#e9c46a',
     voicePitch: 230,
-    location: { place: 'Stortorget', offset: [3.5, 0] },
+    location: { place: 'Stortorget', offset: [5, -1.5] },
     facingYaw: -0.4,
     outfit: { head: 'head-spiky', top: 'top-tank', topColor: '#f2d64b', bottom: 'bottom-shorts', bottomColor: '#c9b79c', shoes: 'shoes-sandals' },
     idleLines: [
@@ -133,7 +133,7 @@ export const npcDefinitions: NpcDefinition[] = [
       { sv: 'Alla gator här ser likadana ut. Charmiga, men likadana.', en: 'All the streets here look the same. Charming, but the same.' },
       { sv: 'Jag har gått fem varv runt torget. Det är ett bra torg.', en: 'I have walked five laps around the square. It is a good square.' },
     ],
-    walkLoopRadius: 0.03,
+    walkLoopRadius: 1.4,
   },
   {
     id: 'seagullKid',
@@ -148,7 +148,7 @@ export const npcDefinitions: NpcDefinition[] = [
       { sv: 'Den där heter Kenneth. Han är min ärkefiende.', en: 'That one is Kenneth. He is my arch-enemy.' },
       { sv: 'Skrik! Skrik! Jag pratar måsiska.', en: 'Screech! Screech! I speak seagull.' },
     ],
-    walkLoopRadius: 0.025,
+    walkLoopRadius: 1.2,
   },
   {
     id: 'musician',

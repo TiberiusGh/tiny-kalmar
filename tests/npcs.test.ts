@@ -1,4 +1,6 @@
-import type { Vector3 } from 'three'
+import { Object3D, Scene, Vector3 } from 'three'
+import type { Avatar } from '../src/character/avatar'
+import { createNpcs } from '../src/gameplay/npcs'
 import { describe, expect, test } from 'vitest'
 import { npcDefinitions } from '../src/gameplay/content'
 import { findPlacement } from '../src/gameplay/placement'
@@ -7,6 +9,10 @@ import { placeDirection } from '../src/kalmar/world/places'
 import { failureReport, testWorld } from './support/worldFixture'
 
 const MAXIMUM_DISPLACEMENT = 1
+const TICK_SECONDS = 1 / 30
+const STROLL_SECONDS = 60
+const TURN_WINDOW_TICKS = 2 / TICK_SECONDS
+const MAXIMUM_TURN_PER_WINDOW = 1.5
 
 function placements() {
   const { planet, builtPockets } = testWorld()
@@ -33,4 +39,39 @@ describe('quest NPCs', () => {
     })
     expect(failureReport('Lost walk loops', failures)).toBe('')
   })
+
+  test('walking NPCs stroll without spinning', () => {
+    const { planet, builtPockets } = testWorld()
+    const avatarObjects: Object3D[] = []
+    const npcs = createNpcs({
+      scene: new Scene(),
+      planet,
+      footprints: builtPockets.flatMap((built) => built.parts.footprints),
+      createAvatar: () => stubAvatar(avatarObjects),
+    })
+    const failures = npcs.filter((npc) => npc.definition.walkLoopRadius !== undefined).flatMap((npc) => {
+      const avatarObject = avatarObjects[npcs.indexOf(npc)]
+      const turns: number[] = []
+      let previous = facingOf(avatarObject)
+      for (let tick = 0; tick < STROLL_SECONDS / TICK_SECONDS; tick++) {
+        npc.update(TICK_SECONDS, undefined)
+        const current = facingOf(avatarObject)
+        turns.push(previous.angleTo(current))
+        previous = current
+      }
+      const worst = Math.max(...turns.map((_, start) => turns.slice(start, start + TURN_WINDOW_TICKS).reduce((sum, turn) => sum + turn, 0)))
+      return worst > MAXIMUM_TURN_PER_WINDOW ? [`${npc.definition.id} turns ${worst.toFixed(2)} rad in 2 s`] : []
+    })
+    expect(failureReport('Spinning NPCs', failures)).toBe('')
+  })
 })
+
+function stubAvatar(avatarObjects: Object3D[]) {
+  const object = new Object3D()
+  avatarObjects.push(object)
+  return { object, update: () => {} } as unknown as Avatar
+}
+
+function facingOf(avatarObject: Object3D) {
+  return new Vector3(0, 0, -1).applyQuaternion(avatarObject.quaternion)
+}

@@ -14,7 +14,7 @@ export interface Npc {
   update(deltaSeconds: number, attentionPoint: Vector3 | undefined): void
 }
 
-const WALK_SPEED = 0.9
+const WALK_SPEED = 0.7
 const LOOK_AHEAD_RADIANS = 0.02
 const TURN_RATE = 6
 const HEAD_HEIGHT = 1.4
@@ -51,14 +51,18 @@ function createNpc(options: {
   const position = planet.surfacePosition(startDirection)
   const up = position.clone().normalize()
   const idleFacing = perpendicularTo(up).applyAxisAngle(up, definition.facingYaw)
-  let facing = idleFacing.clone()
   let angleAlongLoop = 0
+  let facing = walkLoop ? tangentDirection(loopHeadingAt(walkLoop, 0), up).normalize() : idleFacing.clone()
+
+  function loopHeadingAt(loop: WalkLoop, angleAlong: number) {
+    const here = planet.surfacePosition(directionAlongLoop(loop, angleAlong))
+    return planet.surfacePosition(directionAlongLoop(loop, angleAlong + LOOK_AHEAD_RADIANS)).sub(here)
+  }
 
   function advanceAlongLoop(loop: WalkLoop, deltaSeconds: number) {
     angleAlongLoop += (WALK_SPEED / planet.radius) * deltaSeconds
     position.copy(planet.surfacePosition(directionAlongLoop(loop, angleAlongLoop)))
-    const aheadPosition = planet.surfacePosition(directionAlongLoop(loop, angleAlongLoop + LOOK_AHEAD_RADIANS))
-    return aheadPosition.sub(position)
+    return loopHeadingAt(loop, angleAlongLoop)
   }
 
   function targetFacingToward(point: Vector3) {

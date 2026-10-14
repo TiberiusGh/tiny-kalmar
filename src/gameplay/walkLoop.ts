@@ -6,7 +6,7 @@ export interface WalkLoop {
   totalAngle: number
 }
 
-const WAYPOINT_COUNT = 6
+const WAYPOINT_COUNT = 16
 
 function perpendicularTo(direction: Vector3) {
   const helper = Math.abs(direction.y) < 0.9 ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0)

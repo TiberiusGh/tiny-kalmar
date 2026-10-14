@@ -42,7 +42,7 @@ export function findPlacement(options: {
 
   function walkLoopFor(center: Vector3) {
     if (definition.walkLoopRadius === undefined) return undefined
-    return walkLoopAround(center, definition.walkLoopRadius)
+    return walkLoopAround(center, definition.walkLoopRadius / planet.radius)
   }
 
   function isOpenSpot(direction: Vector3) {

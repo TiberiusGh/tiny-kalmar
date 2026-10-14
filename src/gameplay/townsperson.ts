@@ -36,8 +36,10 @@ const LONG_PAUSE_SECONDS: [number, number] = [6, 10]
 const LOOK_INTERVAL_SECONDS: [number, number] = [0.9, 2]
 const LOOK_SWING = 1.3
 const SEPARATION_DISTANCE = 1.5
-const SEPARATION_WEIGHT = 1.4
-const SWERVE_WEIGHT = 0.9
+const AHEAD_COSINE = 0.3
+const MAXIMUM_PASSING_RADIANS = 1.05
+const PERSONAL_SPACE = 0.6
+const MAXIMUM_SETTLE_SECONDS = 1.5
 
 function tangentTowards(from: Vector3, to: Vector3) {
   return to.clone().addScaledVector(from, -to.dot(from))
@@ -104,18 +106,30 @@ function turn(forward: Vector3, direction: Vector3, wantedForward: Vector3, maxi
   forward.addScaledVector(direction, -forward.dot(direction)).normalize()
 }
 
-function separationSteering(direction: Vector3, forward: Vector3, obstacles: Vector3[]) {
-  const steering = new Vector3()
-  const right = new Vector3().crossVectors(forward, direction)
+function crowdingSlowdown(direction: Vector3, forward: Vector3, obstacles: Vector3[]) {
+  let slowdown = 1
+  for (const obstacle of obstacles) {
+    if (obstacle === direction) continue
+    const gap = direction.angleTo(obstacle) * SEA_RADIUS
+    if (gap >= PERSONAL_SPACE) continue
+    if (forward.dot(tangentTowards(direction, obstacle).normalize()) < AHEAD_COSINE) continue
+    slowdown = Math.min(slowdown, gap / PERSONAL_SPACE)
+  }
+  return slowdown
+}
+
+function passingTurnRadians(direction: Vector3, wanted: Vector3, obstacles: Vector3[]) {
+  let turnRadians = 0
   for (const obstacle of obstacles) {
     if (obstacle === direction) continue
     const gap = direction.angleTo(obstacle) * SEA_RADIUS
     if (gap >= SEPARATION_DISTANCE) continue
-    const closeness = 1 - gap / SEPARATION_DISTANCE
-    const away = tangentTowards(direction, direction.clone().sub(obstacle)).normalize()
-    steering.addScaledVector(away, closeness * SEPARATION_WEIGHT).addScaledVector(right, closeness * SWERVE_WEIGHT)
+    const towardObstacle = tangentTowards(direction, obstacle).normalize()
+    const aheadness = wanted.dot(towardObstacle)
+    if (aheadness < AHEAD_COSINE) continue
+    turnRadians += (1 - gap / SEPARATION_DISTANCE) * aheadness * MAXIMUM_PASSING_RADIANS
   }
-  return steering
+  return Math.min(turnRadians, MAXIMUM_PASSING_RADIANS)
 }
 
 export function createTownsperson(options: {
@@ -132,7 +146,9 @@ export function createTownsperson(options: {
   let pendingPause = 0
   let pauseRemaining = 0
   let lookRemaining = 0
+  let secondsSettling = 0
   let lookForward = new Vector3()
+  const restingForward = new Vector3()
   const direction = targetAt(leg, progress)
   const forward = routeTangentAt(leg.route, distanceAlongRoute(leg, progress), leg.forwards, direction)
 
@@ -179,7 +195,7 @@ export function createTownsperson(options: {
     lookRemaining -= deltaSeconds
     if (lookRemaining <= 0) {
       lookRemaining = random.range(...LOOK_INTERVAL_SECONDS)
-      lookForward = forward.clone().applyAxisAngle(direction, random.range(-LOOK_SWING, LOOK_SWING))
+      lookForward = tangentTowards(direction, restingForward).normalize().applyAxisAngle(direction, random.range(-LOOK_SWING, LOOK_SWING))
     }
     turn(forward, direction, lookForward, LOOK_TURN_RATE * deltaSeconds)
   }
@@ -203,13 +219,28 @@ export function createTownsperson(options: {
 
   function approachTarget(deltaSeconds: number, obstacles: Vector3[]) {
     const wanted = tangentTowards(direction, targetAt(leg, progress)).normalize()
-    wanted.add(separationSteering(direction, forward, obstacles))
-    turn(forward, direction, wanted.normalize(), TURN_RATE * deltaSeconds)
+    wanted.applyAxisAngle(direction, -passingTurnRadians(direction, wanted, obstacles))
+    turn(forward, direction, wanted, TURN_RATE * deltaSeconds)
     const alignment = Math.max(0, Math.cos(signedAngle(forward, wanted, direction)))
-    const wantedSpeed = leg.cruiseSpeed * alignment * alignment * arrivalSlowdown()
+    const wantedSpeed = leg.cruiseSpeed * alignment * alignment * arrivalSlowdown() * crowdingSlowdown(direction, forward, obstacles)
     const speedStep = ACCELERATION * deltaSeconds
     person.speed += MathUtils.clamp(wantedSpeed - person.speed, -speedStep, speedStep)
     move(direction, forward, person.speed * deltaSeconds)
+  }
+
+  function hasArrived(deltaSeconds: number) {
+    if (pendingPause === 0) return false
+    const gap = gapToTarget()
+    secondsSettling = gap < SLOWDOWN_DISTANCE ? secondsSettling + deltaSeconds : 0
+    return gap < ARRIVAL_DISTANCE || secondsSettling > MAXIMUM_SETTLE_SECONDS
+  }
+
+  function beginPause() {
+    restingForward.copy(forward)
+    pauseRemaining = pendingPause
+    pendingPause = 0
+    lookRemaining = 0
+    secondsSettling = 0
   }
 
   function update(deltaSeconds: number, obstacles: Vector3[]) {
@@ -220,11 +251,7 @@ export function createTownsperson(options: {
     const gap = gapToTarget()
     if (pendingPause === 0 && gap < LEAD_DISTANCE) advanceTarget(deltaSeconds)
     approachTarget(deltaSeconds, obstacles)
-    if (pendingPause > 0 && gapToTarget() < ARRIVAL_DISTANCE) {
-      pauseRemaining = pendingPause
-      pendingPause = 0
-      lookRemaining = 0
-    }
+    if (hasArrived(deltaSeconds)) beginPause()
   }
 
   const person: Townsperson = { direction, forward, speed: 0, visitedNodes, update }
