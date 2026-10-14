@@ -38,6 +38,8 @@ import { ringBell } from './gameplay/activities/bellSound'
 import { createTownsfolk } from './gameplay/townsfolk'
 import { createBirds } from './world/birds'
 import { createFallingLeaves } from './world/fallingLeaves'
+import { createCreatures } from './kalmar/world/creatures/creatures'
+import { createRides } from './kalmar/world/rides/rides'
 import { kalmarFlocks } from './kalmar/world/skyLife'
 import { pockets, type Pocket } from './kalmar/world/layout'
 import { pathRoutes } from './kalmar/world/pathRoutes'
@@ -164,6 +166,10 @@ const planet = createKalmarPlanet()
 scene.add(planet.group)
 const props = createKalmarWorld()
 scene.add(props.group)
+const creatures = createCreatures({ solidsByPocket: props.solidsByPocket })
+scene.add(creatures.group)
+const rides = createRides()
+scene.add(rides.group)
 const collider = createCollider([planet.collisionGeometry, ...props.collisionGeometries])
 
 function standingPosition(direction: Vector3) {
@@ -310,6 +316,8 @@ function frame(timestamp: number) {
   townsfolk.update({ deltaSeconds, playerPosition: character.position })
   birds.update(elapsedSeconds)
   fallingLeaves.update({ deltaSeconds, playerPosition: character.position })
+  creatures.update({ deltaSeconds, elapsedSeconds, characterPosition: character.position })
+  rides.update({ deltaSeconds, elapsedSeconds, characterPosition: character.position })
   multiplayer.update({ deltaSeconds, elapsedSeconds, local: { ...character, outfit } })
 
   pipeline.render()

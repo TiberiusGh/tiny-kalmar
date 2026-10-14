@@ -7,7 +7,7 @@ interface PostMill {
   sailAngle: number
 }
 
-const POST_MILLS: PostMill[] = [
+export const POST_MILLS: PostMill[] = [
   { base: [-3.5, -3], sailAngle: 0.4 },
   { base: [-3.5, 0], sailAngle: 1.1 },
   { base: [-3.4, 3], sailAngle: 0.8 },

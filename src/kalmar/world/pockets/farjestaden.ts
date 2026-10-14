@@ -12,14 +12,14 @@ import { addWaterPark } from './farjestaden/waterPark'
 import { addRollerCoaster } from './farjestaden/rollerCoaster'
 
 const LANE_HALF_WIDTH = 0.7
-const WHEEL_HUB: UnitPoint = [3.6, 2]
+export const WHEEL_HUB: UnitPoint = [3.6, 2]
 const PLAZA_COLOR = new Color('#e8dcc0')
 const LANES: UnitPoint[][] = [
   [[-5.1, 0.2], [-2.3, 0.2], [0, 0.2]],
   [[0, 5.1], [0, 2.4], [0, 0.2], [0, -2.4], [0, -5.1]],
   [[0, 0.2], [2.4, 0.4]],
 ]
-const OAKS: UnitPoint[] = [[4.5, 4.0], [1.6, -4.6], [-2.6, -4.7], [5.1, 0.4], [-1.3, 5.0]]
+const OAKS: UnitPoint[] = [[4.5, 4.0], [1.6, -4.6], [-1.4, -5], [5.1, 0.4], [-1.3, 5.0]]
 
 function build(parts: PocketParts) {
   for (const lane of LANES) addLane(parts.details, lane, LANE_HALF_WIDTH, 'gravel')

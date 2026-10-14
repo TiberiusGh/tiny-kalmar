@@ -178,6 +178,7 @@ export function createKalmarWorld() {
     footprints: entries.flatMap(({ parts }) => parts.footprints),
     benchSeats: entries.flatMap(({ parts }) => parts.seats),
     leafSources: [...entries.flatMap(({ parts }) => leafSourcesOf(parts.trees)), ...leafSourcesOf(meadowTrees)],
+    solidsByPocket: Object.fromEntries(entries.map(({ name, parts }) => [name, parts.solids])),
     update(frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) {
       setFoliageTime(frame.elapsedSeconds)
       grass.update(frame)
