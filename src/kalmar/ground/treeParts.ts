@@ -7,6 +7,8 @@ const ICOSAHEDRON_VERTEX = new Vector3(0, 1, (1 + Math.sqrt(5)) / 2).normalize()
 const POLE_UPRIGHT = new Quaternion().setFromUnitVectors(ICOSAHEDRON_VERTEX, UP)
 const BRANCH_END_INSIDE_CLUSTER = 0.92
 const LIGHT_LEAF_COLOR = new Color('#e8f7a6')
+const SKIRT_NOTCH_DEPTH = 0.62
+const SKIRT_NOTCH_LIFT = 0.22
 
 export interface Cluster {
   centre: Vector3
@@ -38,14 +40,6 @@ export function cluster({ centre, radius, squash = 0.85, spin = 0, color }: Clus
   return paintedGeometry(geometry.translate(centre.x, centre.y, centre.z), color)
 }
 
-export function detailedCluster({ centre, radius, squash = 0.85, spin = 0, color, detail = 1 }: Cluster & { detail?: number }) {
-  const geometry = flatShaded(new IcosahedronGeometry(radius, detail))
-  geometry.applyQuaternion(POLE_UPRIGHT)
-  geometry.scale(1, squash, 1)
-  geometry.rotateY(spin)
-  return paintedGeometry(geometry.translate(centre.x, centre.y, centre.z), color)
-}
-
 export function column(bottomRadius: number, topRadius: number, bottom: number, top: number, sides: number, color: Color, offset = new Vector3()) {
   const height = top - bottom
   const geometry = flatShaded(new CylinderGeometry(topRadius, bottomRadius, height, sides, 1, true))
@@ -58,12 +52,18 @@ export function cone(radius: number, bottom: number, top: number, sides: number,
   return paintedGeometry(geometry.rotateY(spin).translate(0, bottom + height / 2, 0), color)
 }
 
-export function outwardBranch(length: number, baseRadius: number, direction: number, droop: number, sides: number, color: Color) {
-  const geometry = flatShaded(new ConeGeometry(baseRadius, length, sides))
-  geometry.translate(0, length / 2, 0)
-  const directionVector = new Vector3(Math.cos(direction) * Math.cos(droop), -Math.sin(droop), Math.sin(direction) * Math.cos(droop)).normalize()
-  geometry.applyQuaternion(new Quaternion().setFromUnitVectors(UP, directionVector))
-  return paintedGeometry(geometry, color)
+export function skirt(radius: number, bottom: number, top: number, points: number, spin: number, color: Color) {
+  const geometry = new ConeGeometry(radius, top - bottom, points * 2, 1, false)
+  const positions = geometry.getAttribute('position')
+  for (let index = 0; index < positions.count; index++) {
+    const isRim = Math.abs(positions.getY(index) + (top - bottom) / 2) < 1e-6 && Math.hypot(positions.getX(index), positions.getZ(index)) > 1e-6
+    if (!isRim) continue
+    const angle = Math.atan2(positions.getZ(index), positions.getX(index))
+    const notch = Math.round(((angle + Math.PI) / (Math.PI * 2)) * points * 2) % 2 === 1
+    if (!notch) continue
+    positions.setXYZ(index, positions.getX(index) * SKIRT_NOTCH_DEPTH, positions.getY(index) + (top - bottom) * SKIRT_NOTCH_LIFT, positions.getZ(index) * SKIRT_NOTCH_DEPTH)
+  }
+  return paintedGeometry(flatShaded(geometry).rotateY(spin).translate(0, (bottom + top) / 2, 0), color)
 }
 
 export function branchToCluster(start: Vector3, target: Cluster, startRadius: number, endRadius: number, color: Color) {

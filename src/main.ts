@@ -37,6 +37,7 @@ import { createActivities } from './gameplay/activities/activities'
 import { ringBell } from './gameplay/activities/bellSound'
 import { createTownsfolk } from './gameplay/townsfolk'
 import { createBirds } from './world/birds'
+import { createFallingLeaves } from './world/fallingLeaves'
 import { kalmarFlocks } from './kalmar/world/skyLife'
 import { pockets, type Pocket } from './kalmar/world/layout'
 import { pathRoutes } from './kalmar/world/pathRoutes'
@@ -221,6 +222,7 @@ const gameplay = createGameplay({
 
 const townsfolk = createTownsfolk({ scene, planet: groundedPlanet, routes: pathRoutes, pockets: Object.values<Pocket>(pockets), createAvatar })
 const birds = createBirds({ scene, flocks: kalmarFlocks() })
+const fallingLeaves = createFallingLeaves({ scene, sources: props.leafSources, groundRadiusAt: (direction) => planet.terrainRadiusAt(direction) })
 const soundscape = createSoundscape({ footstepSurfaceAt, ambienceAmountsAt })
 
 const keyboard = createKeyboard()
@@ -307,6 +309,7 @@ function frame(timestamp: number) {
   gameplay.update({ deltaSeconds, elapsedSeconds, playerPosition: character.position })
   townsfolk.update({ deltaSeconds, playerPosition: character.position })
   birds.update(elapsedSeconds)
+  fallingLeaves.update({ deltaSeconds, playerPosition: character.position })
   multiplayer.update({ deltaSeconds, elapsedSeconds, local: { ...character, outfit } })
 
   pipeline.render()

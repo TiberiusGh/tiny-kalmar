@@ -10,7 +10,7 @@ import { addMainlandDessiQuay } from './dessiQuays'
 const GRAVEL_COLOR = new Color('#ecdcb4')
 const SAILBOAT_COLOR = new Color('#f4f1e8')
 const ISLAND_END_LANE: UnitPoint[] = [[0, -6.4], [0, -5]]
-const MAINLAND_TREES: UnitPoint[] = [[-3, 5.6], [3.2, 5.6]]
+const MAINLAND_TREES: UnitPoint[] = [[-3, 5.6], [3.6, 5.2]]
 
 function build(parts: PocketParts) {
   addDeck(parts.structure)
