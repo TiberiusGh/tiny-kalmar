@@ -7,6 +7,11 @@ export const gameplayStyles = `
 
 .tp-checklist { position: absolute; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); width: 250px;
   display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.tp-breadcrumb { display: inline-flex; align-items: center; gap: 4px; margin: 0 0 -4px 2px; font-size: 14px; color: #0d9488;
+  text-decoration: none; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  text-shadow: 0 0 2px #fffaf0, 0 0 2px #fffaf0, 0 0 3px #fffaf0, 1px 1px 0 #fffaf0, -1px -1px 0 #fffaf0, 1px -1px 0 #fffaf0, -1px 1px 0 #fffaf0; }
+.tp-breadcrumb svg { flex-shrink: 0; filter: drop-shadow(0 0 1.5px #fffaf0) drop-shadow(0 0 1px #fffaf0); }
+.tp-breadcrumb:hover { color: #0f766e; text-decoration: underline; text-underline-offset: 3px; }
 .tp-quests-pill { font: inherit; font-size: 15px; color: ${OUTLINE}; padding: 7px 14px; cursor: pointer; pointer-events: auto;
   -webkit-tap-highlight-color: transparent; }
 .tp-quests-pill:active { transform: translateY(2px); box-shadow: 0 2px 0 ${OUTLINE}; }

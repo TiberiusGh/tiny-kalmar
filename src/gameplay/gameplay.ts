@@ -17,7 +17,7 @@ import { createQuestMarkers } from './questMarkers'
 import { createSpeechBubble } from './speechBubble'
 import { injectGameplayStyles } from './styles'
 import { createVoice } from './voice'
-import { localized, t } from '../i18n'
+import { localized, t, tArray } from '../i18n'
 
 const INTERACTION_RANGE = 2.5
 const END_CARD_DELAY_MS = 4500
@@ -26,6 +26,8 @@ const CLICK_MAX_MILLISECONDS = 400
 const CLICK_PICK_RADIUS_PIXELS = 60
 const BODY_CENTER_HEIGHT = 0.55
 const PLAYER_PICK_RADIUS_PIXELS = 50
+const PLAYER_VOICE_PITCH = 260
+const PLAYER_NAME_COLOR = '#0d9488'
 
 export function createGameplay(options: {
   scene: Scene
@@ -235,5 +237,18 @@ export function createGameplay(options: {
     return dialogBox.isOpen()
   }
 
-  return { update, isDialogOpen, toggleEmoteMenu, closeEmoteMenu: emoteMenu.close, interact, touchActionLabel }
+  function playerSpeaker() {
+    return { name: t('intro.speaker'), color: PLAYER_NAME_COLOR, voicePitch: PLAYER_VOICE_PITCH }
+  }
+
+  function hasStartedQuests() {
+    return Object.values(questLog.progress).some((steps) => steps.some(Boolean))
+  }
+
+  function beginPlay(options: { withMonologue: boolean }) {
+    if (!options.withMonologue) return hud.showHint()
+    dialogBox.open(playerSpeaker(), tArray('intro.monologue'), hud.showHint)
+  }
+
+  return { update, isDialogOpen, closeEmoteMenu: emoteMenu.close, interact, touchActionLabel, hasStartedQuests, beginPlay }
 }

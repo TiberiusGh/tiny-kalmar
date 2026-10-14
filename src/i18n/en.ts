@@ -1,9 +1,20 @@
 export const en = {
   hud: {
     controlsHint: 'WASD move · Shift sprint · Space jump · drag to look · E talk · Q quests · L outfit · 1–5 emojis · 6–9 gestures · click yourself',
-    touchHint: 'Drag low to walk · drag high to look · pinch to zoom',
+    touchHint: 'Drag low to walk · drag high to look · pinch to zoom · tap yourself to emote',
     questsPill: '📜 Quests {completed}/{total}',
     questCount: '{completed}/{total}',
+  },
+  intro: {
+    tagline: 'Kalmar and Öland on a tiny planet',
+    begin: 'Begin',
+    continue: 'Continue',
+    speaker: 'You',
+    monologue: [
+      'Morning, Kalmar! Gulls over the castle and a salty wind off Kalmarsund.',
+      'Four errands on my list today, and half the town seems to need a hand.',
+      'Right. Better get going!',
+    ],
   },
   touch: {
     talk: 'Talk',

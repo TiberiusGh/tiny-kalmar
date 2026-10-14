@@ -1,6 +1,8 @@
 import { createElement } from './dom'
 import { t } from '../i18n'
 import type { NpcDefinition } from './content'
+
+type Speaker = Pick<NpcDefinition, 'name' | 'color' | 'voicePitch'>
 import { createTypewriter } from './typewriter'
 import type { Voice } from './voice'
 
@@ -13,7 +15,7 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
   const textElement = createElement('div', 'tp-dialog-text', root)
   const prompt = createElement('div', 'tp-dialog-prompt', root, t('dialog.prompt'))
 
-  let speaker: NpcDefinition | undefined
+  let speaker: Speaker | undefined
   let lines: string[] = []
   let lineIndex = 0
   let onFinished: () => void = () => {}
@@ -33,7 +35,7 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
     return root.classList.contains('open')
   }
 
-  function open(nextSpeaker: NpcDefinition, nextLines: string[], onLastLineRead: () => void) {
+  function open(nextSpeaker: Speaker, nextLines: string[], onLastLineRead: () => void) {
     speaker = nextSpeaker
     lines = nextLines
     lineIndex = 0

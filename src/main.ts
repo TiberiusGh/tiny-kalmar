@@ -18,6 +18,7 @@ import { loadAvatarAssets } from './character/avatarAssets'
 import { loadOutfit, saveOutfit } from './character/outfit'
 import { createOutfitMenu } from './character/outfitMenu'
 import { createFollowCamera } from './camera/followCamera'
+import { createIntroCamera } from './camera/introCamera'
 import { createKeyboard, idleMovement } from './input/keyboard'
 import { combineMovement } from './input/combineMovement'
 import { createTouchControls } from './input/touchControls'
@@ -30,6 +31,7 @@ import { createSky, SKY_HORIZON_COLOR } from './render/sky'
 import { createTimeOfDay } from './render/timeOfDay'
 import { createMultiplayer, EMOTE_EMOJIS } from './network/multiplayer'
 import { createGameplay } from './gameplay/gameplay'
+import { createTitleScreen } from './gameplay/titleScreen'
 import { createActivities } from './gameplay/activities/activities'
 import { ringBell } from './gameplay/activities/bellSound'
 import { createTownsfolk } from './gameplay/townsfolk'
@@ -50,6 +52,7 @@ const SHADOW_MAP_SIZE = isTouchDevice() ? 1024 : 2048
 const EMOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5']
 const GESTURE_KEYS = ['Digit6', 'Digit7', 'Digit8', 'Digit9']
 const SPAWN_SPREAD_UNITS = 1.6
+const PLANET_SILHOUETTE_MARGIN = 3
 
 function serverUrl() {
   const override = new URLSearchParams(location.search).get('server')
@@ -162,9 +165,10 @@ function standingPosition(direction: Vector3) {
 
 const groundedPlanet = { ...planet, surfacePosition: standingPosition }
 
+const spawnPosition = planet.surfacePosition(spreadSpawnDirection(planet.spawnDirection))
 const controller = createCharacterController({
   collider,
-  spawnPosition: planet.surfacePosition(spreadSpawnDirection(planet.spawnDirection)),
+  spawnPosition,
   capsuleRadius: CAPSULE_RADIUS,
   capsuleHeight: CAPSULE_HEIGHT,
   waterSurfaceRadius: planet.waterRadius,
@@ -215,13 +219,21 @@ const followCamera = createFollowCamera(camera, collider, renderer.domElement)
 const touchControls = createTouchControls({
   onOrbit: followCamera.orbit,
   onZoom: followCamera.zoom,
-  onEmoteMenu: () => gameplay.toggleEmoteMenu(),
   onTalk: gameplay.interact,
 })
 const pipeline = createToonPipeline({ renderer, scene, camera })
 
+const introCamera = createIntroCamera({ planetRadius: planet.radius + PLANET_SILHOUETTE_MARGIN, fog, focus: spawnPosition })
+const isReturningPlayer = gameplay.hasStartedQuests()
+const titleScreen = createTitleScreen({ isReturningPlayer, onBegin: () => introCamera.startDolly(camera, startPlaying) })
+
+function startPlaying() {
+  titleScreen.revealGame()
+  gameplay.beginPlay({ withMonologue: !isReturningPlayer })
+}
+
 window.addEventListener('keydown', (event) => {
-  if (gameplay.isDialogOpen() || outfitMenu.isOpen()) return
+  if (gameplay.isDialogOpen() || outfitMenu.isOpen() || introCamera.isActive()) return
   const emoteIndex = EMOTE_KEYS.indexOf(event.code)
   if (emoteIndex >= 0) multiplayer.emote(emoteIndex)
   const gestureIndex = GESTURE_KEYS.indexOf(event.code)
@@ -244,7 +256,7 @@ function frame(timestamp: number) {
   timer.update(timestamp)
   const deltaSeconds = Math.min(timer.getDelta(), 0.1)
   const elapsedSeconds = timer.getElapsed()
-  const isInputBlocked = gameplay.isDialogOpen() || outfitMenu.isOpen()
+  const isInputBlocked = gameplay.isDialogOpen() || outfitMenu.isOpen() || introCamera.isActive()
   touchControls.update({ isInputBlocked, actionLabel: gameplay.touchActionLabel() })
   const movement = isInputBlocked ? idleMovement : combineMovement(keyboard.readMovement(), touchControls.readMovement())
 
@@ -262,6 +274,8 @@ function frame(timestamp: number) {
 
   followCamera.update(character, deltaSeconds)
   activities.applyCamera(camera)
+  introCamera.update(deltaSeconds)
+  introCamera.applyCamera(camera)
   sky.update({ camera, up: character.up, elapsedSeconds })
   const lighting = timeOfDay.update(elapsedSeconds)
   keepSunAbovePlayer(sun, character, lighting.sunElevation)

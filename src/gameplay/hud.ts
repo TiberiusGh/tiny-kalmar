@@ -19,19 +19,31 @@ function isMousePointer(event: Event) {
   return event instanceof PointerEvent && event.pointerType === 'mouse'
 }
 
+const HOME_URL = 'https://tiberiusgh.com'
+const BACK_CHEVRON_SVG =
+  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>'
+
+function createBreadcrumb(parent: HTMLElement) {
+  const link = createElement('a', 'tp-breadcrumb', parent) as HTMLAnchorElement
+  link.href = HOME_URL
+  link.innerHTML = `${BACK_CHEVRON_SVG}<span>tiberiusgh.com</span>`
+  return link
+}
+
 function isCompactScreen() {
   return window.matchMedia('(max-width: 700px), (max-height: 500px)').matches
 }
 
 export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
   const checklist = createElement('div', 'tp-checklist', container)
+  createBreadcrumb(checklist)
   const questsPill = createElement('button', 'tp-card tp-quests-pill', checklist)
   const questsList = createElement('div', 'tp-quests-list', checklist)
   const questCards = createElement('div', 'tp-quests-cards', questsList)
   const toast = createElement('div', 'tp-card tp-toast', container)
   const toastIcon = createElement('span', 'tp-toast-icon', toast)
   const toastText = createElement('span', 'tp-toast-text', toast)
-  const hint = createElement('div', 'tp-card tp-hint', container)
+  const hint = createElement('div', 'tp-card tp-hint faded', container)
   createElement('span', 'tp-hint-keyboard', hint, t('hud.controlsHint'))
   createElement('span', 'tp-hint-touch', hint, t('hud.touchHint'))
   const endCard = createEndCard(container)
@@ -156,11 +168,12 @@ export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
     endCard.classList.add('visible')
   }
 
-  window.setTimeout(() => {
-    hint.classList.add('faded')
-  }, HINT_VISIBLE_MS)
+  function showHint() {
+    hint.classList.remove('faded')
+    window.setTimeout(() => hint.classList.add('faded'), HINT_VISIBLE_MS)
+  }
 
-  return { renderChecklist, showToast, showEndCard, collapse }
+  return { renderChecklist, showToast, showEndCard, collapse, showHint }
 }
 
 function createEndCard(container: HTMLElement) {

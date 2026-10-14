@@ -3,9 +3,20 @@ import type { en } from './en'
 export const sv: Record<keyof typeof en, any> = {
   hud: {
     controlsHint: 'WASD gå · Shift spring · Space hoppa · dra för att titta · E prata · Q uppdrag · L utstyrsel · 1–5 emojis · 6–9 gester · klicka på dig själv',
-    touchHint: 'Dra nedtill för att gå · dra upptill för att titta · nyp för zoom',
+    touchHint: 'Dra nedtill för att gå · dra upptill för att titta · nyp för zoom · tryck på dig själv för emojis',
     questsPill: '📜 Uppdrag {completed}/{total}',
     questCount: '{completed}/{total}',
+  },
+  intro: {
+    tagline: 'Kalmar och Öland på en liten planet',
+    begin: 'Börja',
+    continue: 'Fortsätt',
+    speaker: 'Du',
+    monologue: [
+      'God morgon, Kalmar! Måsar över slottet och salt vind från Kalmarsund.',
+      'Fyra ärenden på listan i dag, och halva stan verkar behöva en hjälpande hand.',
+      'Okej. Bäst att sätta igång!',
+    ],
   },
   touch: {
     talk: 'Prata',

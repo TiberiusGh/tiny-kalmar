@@ -4,6 +4,9 @@ import { idleMovement, type MovementInput } from './keyboard'
 import { isTouchDevice } from './touchDevice'
 
 const OUTLINE = '#2b2a33'
+const JUMP_ICON_SVG =
+  `<svg viewBox="0 0 32 32" fill="none" stroke="${OUTLINE}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+  '<path d="M9 17 L16 10 L23 17" /><path d="M9 24 L16 17 L23 24" opacity="0.45" /></svg>'
 const JOYSTICK_RADIUS_PIXELS = 58
 const JOYSTICK_DEADZONE = 0.12
 const FULL_WALK_FRACTION = 0.7
@@ -32,9 +35,8 @@ html.touch .tp-touch { display: block; }
   font-size: 18px; color: ${OUTLINE}; background: #fffaf0; border: 3px solid ${OUTLINE}; border-radius: 999px; box-shadow: 0 4px 0 ${OUTLINE};
   pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; }
 .tp-touch-button:active, .tp-touch-button.pressed { transform: translateY(3px); box-shadow: 0 1px 0 ${OUTLINE}; }
-.tp-jump-button { right: calc(20px + env(safe-area-inset-right)); bottom: calc(28px + env(safe-area-inset-bottom)); width: 76px; height: 76px;
-  background: #f2a65a; font-size: 30px; }
-.tp-emote-button { right: calc(108px + env(safe-area-inset-right)); bottom: calc(28px + env(safe-area-inset-bottom)); width: 58px; height: 58px; font-size: 26px; }
+.tp-jump-button { right: calc(20px + env(safe-area-inset-right)); bottom: calc(28px + env(safe-area-inset-bottom)); width: 68px; height: 68px; }
+.tp-jump-button svg { width: 34px; height: 34px; display: block; }
 .tp-talk-button { right: calc(20px + env(safe-area-inset-right)); bottom: calc(118px + env(safe-area-inset-bottom)); min-width: 92px; height: 60px;
   padding: 0 18px; background: #ffd23f; display: none; }
 .tp-talk-button.visible { display: flex; animation: tp-bob 1s ease-in-out infinite; }
@@ -62,7 +64,7 @@ function isInLandscapeJoystickZone(clientX: number, clientY: number): boolean {
 function startsJoystick(clientX: number, clientY: number): boolean {
   const element = document.elementFromPoint(clientX, clientY)
   if (element) {
-    const buttonClasses = ['tp-jump-button', 'tp-emote-button', 'tp-talk-button']
+    const buttonClasses = ['tp-jump-button', 'tp-talk-button']
     for (const buttonClass of buttonClasses) {
       if (element.classList.contains(buttonClass) || element.closest('.' + buttonClass)) {
         return false
@@ -97,7 +99,6 @@ function createTouchButton(className: string, label: string, parent: HTMLElement
 export function createTouchControls(options: {
   onOrbit: (deltaX: number, deltaY: number) => void
   onZoom: (radiusDelta: number) => void
-  onEmoteMenu: () => void
   onTalk: () => void
 }) {
   injectTouchStyles()
@@ -111,12 +112,12 @@ export function createTouchControls(options: {
   const cameraPointers = new Map<number, TouchPoint>()
   let lastJumpPressTime = -Infinity
 
-  createTouchButton('tp-jump-button', '⬆️', root, () => {
+  const jumpButton = createTouchButton('tp-jump-button', '', root, () => {
     lastJumpPressTime = performance.now()
   })
-  const emoteButton = createTouchButton('tp-emote-button', '😊', root, options.onEmoteMenu)
+  jumpButton.innerHTML = JUMP_ICON_SVG
+  jumpButton.setAttribute('aria-label', 'jump')
   const talkButton = createTouchButton('tp-talk-button', t('touch.talk'), root, options.onTalk)
-  emoteButton.setAttribute('aria-label', 'emotes')
 
   function activate() {
     document.documentElement.classList.add('touch')
