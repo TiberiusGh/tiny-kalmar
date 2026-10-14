@@ -157,7 +157,5 @@ export function saveOutfit(outfit: Outfit) {
 }
 
 export function loadOutfit(): Outfit {
-  const outfit = sanitizeOutfit(readStoredOutfit(), randomOutfit())
-  saveOutfit(outfit)
-  return outfit
+  return sanitizeOutfit(readStoredOutfit(), randomOutfit())
 }
