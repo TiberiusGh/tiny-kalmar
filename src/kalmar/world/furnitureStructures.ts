@@ -5,6 +5,7 @@ import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
 import { box, cuboid, dome, localSpace, polygonBoard, post, type LocalSpace } from './propShapes'
 import { frameAt } from './decor'
+import { registerBenchSeat } from './benchSeats'
 import { recordSolid } from './solidFootprints'
 
 const STALL_WOOD = new Color('#a37650')
@@ -62,6 +63,7 @@ export function addMarketStall(structure: TriangleSoup, frame: OrientedFrame, aw
 function addShelterBench(structure: TriangleSoup, space: LocalSpace) {
   box(structure, space, { along: 0, across: -0.1, halfLength: 0.55, halfWidth: 0.11, bottom: 0.4, top: 0.46 }, SHELTER_BENCH)
   for (const along of [-0.45, 0.45]) box(structure, space, { along, across: -0.1, halfLength: 0.04, halfWidth: 0.08, bottom: 0, top: 0.4 }, SHELTER_FRAME)
+  registerBenchSeat(structure, { position: space.position(0, -0.05, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize() })
 }
 
 function addBusSign(structure: TriangleSoup, space: LocalSpace) {

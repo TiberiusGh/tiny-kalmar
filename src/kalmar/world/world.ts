@@ -52,7 +52,7 @@ export function builtParts(pocket: Pocket) {
 }
 
 function hasVisibleContent(parts: PocketParts) {
-  return !parts.structure.isEmpty() || !parts.details.isEmpty() || !parts.plants.isEmpty() || parts.trees.length > 0
+  return !parts.structure.isEmpty() || !parts.painted.isEmpty() || !parts.details.isEmpty() || !parts.plants.isEmpty() || parts.trees.length > 0
 }
 
 function boundingSphereOf(meshes: Mesh[]) {
@@ -66,12 +66,17 @@ function shadowCastingGeometries(parts: PocketParts) {
   return [...walls, ...parts.trees.flatMap((tree) => [tree.trunk, ...tree.crowns])]
 }
 
+function paintedMeshes(name: string, parts: PocketParts) {
+  if (parts.painted.isEmpty()) return []
+  return [mergedMesh(`pocket-${name}-painted`, [parts.painted.toGeometry()], true)]
+}
+
 function chunkMeshes(name: string, parts: PocketParts) {
   const casting = shadowCastingGeometries(parts)
   const castingMeshes = casting.length > 0 ? [mergedMesh(`pocket-${name}`, casting, true, 'pocket')] : []
   const groundSoups = [parts.details, parts.plants].filter((soup) => !soup.isEmpty())
   const groundMeshes = groundSoups.length === 0 ? [] : [mergedMesh(`pocket-${name}-ground`, groundSoups.map((soup) => soup.toGeometry()), false, 'pocket')]
-  return [...castingMeshes, ...groundMeshes]
+  return [...castingMeshes, ...paintedMeshes(name, parts), ...groundMeshes]
 }
 
 function chunkOf(name: string, parts: PocketParts): PocketChunk {
@@ -94,7 +99,7 @@ function interiorRoofMeshes(name: string, parts: PocketParts) {
 }
 
 function collisionOf(parts: PocketParts) {
-  const walls = parts.structure.isEmpty() ? [] : [parts.structure.toCollisionGeometry()]
+  const walls = [parts.structure, parts.painted].filter((soup) => !soup.isEmpty()).map((soup) => soup.toCollisionGeometry())
   const walkableDecals = parts.details.isEmpty() ? [] : [parts.details.toCollisionGeometry()]
   return [...walls, ...walkableDecals, ...withoutColors(parts.trees.map((tree) => tree.trunk))]
 }

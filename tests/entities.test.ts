@@ -9,6 +9,8 @@ const MINIMUM_INSIDE_VOTES = 3
 const SAMPLE_EDGE_STEP = 0.25
 const HOST_KINDS = ['building', 'castle', 'wall', 'bridge', 'monument', 'ride', 'fence', 'hedge']
 const PROP_TOUCH_SHARE = 0.95
+const VEHICLE_KINDS = ['car', 'bus', 'ambulance', 'train']
+const FACADE_CLEARANCE = 0.12
 const JOINED_KINDS = [['wall', 'wall'], ['castle', 'wall'], ['hedge', 'hedge'], ['fence', 'fence']]
 
 interface MeasuredEntity {
@@ -112,6 +114,16 @@ function propCutFailures(built: BuiltPocket) {
     })
 }
 
+function vehicleFacadeFailures(built: BuiltPocket) {
+  const hosts = allMeasuredEntities().filter(({ measured: host }) => HOST_KINDS.includes(host.entity.kind))
+  return allMeasuredEntities()
+    .filter((candidate) => candidate.built === built && VEHICLE_KINDS.includes(candidate.measured.entity.kind))
+    .flatMap(({ measured: vehicle }) => {
+      const nearHost = hosts.find(({ measured: host }) => host.bounds.clone().expandByScalar(FACADE_CLEARANCE).intersectsBox(vehicle.bounds) && vehicle.samples.some((sample) => host.bvh.closestPointToPoint(sample)!.distance < FACADE_CLEARANCE))
+      return nearHost ? [`${built.id} ${vehicle.entity.kind}@${where(built, vehicle)} is within ${FACADE_CLEARANCE} of ${nearHost.built.id} ${nearHost.measured.entity.kind}@${where(nearHost.built, nearHost.measured)}, so it touches the facade windows or trim`] : []
+    })
+}
+
 describe.each(pocketsUnderTest().map((built) => [built.id, built] as const))('entities in %s', (_, built) => {
   test('are not buried in one another', () => {
     expect(failureReport('Entities inside entities', buriedEntityFailures(built))).toBe('')
@@ -119,5 +131,9 @@ describe.each(pocketsUnderTest().map((built) => [built.id, built] as const))('en
 
   test('props do not cut into buildings or walls', () => {
     expect(failureReport('Props cutting into buildings', propCutFailures(built))).toBe('')
+  })
+
+  test('vehicles keep clear of building facades', () => {
+    expect(failureReport('Vehicles touching facades', vehicleFacadeFailures(built))).toBe('')
   })
 })

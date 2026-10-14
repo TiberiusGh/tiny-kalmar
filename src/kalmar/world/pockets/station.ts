@@ -1,7 +1,7 @@
 import { asEntity } from '../sceneEntities'
 import { recordPavedArea } from '../pavedAreas'
 import { Color } from 'three'
-import { addDoor, addWindowRow } from '../../buildings/facade'
+import { addDoor, addWindowRow, slotCount } from '../../buildings/facade'
 import { buildingFootprints } from '../../buildings/footprints'
 import { rectangleRing } from '../../buildings/orientedFrame'
 import { hippedRoof, prism, pyramidRoof } from '../../buildings/primitives'
@@ -9,6 +9,7 @@ import type { TriangleSoup } from '../../buildings/triangleSoup'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addPad, frameAt, SAND_LIFT } from '../decor'
 import { addBin } from '../furniture'
+import { addTrainCar, type CabSide } from '../trains'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addStationNeighbourhood } from './station/neighbourhood'
 
@@ -43,19 +44,30 @@ const COLORS = {
   rail: new Color('#5b6068'),
   sleeper: new Color('#7a5a3c'),
   buffer: new Color('#c8353a'),
-  trainBody: new Color('#c9353b'),
-  trainSkirt: new Color('#3e434b'),
-  trainRoof: new Color('#e9e4d8'),
   door: new Color('#5b3b2b'),
   trim: new Color('#f1ece0'),
   signBoard: new Color('#2f5f9e'),
 }
 
-const WINDOWS = { bottomHeight: 0.6, width: 0.34, height: 0.7, spacing: 0.95 }
-const TRAIN_WINDOWS = { bottomHeight: 0.62, width: 0.32, height: 0.3, spacing: 0.62 }
-const CAR_CENTRES = [6.6, 8.9]
-const CAR_HALF_LENGTH = 1.05
-const CAR_HALF_WIDTH = 0.56
+export const STATION_FACADE = {
+  windowRow: { bottomHeight: 0.55, width: 0.34, height: 0.65, spacing: 0.9 },
+  awning: { bottom: 1.3, top: 1.38 },
+  sign: { bottom: 1.3, top: 1.6 },
+  upperTrimBottom: WALL_HEIGHT - 0.12,
+}
+const TRAIN_CARS: { centre: number; cabSide: CabSide; hasPantograph: boolean }[] = [
+  { centre: 6.2, cabSide: -1, hasPantograph: true },
+  { centre: 8.5, cabSide: 1, hasPantograph: false },
+]
+
+const DOOR_FRACTION = 0.5
+const DOOR = { width: 0.6, height: 0.95 }
+
+export function stationDoorLayout() {
+  const [start, end] = rectangleRing(frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH, BUILDING_HALF_WIDTH))
+  const slots = slotCount(start, end, STATION_FACADE.windowRow.spacing)
+  return { wallLength: BUILDING_HALF_LENGTH * 2, slots, doorSlot: Math.floor(slots / 2), doorFraction: DOOR_FRACTION, door: DOOR }
+}
 
 function addStationBuilding(parts: PocketParts) {
   asEntity('building', () => {
@@ -64,11 +76,11 @@ function addStationBuilding(parts: PocketParts) {
     prism(parts.structure, frame, 0.3, WALL_HEIGHT, COLORS.wall, COLORS.wall)
     addStationRoofs(parts)
     const ring = rectangleRing(frame)
-    addWindowRow(parts.details, ring[0], ring[1], WINDOWS, 5)
-    addWindowRow(parts.details, ring[2], ring[3], WINDOWS)
-    addDoor(parts.details, ring[0], ring[1], 0.5, 0.6, 0.95, COLORS.door)
+    addWindowRow(parts.details, ring[0], ring[1], STATION_FACADE.windowRow, stationDoorLayout().doorSlot)
+    addWindowRow(parts.details, ring[2], ring[3], STATION_FACADE.windowRow)
+    addDoor(parts.details, ring[0], ring[1], DOOR_FRACTION, DOOR.width, DOOR.height, COLORS.door)
     prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), 0.3, 0.42, COLORS.trim, COLORS.trim)
-    prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), WALL_HEIGHT - 0.12, WALL_HEIGHT, COLORS.trim, COLORS.trim)
+    prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), STATION_FACADE.upperTrimBottom, WALL_HEIGHT, COLORS.trim, COLORS.trim)
     parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
     addStationSign(parts)
     addAwnings(parts)
@@ -77,31 +89,32 @@ function addStationBuilding(parts: PocketParts) {
 
 function addStationRoofs(parts: PocketParts) {
   for (const side of [-1, 1]) {
-    hippedRoof(parts.structure, frameAt([BUILDING_CENTRE[0] + side * 3.35, BUILDING_CENTRE[1]], 1.65, BUILDING_HALF_WIDTH), WALL_HEIGHT, 0.6, 0.1, COLORS.copperRoof)
+    hippedRoof(parts.painted, frameAt([BUILDING_CENTRE[0] + side * 3.35, BUILDING_CENTRE[1]], 1.65, BUILDING_HALF_WIDTH), WALL_HEIGHT, 0.6, 0.1, COLORS.copperRoof)
   }
   const centralFrame = frameAt(BUILDING_CENTRE, 1.7, BUILDING_HALF_WIDTH)
   prism(parts.structure, centralFrame, WALL_HEIGHT, WALL_HEIGHT + 0.7, COLORS.wall, COLORS.wall)
-  hippedRoof(parts.structure, centralFrame, WALL_HEIGHT + 0.7, 1.3, 0.1, COLORS.mansard)
-  for (const along of [-0.8, 0.8]) prism(parts.structure, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH + 0.2], 0.25, 0.2), WALL_HEIGHT + 0.7, WALL_HEIGHT + 1.3, COLORS.mansard, COLORS.trim)
+  hippedRoof(parts.painted, centralFrame, WALL_HEIGHT + 0.7, 1.3, 0.1, COLORS.mansard)
+  for (const along of [-0.8, 0.8]) prism(parts.painted, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH + 0.2], 0.25, 0.2), WALL_HEIGHT + 0.7, WALL_HEIGHT + 1.3, COLORS.mansard, COLORS.trim)
   prism(parts.details, frameAt([0, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.02], 0.3, 0.02), WALL_HEIGHT + 0.1, WALL_HEIGHT + 0.6, COLORS.clock, COLORS.clock)
 }
 
 function addAwnings(parts: PocketParts) {
   for (const along of [-3.4, 3.4]) {
-    prism(parts.details, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.12], 1.4, 0.12), 0.95, 1.05, COLORS.awning, COLORS.awning)
+    prism(parts.details, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.12], 1.4, 0.12), STATION_FACADE.awning.bottom, STATION_FACADE.awning.top, COLORS.awning, COLORS.awning)
   }
 }
 
 function addStationSign(parts: PocketParts) {
   const board = frameAt([2.6, -1.56], 1, 0.03)
-  prism(parts.structure, board, 1.2, 1.65, COLORS.signBoard, COLORS.signBoard)
-  prism(parts.details, frameAt([2.6, -1.52], 0.8, 0.01), 1.33, 1.52, COLORS.clock, COLORS.clock)
+  const { bottom, top } = STATION_FACADE.sign
+  prism(parts.structure, board, bottom, top, COLORS.signBoard, COLORS.signBoard)
+  prism(parts.details, frameAt([2.6, -1.52], 0.8, 0.01), bottom + 0.08, top - 0.13, COLORS.clock, COLORS.clock)
 }
 
 function addClockTower(parts: PocketParts) {
   const tower = frameAt([-5.9, -3], 0.95, 0.95)
   prism(parts.structure, tower, -0.3, 3.5, COLORS.wall, COLORS.wall)
-  pyramidRoof(parts.structure, rectangleRing(tower), 3.5, 1.3, 0.04, COLORS.mansard)
+  pyramidRoof(parts.painted, rectangleRing(tower), 3.5, 1.3, 0.04, COLORS.mansard)
   prism(parts.details, frameAt([-5.9, -3.99], 0.36, 0.03), 2.4, 3.1, COLORS.clock, COLORS.clock)
   prism(parts.details, frameAt([-5.9, -4.02], 0.03, 0.02), 2.75, 3.05, COLORS.clockHand, COLORS.clockHand)
   prism(parts.details, frameAt([-5.8, -4.02], 0.1, 0.02), 2.72, 2.78, COLORS.clockHand, COLORS.clockHand)
@@ -111,7 +124,7 @@ function addPlatformAndCanopy(parts: PocketParts) {
   const platform = frameAt([0, 0.1], 5.8, 1.4)
   prism(parts.structure, platform, -0.2, PLATFORM_HEIGHT, COLORS.platform, COLORS.platform)
   addPad(parts.details, frameAt([0, 1.35], 5.7, 0.07), PLATFORM_HEIGHT + 0.005, COLORS.safetyLine)
-  prism(parts.structure, frameAt([0, 0], 5.4, 1.5), CANOPY_HEIGHT, CANOPY_HEIGHT + 0.12, COLORS.canopyRoof, COLORS.canopyRoof)
+  prism(parts.painted, frameAt([0, 0], 5.4, 1.5), CANOPY_HEIGHT, CANOPY_HEIGHT + 0.12, COLORS.canopyRoof, COLORS.canopyRoof)
   prism(parts.structure, frameAt([0, 1.5], 5.4, 0.03), CANOPY_HEIGHT - 0.2, CANOPY_HEIGHT + 0.12, COLORS.canopyEdge, COLORS.canopyEdge)
   for (const along of [-5.3, -1.6, 1.6, 5.3]) prism(parts.structure, frameAt([along, 1.42], 0.07, 0.07), PLATFORM_HEIGHT, CANOPY_HEIGHT, COLORS.post, COLORS.post)
 }
@@ -140,14 +153,8 @@ function addTracks(parts: PocketParts) {
   }
 }
 
-function addCar(parts: PocketParts, centreAlong: number) {
-  const frame = frameAt([centreAlong, TRAIN_TRACK], CAR_HALF_LENGTH, CAR_HALF_WIDTH)
-  prism(parts.structure, frame, 0.12, 0.38, COLORS.trainSkirt, COLORS.trainSkirt)
-  prism(parts.structure, frame, 0.38, 1.2, COLORS.trainBody, COLORS.trainBody)
-  hippedRoof(parts.structure, frame, 1.2, 0.22, 0.02, COLORS.trainRoof)
-  const ring = rectangleRing(frame)
-  addWindowRow(parts.details, ring[0], ring[1], TRAIN_WINDOWS)
-  addWindowRow(parts.details, ring[2], ring[3], TRAIN_WINDOWS)
+function addTrain(parts: PocketParts) {
+  TRAIN_CARS.forEach(({ centre, cabSide, hasPantograph }) => addTrainCar(parts.painted, [centre, TRAIN_TRACK], 0, cabSide, hasPantograph))
 }
 
 function build(parts: PocketParts) {
@@ -156,7 +163,7 @@ function build(parts: PocketParts) {
   addPlatformAndCanopy(parts)
   addPlatformBins(parts)
   addTracks(parts)
-  CAR_CENTRES.forEach((centre) => addCar(parts, centre))
+  addTrain(parts)
   addStationNeighbourhood(parts)
 }
 

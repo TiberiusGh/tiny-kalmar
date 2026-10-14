@@ -4,7 +4,7 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { addHedge, addLampPost, addPad, addTrees, frameAt, PLAZA_LIFT } from '../../decor'
 import { addBin, addBollard, addBusStop, addCrossing, addLane, addManholeCover } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
-import { addBus } from '../../vehicles'
+import { addBus } from '../../buses'
 import { addBikeRack } from '../shared/streetProps'
 
 const LANE_HALF_WIDTH = 0.8
@@ -12,6 +12,8 @@ const BUS_BAY_CENTRES: UnitPoint[] = [[-4.9, -8], [-3.4, -8], [-1.9, -8]]
 const BUS_COLORS = [new Color('#3e8e5a'), new Color('#3e8e5a'), new Color('#e8e2d0')]
 const BUS_BAY_NORTH = -7.65
 const BUS_HEADING_DEGREES = 90
+const BUS_STOP_POINT: UnitPoint = [-7, -6]
+const BUS_STOP_HEADING_DEGREES = -90
 
 const COLORS = {
   terminalRoof: new Color('#f3efe2'),
@@ -26,8 +28,8 @@ const LANES: UnitPoint[][] = [
   [[2.3, -5.6], [-6, -5.6], [-6, -4.7]],
 ]
 
-const FORECOURT_BOLLARDS: UnitPoint[] = [[-0.6, -4.5], [0.4, -4.5], [4.8, -6.4], [5.6, -6.4]]
-const BINS: UnitPoint[] = [[-1.3, -4.72], [-6.4, -6.6], [5.1, -4.1], [2.2, 1.8]]
+const FORECOURT_BOLLARDS: UnitPoint[] = [[-0.9, -4.7], [0.9, -4.7], [4.8, -6.4], [5.6, -6.4]]
+const BINS: UnitPoint[] = [[-1.3, -4.72], [-6.4, -6.6], [5.4, -3.6], [2.2, 1.8]]
 
 function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'cobble'))
@@ -35,12 +37,12 @@ function addLanes(parts: PocketParts) {
 
 function addBusTerminal(parts: PocketParts) {
   addPad(parts.details, frameAt([-3.6, -8], 2.6, 1.5), PLAZA_LIFT, new Color('#c9c2b2'))
-  prism(parts.structure, frameAt([-4.2, -6.6], 3, 0.5), 2, 2.12, COLORS.terminalRoof, COLORS.terminalRoof)
+  prism(parts.painted, frameAt([-4.2, -6.6], 3, 0.5), 2, 2.12, COLORS.terminalRoof, COLORS.terminalRoof)
   for (const along of [-7.14, -1.26]) {
     for (const north of [-6.16, -7.04]) prism(parts.structure, frameAt([along, north], 0.06, 0.06), 0, 2, COLORS.terminalPost, COLORS.terminalPost)
   }
-  BUS_BAY_CENTRES.forEach((centre, index) => addBus(parts.structure, [centre[0], BUS_BAY_NORTH], BUS_HEADING_DEGREES, BUS_COLORS[index]))
-  addBusStop(parts.structure, [-7, -6], 0)
+  BUS_BAY_CENTRES.forEach((centre, index) => addBus(parts.painted, [centre[0], BUS_BAY_NORTH], BUS_HEADING_DEGREES, BUS_COLORS[index]))
+  addBusStop(parts.structure, BUS_STOP_POINT, BUS_STOP_HEADING_DEGREES)
 }
 
 function addStationForecourt(parts: PocketParts) {
