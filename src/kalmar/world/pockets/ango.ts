@@ -78,7 +78,7 @@ function addGardens(parts: PocketParts) {
   FENCED_GARDENS.forEach((fence) => addFence(parts.structure, fence, 'picket'))
   addFlowerBed(parts, frameAt([-3.6, 3.8], 0.8, 0.3), 6101)
   addFlowerBed(parts, frameAt([5.2, -5.4], 0.8, 0.3), 6102)
-  addBlossomTree(parts, [-4.2, 3.4], 6103)
+  addBlossomTree(parts, [-3.6, 4.4], 6103)
 }
 
 function addHarbourSide(parts: PocketParts) {
@@ -95,7 +95,7 @@ function addStreetFurniture(parts: PocketParts) {
 
 function addVillageGreen(parts: PocketParts) {
   addBench(parts.structure, [-1.7, 0.7], 90)
-  addTrees(parts, [[1.2, 1.4], [6.2, 1.2]], 6200)
+  addTrees(parts, [[1.5, 2], [6.2, 1.2]], 6200)
   addMeadowGrass(parts, frameAt([2.2, -1.8], 0.8, 0.8), 30, 6201)
 }
 

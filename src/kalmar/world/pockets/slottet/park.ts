@@ -23,8 +23,8 @@ const LAWN_COLOR = new Color('#9ccf6b')
 const DUCK_COLOR = new Color('#f6f1e4')
 const BEAK_COLOR = new Color('#f0a43a')
 const DUCK_POSITIONS: UnitPoint[] = [[11.5, 0.5], [11.9, 1.2], [11.3, 1.5]]
-const BIG_TREES: UnitPoint[] = [[-12.3, -2.2], [-11.9, 0.7], [-11.0, 6.8], [-7.2, 10.2], [-1.5, 12.0], [4.0, 11.4], [-9.4, -2.8], [-8.6, -4.0], [-6.5, -7.8], [8.6, -9.0], [9.8, -8.6], [10.5, 7.2]]
-const BLOSSOM_TREES: UnitPoint[] = [[-8.6, -9.9], [-3.2, -11.4]]
+const BIG_TREES: UnitPoint[] = [[-12.3, -2.2], [-12.0, 0.1], [-11.0, 6.8], [-7.2, 10.2], [-1.5, 12.0], [4.0, 11.4], [-9.4, -2.8], [-8.6, -4.0], [-6.5, -7.8], [8.6, -9.0], [9.8, -8.6], [10.5, 7.2]]
+const BLOSSOM_TREES: UnitPoint[] = [[-8.6, -9.9], [-3, -11.7]]
 const FLOWER_BEDS: UnitPoint[] = [[6.4, -10.6], [-4.0, -12.2]]
 const BENCHES: { point: UnitPoint; heading: number }[] = [
   { point: [-7.7, -6.4], heading: 45 },

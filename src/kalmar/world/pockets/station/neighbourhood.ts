@@ -69,5 +69,5 @@ export function addStationNeighbourhood(parts: PocketParts) {
   addStationForecourt(parts)
   addRoadFurniture(parts)
   addTrackSideHedges(parts)
-  addTrees(parts, [[-8, 3], [-7.2, 6.4], [7.4, 3.4], [8, -3.5], [7.5, -4.3], [-8.2, -3], [0.5, 8.4]], 5100)
+  addTrees(parts, [[-8, 3], [-7.2, 6.4], [7.4, 3.9], [8, -3.5], [7.5, -4.3], [-8.2, -3], [0.5, 8.4]], 5100)
 }
