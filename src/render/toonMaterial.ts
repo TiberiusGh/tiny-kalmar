@@ -1,6 +1,15 @@
+import { LAND_TOP_RADIUS } from '../kalmar/projection'
 import { Color, DataTexture, MeshToonMaterial, NearestFilter, RedFormat, type ColorRepresentation } from 'three'
 
 export type SurfaceVariation = 'standard' | 'ground' | 'pocket' | 'gravel' | 'none'
+
+const PAVING_FADE_START_HEIGHT = 0.6
+const PAVING_FADE_END_HEIGHT = 0.95
+
+export function pavingHeightStrength(heightAboveGround: number) {
+  const fade = Math.min(1, Math.max(0, (heightAboveGround - PAVING_FADE_START_HEIGHT) / (PAVING_FADE_END_HEIGHT - PAVING_FADE_START_HEIGHT)))
+  return 1 - fade * fade * (3 - 2 * fade)
+}
 
 export const lampGlowUniform = { value: 0 }
 const LAMP_GLASS_LINEAR = new Color('#ffe9a8')
@@ -85,9 +94,11 @@ diffuseColor.rgb *= 1.0 + fineGrain * 0.07;
 `
 
 const POCKET_VARIATION = `${STANDARD_VARIATION}
+float heightAboveGround = length(vSurfaceWorldPosition) - ${LAND_TOP_RADIUS.toFixed(4)};
+float groundLevelness = 1.0 - smoothstep(${PAVING_FADE_START_HEIGHT.toFixed(2)}, ${PAVING_FADE_END_HEIGHT.toFixed(2)}, heightAboveGround);
 float saturationOfSurface = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b)) - min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
 float lumaOfSurface = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
-float isPaving = step(0.92, vSurfaceUpness) * step(saturationOfSurface, 0.3) * step(0.35, lumaOfSurface) * step(lumaOfSurface, 0.82);
+float isPaving = groundLevelness * step(0.92, vSurfaceUpness) * step(saturationOfSurface, 0.3) * step(0.35, lumaOfSurface) * step(lumaOfSurface, 0.82);
 vec2 cobble = cobbleCell(vSurfaceWorldPosition * 2.6);
 float mortar = 1.0 - smoothstep(0.03, 0.09, cobble.x);
 vec3 paved = diffuseColor.rgb * (0.94 + cobble.y * 0.12) * (1.0 - mortar * 0.3);

@@ -1,4 +1,5 @@
 import type { BufferGeometry, Vector3 } from 'three'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { createKalmarPlanet } from '../../src/kalmar/kalmarPlanet'
 import { placementAxes, unitsInFrame } from '../../src/kalmar/world/globe'
 import { pockets, type Pocket, type PocketId } from '../../src/kalmar/world/layout'
@@ -23,6 +24,12 @@ function onlyPocketFilter() {
   return process.env.POCKET?.split(',').map((name) => name.trim()).filter(Boolean) ?? []
 }
 
+function solidGeometry(parts: PocketParts) {
+  const geometries = [parts.structure, parts.painted].filter((soup) => !soup.isEmpty()).map((soup) => soup.toGeometry())
+  if (geometries.length === 0) return null
+  return mergeGeometries(geometries)
+}
+
 function buildPocket(id: PocketId): BuiltPocket {
   const pocket: Pocket = pockets[id]
   const parts = builtParts(pocket)
@@ -30,7 +37,7 @@ function buildPocket(id: PocketId): BuiltPocket {
     id,
     pocket,
     parts,
-    structure: parts.structure.isEmpty() ? null : parts.structure.toGeometry(),
+    structure: solidGeometry(parts),
     details: parts.details.isEmpty() ? null : parts.details.toGeometry(),
     trees: parts.trees,
   }

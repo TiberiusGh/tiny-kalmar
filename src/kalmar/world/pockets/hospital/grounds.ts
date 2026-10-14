@@ -30,13 +30,13 @@ function addLanes(parts: PocketParts) {
 
 function addParking(parts: PocketParts) {
   addPad(parts.details, frameAt([-6.2, 0.5], 1.1, 1.9), PLAZA_LIFT, PARKING_PAD_COLOR)
-  PARKING_CAR_ROWS.forEach((northOffset, index) => addCar(parts.structure, [-6.2, northOffset], 0, CAR_COLORS[index], index % 3 === 0 ? 'estate' : 'hatchback'))
+  PARKING_CAR_ROWS.forEach((northOffset, index) => addCar(parts.painted, [-6.2, northOffset], 0, CAR_COLORS[index], index % 3 === 0 ? 'estate' : 'hatchback'))
 }
 
 function addAmbulanceBay(parts: PocketParts) {
   addPad(parts.details, frameAt([6, 3.1], 1.3, 1.6), PLAZA_LIFT, PARKING_PAD_COLOR)
-  addAmbulance(parts.structure, [5.45, 3.1], 90)
-  addAmbulance(parts.structure, [6.55, 3.1], 90)
+  addAmbulance(parts.painted, [5.45, 3.1], 90)
+  addAmbulance(parts.painted, [6.55, 3.1], 90)
 }
 
 function addGreenery(parts: PocketParts) {

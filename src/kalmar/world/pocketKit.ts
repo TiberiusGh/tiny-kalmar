@@ -27,6 +27,7 @@ export interface SignLabel {
 
 export interface PocketParts {
   structure: TriangleSoup
+  painted: TriangleSoup
   details: TriangleSoup
   trees: ReturnType<typeof treeGeometriesAtDirection>[]
   footprints: Footprint[]
@@ -55,5 +56,5 @@ export interface PocketKit {
 }
 
 export function emptyPocketParts(): PocketParts {
-  return { structure: new TriangleSoup(true), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [], solids: [], lanes: [], entities: [], pavedAreas: [], plants: new TriangleSoup() }
+  return { structure: new TriangleSoup(true), painted: new TriangleSoup(true), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [], solids: [], lanes: [], entities: [], pavedAreas: [], plants: new TriangleSoup() }
 }

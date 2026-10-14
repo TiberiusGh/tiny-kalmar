@@ -68,7 +68,7 @@ function carStyle(carIndex: number) {
 function addParkingRow(parts: PocketParts, firstEast: number, carCount: number, north: number, colorOffset: number) {
   for (let car = 0; car < carCount; car++) {
     const point: UnitPoint = [firstEast + car * CAR_SPACING, north]
-    addCar(parts.structure, point, 90, carColor(car + colorOffset), carStyle(car))
+    addCar(parts.painted, point, 90, carColor(car + colorOffset), carStyle(car))
   }
 }
 
