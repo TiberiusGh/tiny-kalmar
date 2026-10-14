@@ -7,12 +7,10 @@ import { addHouseRow } from '../houseRows'
 import type { PocketKit, PocketParts, WaterBodyDefinition } from '../pocketKit'
 
 const ARENA_ENTRANCE: UnitPoint = [5.5, -0.1]
-const FREDRIKSSKANS_ENTRANCE: UnitPoint = [-0.8, 5.5]
 const ANGO_ENTRANCE: UnitPoint = [-4.5, -3.2]
 const CENTRE: UnitPoint = [0, 0]
 const LANES: UnitPoint[][] = [
   [ARENA_ENTRANCE, [3, 0.1], CENTRE],
-  [FREDRIKSSKANS_ENTRANCE, [-0.5, 3.2], CENTRE],
   [ANGO_ENTRANCE, [-2.6, -1.4], CENTRE],
 ]
 const CANAL: WaterBodyDefinition = { points: [[-2, -5], [0, -5.4], [2.3, -4.9], [4.2, -3.4]], radii: [0.7, 0.7, 0.7, 0.7] }

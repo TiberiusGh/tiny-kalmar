@@ -30,7 +30,6 @@ const DESTINATION_NAMES: Record<PocketId, string> = {
   manor: 'Krusenstierna',
   malmen: 'Malmen',
   arena: 'Guldfågeln',
-  fredriksskans: 'Fredriksskans',
   stenso: 'Stensö',
   ango: 'Ängö',
   sjofartsmuseum: 'Sjöfartsmus.',
@@ -59,7 +58,7 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
   ovreStaden: [
     { at: [1.3, 4.5], targets: [{ text: 'Storgatan', toward: pocketEntrances.ovreStaden!.gamlaStan! }, 'slottet'] },
   ],
-  stenso: [{ at: [1.8, -1.1], targets: ['arena', 'fredriksskans'] }],
+  stenso: [{ at: [1.8, -1.1], targets: ['arena', 'ango'] }],
   manor: [
     { at: [3.2, 6.8], targets: ['varvsholmen', 'olandsbron'] },
     { at: [-7.1, 2.8], targets: ['malmen', 'varvsholmen'] },
@@ -74,7 +73,7 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
   arena: [
     { at: [-5, 7.9], targets: ['slottet', via('arena', 'slottet', 'gamlaStan')] },
     { at: [8.2, 3.8], targets: ['malmen', via('arena', 'malmen', 'ovreStaden')] },
-    { at: [-9.3, -2.6], targets: ['stenso', via('arena', 'stenso', 'fredriksskans')] },
+    { at: [-9.3, -2.6], targets: ['stenso', via('arena', 'stenso', 'ango')] },
     { at: [5.8, -6.9], targets: ['sjofartsmuseum', 'hospital'] },
   ],
   kattrumpan: [{ at: 'besideFirstEntrance', targets: ['gamlaStan', 'station'] }],
@@ -83,7 +82,6 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
   varvsholmen: [{ at: [-1.4, 2.4], targets: ['ovreStaden', 'olandsbron'] }],
   malmen: [{ at: [1.7, 3.6], targets: ['ovreStaden', 'arena'] }],
   hospital: [{ at: 'besideFirstEntrance', targets: ['arena', 'malmen'] }],
-  fredriksskans: [{ at: 'besideFirstEntrance', targets: ['slottet', 'stenso'] }],
   ango: [{ at: [-2.8, 2.9], targets: ['station', 'badet'] }],
   sjofartsmuseum: [{ at: [3.3, -0.2], targets: ['manor', 'badet'] }],
   badet: [{ at: 'besideFirstEntrance', targets: ['ango', 'sjofartsmuseum'] }],

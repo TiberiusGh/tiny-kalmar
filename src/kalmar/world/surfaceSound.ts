@@ -30,7 +30,6 @@ const BIRD_POCKETS: PocketId[] = [
   'manor',
   'alvaret',
   'stenso',
-  'fredriksskans',
   'borgholm',
 ]
 
