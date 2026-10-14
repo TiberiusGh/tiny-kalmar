@@ -47,6 +47,7 @@ export const gameplayStyles = `
 .tp-hint-touch { display: none; }
 html.touch .tp-hint-keyboard { display: none; }
 html.touch .tp-hint-touch { display: inline; }
+html.touch .tp-quests-list { margin-top: 52px; }
 html.touch .tp-hint { pointer-events: none; white-space: normal; text-align: center; max-width: 240px; box-sizing: border-box;
   bottom: calc(120px + env(safe-area-inset-bottom)); }
 

@@ -23,7 +23,11 @@ export const outfitMenuStyle = `
 html.touch .outfit-hint { display: none; }
 .outfit-settings-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
 .outfit-panel .mute-button { position: static !important; width: 40px; height: 40px; }
-html.touch .outfit-toggle { top: calc(48px + env(safe-area-inset-top)); bottom: auto; left: calc(14px + env(safe-area-inset-left)); right: auto; }
-html.touch .outfit-panel { top: calc(102px + env(safe-area-inset-top)); bottom: auto; left: calc(12px + env(safe-area-inset-left)); right: auto;
+html.touch .outfit-toggle { top: calc(94px + env(safe-area-inset-top)); bottom: auto; right: calc(12px + env(safe-area-inset-right)); }
+html.touch .outfit-panel { top: calc(148px + env(safe-area-inset-top)); bottom: auto; right: calc(12px + env(safe-area-inset-right));
   width: min(280px, calc(100vw - 24px)); max-height: calc(100vh - 126px); }
+@media (max-width: 600px) {
+  html.touch .outfit-toggle { top: calc(82px + env(safe-area-inset-top)); }
+  html.touch .outfit-panel { top: calc(136px + env(safe-area-inset-top)); }
+}
 `
