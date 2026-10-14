@@ -20,7 +20,7 @@ const LIMESTONE_PATCHES: { centre: UnitPoint; radius: number }[] = [
 ]
 const STONE_WALLS: UnitPoint[][] = [
   [[1.7, 5.0], [1.7, 3.0], [3.4, 2.8]],
-  [[-1.7, -5.0], [-1.7, -3.0], [-2.9, -2.8]],
+  [[-1.7, -5.0], [-1.7, -3.0], [-2.5, -2.85]],
   [[1.7, -5.0], [3.6, -4.4]],
 ]
 const JUNIPERS: { point: UnitPoint; scale: number }[] = [

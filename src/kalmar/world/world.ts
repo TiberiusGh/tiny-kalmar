@@ -4,6 +4,7 @@ import { toonMaterial } from '../../render/toonMaterial'
 import { createGrass } from '../../world/grass'
 import { mergedMesh, withoutColors } from '../meshParts'
 import { withSceneEntities } from './sceneEntities'
+import { withPavedAreas } from './pavedAreas'
 import { SEA_RADIUS } from '../projection'
 import { withSurfaceMapping } from '../surfaceMapping'
 import { placementMapping } from './globe'
@@ -37,8 +38,10 @@ export function builtParts(pocket: Pocket) {
     withSolidFootprints(parts.solids, () => {
       withLaneRecords(parts.lanes, () => {
         withSceneEntities(parts.entities, () => {
-          pocket.kit.build(parts)
-          addPocketSignage(pocket, parts)
+          withPavedAreas(parts.pavedAreas, () => {
+            pocket.kit.build(parts)
+            addPocketSignage(pocket, parts)
+          })
         })
       })
     })

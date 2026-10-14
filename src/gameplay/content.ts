@@ -12,8 +12,8 @@ export interface DialogLink {
   url: string
 }
 
-export interface NpcAbout {
-  lines: Localized[]
+export interface StoryLine {
+  text: Localized
   links: DialogLink[]
 }
 
@@ -26,8 +26,7 @@ export interface NpcDefinition {
   facingYaw: number
   idleLines: Localized[]
   walkLoopRadius?: number
-  hasNameTag?: boolean
-  about?: NpcAbout
+  story?: StoryLine[]
   outfit?: Partial<Outfit>
 }
 
@@ -152,7 +151,7 @@ export const npcDefinitions: NpcDefinition[] = [
     name: 'Måsse',
     color: '#f4d35e',
     voicePitch: 470,
-    location: { place: 'Gamla vattentornet', offset: [1.5, -1] },
+    location: { place: 'Gamla vattentornet', offset: [2.4, -0.6] },
     facingYaw: 0.2,
     outfit: { head: 'head-short', top: 'top-hoodie', topColor: '#3fb8af', bottom: 'bottom-shorts', bottomColor: '#2f4a7a', shoes: 'shoes-sneakers' },
     idleLines: [
@@ -183,19 +182,36 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 170,
     location: { place: 'Psykiatrin', offset: [0, 0] },
     facingYaw: 0,
-    hasNameTag: true,
-    about: {
-      lines: [
-        { sv: 'Hej, jag heter Tiberius! Jag är sjuksköterska på barn- och ungdomspsykiatrins akutvård här på Länssjukhuset.', en: "Hi, I'm Tiberius! I'm a nurse in child and adolescent emergency psychiatry here at the county hospital." },
-        { sv: 'På kvällarna pluggar jag datavetenskap, och den här lilla planeten är ett av mina projekt: Three.js, egen fysik och en multiplayer-server.', en: 'In the evenings I study computer science, and this tiny planet is one of my projects: Three.js, its own physics and a multiplayer server.' },
-        { sv: 'Jag har också byggt en ljudmätare med en ESP32 och ett helt macOS-skrivbord som körs i webbläsaren.', en: 'I have also built a noise meter with an ESP32 and a whole macOS-style desktop that runs in the browser.' },
-        { sv: 'Vill du se mer? Här är min kod och min sida.', en: 'Want to see more? Here is my code and my site.' },
-      ],
-      links: [
-        { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/TiberiusGh' },
+    story: [
+      { text: { sv: 'Hej, jag heter Tiberius! Jag byggde den här lilla Kalmar-planeten. Jag är sjuksköterska på BUP-akuten här och läser webbprogrammering på Linnéuniversitetet.', en: "Hi, I'm Tiberius! I made this tiny Kalmar planet. I'm a nurse in child and adolescent emergency psychiatry here and I study web programming at Linnaeus University." }, links: [] },
+      { text: { sv: 'Screams mäter hur högljudd vår nyfödda är i rummet med en ESP32. Inget rått ljud sparas. Byggt med C, MQTT, InfluxDB och Grafana.', en: 'Screams measures how loud our newborn makes the room, using an ESP32. No raw audio is stored. Built with C, MQTT, InfluxDB and Grafana.' }, links: [
+        { label: { sv: 'Webbsida', en: 'Website' }, url: 'https://screams.tiberiusgh.com' },
+        { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/TiberiusGh/1dv027-iot' },
+      ] },
+      { text: { sv: 'Medistat är min egen läkemedelslista, berikad med Sveriges nationella receptstatistik. Byggt med TypeScript, NestJS och React.', en: "Medistat is my personal medication tracker, enriched with Sweden's national prescription statistics. Built with TypeScript, NestJS and React." }, links: [
+        { label: { sv: 'Webbsida', en: 'Website' }, url: 'https://medistat.tiberiusgh.com' },
+        { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/Medistat-Tiberiusgh' },
+      ] },
+      { text: { sv: 'Memora är en flashkortsapp byggd med vanilla Web Components och inloggning med flera leverantörer.', en: 'Memora is a flashcard app built with vanilla Web Components and sign-in with several providers.' }, links: [
+        { label: { sv: 'Webbsida', en: 'Website' }, url: 'https://memora.tiberiusgh.com' },
+        { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/Memora-Tiberiusgh' },
+      ] },
+      { text: { sv: 'Magic Wand: vinka mot ett smart uttag för att tända lampan. Ett ESP32-projekt som min partner godkände.', en: 'Magic Wand: wave at a smart plug to switch the lamp on. An ESP32 project my partner approved of.' }, links: [
+        { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/TiberiusGh/magic-wand' },
+      ] },
+      { text: { sv: 'Personal Web Desktop är ett macOS-inspirerat skrivbord som körs i webbläsaren.', en: 'Personal Web Desktop is a macOS-inspired desktop that runs in the browser.' }, links: [
+        { label: { sv: 'Webbsida', en: 'Website' }, url: 'https://pwd.tiberiusgh.com' },
+        { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/TiberiusGh/Personal-Web-Desktop-PWD' },
+      ] },
+      { text: { sv: 'CRUD Snippets är en hanterare för kodsnuttar med inloggning. Byggd med Node.js, Express och MongoDB.', en: 'CRUD Snippets is a code-snippet manager with sign-in. Built with Node.js, Express and MongoDB.' }, links: [
+        { label: { sv: 'Webbsida', en: 'Website' }, url: 'https://crud.tiberiusgh.com' },
+        { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/TiberiusGh/crud' },
+      ] },
+      { text: { sv: 'Läs mer om mig och alla mina projekt på min sida. Tack för att du spelade!', en: 'Read more about me and all my projects on my site. Thanks for playing!' }, links: [
         { label: { sv: 'tiberiusgh.com', en: 'tiberiusgh.com' }, url: 'https://tiberiusgh.com' },
-      ],
-    },
+        { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/TiberiusGh' },
+      ] },
+    ],
     outfit: { head: 'head-short', hairColor: '#2b1d14', skinColor: '#f7d7bd', top: 'top-tee', topColor: '#b9d8ee', bottom: 'bottom-jeans', bottomColor: '#b9d8ee', shoes: 'shoes-sneakers', shoesColor: '#f2f2f2', accessories: ['glasses', 'beard', 'sideHair'], hidesScalpHair: true },
     idleLines: [
       { sv: 'Hej! Jag är sjuksköterska på barn- och ungdomspsykiatrins akutvård här. Och ja, jag byggde hela den här planeten.', en: "Hi! I'm a nurse in child and adolescent emergency psychiatry here. And yes, I built this whole planet." },

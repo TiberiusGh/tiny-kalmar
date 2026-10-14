@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { addDoor, addWindowRow } from '../../../buildings/facade'
 import { buildingFootprints } from '../../../buildings/footprints'
@@ -55,7 +56,9 @@ function addEntranceCannons(parts: PocketParts) {
 }
 
 export function addSteamMill(parts: PocketParts) {
-  addMillBody(parts)
-  addMillTower(parts)
-  addEntranceCannons(parts)
+  asEntity('building', () => {
+    addMillBody(parts)
+    addMillTower(parts)
+    addEntranceCannons(parts)
+  })
 }

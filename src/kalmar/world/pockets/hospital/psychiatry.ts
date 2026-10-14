@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { addDoor, addWindowRow } from '../../../buildings/facade'
 import { buildingFootprints } from '../../../buildings/footprints'
@@ -112,12 +113,14 @@ function addSurroundings(parts: PocketParts) {
 }
 
 export function addPsychiatryBuilding(parts: PocketParts) {
-  COURTYARD_BLOCKS.forEach((block) => {
-    addCourtyardBlock(parts, block)
-    addCourtyardBlockFacades(parts, block)
+  asEntity('building', () => {
+    COURTYARD_BLOCKS.forEach((block) => {
+      addCourtyardBlock(parts, block)
+      addCourtyardBlockFacades(parts, block)
+    })
+    addHub(parts)
+    addEntranceCanopy(parts)
+    addGlassLink(parts)
+    addSurroundings(parts)
   })
-  addHub(parts)
-  addEntranceCanopy(parts)
-  addGlassLink(parts)
-  addSurroundings(parts)
 }

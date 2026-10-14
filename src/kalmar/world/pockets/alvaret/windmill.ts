@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { hippedRoof, prism, surfacePoint } from '../../../buildings/primitives'
 import type { TriangleSoup } from '../../../buildings/triangleSoup'
@@ -55,11 +56,13 @@ function addTailPole(soup: TriangleSoup, base: UnitPoint) {
 }
 
 export function addPostWindmill(soup: TriangleSoup, base: UnitPoint, sailAngle: number, bodyColor: Color) {
-  prism(soup, frameAt(base, 0.55, 0.55), -0.05, BODY_BOTTOM, COLORS.stone, COLORS.stone)
-  prism(soup, frameAt(base, BODY_HALF_DEPTH, BODY_HALF_WIDTH), BODY_BOTTOM, BODY_TOP, bodyColor, bodyColor)
-  hippedRoof(soup, frameAt(base, BODY_HALF_WIDTH + 0.05, BODY_HALF_DEPTH + 0.05, 90), BODY_TOP, 0.55, 0.1, COLORS.roof)
-  const hub: UnitPoint = [base[0] + BODY_HALF_DEPTH + 0.1, base[1]]
-  prism(soup, frameAt(hub, 0.1, 0.1), HUB_HEIGHT - 0.1, HUB_HEIGHT + 0.1, COLORS.beam, COLORS.beam)
-  for (let sail = 0; sail < SAIL_COUNT; sail++) addSail(soup, hub, sailAngle + (sail * Math.PI * 2) / SAIL_COUNT)
-  addTailPole(soup, base)
+  asEntity('building', () => {
+    prism(soup, frameAt(base, 0.55, 0.55), -0.05, BODY_BOTTOM, COLORS.stone, COLORS.stone)
+    prism(soup, frameAt(base, BODY_HALF_DEPTH, BODY_HALF_WIDTH), BODY_BOTTOM, BODY_TOP, bodyColor, bodyColor)
+    hippedRoof(soup, frameAt(base, BODY_HALF_WIDTH + 0.05, BODY_HALF_DEPTH + 0.05, 90), BODY_TOP, 0.55, 0.1, COLORS.roof)
+    const hub: UnitPoint = [base[0] + BODY_HALF_DEPTH + 0.1, base[1]]
+    prism(soup, frameAt(hub, 0.1, 0.1), HUB_HEIGHT - 0.1, HUB_HEIGHT + 0.1, COLORS.beam, COLORS.beam)
+    for (let sail = 0; sail < SAIL_COUNT; sail++) addSail(soup, hub, sailAngle + (sail * Math.PI * 2) / SAIL_COUNT)
+    addTailPole(soup, base)
+  })
 }

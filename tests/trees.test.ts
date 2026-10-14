@@ -2,6 +2,11 @@ import { Box3, Matrix4, Sphere, Vector3, type BufferGeometry } from 'three'
 import { describe, expect, test } from 'vitest'
 import { globeDirection, surfaceDistance } from '../src/kalmar/world/globe'
 import { distanceOutsidePaths } from '../src/kalmar/world/pathRoutes'
+import { pointInFrame } from '../src/kalmar/buildings/orientedFrame'
+import type { UnitPoint } from '../src/kalmar/sphericalGeometry'
+import type { LaneRecord } from '../src/kalmar/world/laneRecords'
+import type { PavedArea } from '../src/kalmar/world/pavedAreas'
+import { placementAxes, unitsInFrame } from '../src/kalmar/world/globe'
 import { createCollider } from '../src/physics/collider'
 import { failureReport, localPoint, testWorld } from './support/worldFixture'
 
@@ -10,6 +15,8 @@ const TRUNK_SAMPLE_RADIUS = 0.06
 const TRUNK_SAMPLE_COUNT = 4
 const MINIMUM_TRUNK_SPACING = 0.45
 const MEADOW_PATH_CLEARANCE = 0.4
+const PAVEMENT_EDGE_MARGIN = 0.05
+const POCKET_REACH_MARGIN = 2
 
 interface PlacedTree {
   owner: string
@@ -115,7 +122,42 @@ function meadowPathFailures() {
     .map((tree) => `${describeTree(tree)} stands on or beside a world path`)
 }
 
+function isOnPavedArea(point: UnitPoint, area: PavedArea) {
+  if (area.shape === 'disc') return Math.hypot(point[0] - area.centre[0], point[1] - area.centre[1]) < area.radius - PAVEMENT_EDGE_MARGIN
+  const [along, across] = pointInFrame(area.frame, point)
+  return Math.abs(along) < area.frame.halfLength - PAVEMENT_EDGE_MARGIN && Math.abs(across) < area.frame.halfWidth - PAVEMENT_EDGE_MARGIN
+}
+
+function distanceToSegment(point: UnitPoint, start: UnitPoint, end: UnitPoint) {
+  const segment = [end[0] - start[0], end[1] - start[1]]
+  const lengthSquared = segment[0] ** 2 + segment[1] ** 2
+  const fraction = lengthSquared === 0 ? 0 : Math.min(1, Math.max(0, ((point[0] - start[0]) * segment[0] + (point[1] - start[1]) * segment[1]) / lengthSquared))
+  return Math.hypot(point[0] - start[0] - segment[0] * fraction, point[1] - start[1] - segment[1] * fraction)
+}
+
+function isOnLane(point: UnitPoint, lane: LaneRecord) {
+  const nearest = Math.min(...lane.points.slice(1).map((end, index) => distanceToSegment(point, lane.points[index], end)))
+  return nearest < lane.halfWidth - PAVEMENT_EDGE_MARGIN
+}
+
+function pavementFailures() {
+  const pocketsNearby = testWorld().builtPockets
+  return allTrees().flatMap((tree) => {
+    const direction = tree.base.clone().normalize()
+    const paved = pocketsNearby.find((built) => {
+      if (surfaceDistance(direction, globeDirection(built.pocket)) > built.pocket.kit.flatRadius + POCKET_REACH_MARGIN) return false
+      const point = unitsInFrame(placementAxes(built.pocket), direction)
+      return built.parts.pavedAreas.some((area) => isOnPavedArea(point, area)) || built.parts.lanes.some((lane) => isOnLane(point, lane))
+    })
+    return paved ? [`${describeTree(tree)} grows out of pavement, rails or a lane in ${paved.id}`] : []
+  })
+}
+
 describe('trees', () => {
+  test('do not grow out of pavement, rails or lanes', () => {
+    expect(failureReport('Trees on pavement', pavementFailures())).toBe('')
+  })
+
   test('crowns stay out of buildings and other objects', () => {
     expect(failureReport('Crowns colliding', crownFailures())).toBe('')
   })

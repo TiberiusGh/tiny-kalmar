@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { addPedimentSlab, type PedimentSpec } from '../../../buildings/cathedralFacade'
 import { addDoor, addWindow, addWindowRow } from '../../../buildings/facade'
@@ -40,19 +41,21 @@ function addFrontCrest(parts: PocketParts, body: OrientedFrame) {
 }
 
 export function addTownHall(parts: PocketParts) {
-  const body = frameAt([6.9, 2.9], 2, 1.1, 270)
-  const bodyRing = rectangleRing(body)
-  prism(parts.structure, body, -0.3, 0.35, PLINTH, PLINTH)
-  prism(parts.structure, body, 0.35, WALL_HEIGHT, WALL, WALL)
-  prism(parts.structure, subFrame(body, [0, 0], [body.halfLength + 0.08, body.halfWidth + 0.08]), WALL_HEIGHT - 0.12, WALL_HEIGHT, TRIM, TRIM)
-  hippedRoof(parts.structure, body, WALL_HEIGHT, ROOF_RISE, 0.14, ROOF)
-  addChimneys(parts, body)
-  bodyRing.forEach((start, index) => {
-    const end = bodyRing[(index + 1) % bodyRing.length]
-    addWindowRow(parts.details, start, end, LOWER_WINDOWS, index === 0 ? 2 : -1, BROWN_DRESSING)
-    addWindowRow(parts.details, start, end, UPPER_WINDOWS, -1, BROWN_DRESSING)
+  asEntity('building', () => {
+    const body = frameAt([6.9, 2.9], 2, 1.1, 270)
+    const bodyRing = rectangleRing(body)
+    prism(parts.structure, body, -0.3, 0.35, PLINTH, PLINTH)
+    prism(parts.structure, body, 0.35, WALL_HEIGHT, WALL, WALL)
+    prism(parts.structure, subFrame(body, [0, 0], [body.halfLength + 0.08, body.halfWidth + 0.08]), WALL_HEIGHT - 0.12, WALL_HEIGHT, TRIM, TRIM)
+    hippedRoof(parts.structure, body, WALL_HEIGHT, ROOF_RISE, 0.14, ROOF)
+    addChimneys(parts, body)
+    bodyRing.forEach((start, index) => {
+      const end = bodyRing[(index + 1) % bodyRing.length]
+      addWindowRow(parts.details, start, end, LOWER_WINDOWS, index === 0 ? 2 : -1, BROWN_DRESSING)
+      addWindowRow(parts.details, start, end, UPPER_WINDOWS, -1, BROWN_DRESSING)
+    })
+    addDoor(parts.details, bodyRing[0], bodyRing[1], 0.5, 0.7, 1.1, DOOR)
+    addFrontCrest(parts, body)
+    parts.footprints.push(...buildingFootprints(bodyRing))
   })
-  addDoor(parts.details, bodyRing[0], bodyRing[1], 0.5, 0.7, 1.1, DOOR)
-  addFrontCrest(parts, body)
-  parts.footprints.push(...buildingFootprints(bodyRing))
 }

@@ -1,3 +1,4 @@
+import { asEntity } from './sceneEntities'
 import { Color } from 'three'
 import type { OrientedFrame } from '../buildings/orientedFrame'
 import type { TriangleSoup } from '../buildings/triangleSoup'
@@ -42,17 +43,19 @@ export function addAwning(structure: TriangleSoup, space: LocalSpace, halfLength
 }
 
 export function addMarketStall(structure: TriangleSoup, frame: OrientedFrame, awningColor: Color) {
-  recordSolid('stall', frame)
-  const space = localSpace(frame.centre, frameHeadingDegrees(frame))
-  const { halfLength, halfWidth } = frame
-  box(structure, space, { along: 0, across: 0, halfLength, halfWidth, bottom: 0, top: 0.62 }, STALL_WOOD, STALL_TOP)
-  for (const along of [-halfLength + 0.05, halfLength - 0.05]) {
-    for (const across of [-halfWidth + 0.05, halfWidth - 0.05]) post(structure, space.point(along, across), 0.035, 0, 1.8, STALL_POLE)
-  }
-  addAwning(structure, space, halfLength, halfWidth, awningColor)
-  GOODS_COLORS.forEach((color, index) => {
-    const along = ((index + 0.5) / GOODS_COLORS.length - 0.5) * (halfLength * 2 - 0.3)
-    dome(structure, space.point(along, 0), 0.1, 0.62, color)
+  asEntity('stall', () => {
+    recordSolid('stall', frame)
+    const space = localSpace(frame.centre, frameHeadingDegrees(frame))
+    const { halfLength, halfWidth } = frame
+    box(structure, space, { along: 0, across: 0, halfLength, halfWidth, bottom: 0, top: 0.62 }, STALL_WOOD, STALL_TOP)
+    for (const along of [-halfLength + 0.05, halfLength - 0.05]) {
+      for (const across of [-halfWidth + 0.05, halfWidth - 0.05]) post(structure, space.point(along, across), 0.035, 0, 1.8, STALL_POLE)
+    }
+    addAwning(structure, space, halfLength, halfWidth, awningColor)
+    GOODS_COLORS.forEach((color, index) => {
+      const along = ((index + 0.5) / GOODS_COLORS.length - 0.5) * (halfLength * 2 - 0.3)
+      dome(structure, space.point(along, 0), 0.1, 0.62, color)
+    })
   })
 }
 
@@ -70,12 +73,14 @@ function addBusSign(structure: TriangleSoup, space: LocalSpace) {
 }
 
 export function addBusStop(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
-  recordSolid('busStop', frameAt(point, 0.8, 0.3, headingDegrees))
-  const space = localSpace(point, headingDegrees)
-  box(structure, space, { along: 0, across: 0, halfLength: 0.9, halfWidth: 0.42, bottom: 1.72, top: 1.82 }, SHELTER_ROOF)
-  box(structure, space, { along: 0, across: -0.3, halfLength: 0.8, halfWidth: 0.015, bottom: 0.3, top: 1.72 }, SHELTER_GLASS)
-  for (const along of [-0.8, 0.8]) box(structure, space, { along, across: -0.3, halfLength: 0.04, halfWidth: 0.04, bottom: 0, top: 1.72 }, SHELTER_FRAME)
-  box(structure, space, { along: -0.8, across: 0, halfLength: 0.015, halfWidth: 0.3, bottom: 0.3, top: 1.72 }, SHELTER_GLASS)
-  addShelterBench(structure, space)
-  addBusSign(structure, space)
+  asEntity('busStop', () => {
+    recordSolid('busStop', frameAt(point, 0.8, 0.3, headingDegrees))
+    const space = localSpace(point, headingDegrees)
+    box(structure, space, { along: 0, across: 0, halfLength: 0.9, halfWidth: 0.42, bottom: 1.72, top: 1.82 }, SHELTER_ROOF)
+    box(structure, space, { along: 0, across: -0.3, halfLength: 0.8, halfWidth: 0.015, bottom: 0.3, top: 1.72 }, SHELTER_GLASS)
+    for (const along of [-0.8, 0.8]) box(structure, space, { along, across: -0.3, halfLength: 0.04, halfWidth: 0.04, bottom: 0, top: 1.72 }, SHELTER_FRAME)
+    box(structure, space, { along: -0.8, across: 0, halfLength: 0.015, halfWidth: 0.3, bottom: 0.3, top: 1.72 }, SHELTER_GLASS)
+    addShelterBench(structure, space)
+    addBusSign(structure, space)
+  })
 }

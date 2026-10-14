@@ -17,7 +17,7 @@ export interface Npc {
 const WALK_SPEED = 0.7
 const LOOK_AHEAD_RADIANS = 0.02
 const TURN_RATE = 6
-const HEAD_HEIGHT = 1.4
+const HEAD_HEIGHT = 0.8
 
 function perpendicularTo(up: Vector3) {
   const helper = Math.abs(up.y) < 0.9 ? new Vector3(0, 1, 0) : new Vector3(1, 0, 0)

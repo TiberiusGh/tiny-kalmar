@@ -1,3 +1,4 @@
+import { asEntity } from './sceneEntities'
 import { Color } from 'three'
 import { lathe } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
@@ -30,16 +31,20 @@ const WIRE_LOWER_OFFSET = 0.22
 export const POLE_WIRE_HEIGHT = 3
 
 export function addBin(structure: TriangleSoup, point: UnitPoint) {
-  recordSolid('bin', frameAt(point, 0.15, 0.15))
-  lathe(structure, point, [{ radius: 0.12, height: 0 }, { radius: 0.15, height: 0.4 }], 8, BIN_BODY)
-  lathe(structure, point, [{ radius: 0.17, height: 0.4 }, { radius: 0.17, height: 0.45 }, { radius: 0.1, height: 0.5 }, { radius: 0, height: 0.52 }], 8, BIN_LID)
+  asEntity('bin', () => {
+    recordSolid('bin', frameAt(point, 0.15, 0.15))
+    lathe(structure, point, [{ radius: 0.12, height: 0 }, { radius: 0.15, height: 0.4 }], 8, BIN_BODY)
+    lathe(structure, point, [{ radius: 0.17, height: 0.4 }, { radius: 0.17, height: 0.45 }, { radius: 0.1, height: 0.5 }, { radius: 0, height: 0.52 }], 8, BIN_LID)
+  })
 }
 
 export function addBollard(structure: TriangleSoup, point: UnitPoint) {
-  recordSolid('bollard', frameAt(point, 0.07, 0.07))
-  lathe(structure, point, [{ radius: 0.07, height: 0 }, { radius: 0.07, height: 0.3 }], 6, BOLLARD_BODY)
-  lathe(structure, point, [{ radius: 0.075, height: 0.3 }, { radius: 0.075, height: 0.36 }], 6, BOLLARD_BAND)
-  lathe(structure, point, [{ radius: 0.07, height: 0.36 }, { radius: 0.07, height: 0.42 }, { radius: 0.04, height: 0.46 }, { radius: 0, height: 0.47 }], 6, BOLLARD_BODY)
+  asEntity('bollard', () => {
+    recordSolid('bollard', frameAt(point, 0.07, 0.07))
+    lathe(structure, point, [{ radius: 0.07, height: 0 }, { radius: 0.07, height: 0.3 }], 6, BOLLARD_BODY)
+    lathe(structure, point, [{ radius: 0.075, height: 0.3 }, { radius: 0.075, height: 0.36 }], 6, BOLLARD_BAND)
+    lathe(structure, point, [{ radius: 0.07, height: 0.36 }, { radius: 0.07, height: 0.42 }, { radius: 0.04, height: 0.46 }, { radius: 0, height: 0.47 }], 6, BOLLARD_BODY)
+  })
 }
 
 export function addManholeCover(details: TriangleSoup, point: UnitPoint) {
@@ -58,18 +63,22 @@ export function addCrossing(details: TriangleSoup, start: UnitPoint, end: UnitPo
 }
 
 export function addUtilityPole(structure: TriangleSoup, point: UnitPoint) {
-  recordSolid('utilityPole', frameAt(point, 0.08, 0.08))
-  post(structure, point, 0.06, 0, POLE_WIRE_HEIGHT + 0.1, POLE_WOOD)
-  const space = localSpace(point, 0)
-  box(structure, space, { along: 0, across: 0, halfLength: 0.2, halfWidth: 0.025, bottom: POLE_WIRE_HEIGHT - 0.05, top: POLE_WIRE_HEIGHT }, POLE_WOOD)
+  asEntity('utilityPole', () => {
+    recordSolid('utilityPole', frameAt(point, 0.08, 0.08))
+    post(structure, point, 0.06, 0, POLE_WIRE_HEIGHT + 0.1, POLE_WOOD)
+    const space = localSpace(point, 0)
+    box(structure, space, { along: 0, across: 0, halfLength: 0.2, halfWidth: 0.025, bottom: POLE_WIRE_HEIGHT - 0.05, top: POLE_WIRE_HEIGHT }, POLE_WOOD)
+  })
 }
 
 export function addPoleWithLamp(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
-  recordSolid('lampPost', frameAt(point, 0.08, 0.08, headingDegrees))
-  const space = localSpace(point, headingDegrees)
-  post(structure, point, 0.05, 0, 2.2, LAMP_ARM)
-  box(structure, space, { along: 0.18, across: 0, halfLength: 0.2, halfWidth: 0.02, bottom: 2.16, top: 2.22 }, LAMP_ARM)
-  box(structure, space, { along: 0.34, across: 0, halfLength: 0.08, halfWidth: 0.06, bottom: 2.04, top: 2.16 }, LAMP_GLASS, LAMP_ARM)
+  asEntity('lampPost', () => {
+    recordSolid('lampPost', frameAt(point, 0.08, 0.08, headingDegrees))
+    const space = localSpace(point, headingDegrees)
+    post(structure, point, 0.05, 0, 2.2, LAMP_ARM)
+    box(structure, space, { along: 0.18, across: 0, halfLength: 0.2, halfWidth: 0.02, bottom: 2.16, top: 2.22 }, LAMP_ARM)
+    box(structure, space, { along: 0.34, across: 0, halfLength: 0.08, halfWidth: 0.06, bottom: 2.04, top: 2.16 }, LAMP_GLASS, LAMP_ARM)
+  })
 }
 
 function wirePoint(from: UnitPoint, to: UnitPoint, fraction: number, attachHeight: number, sag: number) {

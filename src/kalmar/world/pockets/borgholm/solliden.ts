@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { buildingFootprints } from '../../../buildings/footprints'
 import { rectangleRing } from '../../../buildings/orientedFrame'
@@ -30,11 +31,13 @@ function addTower(parts: PocketParts) {
 
 function addRoseGarden(parts: PocketParts) {
   addFlowerBed(parts, frameAt([3.4, -4.1], 0.8, 0.35), 3101)
-  addFlowerBed(parts, frameAt([2.1, -4.0], 0.4, 0.35), 3102)
+  addFlowerBed(parts, frameAt([2.5, -4.9], 0.4, 0.35), 3102)
 }
 
 export function addSolliden(parts: PocketParts) {
-  addVilla(parts)
-  addTower(parts)
-  addRoseGarden(parts)
+  asEntity('building', () => {
+    addVilla(parts)
+    addTower(parts)
+    addRoseGarden(parts)
+  })
 }

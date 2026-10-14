@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { circleRing } from '../../../buildings/orientedFrame'
 import { flatCap, lathe, prism, surfacePoint } from '../../../buildings/primitives'
@@ -102,10 +103,12 @@ function addCourtyard(parts: PocketParts) {
 }
 
 export function addBorgholmRuin(parts: PocketParts) {
-  addPlateau(parts)
-  addRamp(parts)
-  addWalls(parts)
-  addTowers(parts)
-  addCourtyard(parts)
-  parts.footprints.push({ position: surfacePoint(PLATEAU_CENTRE, 0), radius: 3.4 })
+  asEntity('building', () => {
+    addPlateau(parts)
+    addRamp(parts)
+    addWalls(parts)
+    addTowers(parts)
+    addCourtyard(parts)
+    parts.footprints.push({ position: surfacePoint(PLATEAU_CENTRE, 0), radius: 3.4 })
+  })
 }

@@ -1,3 +1,5 @@
+import { asEntity } from '../sceneEntities'
+import { recordPavedArea } from '../pavedAreas'
 import { Color } from 'three'
 import { addDoor, addWindowRow } from '../../buildings/facade'
 import { buildingFootprints } from '../../buildings/footprints'
@@ -56,19 +58,21 @@ const CAR_HALF_LENGTH = 1.05
 const CAR_HALF_WIDTH = 0.56
 
 function addStationBuilding(parts: PocketParts) {
-  const frame = frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH, BUILDING_HALF_WIDTH)
-  prism(parts.structure, frame, -0.3, 0.3, COLORS.plinth, COLORS.plinth)
-  prism(parts.structure, frame, 0.3, WALL_HEIGHT, COLORS.wall, COLORS.wall)
-  addStationRoofs(parts)
-  const ring = rectangleRing(frame)
-  addWindowRow(parts.details, ring[0], ring[1], WINDOWS, 5)
-  addWindowRow(parts.details, ring[2], ring[3], WINDOWS)
-  addDoor(parts.details, ring[0], ring[1], 0.5, 0.6, 0.95, COLORS.door)
-  prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), 0.3, 0.42, COLORS.trim, COLORS.trim)
-  prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), WALL_HEIGHT - 0.12, WALL_HEIGHT, COLORS.trim, COLORS.trim)
-  parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
-  addStationSign(parts)
-  addAwnings(parts)
+  asEntity('building', () => {
+    const frame = frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH, BUILDING_HALF_WIDTH)
+    prism(parts.structure, frame, -0.3, 0.3, COLORS.plinth, COLORS.plinth)
+    prism(parts.structure, frame, 0.3, WALL_HEIGHT, COLORS.wall, COLORS.wall)
+    addStationRoofs(parts)
+    const ring = rectangleRing(frame)
+    addWindowRow(parts.details, ring[0], ring[1], WINDOWS, 5)
+    addWindowRow(parts.details, ring[2], ring[3], WINDOWS)
+    addDoor(parts.details, ring[0], ring[1], 0.5, 0.6, 0.95, COLORS.door)
+    prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), 0.3, 0.42, COLORS.trim, COLORS.trim)
+    prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), WALL_HEIGHT - 0.12, WALL_HEIGHT, COLORS.trim, COLORS.trim)
+    parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
+    addStationSign(parts)
+    addAwnings(parts)
+  })
 }
 
 function addStationRoofs(parts: PocketParts) {
@@ -127,7 +131,9 @@ function addTrack(soup: TriangleSoup, trackY: number) {
 
 function addTracks(parts: PocketParts) {
   const middle = (TRACK_END + TRACK_START) / 2
-  addPad(parts.details, frameAt([middle, 3.5], (TRACK_END - TRACK_START) / 2 + 0.5, 2.1), SAND_LIFT, COLORS.ballast)
+  const trackBed = frameAt([middle, 3.5], (TRACK_END - TRACK_START) / 2 + 0.5, 2.1)
+  addPad(parts.details, trackBed, SAND_LIFT, COLORS.ballast)
+  recordPavedArea({ shape: 'frame', frame: trackBed })
   for (const trackY of TRACK_ROWS) {
     addTrack(parts.details, trackY)
     prism(parts.structure, frameAt([TRACK_START - 0.1, trackY], 0.2, 0.55), 0, 0.55, COLORS.buffer, COLORS.buffer)

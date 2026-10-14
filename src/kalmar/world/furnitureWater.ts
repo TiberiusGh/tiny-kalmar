@@ -1,3 +1,4 @@
+import { asEntity } from './sceneEntities'
 import { Color } from 'three'
 import { flatCap } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
@@ -32,8 +33,10 @@ function insetScale(length: number, width: number) {
 }
 
 export function addBoatOnLand(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color) {
-  recordSolid('boatOnLand', frameAt(point, length / 2, length / 5.2, headingDegrees))
-  addBoat(structure, point, headingDegrees, length, hullColor, HULL_DEPTH)
+  asEntity('boatOnLand', () => {
+    recordSolid('boatOnLand', frameAt(point, length / 2, length / 5.2, headingDegrees))
+    addBoat(structure, point, headingDegrees, length, hullColor, HULL_DEPTH)
+  })
 }
 
 export function addBoat(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color, waterlineHeight = SEA_LEVEL_HEIGHT) {

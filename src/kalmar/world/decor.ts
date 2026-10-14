@@ -2,8 +2,8 @@ import { asEntity } from './sceneEntities'
 import { Color } from 'three'
 import { createSeededRandom } from '../../world/seededRandom'
 import { pointFromFrame, type OrientedFrame } from '../buildings/orientedFrame'
-import { lathe, surfacePoint } from '../buildings/primitives'
-import type { TriangleSoup } from '../buildings/triangleSoup'
+import { lathe, prism, surfacePoint } from '../buildings/primitives'
+import { TriangleSoup } from '../buildings/triangleSoup'
 import { pick, stableRandom } from '../meshParts'
 import { addFlower } from './flowers'
 import { registerBenchSeat } from './benchSeats'
@@ -14,6 +14,7 @@ import type { UnitPoint } from '../sphericalGeometry'
 import { surfaceDirection } from '../surfaceMapping'
 import type { PocketParts } from './pocketKit'
 import { recordSolid } from './solidFootprints'
+import { recordPavedArea } from './pavedAreas'
 
 export const LAWN_LIFT = 0.03
 export const SAND_LIFT = 0.04
@@ -34,6 +35,7 @@ const HEDGE_SEGMENT_LENGTH = 0.42
 const HEDGE_MINIMUM_BLOB_RADIUS = 0.3
 const HEDGE_HEIGHT_VARIATION = 0.14
 const FLOWER_SPACING = 0.22
+const FLOWER_BED_VOLUME_HEIGHT = 0.3
 const FLOWER_JITTER = 0.05
 const SOIL_COLOR = new Color('#8a6a4c')
 
@@ -44,6 +46,7 @@ export function frameAt(centre: UnitPoint, halfLength: number, halfWidth: number
 }
 
 export function addPad(soup: TriangleSoup, frame: OrientedFrame, lift: number, color: Color) {
+  if (lift >= PLAZA_LIFT) recordPavedArea({ shape: 'frame', frame })
   const columns = Math.max(1, Math.ceil((frame.halfLength * 2) / PAD_MAXIMUM_CELL))
   const rows = Math.max(1, Math.ceil((frame.halfWidth * 2) / PAD_MAXIMUM_CELL))
   const cornerAt = (column: number, row: number) =>
@@ -58,6 +61,7 @@ export function addPad(soup: TriangleSoup, frame: OrientedFrame, lift: number, c
 }
 
 export function addDiscPad(soup: TriangleSoup, centre: UnitPoint, radius: number, lift: number, color: Color) {
+  if (lift >= PLAZA_LIFT) recordPavedArea({ shape: 'disc', centre, radius })
   const ringCount = Math.max(1, Math.ceil(radius / DISC_RING_STEP))
   const pointAt = (ring: number, segment: number) => {
     const angle = (segment / DISC_SEGMENTS) * Math.PI * 2
@@ -103,27 +107,31 @@ export function addMeadowGrass(parts: PocketParts, frame: OrientedFrame, bladeCo
 }
 
 export function addBench(structure: TriangleSoup, centre: UnitPoint, headingDegrees = 0) {
-  recordSolid('bench', frameAt(centre, 0.34, 0.15, headingDegrees))
-  const space = localSpace(centre, headingDegrees)
-  for (const across of [-0.03, 0.07]) box(structure, space, { along: 0, across, halfLength: 0.34, halfWidth: 0.045, bottom: 0.2, top: 0.25 }, BENCH_SEAT_COLOR)
-  for (const bottom of [0.32, 0.42]) box(structure, space, { along: 0, across: -0.12, halfLength: 0.34, halfWidth: 0.02, bottom, top: bottom + 0.07 }, BENCH_SEAT_COLOR)
-  for (const side of [-1, 1]) {
-    box(structure, space, { along: side * 0.28, across: -0.02, halfLength: 0.03, halfWidth: 0.1, bottom: 0, top: 0.2 }, BENCH_FRAME_COLOR)
-    box(structure, space, { along: side * 0.28, across: -0.12, halfLength: 0.03, halfWidth: 0.02, bottom: 0.2, top: 0.5 }, BENCH_FRAME_COLOR)
-    box(structure, space, { along: side * 0.31, across: 0.02, halfLength: 0.025, halfWidth: 0.1, bottom: 0.25, top: 0.3 }, BENCH_SEAT_COLOR)
-    box(structure, space, { along: side * 0.31, across: -0.02, halfLength: 0.02, halfWidth: 0.02, bottom: 0.2, top: 0.25 }, BENCH_FRAME_COLOR)
-  }
-  registerBenchSeat(structure, { position: space.position(0, 0.02, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize() })
+  asEntity('bench', () => {
+    recordSolid('bench', frameAt(centre, 0.34, 0.15, headingDegrees))
+    const space = localSpace(centre, headingDegrees)
+    for (const across of [-0.03, 0.07]) box(structure, space, { along: 0, across, halfLength: 0.34, halfWidth: 0.045, bottom: 0.2, top: 0.25 }, BENCH_SEAT_COLOR)
+    for (const bottom of [0.32, 0.42]) box(structure, space, { along: 0, across: -0.12, halfLength: 0.34, halfWidth: 0.02, bottom, top: bottom + 0.07 }, BENCH_SEAT_COLOR)
+    for (const side of [-1, 1]) {
+      box(structure, space, { along: side * 0.28, across: -0.02, halfLength: 0.03, halfWidth: 0.1, bottom: 0, top: 0.2 }, BENCH_FRAME_COLOR)
+      box(structure, space, { along: side * 0.28, across: -0.12, halfLength: 0.03, halfWidth: 0.02, bottom: 0.2, top: 0.5 }, BENCH_FRAME_COLOR)
+      box(structure, space, { along: side * 0.31, across: 0.02, halfLength: 0.025, halfWidth: 0.1, bottom: 0.25, top: 0.3 }, BENCH_SEAT_COLOR)
+      box(structure, space, { along: side * 0.31, across: -0.02, halfLength: 0.02, halfWidth: 0.02, bottom: 0.2, top: 0.25 }, BENCH_FRAME_COLOR)
+    }
+    registerBenchSeat(structure, { position: space.position(0, 0.02, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize() })
+  })
 }
 
 export function addLampPost(structure: TriangleSoup, point: UnitPoint) {
-  recordSolid('lampPost', frameAt(point, 0.15, 0.15))
-  lathe(structure, point, [{ radius: 0.13, height: 0 }, { radius: 0.09, height: 0.18 }, { radius: 0.05, height: 0.3 }, { radius: 0.04, height: 1.5 }], 6, LAMP_POLE_COLOR)
-  lathe(structure, point, [{ radius: 0.15, height: 0.3 }, { radius: 0.15, height: 0.36 }, { radius: 0.06, height: 0.4 }], 6, LAMP_BASE_COLOR)
-  lathe(structure, point, [{ radius: 0.07, height: 1.1 }, { radius: 0.07, height: 1.16 }], 6, LAMP_BASE_COLOR)
-  lathe(structure, point, [{ radius: 0.14, height: 1.5 }, { radius: 0.2, height: 1.56 }, { radius: 0.2, height: 1.62 }], 6, LAMP_POLE_COLOR)
-  lathe(structure, point, [{ radius: 0.15, height: 1.62 }, { radius: 0.17, height: 1.78 }, { radius: 0.13, height: 1.88 }], 6, LAMP_GLASS_COLOR)
-  lathe(structure, point, [{ radius: 0.21, height: 1.88 }, { radius: 0.1, height: 2.02 }, { radius: 0, height: 2.1 }], 6, LAMP_POLE_COLOR)
+  asEntity('lampPost', () => {
+    recordSolid('lampPost', frameAt(point, 0.15, 0.15))
+    lathe(structure, point, [{ radius: 0.13, height: 0 }, { radius: 0.09, height: 0.18 }, { radius: 0.05, height: 0.3 }, { radius: 0.04, height: 1.5 }], 6, LAMP_POLE_COLOR)
+    lathe(structure, point, [{ radius: 0.15, height: 0.3 }, { radius: 0.15, height: 0.36 }, { radius: 0.06, height: 0.4 }], 6, LAMP_BASE_COLOR)
+    lathe(structure, point, [{ radius: 0.07, height: 1.1 }, { radius: 0.07, height: 1.16 }], 6, LAMP_BASE_COLOR)
+    lathe(structure, point, [{ radius: 0.14, height: 1.5 }, { radius: 0.2, height: 1.56 }, { radius: 0.2, height: 1.62 }], 6, LAMP_POLE_COLOR)
+    lathe(structure, point, [{ radius: 0.15, height: 1.62 }, { radius: 0.17, height: 1.78 }, { radius: 0.13, height: 1.88 }], 6, LAMP_GLASS_COLOR)
+    lathe(structure, point, [{ radius: 0.21, height: 1.88 }, { radius: 0.1, height: 2.02 }, { radius: 0, height: 2.1 }], 6, LAMP_POLE_COLOR)
+  })
 }
 
 function hedgeSegmentFrame(frame: OrientedFrame, segmentCount: number, segment: number): OrientedFrame {
@@ -161,7 +169,13 @@ export function addHedge(structure: TriangleSoup, frame: OrientedFrame, height =
   })
 }
 
+function registerFlowerBedVolume(frame: OrientedFrame) {
+  recordSolid('flowerBed', frame)
+  asEntity('flowerBed', () => prism(new TriangleSoup(true), frame, 0, FLOWER_BED_VOLUME_HEIGHT, SOIL_COLOR, SOIL_COLOR))
+}
+
 export function addFlowerBed(parts: PocketParts, frame: OrientedFrame, seed: number) {
+  registerFlowerBedVolume(frame)
   const random = createSeededRandom(seed)
   addPad(parts.details, frame, SAND_LIFT, SOIL_COLOR)
   const columns = Math.max(1, Math.floor((frame.halfLength * 2) / FLOWER_SPACING))

@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { constantHeight, flatCap, wallBand } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -71,12 +72,14 @@ function addSeatSector(parts: PocketParts, ring: UnitPoint[], top: number, isRed
 }
 
 export function addBowl(parts: PocketParts) {
-  const sectorCount = (360 - GATE_HALF_ANGLE * 2) / SECTOR_ANGLE
-  TIERS.forEach((tier, tierIndex) => {
-    for (let sector = 0; sector < sectorCount; sector++) {
-      const ring = sectorRing(tier, GATE_HALF_ANGLE + sector * SECTOR_ANGLE)
-      if (tierIndex === 0) addGlowingShell(parts, ring, tier.top, sector)
-      else addSeatSector(parts, ring, tier.top, (sector + tierIndex) % 2 === 0)
-    }
+  asEntity('building', () => {
+    const sectorCount = (360 - GATE_HALF_ANGLE * 2) / SECTOR_ANGLE
+    TIERS.forEach((tier, tierIndex) => {
+      for (let sector = 0; sector < sectorCount; sector++) {
+        const ring = sectorRing(tier, GATE_HALF_ANGLE + sector * SECTOR_ANGLE)
+        if (tierIndex === 0) addGlowingShell(parts, ring, tier.top, sector)
+        else addSeatSector(parts, ring, tier.top, (sector + tierIndex) % 2 === 0)
+      }
+    })
   })
 }

@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -80,8 +81,10 @@ function addGondolas(parts: PocketParts, east: number, hub: UnitPoint) {
 }
 
 export function addFerrisWheel(parts: PocketParts, hub: UnitPoint) {
-  for (const side of [-1, 1]) addSide(parts, hub[0] + side * SIDE_OFFSET, hub)
-  addLegs(parts, hub)
-  prism(parts.structure, frameAt(hub, LEG_OFFSET + 0.06, 0.08), HUB_HEIGHT - 0.08, HUB_HEIGHT + 0.08, LEG_COLOR, LEG_COLOR)
-  addGondolas(parts, hub[0], hub)
+  asEntity('ride', () => {
+    for (const side of [-1, 1]) addSide(parts, hub[0] + side * SIDE_OFFSET, hub)
+    addLegs(parts, hub)
+    prism(parts.structure, frameAt(hub, LEG_OFFSET + 0.06, 0.08), HUB_HEIGHT - 0.08, HUB_HEIGHT + 0.08, LEG_COLOR, LEG_COLOR)
+    addGondolas(parts, hub[0], hub)
+  })
 }

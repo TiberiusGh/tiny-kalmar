@@ -85,7 +85,7 @@ function addCampusSquare(parts: PocketParts) {
 
 function addAtriumGardens(parts: PocketParts) {
   addFlowerBed(parts, frameAt([2.6, 1.8], 0.6, 0.45), 7320)
-  addFlowerBed(parts, frameAt([-2.4, 5.8], 0.5, 0.35), 7321)
+  addFlowerBed(parts, frameAt([-1.4, 4.4], 0.5, 0.35), 7321)
   addHedge(parts.structure, frameAt([-9.2, -2.6], 0.25, 1.2))
   addPlanter(parts.structure, [3.4, 3.2])
   addLampPost(parts.structure, [1.3, 6])
@@ -114,6 +114,6 @@ export function addCampus(parts: PocketParts) {
   addWestCourtyard(parts)
   addAtriumGardens(parts)
   addWaterfront(parts)
-  addTrees(parts, [[-9, 2.6], [-9.2, 4.4], [8.9, 0.3], [6.8, -7.4], [-1.8, 8.4]], 7100)
+  addTrees(parts, [[-9, 2.6], [-9.2, 4.4], [8.9, 0.3], [6.8, -7.4], [-2.8, 8.6]], 7100)
   addMeadowGrass(parts, frameAt([-9, 2.4], 1, 1), 30, 7201)
 }

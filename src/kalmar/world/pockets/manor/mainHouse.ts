@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { addDoor, addWindowRow, slotCount } from '../../../buildings/facade'
 import { buildingFootprints } from '../../../buildings/footprints'
@@ -78,5 +79,7 @@ function addBlock(parts: PocketParts, block: HouseBlock) {
 }
 
 export function addMainHouse(parts: PocketParts) {
-  BLOCKS.forEach((block) => addBlock(parts, block))
+  asEntity('building', () => {
+    BLOCKS.forEach((block) => addBlock(parts, block))
+  })
 }

@@ -5,7 +5,7 @@ import type { SceneEntity } from '../src/kalmar/world/sceneEntities'
 import { failureReport, localPoint, pocketsUnderTest, type BuiltPocket } from './support/worldFixture'
 
 const BURIED_DEPTH = 0.08
-const MINIMUM_INSIDE_VOTES = 2
+const MINIMUM_INSIDE_VOTES = 3
 const SAMPLE_EDGE_STEP = 0.25
 const JOINED_KINDS = [['wall', 'wall'], ['castle', 'wall'], ['hedge', 'hedge'], ['fence', 'fence']]
 

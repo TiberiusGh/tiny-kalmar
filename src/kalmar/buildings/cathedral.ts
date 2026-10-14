@@ -1,3 +1,4 @@
+import { asEntity } from '../world/sceneEntities'
 import { Color } from 'three'
 import { addCornerTower } from './cathedralTowers'
 import { addEndFacade, addSideWall, BODY_HEIGHT, PLINTH_HEIGHT, STONE } from './cathedralFacade'
@@ -29,12 +30,14 @@ function addTowers(structure: TriangleSoup, details: TriangleSoup, bodyFrame: Or
 }
 
 export function addCathedral(structure: TriangleSoup, details: TriangleSoup, bodyFrame: OrientedFrame) {
-  const bodyRing = rectangleRing(bodyFrame)
-  wallBand(structure, bodyRing, constantHeight(-SINK_DEPTH), constantHeight(PLINTH_HEIGHT), PLINTH)
-  wallBand(structure, bodyRing, constantHeight(PLINTH_HEIGHT), constantHeight(BODY_HEIGHT), STUCCO)
-  hippedRoof(structure, bodyFrame, BODY_HEIGHT, ROOF_RISE, ROOF_OVERHANG, SLATE)
-  addCornice(structure, bodyFrame)
-  SIDE_WALL_EDGES.forEach(([startIndex, endIndex]) => addSideWall(details, bodyRing[startIndex], bodyRing[endIndex]))
-  addEndFacade(structure, details, bodyFrame)
-  addTowers(structure, details, bodyFrame)
+  asEntity('building', () => {
+    const bodyRing = rectangleRing(bodyFrame)
+    wallBand(structure, bodyRing, constantHeight(-SINK_DEPTH), constantHeight(PLINTH_HEIGHT), PLINTH)
+    wallBand(structure, bodyRing, constantHeight(PLINTH_HEIGHT), constantHeight(BODY_HEIGHT), STUCCO)
+    hippedRoof(structure, bodyFrame, BODY_HEIGHT, ROOF_RISE, ROOF_OVERHANG, SLATE)
+    addCornice(structure, bodyFrame)
+    SIDE_WALL_EDGES.forEach(([startIndex, endIndex]) => addSideWall(details, bodyRing[startIndex], bodyRing[endIndex]))
+    addEndFacade(structure, details, bodyFrame)
+    addTowers(structure, details, bodyFrame)
+  })
 }

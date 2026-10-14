@@ -8,6 +8,7 @@ import type { BenchSeat } from './benchSeats'
 import type { LaneRecord } from './laneRecords'
 import type { SolidFootprint } from './solidFootprints'
 import type { SceneEntity } from './sceneEntities'
+import type { PavedArea } from './pavedAreas'
 
 export interface WaterBodyDefinition {
   points: UnitPoint[]
@@ -36,6 +37,7 @@ export interface PocketParts {
   solids: SolidFootprint[]
   lanes: LaneRecord[]
   entities: SceneEntity[]
+  pavedAreas: PavedArea[]
   plants: TriangleSoup
 }
 
@@ -53,5 +55,5 @@ export interface PocketKit {
 }
 
 export function emptyPocketParts(): PocketParts {
-  return { structure: new TriangleSoup(true), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [], solids: [], lanes: [], entities: [], plants: new TriangleSoup() }
+  return { structure: new TriangleSoup(true), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [], solids: [], lanes: [], entities: [], pavedAreas: [], plants: new TriangleSoup() }
 }

@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { addDoor, addWindowRow } from '../../../buildings/facade'
 import { buildingFootprints } from '../../../buildings/footprints'
@@ -78,7 +79,9 @@ function addStairTower(parts: PocketParts) {
 }
 
 export function addMainComplex(parts: PocketParts) {
-  addWing(parts)
-  addTower(parts)
-  addStairTower(parts)
+  asEntity('building', () => {
+    addWing(parts)
+    addTower(parts)
+    addStairTower(parts)
+  })
 }

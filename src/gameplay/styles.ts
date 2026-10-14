@@ -73,10 +73,6 @@ html.touch .tp-hint { pointer-events: none; white-space: normal; text-align: cen
 .tp-dialog-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .tp-dialog-links:empty { display: none; }
 .tp-dialog-link { text-decoration: none; display: inline-block; }
-.tp-name-tag { position: absolute; left: 0; top: 0; padding: 2px 12px; font-size: 14px; color: #fff; white-space: nowrap; pointer-events: none;
-  background: var(--npc-color); border: 3px solid ${OUTLINE}; border-radius: 999px; box-shadow: 0 2px 0 ${OUTLINE};
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); opacity: 0; transition: opacity 0.2s; }
-.tp-name-tag.visible { opacity: 1; }
 .tp-dialog-prompt.ready { opacity: 0.6; animation: tp-blink 1s infinite; }
 
 .tp-bubble, .tp-marker { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.2s; }

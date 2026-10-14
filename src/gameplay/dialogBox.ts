@@ -19,7 +19,7 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
   let lines: string[] = []
   let lineIndex = 0
   let onFinished: () => void = () => {}
-  let links: DialogLink[] = []
+  let linksPerLine: DialogLink[][] = []
 
   const typewriter = createTypewriter({
     charactersPerSecond: CHARACTERS_PER_SECOND,
@@ -36,10 +36,10 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
     return root.classList.contains('open')
   }
 
-  function open(nextSpeaker: NpcDefinition, nextLines: string[], onLastLineRead: () => void, nextLinks: DialogLink[] = []) {
+  function open(nextSpeaker: NpcDefinition, nextLines: string[], onLastLineRead: () => void, nextLinksPerLine: DialogLink[][] = []) {
     speaker = nextSpeaker
     lines = nextLines
-    links = nextLinks
+    linksPerLine = nextLinksPerLine
     linkRow.replaceChildren()
     lineIndex = 0
     onFinished = onLastLineRead
@@ -60,6 +60,7 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
     const isLastLine = lineIndex === lines.length - 1
     if (!isLastLine) {
       lineIndex += 1
+      linkRow.replaceChildren()
       return typewriter.start(lines[lineIndex])
     }
     const finishedCallback = onFinished
@@ -69,7 +70,7 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
 
   function showLinks() {
     if (linkRow.childElementCount > 0) return
-    for (const link of links) {
+    for (const link of linksPerLine[lineIndex] ?? []) {
       const anchor = createElement('a', 'tp-button tp-dialog-link', linkRow, localized(link.label)) as HTMLAnchorElement
       anchor.href = link.url
       anchor.target = '_blank'
@@ -82,8 +83,7 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
     if (!isOpen()) return
     typewriter.update(deltaSeconds)
     prompt.classList.toggle('ready', typewriter.isComplete())
-    const isOnLastLine = lineIndex === lines.length - 1
-    if (isOnLastLine && typewriter.isComplete()) showLinks()
+    if (typewriter.isComplete()) showLinks()
   }
 
   root.addEventListener('click', advance)

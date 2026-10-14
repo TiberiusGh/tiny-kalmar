@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { buildingFootprints } from '../../../buildings/footprints'
 import { rectangleRing } from '../../../buildings/orientedFrame'
@@ -91,8 +92,10 @@ export function terraceTopRoute(centre: UnitPoint): UnitPoint[] {
 }
 
 export function addUnionMonument(parts: PocketParts, centre: UnitPoint) {
-  addGroundAndPark(parts, centre)
-  addMonumentTerrace(parts, centre)
-  addWall(parts, centre)
-  addFigureGroup(parts, centre)
+  asEntity('monument', () => {
+    addGroundAndPark(parts, centre)
+    addMonumentTerrace(parts, centre)
+    addWall(parts, centre)
+    addFigureGroup(parts, centre)
+  })
 }

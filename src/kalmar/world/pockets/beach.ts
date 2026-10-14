@@ -6,7 +6,7 @@ import { addSeaside } from './beach/seaside'
 const SAND_COLOR = new Color('#dcc08c')
 
 function build(parts: PocketParts) {
-  addPad(parts.details, frameAt([2.3, 0], 1.7, 5.4), SAND_LIFT, SAND_COLOR)
+  addPad(parts.details, frameAt([1.5, 0], 1.1, 5.4), SAND_LIFT, SAND_COLOR)
   addSeaside(parts)
 }
 
@@ -16,8 +16,8 @@ export const beach: PocketKit = {
   places: {},
   waterBodies: [],
   walkRoutes: [
-    [[-0.1, -5.9], [-0.3, -3], [-0.5, 0], [0, 0]],
+    [[-5.95, 0.65], [-2, 0.5], [-0.5, 0], [0, 0]],
     [[-0.7, 5.9], [-0.6, 3], [-0.5, 0], [0, 0]],
-    [[-0.1, -5.9], [-0.3, -3], [-0.5, 0], [-0.6, 3], [-0.7, 5.9]],
+    [[-5.95, 0.65], [-2, 0.5], [-0.5, 0], [-0.6, 3], [-0.7, 5.9]],
   ],
 }

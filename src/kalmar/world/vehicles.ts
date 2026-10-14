@@ -1,3 +1,4 @@
+import { asEntity } from './sceneEntities'
 import { Color, Vector3 } from 'three'
 import { flatCap } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
@@ -190,14 +191,16 @@ function addTaxiSign(structure: TriangleSoup, space: LocalSpace, style: CarStyle
 }
 
 export function addCar(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, bodyColor: Color, style: CarStyle = 'hatchback') {
-  recordSolid('car', frameAt(point, 0.8, 0.38, headingDegrees))
-  const space = localSpace(point, headingDegrees)
-  addWheelRows(structure, space, CAR_WHEEL_POSITIONS, [CAR_WHEEL_ACROSS, -CAR_WHEEL_ACROSS], CAR_WHEEL_RADIUS, CAR_WHEEL_WIDTH)
-  addCarBody(structure, space, bodyColor)
-  addCarCabin(structure, space, bodyColor, style)
-  addCarBumpers(structure, space)
-  addCarLights(structure, space)
-  addTaxiSign(structure, space, style)
+  asEntity('car', () => {
+    recordSolid('car', frameAt(point, 0.8, 0.38, headingDegrees))
+    const space = localSpace(point, headingDegrees)
+    addWheelRows(structure, space, CAR_WHEEL_POSITIONS, [CAR_WHEEL_ACROSS, -CAR_WHEEL_ACROSS], CAR_WHEEL_RADIUS, CAR_WHEEL_WIDTH)
+    addCarBody(structure, space, bodyColor)
+    addCarCabin(structure, space, bodyColor, style)
+    addCarBumpers(structure, space)
+    addCarLights(structure, space)
+    addTaxiSign(structure, space, style)
+  })
 }
 
 const BUS_HALF_LENGTH = 1.3
@@ -282,12 +285,14 @@ function addBusDestinationSign(structure: TriangleSoup, space: LocalSpace) {
 }
 
 export function addBus(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, bodyColor: Color) {
-  recordSolid('bus', frameAt(point, 1.3, 0.45, headingDegrees))
-  const space = localSpace(point, headingDegrees)
-  addWheelRows(structure, space, BUS_WHEEL_POSITIONS, [BUS_WHEEL_ACROSS, -BUS_WHEEL_ACROSS], BUS_WHEEL_RADIUS, BUS_WHEEL_WIDTH)
-  addBusBody(structure, space, bodyColor)
-  addBusWindows(structure, space)
-  addBusDestinationSign(structure, space)
+  asEntity('bus', () => {
+    recordSolid('bus', frameAt(point, 1.3, 0.45, headingDegrees))
+    const space = localSpace(point, headingDegrees)
+    addWheelRows(structure, space, BUS_WHEEL_POSITIONS, [BUS_WHEEL_ACROSS, -BUS_WHEEL_ACROSS], BUS_WHEEL_RADIUS, BUS_WHEEL_WIDTH)
+    addBusBody(structure, space, bodyColor)
+    addBusWindows(structure, space)
+    addBusDestinationSign(structure, space)
+  })
 }
 
 const AMBULANCE_HALF_WIDTH = 0.42
@@ -409,12 +414,14 @@ function addAmbulanceLightBar(structure: TriangleSoup, space: LocalSpace) {
 }
 
 export function addAmbulance(structure: TriangleSoup, point: UnitPoint, headingDegrees: number) {
-  recordSolid('ambulance', frameAt(point, 0.95, 0.42, headingDegrees))
-  const space = localSpace(point, headingDegrees)
-  addWheelRows(structure, space, AMBULANCE_WHEEL_POSITIONS, [AMBULANCE_WHEEL_ACROSS, -AMBULANCE_WHEEL_ACROSS], AMBULANCE_WHEEL_RADIUS, AMBULANCE_WHEEL_WIDTH)
-  addAmbulanceUnderbody(structure, space)
-  addAmbulanceBoxBody(structure, space)
-  addAmbulanceCab(structure, space)
-  addBattenburgBand(structure, space)
-  addAmbulanceLightBar(structure, space)
+  asEntity('ambulance', () => {
+    recordSolid('ambulance', frameAt(point, 0.95, 0.42, headingDegrees))
+    const space = localSpace(point, headingDegrees)
+    addWheelRows(structure, space, AMBULANCE_WHEEL_POSITIONS, [AMBULANCE_WHEEL_ACROSS, -AMBULANCE_WHEEL_ACROSS], AMBULANCE_WHEEL_RADIUS, AMBULANCE_WHEEL_WIDTH)
+    addAmbulanceUnderbody(structure, space)
+    addAmbulanceBoxBody(structure, space)
+    addAmbulanceCab(structure, space)
+    addBattenburgBand(structure, space)
+    addAmbulanceLightBar(structure, space)
+  })
 }

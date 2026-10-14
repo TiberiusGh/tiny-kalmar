@@ -13,7 +13,7 @@ const MOORED_BOATS = [
   { along: 4.9, side: -0.9, headingOffset: -5, length: 0.95, color: new Color('#e9e3d2') },
 ]
 const BOLLARD_COLOR = new Color('#3a3a3f')
-const LANE_FROM_OBSERVATORY: UnitPoint[] = [[-3.4, -1.7], [-3.15, -2.05], [-2.7, -2.2]]
+const LANE_FROM_OBSERVATORY: UnitPoint[] = [[-3.2, -1.6], [-2.95, -1.95], [-2.7, -2.15]]
 
 function pointAt(along: number, side = 0): UnitPoint {
   return [AXIS[0] * along + SIDE[0] * side, AXIS[1] * along + SIDE[1] * side]

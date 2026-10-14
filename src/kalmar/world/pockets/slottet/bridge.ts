@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import type { TriangleSoup } from '../../../buildings/triangleSoup'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -50,6 +51,8 @@ function addDeckSegment(structure: TriangleSoup, segment: DeckSegment, north: nu
 }
 
 export function addBridge(structure: TriangleSoup, north: number) {
-  SEGMENTS.forEach((segment) => addDeckSegment(structure, segment, north, segment.startHeight === segment.endHeight))
-  for (const side of [-1, 1]) addLampPost(structure, [SEGMENTS[2].endEast + 1, north + side * LAMP_OFFSET])
+  asEntity('bridge', () => {
+    SEGMENTS.forEach((segment) => addDeckSegment(structure, segment, north, segment.startHeight === segment.endHeight))
+    for (const side of [-1, 1]) addLampPost(structure, [SEGMENTS[2].endEast + 1, north + side * LAMP_OFFSET])
+  })
 }

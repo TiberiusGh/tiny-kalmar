@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -59,9 +60,11 @@ function addCar(parts: PocketParts, node: TrackNode) {
 }
 
 export function addRollerCoaster(parts: PocketParts) {
-  TRACK_NODES.forEach((node, index) => {
-    addTrackSegment(parts, node, TRACK_NODES[(index + 1) % TRACK_NODES.length])
-    addSupport(parts, node)
+  asEntity('ride', () => {
+    TRACK_NODES.forEach((node, index) => {
+      addTrackSegment(parts, node, TRACK_NODES[(index + 1) % TRACK_NODES.length])
+      addSupport(parts, node)
+    })
+    addCar(parts, TRACK_NODES[CAR_NODE_INDEX])
   })
-  addCar(parts, TRACK_NODES[CAR_NODE_INDEX])
 }

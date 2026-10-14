@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { buildingFootprints } from '../../../buildings/footprints'
 import { circleRing, pointFromFrame } from '../../../buildings/orientedFrame'
@@ -73,11 +74,13 @@ function addMoatTrees(parts: PocketParts, centre: UnitPoint) {
 }
 
 export function addWaterTower(parts: PocketParts, centre: UnitPoint) {
-  addDiscPad(parts.details, centre, 1.8, LAWN_LIFT, COLORS.grass)
-  addShaft(parts, centre)
-  addMerlons(parts, centre)
-  addWindowSlits(parts, centre)
-  addAnnexAndGate(parts, centre)
-  addMoatTrees(parts, centre)
-  parts.footprints.push(...buildingFootprints(circleRing(centre, FOOTPRINT_RADIUS, SEGMENT_COUNT, 0)))
+  asEntity('building', () => {
+    addDiscPad(parts.details, centre, 1.8, LAWN_LIFT, COLORS.grass)
+    addShaft(parts, centre)
+    addMerlons(parts, centre)
+    addWindowSlits(parts, centre)
+    addAnnexAndGate(parts, centre)
+    addMoatTrees(parts, centre)
+    parts.footprints.push(...buildingFootprints(circleRing(centre, FOOTPRINT_RADIUS, SEGMENT_COUNT, 0)))
+  })
 }

@@ -33,7 +33,7 @@ function addPaving(parts: PocketParts) {
   addLane(parts.details, [[-6.7, -6.6], [-4, -4.2], [-1.5, -1.5], [0, 0.4]], 0.8, 'cobble')
   addLane(parts.details, [[6.2, -7], [3.6, -4], [1.5, -1.5], [0, 0.4]], 0.8, 'cobble')
   addLane(parts.details, [[-1.2, -7.6], [-1.2, -4.5], [-1.5, -1.5]], 0.8, 'cobble')
-  addSquare(parts.details, frameAt([-1.2, -7.4], 3.4, 0.7), 'cobble')
+  addSquare(parts.details, frameAt([-0.4, -7], 2.6, 0.5), 'cobble')
 }
 
 export function addPromenade(parts: PocketParts) {
@@ -44,8 +44,8 @@ export function addPromenade(parts: PocketParts) {
   QUAY_BOLLARDS.forEach((point) => addBollard(parts.structure, point))
   BINS.forEach((point) => addBin(parts.structure, point))
   addManholeCover(parts.details, [1.4, 3.4])
-  addFlowerBed(parts, frameAt([-1.8, 3.6], 0.5, 0.3), 77)
-  addFlowerBed(parts, frameAt([-1.6, 8.3], 0.6, 0.3), 78)
+  addFlowerBed(parts, frameAt([2, 5.4], 0.5, 0.3), 77)
+  addFlowerBed(parts, frameAt([-1, 7.4], 0.6, 0.3), 78)
   addTrees(parts, TREE_SPOTS, 4100)
   addMeadowGrass(parts, frameAt([6.5, 6], 2, 2), 40, 4200)
 }

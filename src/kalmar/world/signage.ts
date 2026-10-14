@@ -93,10 +93,10 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
 }
 
 const PLAQUES: Partial<Record<PocketId, PlaqueSpec[]>> = {
-  gamlaStan: [{ at: [0.6, 6.0], facingDegrees: 270, text: 'Kalmar domkyrka' }],
+  gamlaStan: [{ at: [0.6, 5.3], facingDegrees: 270, text: 'Kalmar domkyrka' }],
   slottet: [{ at: [-8.6, 2.5], facingDegrees: 180, text: 'Kalmar slott' }],
   ovreStaden: [
-    { at: [3.8, -5.2], facingDegrees: 180, text: 'Kalmar teater' },
+    { at: [3.2, -5.2], facingDegrees: 180, text: 'Kalmar teater' },
     { at: [5.6, 3.9], facingDegrees: 105, text: 'Gamla vattentornet' },
   ],
   kattrumpan: [
@@ -104,11 +104,11 @@ const PLAQUES: Partial<Record<PocketId, PlaqueSpec[]>> = {
     { at: [4.2, 4.6], facingDegrees: 270, text: 'Ångkvarnen' },
   ],
   station: [{ at: [0.2, -7.1], facingDegrees: 270, text: 'Kalmar centralstation' }],
-  arena: [{ at: [0.7, 3.6], facingDegrees: 90, text: 'Guldfågeln Arena' }],
+  arena: [{ at: [6.6, 1.2], facingDegrees: 0, text: 'Guldfågeln Arena' }],
   university: [{ at: [1.6, -1.35], facingDegrees: 90, text: 'Universitetsbiblioteket' }],
   hospital: [{ at: [5.6, -0.6], facingDegrees: 90, text: 'Psykiatrin' }],
   eketorp: [
-    { at: [1.1, -4.55], facingDegrees: 70, text: 'Långe Jan' },
+    { at: [1.1, -4.55], facingDegrees: 20, text: 'Långe Jan' },
     { at: [-1.2, 3.2], facingDegrees: 90, text: 'Eketorps borg' },
   ],
   borgholm: [{ at: [1.45, -3.9], facingDegrees: 270, text: 'Borgholms slottsruin' }],

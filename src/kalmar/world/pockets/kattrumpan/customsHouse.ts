@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { addDoor, addWindow, addWindowRow } from '../../../buildings/facade'
 import { buildingFootprints } from '../../../buildings/footprints'
@@ -52,13 +53,15 @@ function addClockCupola(parts: PocketParts) {
 }
 
 export function addCustomsHouse(parts: PocketParts) {
-  const frame = frameAt(CENTRE, 2.4, 1.4)
-  const ring = rectangleRing(frame) as [number, number][]
-  addWalls(parts, ring)
-  hippedRoof(parts.structure, frame, WALL_HEIGHT, ROOF_RISE, 0.2, ROOF)
-  addFacades(parts, ring)
-  addArcadeAwnings(parts)
-  addClockCupola(parts)
-  addFlagPole(parts.structure, [-1.1, 5.3])
-  parts.footprints.push(...buildingFootprints(ring))
+  asEntity('building', () => {
+    const frame = frameAt(CENTRE, 2.4, 1.4)
+    const ring = rectangleRing(frame) as [number, number][]
+    addWalls(parts, ring)
+    hippedRoof(parts.structure, frame, WALL_HEIGHT, ROOF_RISE, 0.2, ROOF)
+    addFacades(parts, ring)
+    addArcadeAwnings(parts)
+    addClockCupola(parts)
+    addFlagPole(parts.structure, [-1.1, 5.3])
+    parts.footprints.push(...buildingFootprints(ring))
+  })
 }

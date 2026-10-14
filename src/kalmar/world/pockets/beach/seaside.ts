@@ -21,7 +21,7 @@ const COLORS = {
 }
 
 const LANES: UnitPoint[][] = [
-  [[-0.1, -5.9], [-0.3, -3], [-0.5, 0], [2.2, 0]],
+  [[-5.95, 0.65], [-2, 0.5], [-0.5, 0], [2.2, 0]],
   [[-0.7, 5.9], [-0.6, 3], [-0.5, 0]],
 ]
 
@@ -43,7 +43,7 @@ function addReeds(parts: PocketParts) {
 
 function addRedTimberHouses(parts: PocketParts) {
   addHouseRow(parts, { start: [-4.2, -3.2], headingDegrees: 90, widths: [1.6, 1.4], depth: 1.1, levels: [1, 2], palette: 'falu' })
-  addHouseRow(parts, { start: [-4.2, 1.2], headingDegrees: 90, widths: [1.4, 1.4], depth: 1.1, levels: [2, 1], palette: 'falu' })
+  addHouseRow(parts, { start: [-4.2, 1.6], headingDegrees: 90, widths: [1.4, 1.4], depth: 1.1, levels: [2, 1], palette: 'falu' })
 }
 
 export function addSeaside(parts: PocketParts) {
@@ -57,6 +57,6 @@ export function addSeaside(parts: PocketParts) {
   addBench(parts.structure, [1.0, -1.2], 270)
   addLampPost(parts.structure, [0.6, 1.4])
   addLampPost(parts.structure, [0.6, -3.6])
-  addTrees(parts, [[-2.6, -5], [-2.8, 5], [-2.4, 0.8]], 9100)
-  addMeadowGrass(parts, frameAt([-2, 0], 1, 4), 50, 9101)
+  addTrees(parts, [[-2.6, -5], [-2.8, 5], [-2.4, 2.8]], 9100)
+  addMeadowGrass(parts, frameAt([-2, -2.6], 1, 2), 30, 9101)
 }

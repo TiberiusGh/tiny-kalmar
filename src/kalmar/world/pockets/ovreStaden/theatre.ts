@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { buildingFootprints } from '../../../buildings/footprints'
 import { addHouse } from '../../../buildings/houses'
@@ -58,9 +59,11 @@ function addEntranceSteps(parts: PocketParts, centre: UnitPoint) {
 }
 
 export function addKalmarTheatre(parts: PocketParts, centre: UnitPoint) {
-  addPad(parts.details, frameAt([centre[0] - HALF_DEPTH - 0.8, centre[1]], HALF_FRONT + 0.2, 1.1, 90), PLAZA_LIFT, COLORS.steps)
-  addTheatreBody(parts, centre)
-  addCentralBlock(parts, centre)
-  addEntranceSteps(parts, centre)
-  addFrontOpenings(parts, centre)
+  asEntity('building', () => {
+    addPad(parts.details, frameAt([centre[0] - HALF_DEPTH - 0.8, centre[1]], HALF_FRONT + 0.2, 1.1, 90), PLAZA_LIFT, COLORS.steps)
+    addTheatreBody(parts, centre)
+    addCentralBlock(parts, centre)
+    addEntranceSteps(parts, centre)
+    addFrontOpenings(parts, centre)
+  })
 }

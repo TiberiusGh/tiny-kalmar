@@ -5,10 +5,16 @@ import { describe, expect, test } from 'vitest'
 import { npcDefinitions } from '../src/gameplay/content'
 import { findPlacement } from '../src/gameplay/placement'
 import { surfaceDistance } from '../src/kalmar/world/globe'
+import { BufferGeometry, Float32BufferAttribute } from 'three'
+import { MeshBVH } from 'three-mesh-bvh'
+import { LAND_TOP_RADIUS } from '../src/kalmar/projection'
 import { placeDirection } from '../src/kalmar/world/places'
 import { failureReport, testWorld } from './support/worldFixture'
 
 const MAXIMUM_DISPLACEMENT = 1
+const BODY_RADIUS = 0.25
+const WALKABLE_KINDS = ['bridge']
+const BODY_SAMPLE_HEIGHTS = [0.3, 0.7, 1.1, 1.5]
 const TICK_SECONDS = 1 / 30
 const STROLL_SECONDS = 60
 const TURN_WINDOW_TICKS = 2 / TICK_SECONDS
@@ -30,6 +36,20 @@ describe('quest NPCs', () => {
       return [`${definition.id} at ${definition.location.place} pushed ${displacement.toFixed(1)} units away (spot blocked or in water)`]
     })
     expect(failureReport('Displaced NPCs', failures)).toBe('')
+  })
+
+  test('stand clear of props, signs and buildings', () => {
+    const { builtPockets } = testWorld()
+    const entities = builtPockets.flatMap((built) =>
+      built.parts.entities.filter((entity) => !WALKABLE_KINDS.includes(entity.kind)).map((entity) => ({ built, entity, bvh: entityBvh(entity.positions) })),
+    )
+    const failures = placements().flatMap(({ definition, placement }) => {
+      const standing = placement.walkLoop ? placement.walkLoop.waypoints : [placement.direction]
+      return entities
+        .filter(({ bvh }) => standing.some((direction) => bodySamples(direction).some((sample) => bvh.closestPointToPoint(sample)!.distance < BODY_RADIUS)))
+        .map(({ built, entity }) => `${definition.id} stands in a ${entity.kind} in ${built.id}`)
+    })
+    expect(failureReport('NPCs inside props', [...new Set(failures)])).toBe('')
   })
 
   test('walking NPCs keep their whole loop', () => {
@@ -74,4 +94,14 @@ function stubAvatar(avatarObjects: Object3D[]) {
 
 function facingOf(avatarObject: Object3D) {
   return new Vector3(0, 0, -1).applyQuaternion(avatarObject.quaternion)
+}
+
+function entityBvh(positions: number[]) {
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  return new MeshBVH(geometry)
+}
+
+function bodySamples(direction: Vector3) {
+  return BODY_SAMPLE_HEIGHTS.map((height) => direction.clone().normalize().multiplyScalar(LAND_TOP_RADIUS + height))
 }

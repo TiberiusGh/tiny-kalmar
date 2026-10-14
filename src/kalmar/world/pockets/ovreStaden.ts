@@ -39,7 +39,7 @@ const BIKES: { point: UnitPoint; headingDegrees: number }[] = [
   { point: [-2.4, 3.9], headingDegrees: 20 },
   { point: [-6.8, 3.2], headingDegrees: 90 },
 ]
-const PLANTERS: UnitPoint[] = [[-4.0, 3.9], [-5.8, 2.4], [-2.2, -6.0], [3.6, 1.2]]
+const PLANTERS: UnitPoint[] = [[-4.0, 3.9], [-5.8, 2.4], [-2.2, -6.8], [3.6, 1.2]]
 
 function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane.points, lane.halfWidth, 'cobble'))

@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { lathe, prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -46,7 +47,9 @@ function addSlab(parts: PocketParts, point: UnitPoint, heading: number) {
 }
 
 export function addStoneShip(parts: PocketParts) {
-  for (let index = 0; index < STONE_COUNT; index++) addStone(parts, index)
-  for (const mound of MOUNDS) addMound(parts, mound.point, mound.radius)
-  for (const slab of SLABS) addSlab(parts, slab.point, slab.heading)
+  asEntity('monument', () => {
+    for (let index = 0; index < STONE_COUNT; index++) addStone(parts, index)
+    for (const mound of MOUNDS) addMound(parts, mound.point, mound.radius)
+    for (const slab of SLABS) addSlab(parts, slab.point, slab.heading)
+  })
 }
