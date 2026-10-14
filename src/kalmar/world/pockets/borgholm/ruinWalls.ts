@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { prism, surfacePoint } from '../../../buildings/primitives'
 import type { TriangleSoup } from '../../../buildings/triangleSoup'
@@ -41,29 +42,33 @@ function addBay(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, floor: num
 }
 
 export function addRuinWall(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, floor: number, bays: WallBay[]) {
-  let travelled = 0
-  bays.forEach((bay, index) => {
-    const bayStart = pointAlong(start, end, travelled)
-    travelled += bay.width
-    addBay(soup, bayStart, pointAlong(start, end, travelled), floor, bay, STONE_COLORS[index % STONE_COLORS.length])
+  asEntity('wall', () => {
+    let travelled = 0
+    bays.forEach((bay, index) => {
+      const bayStart = pointAlong(start, end, travelled)
+      travelled += bay.width
+      addBay(soup, bayStart, pointAlong(start, end, travelled), floor, bay, STONE_COLORS[index % STONE_COLORS.length])
+    })
   })
 }
 
 export function addTowerStub(soup: TriangleSoup, centre: UnitPoint, floor: number, outerRadius: number, topHeights: number[]) {
-  const stone = STONE_COLORS[0]
-  const rim = STONE_COLORS[2]
-  const innerRadius = outerRadius - WALL_THICKNESS
-  const count = topHeights.length
-  const ringPoint = (radius: number, index: number, height: number) => {
-    const angle = (index / count) * Math.PI * 2
-    return surfacePoint([centre[0] + Math.cos(angle) * radius, centre[1] + Math.sin(angle) * radius], height)
-  }
-  topHeights.forEach((topHeight, index) => {
-    const next = index + 1
-    const top = floor + topHeight
-    const bottom = floor - 0.05
-    soup.addQuad(ringPoint(outerRadius, index, bottom), ringPoint(outerRadius, next, bottom), ringPoint(outerRadius, next, top), ringPoint(outerRadius, index, top), stone)
-    soup.addQuad(ringPoint(innerRadius, next, bottom), ringPoint(innerRadius, index, bottom), ringPoint(innerRadius, index, top), ringPoint(innerRadius, next, top), stone)
-    soup.addQuad(ringPoint(innerRadius, index, top), ringPoint(innerRadius, next, top), ringPoint(outerRadius, next, top), ringPoint(outerRadius, index, top), rim)
+  asEntity('wall', () => {
+    const stone = STONE_COLORS[0]
+    const rim = STONE_COLORS[2]
+    const innerRadius = outerRadius - WALL_THICKNESS
+    const count = topHeights.length
+    const ringPoint = (radius: number, index: number, height: number) => {
+      const angle = (index / count) * Math.PI * 2
+      return surfacePoint([centre[0] + Math.cos(angle) * radius, centre[1] + Math.sin(angle) * radius], height)
+    }
+    topHeights.forEach((topHeight, index) => {
+      const next = index + 1
+      const top = floor + topHeight
+      const bottom = floor - 0.05
+      soup.addQuad(ringPoint(outerRadius, index, bottom), ringPoint(outerRadius, next, bottom), ringPoint(outerRadius, next, top), ringPoint(outerRadius, index, top), stone)
+      soup.addQuad(ringPoint(innerRadius, next, bottom), ringPoint(innerRadius, index, bottom), ringPoint(innerRadius, index, top), ringPoint(innerRadius, next, top), stone)
+      soup.addQuad(ringPoint(innerRadius, index, top), ringPoint(innerRadius, next, top), ringPoint(outerRadius, next, top), ringPoint(outerRadius, index, top), rim)
+    })
   })
 }

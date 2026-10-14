@@ -32,7 +32,7 @@ export const COLOR_PALETTES: Record<ColorKey, string[]> = {
   shoesColor: SHOES_COLORS,
 }
 
-const STORAGE_KEY = 'tinyPlanet.outfit'
+const STORAGE_KEY = 'tinyPlanet.chosenOutfit'
 const LEGACY_COLOR_KEYS: Partial<Record<ColorKey, string>> = { topColor: 'shirtColor', bottomColor: 'pantsColor', shoesColor: 'shoeColor' }
 
 export const DEFAULT_OUTFIT: Outfit = {

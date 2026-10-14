@@ -1,3 +1,4 @@
+import { asEntity } from '../sceneEntities'
 import { Color } from 'three'
 import { buildingFootprints } from '../../buildings/footprints'
 import { addHouse } from '../../buildings/houses'
@@ -53,20 +54,22 @@ function houseStyle(palette: RealRowPalette, houseIndex: number, levels: number)
 }
 
 export function addRealHouseRow(parts: PocketParts, row: RealHouseRow) {
-  const heading = (row.headingDegrees * Math.PI) / 180
-  const alongAxis: UnitPoint = [Math.cos(heading), Math.sin(heading)]
-  const inwardAxis: UnitPoint = [-alongAxis[1], alongAxis[0]]
-  const streetFacing: UnitPoint = [-inwardAxis[0], -inwardAxis[1]]
-  const pointAt = (distance: number, inward: number): UnitPoint => [
-    row.start[0] + alongAxis[0] * distance + inwardAxis[0] * inward,
-    row.start[1] + alongAxis[1] * distance + inwardAxis[1] * inward,
-  ]
-  let from = 0
-  row.widths.forEach((width, index) => {
-    const outline = [pointAt(from, 0), pointAt(from + width, 0), pointAt(from + width, row.depth), pointAt(from, row.depth)]
-    from += width
-    const style = houseStyle(row.palette, index, row.levels[index % row.levels.length])
-    addHouse(parts.structure, parts.details, outline, style, { hasChimney: index % 2 === 0, hasDoor: true, roofShape: 'gable', streetFacing })
-    parts.footprints.push(...buildingFootprints(outline))
+  asEntity('building', () => {
+    const heading = (row.headingDegrees * Math.PI) / 180
+    const alongAxis: UnitPoint = [Math.cos(heading), Math.sin(heading)]
+    const inwardAxis: UnitPoint = [-alongAxis[1], alongAxis[0]]
+    const streetFacing: UnitPoint = [-inwardAxis[0], -inwardAxis[1]]
+    const pointAt = (distance: number, inward: number): UnitPoint => [
+      row.start[0] + alongAxis[0] * distance + inwardAxis[0] * inward,
+      row.start[1] + alongAxis[1] * distance + inwardAxis[1] * inward,
+    ]
+    let from = 0
+    row.widths.forEach((width, index) => {
+      const outline = [pointAt(from, 0), pointAt(from + width, 0), pointAt(from + width, row.depth), pointAt(from, row.depth)]
+      from += width
+      const style = houseStyle(row.palette, index, row.levels[index % row.levels.length])
+      addHouse(parts.structure, parts.details, outline, style, { hasChimney: index % 2 === 0, hasDoor: true, roofShape: 'gable', streetFacing })
+      parts.footprints.push(...buildingFootprints(outline))
+    })
   })
 }

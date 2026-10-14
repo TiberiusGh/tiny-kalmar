@@ -19,13 +19,14 @@ import { loadOutfit, saveOutfit } from './character/outfit'
 import { createOutfitMenu } from './character/outfitMenu'
 import { createFollowCamera } from './camera/followCamera'
 import { createIntroCamera } from './camera/introCamera'
-import { createKeyboard, idleMovement } from './input/keyboard'
+import { createKeyboard, idleMovement, type MovementInput } from './input/keyboard'
 import { combineMovement } from './input/combineMovement'
 import { createTouchControls } from './input/touchControls'
 import { isTouchDevice } from './input/touchDevice'
 import { createKalmarPlanet } from './kalmar/kalmarPlanet'
 import { createKalmarWorld } from './kalmar/world/world'
 import { placeDirection } from './kalmar/world/places'
+import { placementMapping } from './kalmar/world/globe'
 import { createToonPipeline } from './render/toonPipeline'
 import { createSky, SKY_HORIZON_COLOR } from './render/sky'
 import { createTimeOfDay } from './render/timeOfDay'
@@ -225,7 +226,8 @@ const touchControls = createTouchControls({
 const pipeline = createToonPipeline({ renderer, scene, camera })
 
 const introCamera = createIntroCamera({ planetRadius: planet.radius + PLANET_SILHOUETTE_MARGIN, fog })
-const titleScreen = createTitleScreen({ isReturningPlayer: gameplay.hasStartedQuests(), onBegin: beginIntroZoom })
+scene.add(camera)
+const titleScreen = createTitleScreen({ camera, isReturningPlayer: gameplay.hasStartedQuests(), onBegin: beginIntroZoom })
 
 function beginIntroZoom() {
   multiplayer.start()
@@ -245,7 +247,12 @@ window.addEventListener('keydown', (event) => {
   if (gestureIndex >= 0) multiplayer.gesture(gestureIndex)
 })
 
-if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { townsfolk, activities, scene, camera, avatar, controller, planet, placeDirection, collider } })
+function teleportToPocket(pocketId: keyof typeof pockets, east: number, north: number) {
+  const direction = placementMapping(pockets[pocketId]).directionAt([east, north])
+  controller.teleport(planet.surfacePosition(direction).addScaledVector(direction, 0.3))
+}
+
+if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { townsfolk, activities, scene, camera, avatar, controller, planet, placeDirection, collider, teleportToPocket, followCamera } })
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight
@@ -257,13 +264,18 @@ window.addEventListener('resize', () => {
 const timer = new Timer()
 timer.connect(document)
 
+function isMoving(movement: MovementInput) {
+  return movement.right !== 0 || movement.forward !== 0 || movement.jumpRequested
+}
+
 function frame(timestamp: number) {
   timer.update(timestamp)
   const deltaSeconds = Math.min(timer.getDelta(), 0.1)
   const elapsedSeconds = timer.getElapsed()
-  const isInputBlocked = gameplay.isDialogOpen() || outfitMenu.isOpen() || introCamera.isActive()
+  const isInputBlocked = gameplay.isDialogOpen() || introCamera.isActive()
   touchControls.update({ isInputBlocked, actionLabel: gameplay.touchActionLabel() })
   const movement = isInputBlocked ? idleMovement : combineMovement(keyboard.readMovement(), touchControls.readMovement())
+  if (isMoving(movement)) outfitMenu.close()
 
   const character = controller.update(deltaSeconds, movement, followCamera.forward())
   activities.update({ deltaSeconds, character, movement })
@@ -282,6 +294,7 @@ function frame(timestamp: number) {
   introCamera.update(deltaSeconds)
   followCamera.turn(introCamera.cameraYawStep(deltaSeconds))
   introCamera.applyCamera(camera)
+  titleScreen.update(deltaSeconds)
   sky.update({ camera, up: character.up, elapsedSeconds })
   const lighting = timeOfDay.update(elapsedSeconds)
   keepSunAbovePlayer(sun, character, lighting.sunElevation)

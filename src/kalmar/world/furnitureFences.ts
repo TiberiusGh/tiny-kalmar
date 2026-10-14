@@ -1,3 +1,4 @@
+import { asEntity } from './sceneEntities'
 import { Color } from 'three'
 import { createSeededRandom } from '../../world/seededRandom'
 import type { TriangleSoup } from '../buildings/triangleSoup'
@@ -82,10 +83,12 @@ const SEGMENT_BUILDERS: Record<FenceStyle, (segment: FenceSegment) => void> = {
 }
 
 export function addFence(structure: TriangleSoup, points: UnitPoint[], style: FenceStyle) {
-  for (let index = 0; index < points.length - 1; index++) {
-    const { length, space } = segmentSpace(points[index], points[index + 1])
-    if (length < 0.05) continue
-    SEGMENT_BUILDERS[style]({ structure, space, length, includeStart: index === 0, seed: seedFromPoint(points[index]) })
-  }
+  asEntity('fence', () => {
+    for (let index = 0; index < points.length - 1; index++) {
+      const { length, space } = segmentSpace(points[index], points[index + 1])
+      if (length < 0.05) continue
+      SEGMENT_BUILDERS[style]({ structure, space, length, includeStart: index === 0, seed: seedFromPoint(points[index]) })
+    }
+  })
 }
 

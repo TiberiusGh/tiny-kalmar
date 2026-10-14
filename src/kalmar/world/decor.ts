@@ -1,3 +1,4 @@
+import { asEntity } from './sceneEntities'
 import { Color } from 'three'
 import { createSeededRandom } from '../../world/seededRandom'
 import { pointFromFrame, type OrientedFrame } from '../buildings/orientedFrame'
@@ -147,15 +148,17 @@ function shrubProfile(radius: number, height: number) {
 }
 
 export function addHedge(structure: TriangleSoup, frame: OrientedFrame, height = 0.55) {
-  const hedge = lengthwiseFrame(frame)
-  const blobRadius = Math.max(hedge.halfWidth + 0.08, HEDGE_MINIMUM_BLOB_RADIUS)
-  const segmentCount = Math.max(1, Math.round((hedge.halfLength * 2) / HEDGE_SEGMENT_LENGTH))
-  for (let segment = 0; segment < segmentCount; segment++) {
-    const roll = stableRandom(segment * 7.3 + hedge.centre[0] * 13.1 + hedge.centre[1] * 5.7)
-    const blobHeight = height * (1 - HEDGE_HEIGHT_VARIATION * roll)
-    const centre = hedgeSegmentFrame(hedge, segmentCount, segment).centre
-    lathe(structure, centre, shrubProfile(blobRadius, blobHeight), 7, HEDGE_COLORS[segment % HEDGE_COLORS.length], roll * Math.PI)
-  }
+  asEntity('hedge', () => {
+    const hedge = lengthwiseFrame(frame)
+    const blobRadius = Math.max(hedge.halfWidth + 0.08, HEDGE_MINIMUM_BLOB_RADIUS)
+    const segmentCount = Math.max(1, Math.round((hedge.halfLength * 2) / HEDGE_SEGMENT_LENGTH))
+    for (let segment = 0; segment < segmentCount; segment++) {
+      const roll = stableRandom(segment * 7.3 + hedge.centre[0] * 13.1 + hedge.centre[1] * 5.7)
+      const blobHeight = height * (1 - HEDGE_HEIGHT_VARIATION * roll)
+      const centre = hedgeSegmentFrame(hedge, segmentCount, segment).centre
+      lathe(structure, centre, shrubProfile(blobRadius, blobHeight), 7, HEDGE_COLORS[segment % HEDGE_COLORS.length], roll * Math.PI)
+    }
+  })
 }
 
 export function addFlowerBed(parts: PocketParts, frame: OrientedFrame, seed: number) {
@@ -169,7 +172,7 @@ export function addFlowerBed(parts: PocketParts, frame: OrientedFrame, seed: num
       const across = -frame.halfWidth + ((row + 0.5) / rows) * frame.halfWidth * 2
       const jitter = FLOWER_JITTER
       const point = pointFromFrame(frame, along + random.range(-jitter, jitter), across + random.range(-jitter, jitter))
-      addFlower(parts.details, point, SAND_LIFT, Math.floor(random.next() * 1e9))
+      addFlower(parts.plants, point, SAND_LIFT, Math.floor(random.next() * 1e9))
     }
   }
 }

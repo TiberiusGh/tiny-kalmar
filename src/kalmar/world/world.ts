@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { toonMaterial } from '../../render/toonMaterial'
 import { createGrass } from '../../world/grass'
 import { mergedMesh, withoutColors } from '../meshParts'
+import { withSceneEntities } from './sceneEntities'
 import { SEA_RADIUS } from '../projection'
 import { withSurfaceMapping } from '../surfaceMapping'
 import { placementMapping } from './globe'
@@ -35,8 +36,10 @@ export function builtParts(pocket: Pocket) {
   withSurfaceMapping(placementMapping(pocket), () => {
     withSolidFootprints(parts.solids, () => {
       withLaneRecords(parts.lanes, () => {
-        pocket.kit.build(parts)
-        addPocketSignage(pocket, parts)
+        withSceneEntities(parts.entities, () => {
+          pocket.kit.build(parts)
+          addPocketSignage(pocket, parts)
+        })
       })
     })
   })
@@ -45,7 +48,7 @@ export function builtParts(pocket: Pocket) {
 }
 
 function hasVisibleContent(parts: PocketParts) {
-  return !parts.structure.isEmpty() || !parts.details.isEmpty() || parts.trees.length > 0
+  return !parts.structure.isEmpty() || !parts.details.isEmpty() || !parts.plants.isEmpty() || parts.trees.length > 0
 }
 
 function boundingSphereOf(meshes: Mesh[]) {
@@ -62,7 +65,8 @@ function shadowCastingGeometries(parts: PocketParts) {
 function chunkMeshes(name: string, parts: PocketParts) {
   const casting = shadowCastingGeometries(parts)
   const castingMeshes = casting.length > 0 ? [mergedMesh(`pocket-${name}`, casting, true, 'pocket')] : []
-  const groundMeshes = parts.details.isEmpty() ? [] : [mergedMesh(`pocket-${name}-ground`, [parts.details.toGeometry()], false, 'pocket')]
+  const groundSoups = [parts.details, parts.plants].filter((soup) => !soup.isEmpty())
+  const groundMeshes = groundSoups.length === 0 ? [] : [mergedMesh(`pocket-${name}-ground`, groundSoups.map((soup) => soup.toGeometry()), false, 'pocket')]
   return [...castingMeshes, ...groundMeshes]
 }
 

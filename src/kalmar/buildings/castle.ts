@@ -1,3 +1,4 @@
+import { asEntity } from '../world/sceneEntities'
 import { Color } from 'three'
 import type { UnitPoint } from '../sphericalGeometry'
 import { addWindowRow } from './facade'
@@ -83,12 +84,14 @@ function addGateFlags(details: TriangleSoup, layout: CastleLayout) {
 }
 
 export function addCastle(structure: TriangleSoup, details: TriangleSoup, hallRoof: TriangleSoup, outline: UnitPoint[], orientation: CastleOrientation): CastleLayout {
-  const layout = castleLayout(outline, orientation)
-  layout.rampartWings.forEach((wing) => addRampartWing(structure, details, layout, wing))
-  addRamp(structure, details, layout.ramp)
-  addHall(structure, details, hallRoof, layout)
-  addCourtyard(structure, details, layout)
-  layout.towerCentres.forEach((centre) => addCornerTower(structure, details, centre))
-  addGateFlags(details, layout)
-  return layout
+  return asEntity('castle', () => {
+    const layout = castleLayout(outline, orientation)
+    layout.rampartWings.forEach((wing) => addRampartWing(structure, details, layout, wing))
+    addRamp(structure, details, layout.ramp)
+    addHall(structure, details, hallRoof, layout)
+    addCourtyard(structure, details, layout)
+    layout.towerCentres.forEach((centre) => addCornerTower(structure, details, centre))
+    addGateFlags(details, layout)
+    return layout
+  })
 }

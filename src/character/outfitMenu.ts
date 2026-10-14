@@ -80,5 +80,5 @@ export function createOutfitMenu(options: { initialOutfit: Outfit; settings?: HT
     if (event.code === 'Escape' && open) setOpen(false)
   })
 
-  return { isOpen: () => open, toggle }
+  return { isOpen: () => open, toggle, close: () => setOpen(false) }
 }

@@ -1,6 +1,7 @@
 import { createElement } from './dom'
 import { t } from '../i18n'
-import type { NpcDefinition } from './content'
+import { localized } from '../i18n'
+import type { DialogLink, NpcDefinition } from './content'
 import { createTypewriter } from './typewriter'
 import type { Voice } from './voice'
 
@@ -12,11 +13,13 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
   const nameTag = createElement('div', 'tp-dialog-name', root)
   const textElement = createElement('div', 'tp-dialog-text', root)
   const prompt = createElement('div', 'tp-dialog-prompt', root, t('dialog.prompt'))
+  const linkRow = createElement('div', 'tp-dialog-links', root)
 
   let speaker: NpcDefinition | undefined
   let lines: string[] = []
   let lineIndex = 0
   let onFinished: () => void = () => {}
+  let links: DialogLink[] = []
 
   const typewriter = createTypewriter({
     charactersPerSecond: CHARACTERS_PER_SECOND,
@@ -33,9 +36,11 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
     return root.classList.contains('open')
   }
 
-  function open(nextSpeaker: NpcDefinition, nextLines: string[], onLastLineRead: () => void) {
+  function open(nextSpeaker: NpcDefinition, nextLines: string[], onLastLineRead: () => void, nextLinks: DialogLink[] = []) {
     speaker = nextSpeaker
     lines = nextLines
+    links = nextLinks
+    linkRow.replaceChildren()
     lineIndex = 0
     onFinished = onLastLineRead
     nameTag.textContent = nextSpeaker.name
@@ -62,10 +67,23 @@ export function createDialogBox(container: HTMLElement, voice: Voice) {
     finishedCallback()
   }
 
+  function showLinks() {
+    if (linkRow.childElementCount > 0) return
+    for (const link of links) {
+      const anchor = createElement('a', 'tp-button tp-dialog-link', linkRow, localized(link.label)) as HTMLAnchorElement
+      anchor.href = link.url
+      anchor.target = '_blank'
+      anchor.rel = 'noopener noreferrer'
+      anchor.addEventListener('click', (event) => event.stopPropagation())
+    }
+  }
+
   function update(deltaSeconds: number) {
     if (!isOpen()) return
     typewriter.update(deltaSeconds)
     prompt.classList.toggle('ready', typewriter.isComplete())
+    const isOnLastLine = lineIndex === lines.length - 1
+    if (isOnLastLine && typewriter.isComplete()) showLinks()
   }
 
   root.addEventListener('click', advance)

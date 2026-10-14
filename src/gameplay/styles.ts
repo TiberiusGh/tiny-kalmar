@@ -10,7 +10,8 @@ export const gameplayStyles = `
 .tp-breadcrumb { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left));
   display: inline-flex; align-items: center; gap: 3px; pointer-events: auto; text-decoration: none;
   font: 400 18px/1 'Lilita One', 'Trebuchet MS', system-ui, sans-serif; letter-spacing: 0.02em; color: #0d9488;
-  -webkit-text-stroke: 5px #fffaf0; paint-order: stroke fill; filter: drop-shadow(0 2px 0 ${OUTLINE});
+  text-shadow: 2px 0 0 #fffaf0, -2px 0 0 #fffaf0, 0 2px 0 #fffaf0, 0 -2px 0 #fffaf0, 1.5px 1.5px 0 #fffaf0, -1.5px 1.5px 0 #fffaf0, 1.5px -1.5px 0 #fffaf0, -1.5px -1.5px 0 #fffaf0;
+  filter: drop-shadow(0 2px 0 ${OUTLINE});
   -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease; }
 .tp-breadcrumb svg { width: 17px; height: 17px; flex-shrink: 0; overflow: visible; }
 .tp-breadcrumb svg path { stroke: #fffaf0; stroke-width: 8.5; }
@@ -69,6 +70,13 @@ html.touch .tp-hint { pointer-events: none; white-space: normal; text-align: cen
   background: var(--npc-color); border: 3px solid ${OUTLINE}; border-radius: 999px; text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 .tp-dialog-text { font-size: 21px; line-height: 1.35; min-height: 56px; }
 .tp-dialog-prompt { position: absolute; right: 18px; bottom: 10px; font-size: 14px; opacity: 0; }
+.tp-dialog-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.tp-dialog-links:empty { display: none; }
+.tp-dialog-link { text-decoration: none; display: inline-block; }
+.tp-name-tag { position: absolute; left: 0; top: 0; padding: 2px 12px; font-size: 14px; color: #fff; white-space: nowrap; pointer-events: none;
+  background: var(--npc-color); border: 3px solid ${OUTLINE}; border-radius: 999px; box-shadow: 0 2px 0 ${OUTLINE};
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); opacity: 0; transition: opacity 0.2s; }
+.tp-name-tag.visible { opacity: 1; }
 .tp-dialog-prompt.ready { opacity: 0.6; animation: tp-blink 1s infinite; }
 
 .tp-bubble, .tp-marker { position: absolute; left: 0; top: 0; opacity: 0; transition: opacity 0.2s; }

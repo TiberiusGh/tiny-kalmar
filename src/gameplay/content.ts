@@ -7,6 +7,16 @@ export interface NpcLocation {
   offset: UnitPoint
 }
 
+export interface DialogLink {
+  label: Localized
+  url: string
+}
+
+export interface NpcAbout {
+  lines: Localized[]
+  links: DialogLink[]
+}
+
 export interface NpcDefinition {
   id: string
   name: string
@@ -16,6 +26,8 @@ export interface NpcDefinition {
   facingYaw: number
   idleLines: Localized[]
   walkLoopRadius?: number
+  hasNameTag?: boolean
+  about?: NpcAbout
   outfit?: Partial<Outfit>
 }
 
@@ -171,6 +183,19 @@ export const npcDefinitions: NpcDefinition[] = [
     voicePitch: 170,
     location: { place: 'Psykiatrin', offset: [0, 0] },
     facingYaw: 0,
+    hasNameTag: true,
+    about: {
+      lines: [
+        { sv: 'Hej, jag heter Tiberius! Jag är sjuksköterska på barn- och ungdomspsykiatrins akutvård här på Länssjukhuset.', en: "Hi, I'm Tiberius! I'm a nurse in child and adolescent emergency psychiatry here at the county hospital." },
+        { sv: 'På kvällarna pluggar jag datavetenskap, och den här lilla planeten är ett av mina projekt: Three.js, egen fysik och en multiplayer-server.', en: 'In the evenings I study computer science, and this tiny planet is one of my projects: Three.js, its own physics and a multiplayer server.' },
+        { sv: 'Jag har också byggt en ljudmätare med en ESP32 och ett helt macOS-skrivbord som körs i webbläsaren.', en: 'I have also built a noise meter with an ESP32 and a whole macOS-style desktop that runs in the browser.' },
+        { sv: 'Vill du se mer? Här är min kod och min sida.', en: 'Want to see more? Here is my code and my site.' },
+      ],
+      links: [
+        { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/TiberiusGh' },
+        { label: { sv: 'tiberiusgh.com', en: 'tiberiusgh.com' }, url: 'https://tiberiusgh.com' },
+      ],
+    },
     outfit: { head: 'head-short', hairColor: '#2b1d14', skinColor: '#f7d7bd', top: 'top-tee', topColor: '#b9d8ee', bottom: 'bottom-jeans', bottomColor: '#b9d8ee', shoes: 'shoes-sneakers', shoesColor: '#f2f2f2', accessories: ['glasses', 'beard', 'sideHair'], hidesScalpHair: true },
     idleLines: [
       { sv: 'Hej! Jag är sjuksköterska på barn- och ungdomspsykiatrins akutvård här. Och ja, jag byggde hela den här planeten.', en: "Hi! I'm a nurse in child and adolescent emergency psychiatry here. And yes, I built this whole planet." },

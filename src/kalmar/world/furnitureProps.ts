@@ -1,3 +1,4 @@
+import { asEntity } from './sceneEntities'
 import { Color } from 'three'
 import { lathe } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
@@ -40,15 +41,17 @@ const WHEEL_SEGMENTS = 8
 const BARREL_HEIGHT = 0.52
 
 export function addPlanter(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0) {
-  recordSolid('planter', frameAt(point, 0.36, 0.17, headingDegrees))
-  const space = localSpace(point, headingDegrees)
-  box(structure, space, { along: 0, across: 0, halfLength: 0.36, halfWidth: 0.17, bottom: 0, top: 0.28 }, PLANTER_WOOD, PLANTER_SOIL)
-  box(structure, space, { along: 0, across: 0, halfLength: 0.3, halfWidth: 0.12, bottom: 0.26, top: 0.36 }, PLANTER_LEAVES)
-  for (const side of [-1, 1]) box(structure, space, { along: side * 0.3, across: 0, halfLength: 0.05, halfWidth: 0.19, bottom: 0.02, top: 0.1 }, PLANTER_RIM)
-  const seed = seedFromPoint(point)
-  ;[-0.24, -0.08, 0.08, 0.24].forEach((along, index) => {
-    const across = index % 2 === 0 ? 0.05 : -0.05
-    dome(structure, space.point(along, across), 0.09, 0.34, BLOSSOM_COLORS[(seed + index) % BLOSSOM_COLORS.length])
+  asEntity('planter', () => {
+    recordSolid('planter', frameAt(point, 0.36, 0.17, headingDegrees))
+    const space = localSpace(point, headingDegrees)
+    box(structure, space, { along: 0, across: 0, halfLength: 0.36, halfWidth: 0.17, bottom: 0, top: 0.28 }, PLANTER_WOOD, PLANTER_SOIL)
+    box(structure, space, { along: 0, across: 0, halfLength: 0.3, halfWidth: 0.12, bottom: 0.26, top: 0.36 }, PLANTER_LEAVES)
+    for (const side of [-1, 1]) box(structure, space, { along: side * 0.3, across: 0, halfLength: 0.05, halfWidth: 0.19, bottom: 0.02, top: 0.1 }, PLANTER_RIM)
+    const seed = seedFromPoint(point)
+    ;[-0.24, -0.08, 0.08, 0.24].forEach((along, index) => {
+      const across = index % 2 === 0 ? 0.05 : -0.05
+      dome(structure, space.point(along, across), 0.09, 0.34, BLOSSOM_COLORS[(seed + index) % BLOSSOM_COLORS.length])
+    })
   })
 }
 

@@ -14,6 +14,7 @@ import { createNpcs, type Npc } from './npcs'
 import { projectToScreen, useLineOfSightTest } from './projection'
 import { createQuestLog, type ActiveStep } from './quests'
 import { createQuestMarkers } from './questMarkers'
+import { createNpcNameTags } from './npcNameTags'
 import { createSpeechBubble } from './speechBubble'
 import { injectGameplayStyles } from './styles'
 import { createVoice } from './voice'
@@ -51,6 +52,7 @@ export function createGameplay(options: {
   const speechBubble = createSpeechBubble(container, camera)
   const emoteMenu = createEmoteMenu(container, options.emoteChoices)
   const questMarkers = createQuestMarkers(container, camera, npcs, talkTo)
+  const nameTags = createNpcNameTags(container, camera, npcs)
   const interactionPrompt = createInteractionPrompt(container, camera, interact)
 
   let talkingNpc: Npc | undefined
@@ -85,11 +87,23 @@ export function createGameplay(options: {
     if (dialogBox.isOpen()) return
     if (!isInRange(npc)) return
     const activeStep = questLog.activeStepFor(npc.definition.id)
-    if (!activeStep) return
+    if (!activeStep) return tellAbout(npc)
     talkingNpc = npc
     const lines = activeStep.step.lines.map(localized)
     hud.collapse()
     dialogBox.open(npc.definition, lines, () => completeStep(activeStep))
+  }
+
+  function tellAbout(npc: Npc) {
+    const about = npc.definition.about
+    if (!about) return
+    talkingNpc = npc
+    hud.collapse()
+    dialogBox.open(npc.definition, about.lines.map(localized), () => {}, about.links)
+  }
+
+  function hasConversation(npc: Npc) {
+    return questLog.activeStepFor(npc.definition.id) !== undefined || npc.definition.about !== undefined
   }
 
   function playerChestPosition() {
@@ -186,6 +200,7 @@ export function createGameplay(options: {
     const attendedNpc = talkingNpc ?? nearestNpcInRange()
     for (const npc of npcs) npc.update(frame.deltaSeconds, npc === attendedNpc ? frame.playerPosition : undefined)
     dialogBox.update(frame.deltaSeconds)
+    nameTags.update(frame.playerPosition, dialogBox.isOpen())
 
     if (dialogBox.isOpen()) {
       speechBubble.update(frame.deltaSeconds, undefined)
@@ -194,8 +209,8 @@ export function createGameplay(options: {
       return
     }
 
-    const hasQuestStep = attendedNpc !== undefined && questLog.activeStepFor(attendedNpc.definition.id) !== undefined
-    speechBubble.update(frame.deltaSeconds, hasQuestStep ? undefined : attendedNpc)
+    const canTalk = attendedNpc !== undefined && hasConversation(attendedNpc)
+    speechBubble.update(frame.deltaSeconds, canTalk ? undefined : attendedNpc)
     const markedNpcIds = npcs.filter((npc) => questLog.activeStepFor(npc.definition.id)).map((npc) => npc.definition.id)
     questMarkers.update(markedNpcIds, attendedNpc?.definition.id)
     interactionPrompt.update(availableInteraction())
@@ -209,7 +224,7 @@ export function createGameplay(options: {
   function canTalkToNearbyNpc() {
     const nearbyNpc = nearestNpcInRange()
     if (!nearbyNpc) return false
-    return questLog.activeStepFor(nearbyNpc.definition.id) !== undefined
+    return hasConversation(nearbyNpc)
   }
 
   function availableInteraction() {

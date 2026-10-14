@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { lathe, prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -57,11 +58,13 @@ function addGalleryAndLantern(parts: PocketParts) {
 }
 
 export function addLangeJan(parts: PocketParts) {
-  const plinth = [{ radius: 0.62, height: -0.05 }, { radius: 0.62, height: PLINTH_HEIGHT }, { radius: BASE_RADIUS + 0.02, height: PLINTH_HEIGHT + 0.02 }]
-  lathe(parts.structure, LANGE_JAN_BASE, plinth, SEGMENTS, COLORS.plinth)
-  addTowerSection(parts, PLINTH_HEIGHT, BAND_BOTTOM, COLORS.white)
-  addTowerSection(parts, BAND_BOTTOM, BAND_TOP, COLORS.band)
-  addTowerSection(parts, BAND_TOP, TOWER_HEIGHT, COLORS.white)
-  addTowerWindows(parts)
-  addGalleryAndLantern(parts)
+  asEntity('building', () => {
+    const plinth = [{ radius: 0.62, height: -0.05 }, { radius: 0.62, height: PLINTH_HEIGHT }, { radius: BASE_RADIUS + 0.02, height: PLINTH_HEIGHT + 0.02 }]
+    lathe(parts.structure, LANGE_JAN_BASE, plinth, SEGMENTS, COLORS.plinth)
+    addTowerSection(parts, PLINTH_HEIGHT, BAND_BOTTOM, COLORS.white)
+    addTowerSection(parts, BAND_BOTTOM, BAND_TOP, COLORS.band)
+    addTowerSection(parts, BAND_TOP, TOWER_HEIGHT, COLORS.white)
+    addTowerWindows(parts)
+    addGalleryAndLantern(parts)
+  })
 }

@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { buildingFootprints } from '../../../buildings/footprints'
 import { pointFromFrame, rectangleRing, subFrame, type OrientedFrame } from '../../../buildings/orientedFrame'
@@ -50,32 +51,38 @@ function rampartFrame(gate: OrientedFrame, startAlong: number, endAlong: number)
 }
 
 function addRampart(parts: PocketParts, frame: OrientedFrame, hasStairs: boolean) {
-  addTerrace(parts, {
-    frame,
-    height: RAMPART_HEIGHT,
-    topColor: GRASS,
-    stairs: hasStairs ? [{ side: 'acrossStart', offset: 0, width: STAIR_WIDTH }] : [],
+  asEntity('wall', () => {
+    addTerrace(parts, {
+      frame,
+      height: RAMPART_HEIGHT,
+      topColor: GRASS,
+      stairs: hasStairs ? [{ side: 'acrossStart', offset: 0, width: STAIR_WIDTH }] : [],
+    })
+    addTerraceTopPad(parts, frame, RAMPART_HEIGHT, GRASS)
+    parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
   })
-  addTerraceTopPad(parts, frame, RAMPART_HEIGHT, GRASS)
-  parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
 }
 
 function addGatehouse(parts: PocketParts, gate: OrientedFrame) {
-  for (const side of [-1, 1]) {
-    const pier = subFrame(gate, [side * (PASSAGE_HALF_WIDTH + PIER_WIDTH / 2), 0], [PIER_WIDTH / 2, GATEHOUSE_HALF_DEPTH])
-    prism(parts.structure, pier, -0.3, GATEHOUSE_HEIGHT, STONE, STONE)
-    parts.footprints.push(...buildingFootprints(rectangleRing(pier)))
-  }
-  const lintel = subFrame(gate, [0, 0], [PASSAGE_HALF_WIDTH + 0.05, GATEHOUSE_HALF_DEPTH])
-  prism(parts.structure, lintel, PASSAGE_HEIGHT, GATEHOUSE_HEIGHT, STONE, STONE)
-  const roofFrame = subFrame(gate, [0, 0], [gate.halfLength, GATEHOUSE_HALF_DEPTH])
-  pyramidRoof(parts.structure, rectangleRing(roofFrame), GATEHOUSE_HEIGHT, 1, 0, SLATE)
-  lathe(parts.structure, GATE_CENTRE, GATE_DOME, 8, COPPER)
+  asEntity('wall', () => {
+    for (const side of [-1, 1]) {
+      const pier = subFrame(gate, [side * (PASSAGE_HALF_WIDTH + PIER_WIDTH / 2), 0], [PIER_WIDTH / 2, GATEHOUSE_HALF_DEPTH])
+      prism(parts.structure, pier, -0.3, GATEHOUSE_HEIGHT, STONE, STONE)
+      parts.footprints.push(...buildingFootprints(rectangleRing(pier)))
+    }
+    const lintel = subFrame(gate, [0, 0], [PASSAGE_HALF_WIDTH + 0.05, GATEHOUSE_HALF_DEPTH])
+    prism(parts.structure, lintel, PASSAGE_HEIGHT, GATEHOUSE_HEIGHT, STONE, STONE)
+    const roofFrame = subFrame(gate, [0, 0], [gate.halfLength, GATEHOUSE_HALF_DEPTH])
+    pyramidRoof(parts.structure, rectangleRing(roofFrame), GATEHOUSE_HEIGHT, 1, 0, SLATE)
+    lathe(parts.structure, GATE_CENTRE, GATE_DOME, 8, COPPER)
+  })
 }
 
 function addBastion(parts: PocketParts, centre: UnitPoint) {
-  lathe(parts.structure, centre, BASTION_PROFILE, 10, GRASS)
-  parts.footprints.push({ position: surfacePoint(centre, 0), radius: 1.45 })
+  asEntity('wall', () => {
+    lathe(parts.structure, centre, BASTION_PROFILE, 10, GRASS)
+    parts.footprints.push({ position: surfacePoint(centre, 0), radius: 1.45 })
+  })
 }
 
 export function addCityWall(parts: PocketParts) {

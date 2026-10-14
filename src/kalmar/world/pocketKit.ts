@@ -7,6 +7,7 @@ import type { UnitPoint } from '../sphericalGeometry'
 import type { BenchSeat } from './benchSeats'
 import type { LaneRecord } from './laneRecords'
 import type { SolidFootprint } from './solidFootprints'
+import type { SceneEntity } from './sceneEntities'
 
 export interface WaterBodyDefinition {
   points: UnitPoint[]
@@ -34,6 +35,8 @@ export interface PocketParts {
   labels: SignLabel[]
   solids: SolidFootprint[]
   lanes: LaneRecord[]
+  entities: SceneEntity[]
+  plants: TriangleSoup
 }
 
 export interface InteriorRoof {
@@ -50,5 +53,5 @@ export interface PocketKit {
 }
 
 export function emptyPocketParts(): PocketParts {
-  return { structure: new TriangleSoup(), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [], solids: [], lanes: [] }
+  return { structure: new TriangleSoup(true), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [], solids: [], lanes: [], entities: [], plants: new TriangleSoup() }
 }

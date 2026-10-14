@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { buildingFootprints } from '../../../buildings/footprints'
 import { rectangleRing } from '../../../buildings/orientedFrame'
@@ -31,19 +32,23 @@ const COLORS = {
 }
 
 function addWallSegment(parts: PocketParts, index: number) {
-  if (GATE_SEGMENT_INDICES.includes(index)) return
-  const angle = ((index + 0.5) / WALL_SEGMENTS) * Math.PI * 2
-  const chordHalfLength = FORT_RADIUS * Math.sin(Math.PI / WALL_SEGMENTS) + 0.02
-  const centre: UnitPoint = [Math.cos(angle) * FORT_RADIUS, Math.sin(angle) * FORT_RADIUS]
-  const heading = (angle * 180) / Math.PI + 90
-  prism(parts.structure, frameAt(centre, chordHalfLength, WALL_HALF_THICKNESS, heading), -0.05, WALL_HEIGHT, COLORS.wall, COLORS.wall)
+  asEntity('wall', () => {
+    if (GATE_SEGMENT_INDICES.includes(index)) return
+    const angle = ((index + 0.5) / WALL_SEGMENTS) * Math.PI * 2
+    const chordHalfLength = FORT_RADIUS * Math.sin(Math.PI / WALL_SEGMENTS) + 0.02
+    const centre: UnitPoint = [Math.cos(angle) * FORT_RADIUS, Math.sin(angle) * FORT_RADIUS]
+    const heading = (angle * 180) / Math.PI + 90
+    prism(parts.structure, frameAt(centre, chordHalfLength, WALL_HALF_THICKNESS, heading), -0.05, WALL_HEIGHT, COLORS.wall, COLORS.wall)
+  })
 }
 
 function addHut(parts: PocketParts, hut: (typeof HUTS)[number]) {
-  const frame = frameAt(hut.centre, hut.halfLength, hut.halfWidth, hut.heading)
-  prism(parts.structure, frame, -0.05, HUT_WALL_HEIGHT, COLORS.hutWall, COLORS.hutWall)
-  pyramidRoof(parts.structure, rectangleRing(frame), HUT_WALL_HEIGHT, HUT_ROOF_RISE, 0.08, COLORS.thatch)
-  parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
+  asEntity('building', () => {
+    const frame = frameAt(hut.centre, hut.halfLength, hut.halfWidth, hut.heading)
+    prism(parts.structure, frame, -0.05, HUT_WALL_HEIGHT, COLORS.hutWall, COLORS.hutWall)
+    pyramidRoof(parts.structure, rectangleRing(frame), HUT_WALL_HEIGHT, HUT_ROOF_RISE, 0.08, COLORS.thatch)
+    parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
+  })
 }
 
 export function addRingFort(parts: PocketParts) {

@@ -1,3 +1,4 @@
+import { asEntity } from '../world/sceneEntities'
 import { Color, ShapeUtils, Vector2 } from 'three'
 import type { UnitPoint } from '../sphericalGeometry'
 import { stableRandom } from '../meshParts'
@@ -286,26 +287,28 @@ function addPavedApron(details: TriangleSoup, ring: UnitPoint[], style: Building
 }
 
 export function addHouse(structure: TriangleSoup, details: TriangleSoup, outline: UnitPoint[], style: BuildingStyle, options: HouseOptions) {
-  const ring = withoutNearDuplicates(outline, NEAR_DUPLICATE_DISTANCE)
-  const frame = orientedFrame(ring)
-  recordSolid('building', frame)
-  const shape = options.roofShape ?? roofShape(ring, frame)
-  addPavedApron(details, ring, style)
-  if (shape === 'gable') {
-    addBaseWalls(structure, withRidgeCrossings(ring, frame), gableHeightAt(frame, style.wallHeight), style)
-    addGableRoof(structure, ring, frame, style)
-    if (options.hasChimney) addChimney(structure, frame, style)
-    addRidgeTiles(details, frame, style)
-    addFacadeDetails(details, ring, frame, style, options, shape)
-    return
-  }
-  if (shape === 'pyramid') {
+  asEntity('building', () => {
+    const ring = withoutNearDuplicates(outline, NEAR_DUPLICATE_DISTANCE)
+    const frame = orientedFrame(ring)
+    recordSolid('building', frame)
+    const shape = options.roofShape ?? roofShape(ring, frame)
+    addPavedApron(details, ring, style)
+    if (shape === 'gable') {
+      addBaseWalls(structure, withRidgeCrossings(ring, frame), gableHeightAt(frame, style.wallHeight), style)
+      addGableRoof(structure, ring, frame, style)
+      if (options.hasChimney) addChimney(structure, frame, style)
+      addRidgeTiles(details, frame, style)
+      addFacadeDetails(details, ring, frame, style, options, shape)
+      return
+    }
+    if (shape === 'pyramid') {
+      addBaseWalls(structure, ring, constantHeight(style.wallHeight), style)
+      pyramidRoof(structure, ring, style.wallHeight, Math.min(frame.halfWidth, 0.9) * 1.1, EAVE_OVERHANG, style.roof)
+      addFacadeDetails(details, ring, frame, style, options, shape)
+      return
+    }
     addBaseWalls(structure, ring, constantHeight(style.wallHeight), style)
-    pyramidRoof(structure, ring, style.wallHeight, Math.min(frame.halfWidth, 0.9) * 1.1, EAVE_OVERHANG, style.roof)
+    parapetedRoof(structure, ring, style.wallHeight, PARAPET_HEIGHT, style.facade, style.roof)
     addFacadeDetails(details, ring, frame, style, options, shape)
-    return
-  }
-  addBaseWalls(structure, ring, constantHeight(style.wallHeight), style)
-  parapetedRoof(structure, ring, style.wallHeight, PARAPET_HEIGHT, style.facade, style.roof)
-  addFacadeDetails(details, ring, frame, style, options, shape)
+  })
 }

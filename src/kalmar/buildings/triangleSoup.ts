@@ -1,4 +1,5 @@
 import { BufferGeometry, Color, Float32BufferAttribute, Vector3 } from 'three'
+import { captureSolidTriangle } from '../world/sceneEntities'
 
 const MINIMUM_DOUBLE_AREA_SQUARED = 1e-12
 const MAXIMUM_EDGE_LENGTH = 2
@@ -6,6 +7,8 @@ const MAXIMUM_EDGE_LENGTH = 2
 export class TriangleSoup {
   private readonly positions: number[] = []
   private readonly colors: number[] = []
+
+  constructor(private readonly isSolidMatter = false) {}
 
   addTriangle(a: Vector3, b: Vector3, c: Vector3, color: Color) {
     const edges = [
@@ -28,6 +31,7 @@ export class TriangleSoup {
   private addFlatTriangle(a: Vector3, b: Vector3, c: Vector3, color: Color) {
     const doubleAreaSquared = b.clone().sub(a).cross(c.clone().sub(a)).lengthSq()
     if (doubleAreaSquared < MINIMUM_DOUBLE_AREA_SQUARED) return
+    if (this.isSolidMatter) captureSolidTriangle(a, b, c)
     for (const corner of [a, b, c]) {
       this.positions.push(corner.x, corner.y, corner.z)
       this.colors.push(color.r, color.g, color.b)
