@@ -38,6 +38,7 @@ const EMOTE_FLOAT_DISTANCE = 0.3
 const EMOTE_SIZE = 0.6
 const EMOTE_VISIBLE_DISTANCE = 20
 const MIN_EMOTE_INTERVAL_MILLISECONDS = 350
+const HIDDEN_DISCONNECT_MILLISECONDS = 120_000
 const ONLINE_PILL_STYLE_ID = 'tp-online-pill-styles'
 const ONLINE_PILL_STYLES =
   '@media (max-width: 600px) { .tp-online-pill { font-size: 11px !important; padding: 4px 9px !important; } }'
@@ -212,6 +213,7 @@ export function createMultiplayer(options: {
   let reconnectTimer: number | null = null
   let hasLoggedOffline = false
   let isStarted = false
+  let hiddenDisconnectTimer: number | null = null
 
   function updateStatus() {
     if (!isJoined) {
@@ -399,7 +401,7 @@ export function createMultiplayer(options: {
   }
 
   function connect() {
-    if (!isStarted || socket || document.hidden) return
+    if (!isStarted || socket) return
 
     let openedSocket: WebSocket
     try {
@@ -438,9 +440,22 @@ export function createMultiplayer(options: {
     handleDisconnected()
   }
 
+  function disconnectIfStillHiddenLater() {
+    hiddenDisconnectTimer = window.setTimeout(() => {
+      hiddenDisconnectTimer = null
+      if (document.hidden) disconnectWhileHidden()
+    }, HIDDEN_DISCONNECT_MILLISECONDS)
+  }
+
+  function cancelHiddenDisconnect() {
+    if (hiddenDisconnectTimer !== null) window.clearTimeout(hiddenDisconnectTimer)
+    hiddenDisconnectTimer = null
+  }
+
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) disconnectWhileHidden()
-    else connect()
+    if (document.hidden) return disconnectIfStillHiddenLater()
+    cancelHiddenDisconnect()
+    connect()
   })
 
   function updatePeer(peer: RemotePeer, deltaSeconds: number) {
