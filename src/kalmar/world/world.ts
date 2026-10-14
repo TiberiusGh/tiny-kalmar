@@ -1,4 +1,4 @@
-import { Color, DoubleSide, Group, MathUtils, Mesh, Vector3 } from 'three'
+import { Box3, Color, DoubleSide, Group, MathUtils, Mesh, Sphere, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { toonMaterial } from '../../render/toonMaterial'
 import { createGrass } from '../../world/grass'
@@ -18,7 +18,7 @@ import { withSolidFootprints } from './solidFootprints'
 import { foamGeometries, shallowGeometries } from './waterMeshes'
 
 interface PocketChunk {
-  mesh: Mesh
+  meshes: Mesh[]
   labels: Group
   direction: Vector3
   visibleAboveDot: number
@@ -44,17 +44,33 @@ export function builtParts(pocket: Pocket) {
   return parts
 }
 
-function meshGeometries(parts: PocketParts) {
-  const soups = [parts.structure, parts.details].filter((soup) => !soup.isEmpty())
-  return [...soups.map((soup) => soup.toGeometry()), ...parts.trees.flatMap((tree) => [tree.trunk, ...tree.crowns])]
+function hasVisibleContent(parts: PocketParts) {
+  return !parts.structure.isEmpty() || !parts.details.isEmpty() || parts.trees.length > 0
+}
+
+function boundingSphereOf(meshes: Mesh[]) {
+  const bounds = new Box3()
+  meshes.forEach((mesh) => bounds.expandByObject(mesh))
+  return bounds.getBoundingSphere(new Sphere())
+}
+
+function shadowCastingGeometries(parts: PocketParts) {
+  const walls = parts.structure.isEmpty() ? [] : [parts.structure.toGeometry()]
+  return [...walls, ...parts.trees.flatMap((tree) => [tree.trunk, ...tree.crowns])]
+}
+
+function chunkMeshes(name: string, parts: PocketParts) {
+  const casting = shadowCastingGeometries(parts)
+  const castingMeshes = casting.length > 0 ? [mergedMesh(`pocket-${name}`, casting, true, 'pocket')] : []
+  const groundMeshes = parts.details.isEmpty() ? [] : [mergedMesh(`pocket-${name}-ground`, [parts.details.toGeometry()], false, 'pocket')]
+  return [...castingMeshes, ...groundMeshes]
 }
 
 function chunkOf(name: string, parts: PocketParts): PocketChunk {
-  const mesh = mergedMesh(`pocket-${name}`, meshGeometries(parts), true, 'pocket')
-  mesh.geometry.computeBoundingSphere()
-  const sphere = mesh.geometry.boundingSphere!
+  const meshes = chunkMeshes(name, parts)
+  const sphere = boundingSphereOf(meshes)
   const radius = sphere.radius / SEA_RADIUS + CHUNK_MARGIN_RADIANS
-  return { mesh, labels: signLabelGroup(parts.labels), direction: sphere.center.clone().normalize(), visibleAboveDot: Math.cos(Math.min(Math.PI, radius + VIEW_HORIZON_RADIANS)) }
+  return { meshes, labels: signLabelGroup(parts.labels), direction: sphere.center.clone().normalize(), visibleAboveDot: Math.cos(Math.min(Math.PI, radius + VIEW_HORIZON_RADIANS)) }
 }
 
 function doubleSided(mesh: Mesh) {
@@ -84,7 +100,7 @@ function foamMesh() {
 
 export function createKalmarWorld() {
   const entries = Object.entries<Pocket>(pockets).map(([name, pocket]) => ({ name, parts: builtParts(pocket) }))
-  const chunks = entries.filter(({ parts }) => meshGeometries(parts).length > 0).map(({ name, parts }) => chunkOf(name, parts))
+  const chunks = entries.filter(({ parts }) => hasVisibleContent(parts)).map(({ name, parts }) => chunkOf(name, parts))
   const interiorRoofs = entries.flatMap(({ name, parts }) => interiorRoofMeshes(name, parts))
   const meadowTrees = meadowTreeGeometries()
   const grass = createGrass({ roots: [...entries.flatMap(({ parts }) => parts.grassRoots), ...meadowGrassRoots()] })
@@ -93,7 +109,7 @@ export function createKalmarWorld() {
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.flatMap((chunk) => [chunk.mesh, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-trees', meadowTrees.flatMap((tree) => [tree.trunk, ...tree.crowns]), true), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
+  group.add(...chunks.flatMap((chunk) => [...chunk.meshes, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-trees', meadowTrees.flatMap((tree) => [tree.trunk, ...tree.crowns]), true), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2
@@ -103,8 +119,9 @@ export function createKalmarWorld() {
   function cullChunks(characterPosition: Vector3) {
     const characterDirection = characterPosition.clone().normalize()
     for (const chunk of chunks) {
-      chunk.mesh.visible = chunk.direction.dot(characterDirection) > chunk.visibleAboveDot
-      chunk.labels.visible = chunk.mesh.visible
+      const isVisible = chunk.direction.dot(characterDirection) > chunk.visibleAboveDot
+      chunk.meshes.forEach((mesh) => (mesh.visible = isVisible))
+      chunk.labels.visible = isVisible
     }
   }
 

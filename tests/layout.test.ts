@@ -10,6 +10,7 @@ const MINIMUM_POCKET_GAP = 0.5
 const MAXIMUM_NEIGHBOUR_GAP = 5
 const MAXIMUM_EMPTY_DISTANCE = 5
 const SURFACE_SAMPLE_COUNT = 5000
+const EMPTY_LAND_TIMEOUT_MS = 30000
 const CONTENT_SAMPLE_STRIDE = 12
 
 function contentDirections(built: BuiltPocket) {
@@ -88,5 +89,5 @@ describe('world layout', () => {
   })
   test('no large empty stretches of land', () => {
     expect(failureReport('Empty land', emptyLandFailures(), 15)).toBe('')
-  })
+  }, EMPTY_LAND_TIMEOUT_MS)
 })

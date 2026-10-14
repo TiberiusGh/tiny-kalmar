@@ -11,12 +11,6 @@ export const sv: Record<keyof typeof en, any> = {
     tagline: 'Kalmar och Öland på en liten planet',
     begin: 'Börja',
     continue: 'Fortsätt',
-    speaker: 'Du',
-    monologue: [
-      'God morgon, Kalmar! Måsar över slottet och salt vind från Kalmarsund.',
-      'Fyra ärenden på listan i dag, och halva stan verkar behöva en hjälpande hand.',
-      'Okej. Bäst att sätta igång!',
-    ],
   },
   touch: {
     talk: 'Prata',

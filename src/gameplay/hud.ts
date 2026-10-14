@@ -21,7 +21,7 @@ function isMousePointer(event: Event) {
 
 const HOME_URL = 'https://tiberiusgh.com'
 const BACK_CHEVRON_SVG =
-  '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>'
+  '<svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /><path d="M15 18l-6-6 6-6" /></svg>'
 
 function createBreadcrumb(parent: HTMLElement) {
   const link = createElement('a', 'tp-breadcrumb', parent) as HTMLAnchorElement

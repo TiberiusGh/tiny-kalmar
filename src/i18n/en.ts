@@ -9,12 +9,6 @@ export const en = {
     tagline: 'Kalmar and Öland on a tiny planet',
     begin: 'Begin',
     continue: 'Continue',
-    speaker: 'You',
-    monologue: [
-      'Morning, Kalmar! Gulls over the castle and a salty wind off Kalmarsund.',
-      'Four errands on my list today, and half the town seems to need a hand.',
-      'Right. Better get going!',
-    ],
   },
   touch: {
     talk: 'Talk',

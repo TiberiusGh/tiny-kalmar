@@ -43,6 +43,8 @@ import { createMuteButton, createSoundscape } from './audio/soundscape'
 import { ambienceAmountsAt, footstepSurfaceAt } from './kalmar/world/surfaceSound'
 
 const SUN_DISTANCE = 30
+const SHADOW_REACH_ABOVE = 18
+const SHADOW_REACH_BELOW = 18
 const GROUND_PROBE_HEIGHT = 0.6
 const SUN_REFERENCE_AXIS = new Vector3(0, 1, 0)
 const CAPSULE_RADIUS = 0.22
@@ -82,8 +84,8 @@ function createSun(scene: Scene) {
   sun.shadow.camera.right = 14
   sun.shadow.camera.top = 14
   sun.shadow.camera.bottom = -14
-  sun.shadow.camera.near = 1
-  sun.shadow.camera.far = 70
+  sun.shadow.camera.near = SUN_DISTANCE - SHADOW_REACH_ABOVE
+  sun.shadow.camera.far = SUN_DISTANCE + SHADOW_REACH_BELOW
   sun.shadow.bias = -0.0015
   sun.shadow.normalBias = 0.3
   const hemisphere = new HemisphereLight('#dff6ff', '#6b8f5e', 1.3)
@@ -165,10 +167,9 @@ function standingPosition(direction: Vector3) {
 
 const groundedPlanet = { ...planet, surfacePosition: standingPosition }
 
-const spawnPosition = planet.surfacePosition(spreadSpawnDirection(planet.spawnDirection))
 const controller = createCharacterController({
   collider,
-  spawnPosition,
+  spawnPosition: planet.surfacePosition(spreadSpawnDirection(planet.spawnDirection)),
   capsuleRadius: CAPSULE_RADIUS,
   capsuleHeight: CAPSULE_HEIGHT,
   waterSurfaceRadius: planet.waterRadius,
@@ -223,13 +224,12 @@ const touchControls = createTouchControls({
 })
 const pipeline = createToonPipeline({ renderer, scene, camera })
 
-const introCamera = createIntroCamera({ planetRadius: planet.radius + PLANET_SILHOUETTE_MARGIN, fog, focus: spawnPosition })
-const isReturningPlayer = gameplay.hasStartedQuests()
-const titleScreen = createTitleScreen({ isReturningPlayer, onBegin: () => introCamera.startDolly(camera, startPlaying) })
+const introCamera = createIntroCamera({ planetRadius: planet.radius + PLANET_SILHOUETTE_MARGIN, fog })
+const titleScreen = createTitleScreen({ isReturningPlayer: gameplay.hasStartedQuests(), onBegin: () => introCamera.startZoom(startPlaying) })
 
 function startPlaying() {
   titleScreen.revealGame()
-  gameplay.beginPlay({ withMonologue: !isReturningPlayer })
+  gameplay.showControlsHint()
 }
 
 window.addEventListener('keydown', (event) => {

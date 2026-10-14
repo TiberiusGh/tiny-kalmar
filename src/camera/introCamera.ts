@@ -1,13 +1,11 @@
 import { MathUtils, Quaternion, Vector3, type Fog, type PerspectiveCamera } from 'three'
 
-const ORBIT_RADIANS_PER_SECOND = 0.08
 const PLANET_FILL_SHARE = 0.78
 const CLEAR_VIEW_FOG_DISTANCE = 2000
-const DOLLY_SECONDS = 2.6
-const PLANET_AXIS = new Vector3(0, 1, 0)
+const ZOOM_SECONDS = 2.4
 const PLANET_CENTRE = new Vector3(0, 0, 0)
 
-type Stage = 'orbiting' | 'dollying' | 'finished'
+type Stage = 'overview' | 'zooming' | 'finished'
 
 function easeInOut(progress: number) {
   return progress < 0.5 ? 4 * progress ** 3 : 1 - (-2 * progress + 2) ** 3 / 2
@@ -20,65 +18,69 @@ function distanceToFitPlanet(camera: PerspectiveCamera, planetRadius: number) {
   return planetRadius / Math.sin(tighterHalfAngle * PLANET_FILL_SHARE)
 }
 
-export function createIntroCamera(options: { planetRadius: number; fog: Fog; focus: Vector3 }) {
+function screenUpOf(camera: PerspectiveCamera) {
+  return new Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
+}
+
+export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
   const gameplayFog = { near: options.fog.near, far: options.fog.far }
-  let stage: Stage = 'orbiting'
-  let orbitAngle = 0
-  let dollyElapsed = 0
+  let stage: Stage = 'overview'
+  let zoomElapsed = 0
   let onArrived = () => {}
-  const dollyStart = { direction: new Vector3(), distance: 0, quaternion: new Quaternion() }
 
-  function orbitDirection() {
-    return options.focus.clone().normalize().applyAxisAngle(PLANET_AXIS, orbitAngle)
-  }
-
-  function placeInOrbit(camera: PerspectiveCamera) {
-    camera.up.copy(PLANET_AXIS)
-    camera.position.copy(orbitDirection()).multiplyScalar(distanceToFitPlanet(camera, options.planetRadius))
+  function overviewPose(camera: PerspectiveCamera) {
+    const gameplayDirection = camera.position.clone().normalize()
+    const forwardOnScreen = screenUpOf(camera)
+    camera.position.copy(gameplayDirection).multiplyScalar(distanceToFitPlanet(camera, options.planetRadius))
+    camera.up.copy(forwardOnScreen)
     camera.lookAt(PLANET_CENTRE)
+    return { direction: gameplayDirection, distance: camera.position.length(), quaternion: camera.quaternion.clone() }
   }
 
-  function blendTowardGameplayCamera(camera: PerspectiveCamera) {
-    const progress = easeInOut(Math.min(dollyElapsed / DOLLY_SECONDS, 1))
-    const endDistance = camera.position.length()
-    const endDirection = camera.position.clone().normalize()
-    const turn = new Quaternion().setFromUnitVectors(dollyStart.direction, endDirection)
-    const direction = dollyStart.direction.clone().applyQuaternion(new Quaternion().slerp(turn, progress))
-    camera.position.copy(direction).multiplyScalar(MathUtils.lerp(dollyStart.distance, endDistance, progress))
-    camera.quaternion.copy(dollyStart.quaternion).slerp(camera.quaternion.clone(), progress)
-    options.fog.near = MathUtils.lerp(CLEAR_VIEW_FOG_DISTANCE, gameplayFog.near, progress)
-    options.fog.far = MathUtils.lerp(CLEAR_VIEW_FOG_DISTANCE, gameplayFog.far, progress)
+  function setFog(clearShare: number) {
+    options.fog.near = MathUtils.lerp(gameplayFog.near, CLEAR_VIEW_FOG_DISTANCE, clearShare)
+    options.fog.far = MathUtils.lerp(gameplayFog.far, CLEAR_VIEW_FOG_DISTANCE, clearShare)
+  }
+
+  function zoomTowardGameplayCamera(camera: PerspectiveCamera) {
+    const gameplay = { direction: camera.position.clone().normalize(), distance: camera.position.length(), quaternion: camera.quaternion.clone(), up: camera.up.clone() }
+    const overview = overviewPose(camera)
+    const progress = easeInOut(Math.min(zoomElapsed / ZOOM_SECONDS, 1))
+    const turn = new Quaternion().setFromUnitVectors(overview.direction, gameplay.direction)
+    const direction = overview.direction.clone().applyQuaternion(new Quaternion().slerp(turn, progress))
+    const distance = overview.distance * (gameplay.distance / overview.distance) ** progress
+    camera.position.copy(direction).multiplyScalar(distance)
+    camera.quaternion.copy(overview.quaternion).slerp(gameplay.quaternion, progress)
+    camera.up.copy(gameplay.up)
+    setFog(1 - progress)
   }
 
   function update(deltaSeconds: number) {
-    if (stage === 'orbiting') orbitAngle += ORBIT_RADIANS_PER_SECOND * deltaSeconds
-    if (stage !== 'dollying') return
-    dollyElapsed += deltaSeconds
-    if (dollyElapsed < DOLLY_SECONDS) return
+    if (stage !== 'zooming') return
+    zoomElapsed += deltaSeconds
+    if (zoomElapsed < ZOOM_SECONDS) return
     stage = 'finished'
+    setFog(0)
     onArrived()
   }
 
   function applyCamera(camera: PerspectiveCamera) {
     if (stage === 'finished') return
-    if (stage === 'orbiting') {
-      options.fog.near = CLEAR_VIEW_FOG_DISTANCE
-      options.fog.far = CLEAR_VIEW_FOG_DISTANCE
-      placeInOrbit(camera)
+    if (stage === 'overview') {
+      const gameplayUp = camera.up.clone()
+      overviewPose(camera)
+      camera.up.copy(gameplayUp)
+      setFog(1)
     } else {
-      blendTowardGameplayCamera(camera)
+      zoomTowardGameplayCamera(camera)
     }
     camera.updateMatrixWorld()
   }
 
-  function startDolly(camera: PerspectiveCamera, whenArrived: () => void) {
-    placeInOrbit(camera)
-    dollyStart.direction.copy(camera.position).normalize()
-    dollyStart.distance = camera.position.length()
-    dollyStart.quaternion.copy(camera.quaternion)
+  function startZoom(whenArrived: () => void) {
     onArrived = whenArrived
-    stage = 'dollying'
+    stage = 'zooming'
   }
 
-  return { update, applyCamera, startDolly, isActive: () => stage !== 'finished' }
+  return { update, applyCamera, startZoom, isActive: () => stage !== 'finished' }
 }
