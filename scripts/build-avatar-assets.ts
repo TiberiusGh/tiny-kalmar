@@ -68,6 +68,11 @@ async function writeCompacted(document: Document, fileName: string) {
   await io.write(`${OUTPUT_DIRECTORY}/${fileName}`, document)
 }
 
+function exclusiveGender(part: SourcePart) {
+  if (part.slot === 'head' || part.gender === 'women') return { onlyFor: part.gender }
+  return {}
+}
+
 async function buildPart(part: SourcePart, reference: RestPose) {
   const document = await io.read(sourcePath(part.gender, part.character))
   const meshNode = findMeshNode(document, part.meshSuffix)
@@ -79,7 +84,7 @@ async function buildPart(part: SourcePart, reference: RestPose) {
   applyReferenceRestPose(document, reference)
   const file = `${part.id}.glb`
   await writeCompacted(document, file)
-  return { id: part.id, label: part.label, file, materials, ...(part.npcOnly ? { npcOnly: true } : {}) }
+  return { id: part.id, label: part.label, file, materials, ...exclusiveGender(part), ...(part.npcOnly ? { npcOnly: true } : {}) }
 }
 
 async function buildAnimations() {

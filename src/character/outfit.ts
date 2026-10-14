@@ -1,7 +1,8 @@
 import type { Accessory } from './accessoryCatalog'
-import { playerPartIdsFor, type PartSlot } from './avatarCatalog'
+import { findPart, playerPartIdsFor, type Gender, type PartSlot } from './avatarCatalog'
 
 export interface Outfit {
+  gender: Gender
   skinColor: string
   head: string
   hairColor: string
@@ -35,15 +36,18 @@ export const COLOR_PALETTES: Record<ColorKey, string[]> = {
 const STORAGE_KEY = 'tinyPlanet.chosenOutfit'
 const LEGACY_COLOR_KEYS: Partial<Record<ColorKey, string>> = { topColor: 'shirtColor', bottomColor: 'pantsColor', shoesColor: 'shoeColor' }
 
+export const GENDERS: Gender[] = ['men', 'women']
+
 export const DEFAULT_OUTFIT: Outfit = {
+  gender: 'men',
   skinColor: SKIN_COLORS[1],
-  head: playerPartIdsFor('head')[0],
+  head: playerPartIdsFor('head', 'men')[0],
   hairColor: HAIR_COLORS[1],
-  top: playerPartIdsFor('top')[0],
+  top: playerPartIdsFor('top', 'men')[0],
   topColor: TOP_COLORS[5],
-  bottom: playerPartIdsFor('bottom')[0],
+  bottom: playerPartIdsFor('bottom', 'men')[0],
   bottomColor: BOTTOM_COLORS[0],
-  shoes: playerPartIdsFor('shoes')[0],
+  shoes: playerPartIdsFor('shoes', 'men')[0],
   shoesColor: SHOES_COLORS[0],
 }
 
@@ -52,17 +56,27 @@ function pickRandom<T>(options: T[]): T {
 }
 
 export function randomOutfit(): Outfit {
+  const gender = pickRandom(GENDERS)
   return {
+    gender,
     skinColor: pickRandom(SKIN_COLORS),
-    head: pickRandom(playerPartIdsFor('head')),
+    head: pickRandom(playerPartIdsFor('head', gender)),
     hairColor: pickRandom(HAIR_COLORS),
-    top: pickRandom(playerPartIdsFor('top')),
+    top: pickRandom(playerPartIdsFor('top', gender)),
     topColor: pickRandom(TOP_COLORS),
-    bottom: pickRandom(playerPartIdsFor('bottom')),
+    bottom: pickRandom(playerPartIdsFor('bottom', gender)),
     bottomColor: pickRandom(BOTTOM_COLORS),
-    shoes: pickRandom(playerPartIdsFor('shoes')),
+    shoes: pickRandom(playerPartIdsFor('shoes', gender)),
     shoesColor: pickRandom(SHOES_COLORS),
   }
+}
+
+export function switchGender(outfit: Outfit, gender: Gender): Outfit {
+  const partFor = (slot: PartSlot) => {
+    const options = playerPartIdsFor(slot, gender)
+    return options.includes(outfit[slot]) ? outfit[slot] : options[0]
+  }
+  return { ...outfit, gender, head: partFor('head'), top: partFor('top'), bottom: partFor('bottom'), shoes: partFor('shoes') }
 }
 
 function hashText(text: string) {
@@ -103,8 +117,25 @@ function validColor(source: Record<string, unknown>, key: ColorKey, fallback: Ou
   return validChoice(value, COLOR_PALETTES[key], fallback[key])
 }
 
-function validPart(source: Record<string, unknown>, slot: PartSlot, fallback: Outfit) {
-  return validChoice(source[slot], playerPartIdsFor(slot), fallback[slot])
+function validPart(source: Record<string, unknown>, slot: PartSlot, gender: Gender, fallback: Outfit) {
+  const options = playerPartIdsFor(slot, gender)
+  const fallbackPart = options.includes(fallback[slot]) ? fallback[slot] : options[0]
+  return validChoice(source[slot], options, fallbackPart)
+}
+
+const GENDER_REVEALING_SLOTS: PartSlot[] = ['top', 'bottom', 'head']
+
+function genderOfExclusivePart(source: Record<string, unknown>) {
+  for (const slot of GENDER_REVEALING_SLOTS) {
+    const part = typeof source[slot] === 'string' ? findPart(slot, source[slot]) : undefined
+    if (part?.onlyFor) return part.onlyFor
+  }
+  return undefined
+}
+
+function validGender(source: Record<string, unknown>, fallback: Outfit): Gender {
+  if (source.gender === 'men' || source.gender === 'women') return source.gender
+  return genderOfExclusivePart(source) ?? fallback.gender
 }
 
 function currentSkinColor(color: unknown) {
@@ -118,15 +149,17 @@ function currentSkinColor(color: unknown) {
 export function sanitizeOutfit(value: unknown, fallback: Outfit): Outfit {
   if (typeof value !== 'object' || value === null) return fallback
   const source = value as Record<string, unknown>
+  const gender = validGender(source, fallback)
   return {
+    gender,
     skinColor: validColor({ ...source, skinColor: currentSkinColor(source.skinColor) }, 'skinColor', fallback),
-    head: validPart(source, 'head', fallback),
+    head: validPart(source, 'head', gender, fallback),
     hairColor: validColor(source, 'hairColor', fallback),
-    top: validPart(source, 'top', fallback),
+    top: validPart(source, 'top', gender, fallback),
     topColor: validColor(source, 'topColor', fallback),
-    bottom: validPart(source, 'bottom', fallback),
+    bottom: validPart(source, 'bottom', gender, fallback),
     bottomColor: validColor(source, 'bottomColor', fallback),
-    shoes: validPart(source, 'shoes', fallback),
+    shoes: validPart(source, 'shoes', gender, fallback),
     shoesColor: validColor(source, 'shoesColor', fallback),
   }
 }

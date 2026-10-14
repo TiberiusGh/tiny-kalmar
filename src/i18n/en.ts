@@ -32,6 +32,9 @@ export const en = {
   },
   outfit: {
     title: 'Outfit',
+    body: 'Body',
+    men: 'Man',
+    women: 'Woman',
     skin: 'Skin',
     hair: 'Hair',
     top: 'Top',

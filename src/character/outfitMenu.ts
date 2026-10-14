@@ -1,6 +1,6 @@
 import { t } from '../i18n'
 import { outfitMenuStyle } from './outfitMenuStyle'
-import { element, pickerRow, section, swatchRow } from './outfitMenuRows'
+import { element, genderRow, pickerRow, section, swatchRow } from './outfitMenuRows'
 import { randomOutfit, type Outfit } from './outfit'
 
 const OUTFIT_ICON_SVG =
@@ -36,6 +36,7 @@ export function createOutfitMenu(options: { initialOutfit: Outfit; settings?: HT
 
   const getOutfit = () => outfit
   const sections = [
+    section(t('outfit.body'), [genderRow(getOutfit, changeOutfit)]),
     section(t('outfit.skin'), [swatchRow('skinColor', getOutfit, changeOutfit)]),
     section(t('outfit.hair'), [pickerRow('head', getOutfit, changeOutfit), swatchRow('hairColor', getOutfit, changeOutfit)]),
     section(t('outfit.top'), [pickerRow('top', getOutfit, changeOutfit), swatchRow('topColor', getOutfit, changeOutfit)]),

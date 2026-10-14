@@ -34,6 +34,9 @@ export const sv: Record<keyof typeof en, any> = {
   },
   outfit: {
     title: 'Utstyrsel',
+    body: 'Kropp',
+    men: 'Man',
+    women: 'Kvinna',
     skin: 'Hud',
     hair: 'Hår',
     top: 'Överdel',

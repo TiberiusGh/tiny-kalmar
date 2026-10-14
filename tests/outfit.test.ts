@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, test } from 'vitest'
-import { DEFAULT_OUTFIT, loadOutfit, randomOutfit, sanitizeOutfit, saveOutfit } from '../src/character/outfit'
+import { findPart, PART_SLOTS } from '../src/character/avatarCatalog'
+import { DEFAULT_OUTFIT, GENDERS, loadOutfit, parseOutfitJson, randomOutfit, sanitizeOutfit, saveOutfit, seededOutfit, switchGender, type Outfit } from '../src/character/outfit'
 
 const NEW_PLAYER_COUNT = 30
 const MINIMUM_DISTINCT_OUTFITS = 20
@@ -57,5 +58,106 @@ describe('a chosen outfit', () => {
     saveOutfit(chosen)
     expect(loadOutfit()).toEqual(chosen)
     expect(loadOutfit()).toEqual(chosen)
+  })
+})
+
+function expectConsistent(outfit: Outfit) {
+  PART_SLOTS.forEach((slot) => {
+    const onlyFor = findPart(slot, outfit[slot])!.onlyFor
+    if (onlyFor !== undefined) expect(onlyFor, `${slot} ${outfit[slot]}`).toBe(outfit.gender)
+  })
+}
+
+function withoutGender(outfit: Outfit) {
+  const { gender: _gender, ...oldOutfit } = outfit
+  return oldOutfit
+}
+
+const womanWearingCropTop: Outfit = { ...DEFAULT_OUTFIT, gender: 'women', head: 'head-bob', top: 'top-crop', bottom: 'bottom-skirt' }
+
+describe('crop top is women only', () => {
+  test('crop top is marked as women only in the catalog', () => {
+    expect(findPart('top', 'top-crop')!.onlyFor).toBe('women')
+  })
+
+  test('random outfits are always consistent and never put a crop top on a man', () => {
+    for (let attempt = 0; attempt < 500; attempt++) {
+      const outfit = randomOutfit()
+      expectConsistent(outfit)
+      if (outfit.top === 'top-crop') expect(outfit.gender).toBe('women')
+    }
+  })
+
+  test('random outfits include both genders', () => {
+    const genders = new Set(Array.from({ length: 100 }, () => randomOutfit().gender))
+    expect([...genders].sort()).toEqual([...GENDERS].sort())
+  })
+
+  test('seeded outfits are stable and consistent', () => {
+    expect(seededOutfit('npc-a')).toEqual(seededOutfit('npc-a'))
+    expectConsistent(seededOutfit('npc-b'))
+  })
+
+  test('sanitizing removes a crop top from a man', () => {
+    const outfit = sanitizeOutfit({ ...DEFAULT_OUTFIT, gender: 'men', top: 'top-crop' }, DEFAULT_OUTFIT)
+    expect(outfit.gender).toBe('men')
+    expect(outfit.top).not.toBe('top-crop')
+    expectConsistent(outfit)
+  })
+
+  test('switching a woman wearing a crop top to a man replaces it', () => {
+    const man = switchGender(womanWearingCropTop, 'men')
+    expect(man.gender).toBe('men')
+    expectConsistent(man)
+    expect(man.top).not.toBe('top-crop')
+    expect(man.bottom).not.toBe('bottom-skirt')
+  })
+
+  test('switching keeps parts that fit both bodies and the colors', () => {
+    const man = { ...DEFAULT_OUTFIT, top: 'top-tee', shoes: 'shoes-boots', topColor: '#e8524a' }
+    const woman = switchGender(man, 'women')
+    expect(woman.gender).toBe('women')
+    expect(woman.top).toBe('top-tee')
+    expect(woman.shoes).toBe('shoes-boots')
+    expect(woman.topColor).toBe('#e8524a')
+    expectConsistent(woman)
+  })
+})
+
+describe('outfits without a gender', () => {
+  test('an old outfit with only shared parts loads as the fallback gender', () => {
+    const loaded = sanitizeOutfit({ ...withoutGender(DEFAULT_OUTFIT), head: 'head-bob', top: 'top-tee' }, womanWearingCropTop)
+    expect(loaded.gender).toBe('women')
+    expect(loaded.top).toBe('top-tee')
+    expectConsistent(loaded)
+  })
+
+  test('an old outfit wearing a crop top is inferred to be a woman', () => {
+    const loaded = parseOutfitJson(JSON.stringify({ ...withoutGender(DEFAULT_OUTFIT), top: 'top-crop' }))
+    expect(loaded.gender).toBe('women')
+    expect(loaded.top).toBe('top-crop')
+    expectConsistent(loaded)
+  })
+
+  test('an old outfit with a man head is inferred to be a man', () => {
+    const loaded = sanitizeOutfit({ ...withoutGender(DEFAULT_OUTFIT), head: 'head-beard' }, womanWearingCropTop)
+    expect(loaded.gender).toBe('men')
+    expectConsistent(loaded)
+  })
+
+  test('a fallback for the other gender never leaks invalid parts', () => {
+    const loaded = sanitizeOutfit({ gender: 'men' }, womanWearingCropTop)
+    expect(loaded.gender).toBe('men')
+    expectConsistent(loaded)
+  })
+
+  test('an unknown gender is ignored and bad input falls back safely', () => {
+    expect(parseOutfitJson('{"gender":"alien","top":"top-crop"}').gender).toBe('women')
+    expect(sanitizeOutfit(null, DEFAULT_OUTFIT)).toEqual(DEFAULT_OUTFIT)
+  })
+
+  test('a saved outfit round trips', () => {
+    const outfit = randomOutfit()
+    expect(parseOutfitJson(JSON.stringify(outfit))).toEqual(outfit)
   })
 })

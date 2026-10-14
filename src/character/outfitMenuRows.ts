@@ -1,6 +1,6 @@
-import { localized } from '../i18n'
+import { localized, t } from '../i18n'
 import { findPart, playerPartIdsFor, type PartSlot } from './avatarCatalog'
-import { COLOR_PALETTES, type ColorKey, type Outfit } from './outfit'
+import { COLOR_PALETTES, GENDERS, switchGender, type ColorKey, type Outfit } from './outfit'
 
 export interface MenuRow {
   element: HTMLElement
@@ -21,7 +21,6 @@ function wrappedIndex(index: number, count: number) {
 }
 
 export function pickerRow(slot: PartSlot, getOutfit: () => Outfit, changeOutfit: ChangeOutfit): MenuRow {
-  const partIds = playerPartIdsFor(slot)
   const row = element('div', 'outfit-picker')
   const previousButton = element('button', 'outfit-arrow', '◀')
   const valueElement = element('div', 'outfit-value')
@@ -30,6 +29,7 @@ export function pickerRow(slot: PartSlot, getOutfit: () => Outfit, changeOutfit:
 
   function step(direction: number) {
     const outfit = getOutfit()
+    const partIds = playerPartIdsFor(slot, outfit.gender)
     const nextId = partIds[wrappedIndex(partIds.indexOf(outfit[slot]) + direction, partIds.length)]
     changeOutfit({ ...outfit, [slot]: nextId })
   }
@@ -37,6 +37,24 @@ export function pickerRow(slot: PartSlot, getOutfit: () => Outfit, changeOutfit:
   previousButton.onclick = () => step(-1)
   nextButton.onclick = () => step(1)
   return { element: row, refresh: (outfit) => (valueElement.textContent = localized(findPart(slot, outfit[slot])!.label)) }
+}
+
+export function genderRow(getOutfit: () => Outfit, changeOutfit: ChangeOutfit): MenuRow {
+  const row = element('div', 'outfit-picker')
+  const previousButton = element('button', 'outfit-arrow', '◀')
+  const valueElement = element('div', 'outfit-value')
+  const nextButton = element('button', 'outfit-arrow', '▶')
+  row.append(previousButton, valueElement, nextButton)
+
+  function step(direction: number) {
+    const outfit = getOutfit()
+    const nextGender = GENDERS[wrappedIndex(GENDERS.indexOf(outfit.gender) + direction, GENDERS.length)]
+    changeOutfit(switchGender(outfit, nextGender))
+  }
+
+  previousButton.onclick = () => step(-1)
+  nextButton.onclick = () => step(1)
+  return { element: row, refresh: (outfit) => (valueElement.textContent = t(`outfit.${outfit.gender}`)) }
 }
 
 export function swatchRow(key: ColorKey, getOutfit: () => Outfit, changeOutfit: ChangeOutfit): MenuRow {

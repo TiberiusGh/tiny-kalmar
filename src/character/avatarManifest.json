@@ -26,7 +26,8 @@
             "role": "fixed",
             "color": "#31251c"
           }
-        }
+        },
+        "onlyFor": "men"
       },
       {
         "id": "head-spiky",
@@ -53,7 +54,8 @@
             "role": "fixed",
             "color": "#af8749"
           }
-        }
+        },
+        "onlyFor": "men"
       },
       {
         "id": "head-beard",
@@ -76,7 +78,8 @@
             "role": "fixed",
             "color": "#31251c"
           }
-        }
+        },
+        "onlyFor": "men"
       },
       {
         "id": "head-bob",
@@ -99,7 +102,8 @@
           "Hair_Blond": {
             "role": "hair"
           }
-        }
+        },
+        "onlyFor": "women"
       },
       {
         "id": "head-updo",
@@ -119,7 +123,8 @@
           "Red": {
             "role": "hair"
           }
-        }
+        },
+        "onlyFor": "women"
       },
       {
         "id": "head-mohawk",
@@ -145,7 +150,8 @@
             "role": "fixed",
             "color": "#31251c"
           }
-        }
+        },
+        "onlyFor": "women"
       },
       {
         "id": "head-farmer",
@@ -174,6 +180,7 @@
             "color": "#31251c"
           }
         },
+        "onlyFor": "men",
         "npcOnly": true
       }
     ],
@@ -288,7 +295,8 @@
             "role": "fixed",
             "color": "#312e2b"
           }
-        }
+        },
+        "onlyFor": "women"
       },
       {
         "id": "top-gown",
@@ -309,6 +317,7 @@
             "color": "#af8749"
           }
         },
+        "onlyFor": "women",
         "npcOnly": true
       },
       {
@@ -342,6 +351,7 @@
             "color": "#747474"
           }
         },
+        "onlyFor": "women",
         "npcOnly": true
       },
       {
@@ -450,7 +460,8 @@
           "LimeGreen": {
             "role": "primary"
           }
-        }
+        },
+        "onlyFor": "women"
       },
       {
         "id": "bottom-gown",
@@ -467,6 +478,7 @@
             "role": "primary"
           }
         },
+        "onlyFor": "women",
         "npcOnly": true
       }
     ],
