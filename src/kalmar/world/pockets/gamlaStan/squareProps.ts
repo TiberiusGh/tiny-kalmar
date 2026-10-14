@@ -12,7 +12,6 @@ const STALL_AWNINGS = ['#c8353a', '#2f6fb0', '#f2c744'].map((hex) => new Color(h
 const STALLS: UnitPoint[] = [[-2.6, -4.4], [-1.3, -4.4]]
 const BENCHES: { centre: UnitPoint; heading: number }[] = [
   { centre: [-1.6, 6.1], heading: 180 },
-  { centre: [1.6, 6.1], heading: 180 },
   { centre: [5.6, -4.2], heading: 0 },
 ]
 const LAMPS: UnitPoint[] = [

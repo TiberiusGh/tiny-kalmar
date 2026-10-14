@@ -4,7 +4,7 @@ import { placeDirection } from '../../kalmar/world/places'
 import type { InteractionPoint } from '../interactions'
 import type { MovementInput } from '../../input/keyboard'
 
-const LOOKOUT_HEIGHT = 8.5
+const LOOKOUT_HEIGHT = 13
 const LOOKOUT_PITCH = -0.45
 const MIN_PITCH = -0.9
 const MAX_PITCH = 0.1

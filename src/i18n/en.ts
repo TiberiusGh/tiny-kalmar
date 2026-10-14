@@ -6,6 +6,7 @@ export const en = {
     questCount: '{completed}/{total}',
   },
   intro: {
+    tagline: 'Kalmar and Öland on a tiny planet',
     begin: 'Begin',
     continue: 'Continue',
   },

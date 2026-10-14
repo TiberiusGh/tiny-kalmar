@@ -1,6 +1,6 @@
 import { MathUtils, Quaternion, Vector3, type Fog, type PerspectiveCamera } from 'three'
 
-export const PLANET_FILL_SHARE = 0.72
+const PLANET_FILL_SHARE = 0.78
 const CLEAR_VIEW_FOG_DISTANCE = 2000
 const ZOOM_SECONDS = 2.4
 const SPIN_RADIANS_PER_SECOND = 0.12

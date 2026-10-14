@@ -4,7 +4,7 @@ import { buildingFootprints } from '../../../buildings/footprints'
 import { circleRing } from '../../../buildings/orientedFrame'
 import { lathe, prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
-import { addBench, addBlossomTree, addDiscPad, addFlowerBed, addHedge, addLampPost, addMeadowGrass, addTrees, frameAt, LAWN_LIFT } from '../../decor'
+import { addBench, addBlossomTree, addDiscPad, addFlowerBed, addLampPost, addMeadowGrass, addTrees, frameAt, LAWN_LIFT } from '../../decor'
 import { addFlagPole } from '../../furniture'
 import type { PocketParts, WaterBodyDefinition } from '../../pocketKit'
 import { BANDSTAND_BASE_HEIGHT, TERRACE_CENTRE, addBandstandTerrace } from './bandstandTerrace'
@@ -32,9 +32,6 @@ const BENCHES: { point: UnitPoint; heading: number }[] = [
   { point: [1.6, -9.0], heading: 0 },
   { point: [10.4, 1.2], heading: 90 },
   { point: [-5.0, 11.6], heading: 180 },
-]
-const HEDGES: { centre: UnitPoint; halfLength: number; heading: number }[] = [
-  { centre: [-3.6, -12.2], halfLength: 1.2, heading: 0 },
 ]
 const LAMPS: UnitPoint[] = [[-8.9, -8.0], [-3.0, -10.9], [1.7, -11.2], [10.3, -0.8], [-11.9, 1.2], [-4.5, 11.0], [3.0, 11.0]]
 
@@ -68,7 +65,6 @@ export function addStadsparken(parts: PocketParts) {
   BENCHES.forEach(({ point, heading }) => addBench(parts.structure, point, heading))
   addFlagPole(parts.structure, [-11.7, -0.8])
   addFlagPole(parts.structure, [-11.7, 1.6])
-  HEDGES.forEach(({ centre, halfLength, heading }) => addHedge(parts.structure, frameAt(centre, halfLength, 0.25, heading)))
   LAMPS.forEach((point) => addLampPost(parts.structure, point))
   addMeadowGrass(parts, frameAt([-6, -11.6], 3, 0.8), 50, 7400)
 }

@@ -101,10 +101,17 @@ function isLineOfSightBlocked(from: Vector3, to: Vector3) {
   return collider.raycastFirst(from, offset.normalize(), distance - 0.3) !== null
 }
 
+const sunEast = new Vector3(1, 0, 0)
+
+function transportedSunEast(up: Vector3) {
+  sunEast.addScaledVector(up, -sunEast.dot(up))
+  if (sunEast.lengthSq() < 1e-6) sunEast.crossVectors(SUN_REFERENCE_AXIS, up)
+  return sunEast.normalize()
+}
+
 function sunDirectionAbove(position: Vector3, elevation: number) {
   const up = position.clone().normalize()
-  const reference = Math.abs(up.y) < 0.95 ? SUN_REFERENCE_AXIS : new Vector3(1, 0, 0)
-  const east = new Vector3().crossVectors(reference, up).normalize()
+  const east = transportedSunEast(up).clone()
   const north = new Vector3().crossVectors(up, east)
   return east.multiplyScalar(0.3).addScaledVector(north, 0.22).addScaledVector(up, elevation).normalize()
 }
@@ -226,8 +233,7 @@ const touchControls = createTouchControls({
 const pipeline = createToonPipeline({ renderer, scene, camera })
 
 const introCamera = createIntroCamera({ planetRadius: planet.radius + PLANET_SILHOUETTE_MARGIN, fog })
-scene.add(camera)
-const titleScreen = createTitleScreen({ camera, isReturningPlayer: gameplay.hasStartedQuests(), onBegin: beginIntroZoom })
+const titleScreen = createTitleScreen({ isReturningPlayer: gameplay.hasStartedQuests(), onBegin: beginIntroZoom })
 
 function beginIntroZoom() {
   multiplayer.start()
@@ -294,7 +300,6 @@ function frame(timestamp: number) {
   introCamera.update(deltaSeconds)
   followCamera.turn(introCamera.cameraYawStep(deltaSeconds))
   introCamera.applyCamera(camera)
-  titleScreen.update(deltaSeconds)
   sky.update({ camera, up: character.up, elapsedSeconds })
   const lighting = timeOfDay.update(elapsedSeconds)
   keepSunAbovePlayer(sun, character, lighting.sunElevation)

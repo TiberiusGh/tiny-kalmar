@@ -8,6 +8,7 @@ export const sv: Record<keyof typeof en, any> = {
     questCount: '{completed}/{total}',
   },
   intro: {
+    tagline: 'Kalmar och Öland på en liten planet',
     begin: 'Börja',
     continue: 'Fortsätt',
   },

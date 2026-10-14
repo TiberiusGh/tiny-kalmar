@@ -121,8 +121,7 @@ export const npcDefinitions: NpcDefinition[] = [
     name: 'Drottning Margareta',
     color: '#7b2d8e',
     voicePitch: 280,
-    location: { place: 'Kalmar slott', offset: [1, -3] },
-    walkLoopRadius: 1.3,
+    location: { place: 'Kalmar slott', offset: [2.5, -2.35] },
     facingYaw: 2.03,
     outfit: { head: 'head-updo', hairColor: '#d9c58a', top: 'top-gown', topColor: '#8e4fc8', bottom: 'bottom-gown', bottomColor: '#8e4fc8', shoes: 'shoes-loafers', shoesColor: '#33333d', accessories: ['crown', 'cape', 'sceptre'] },
     idleLines: [

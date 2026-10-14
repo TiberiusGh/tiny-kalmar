@@ -58,9 +58,7 @@ function addRoadFurniture(parts: PocketParts) {
 }
 
 function addTrackSideHedges(parts: PocketParts) {
-  addHedge(parts.structure, frameAt([-5.4, 6.1], 1.1, 0.2))
-  addHedge(parts.structure, frameAt([0.2, 6.1], 1.3, 0.2))
-  addHedge(parts.structure, frameAt([7.8, 4.3], 1.2, 0.2))
+  addHedge(parts.structure, frameAt([0.2, 6.45], 1.3, 0.2))
 }
 
 export function addStationNeighbourhood(parts: PocketParts) {

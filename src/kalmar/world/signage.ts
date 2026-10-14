@@ -93,7 +93,7 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
 }
 
 const PLAQUES: Partial<Record<PocketId, PlaqueSpec[]>> = {
-  gamlaStan: [{ at: [0.6, 5.3], facingDegrees: 270, text: 'Kalmar domkyrka' }],
+  gamlaStan: [{ at: [1.7, 5.9], facingDegrees: 270, text: 'Kalmar domkyrka' }],
   slottet: [{ at: [-8.6, 2.5], facingDegrees: 180, text: 'Kalmar slott' }],
   ovreStaden: [
     { at: [3.2, -5.2], facingDegrees: 180, text: 'Kalmar teater' },

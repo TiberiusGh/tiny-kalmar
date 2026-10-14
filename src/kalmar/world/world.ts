@@ -5,6 +5,7 @@ import { createGrass } from '../../world/grass'
 import { mergedMesh, withoutColors } from '../meshParts'
 import { withSceneEntities } from './sceneEntities'
 import { withPavedAreas } from './pavedAreas'
+import { isGreenGround, type PocketGround } from './groundCover'
 import { SEA_RADIUS } from '../projection'
 import { withSurfaceMapping } from '../surfaceMapping'
 import { placementMapping } from './globe'
@@ -105,12 +106,17 @@ function foamMesh() {
   return mesh
 }
 
+export function greenGrassRoots(grounds: (PocketGround & { parts: Pick<PocketParts, 'grassRoots'> })[]) {
+  const allRoots = [...grounds.flatMap(({ parts }) => parts.grassRoots), ...meadowGrassRoots()]
+  return allRoots.filter((root) => isGreenGround(root.position.clone().normalize(), grounds))
+}
+
 export function createKalmarWorld() {
-  const entries = Object.entries<Pocket>(pockets).map(([name, pocket]) => ({ name, parts: builtParts(pocket) }))
+  const entries = Object.entries<Pocket>(pockets).map(([name, pocket]) => ({ name, pocket, parts: builtParts(pocket) }))
   const chunks = entries.filter(({ parts }) => hasVisibleContent(parts)).map(({ name, parts }) => chunkOf(name, parts))
   const interiorRoofs = entries.flatMap(({ name, parts }) => interiorRoofMeshes(name, parts))
   const meadowTrees = meadowTreeGeometries()
-  const grass = createGrass({ roots: [...entries.flatMap(({ parts }) => parts.grassRoots), ...meadowGrassRoots()] })
+  const grass = createGrass({ roots: greenGrassRoots(entries) })
   const foam = foamMesh()
   const foamMaterial = foam.material as ReturnType<typeof toonMaterial>
 
