@@ -6,7 +6,7 @@ import { addBin, addBollard, addLane, addManholeCover, addSquare } from '../../f
 import type { PocketParts } from '../../pocketKit'
 
 const GULL_POSTS: UnitPoint[] = [[-2.6, -7.6], [0.6, -7.6], [-4.8, -7.4], [3, -7.6]]
-const LAMP_SPOTS: UnitPoint[] = [[-5.6, 3.1], [-3, 0.4], [1.2, 3.8], [-2.4, -6.4], [0.9, -6.4], [3.8, -0.2]]
+const LAMP_SPOTS: UnitPoint[] = [[-5.4, 0.6], [-3, 0.4], [1.2, 3.8], [-2.4, -6.4], [0.9, -6.4], [3.8, -0.2]]
 const BENCHES: { point: UnitPoint; heading: number }[] = [
   { point: [-4.4, -6.9], heading: 90 },
   { point: [2.2, -6.6], heading: 90 },

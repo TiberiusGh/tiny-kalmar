@@ -36,7 +36,7 @@ const BLOSSOM_TREES: UnitPoint[] = [[6.1, -0.9], [-4.6, 2.6]]
 const FLOWER_BEDS: UnitPoint[] = [[-2.4, 5.9], [1.4, -4.6], [-6, 2.2], [3, 6.2]]
 const LAMP_POSTS: UnitPoint[] = [[1.4, 0.9], [-0.9, 0.9], [-2.0, -0.4]]
 
-const LAMP_POLES: { point: UnitPoint; heading: number }[] = [{ point: [-0.9, -1.9], heading: 0 }, { point: [2.4, 0.9], heading: 180 }]
+const LAMP_POLES: { point: UnitPoint; heading: number }[] = [{ point: [-0.9, -1.9], heading: 0 }, { point: [2, 0.2], heading: 180 }]
 const UTILITY_POLES: UnitPoint[] = [[-0.9, 6.2], [1.5, 2.6], [1.5, 0.5]]
 
 function woodenStyle(building: WoodenBuilding): BuildingStyle {

@@ -44,6 +44,11 @@ export function groundPoint(ground: PocketGround, direction: Vector3): UnitPoint
   return unitsInFrame(placementAxes(ground.pocket), direction)
 }
 
+export function isOnLaneOf(ground: PocketGround, direction: Vector3) {
+  const point = groundPoint(ground, direction)
+  return ground.parts.lanes.some((lane) => isOnLane(point, lane))
+}
+
 export function isPaved(ground: PocketGround, direction: Vector3) {
   const point = groundPoint(ground, direction)
   return ground.parts.pavedAreas.some((area) => isOnPavedArea(point, area)) || ground.parts.lanes.some((lane) => isOnLane(point, lane))

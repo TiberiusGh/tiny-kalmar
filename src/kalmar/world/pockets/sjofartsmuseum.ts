@@ -76,7 +76,7 @@ function addCornerBalcony(parts: PocketParts) {
 }
 
 function addPlankFence(parts: PocketParts) {
-  addFence(parts.structure, [[-3.2, -3.4], [-1, -3.4]], 'wood')
+  addFence(parts.structure, [[-3.2, -3.4], [-1.7, -3.4]], 'wood')
 }
 
 function addPorch(parts: PocketParts) {

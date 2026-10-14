@@ -80,7 +80,7 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
   slottet: [{ at: [1, 10], targets: ['gamlaStan', 'arena'] }],
   university: [{ at: [1.5, 6.6], targets: ['gamlaStan', 'station'] }],
   varvsholmen: [{ at: [-1.4, 2.4], targets: ['ovreStaden', 'olandsbron'] }],
-  malmen: [{ at: [1.7, 3.6], targets: ['ovreStaden', 'arena'] }],
+  malmen: [{ at: [-0.8, 3.6], targets: ['ovreStaden', 'arena'] }],
   hospital: [{ at: 'besideFirstEntrance', targets: ['arena', 'sjofartsmuseum'] }],
   ango: [{ at: [-2.8, 2.9], targets: ['station', 'badet'] }],
   sjofartsmuseum: [{ at: [3.3, -0.2], targets: ['manor', 'badet'] }],

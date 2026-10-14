@@ -1,12 +1,14 @@
-import { Box3, BufferGeometry, DoubleSide, Float32BufferAttribute, Ray, Vector3 } from 'three'
+import { Box3, BufferGeometry, DoubleSide, Float32BufferAttribute, Matrix4, Ray, Vector3 } from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
 import { describe, expect, test } from 'vitest'
 import type { SceneEntity } from '../src/kalmar/world/sceneEntities'
-import { failureReport, localPoint, pocketsUnderTest, type BuiltPocket } from './support/worldFixture'
+import { failureReport, localPoint, pocketsUnderTest, testWorld, type BuiltPocket } from './support/worldFixture'
 
 const BURIED_DEPTH = 0.08
 const MINIMUM_INSIDE_VOTES = 3
 const SAMPLE_EDGE_STEP = 0.25
+const HOST_KINDS = ['building', 'castle', 'wall', 'bridge', 'monument', 'ride', 'fence', 'hedge']
+const PROP_TOUCH_SHARE = 0.95
 const JOINED_KINDS = [['wall', 'wall'], ['castle', 'wall'], ['hedge', 'hedge'], ['fence', 'fence']]
 
 interface MeasuredEntity {
@@ -63,22 +65,59 @@ function isJoinedByDesign(first: string, second: string) {
   return JOINED_KINDS.some(([a, b]) => (a === first && b === second) || (a === second && b === first))
 }
 
+let measuredWorld: { built: BuiltPocket; measured: MeasuredEntity }[] | null = null
+
+function allMeasuredEntities() {
+  measuredWorld ??= testWorld().builtPockets.flatMap((built) => built.parts.entities.map((entity) => ({ built, measured: measured(entity) })))
+  return measuredWorld
+}
+
+function where(built: BuiltPocket, entity: MeasuredEntity) {
+  return JSON.stringify(localPoint(built.pocket, entity.bounds.getCenter(new Vector3())))
+}
+
 function buriedEntityFailures(built: BuiltPocket) {
-  const entities = built.parts.entities.map(measured)
-  return entities.flatMap((guest) =>
-    entities
-      .filter((host) => host !== guest && !isJoinedByDesign(host.entity.kind, guest.entity.kind) && host.bounds.intersectsBox(guest.bounds))
-      .flatMap((host) => {
+  const everything = allMeasuredEntities()
+  const guests = everything.filter((candidate) => candidate.built === built).map((candidate) => candidate.measured)
+  return guests.flatMap((guest) =>
+    everything
+      .filter(({ measured: host }) => host !== guest && !isJoinedByDesign(host.entity.kind, guest.entity.kind) && host.bounds.intersectsBox(guest.bounds))
+      .flatMap(({ built: hostPocket, measured: host }) => {
         const buried = guest.samples.find((sample) => isBuriedIn(host, sample))
         if (!buried) return []
-        const where = (entity: MeasuredEntity) => JSON.stringify(localPoint(built.pocket, entity.bounds.getCenter(new Vector3())))
-        return [`${built.id} ${guest.entity.kind}@${where(guest)} is partly inside ${host.entity.kind}@${where(host)}`]
+        return [`${built.id} ${guest.entity.kind}@${where(built, guest)} is partly inside ${hostPocket.id} ${host.entity.kind}@${where(hostPocket, host)}`]
       }),
   )
+}
+
+function shrunkAboutCentre(positions: number[], centre: Vector3) {
+  const shrunk: number[] = []
+  for (let index = 0; index < positions.length; index += 3) {
+    const point = new Vector3(positions[index], positions[index + 1], positions[index + 2]).sub(centre).multiplyScalar(PROP_TOUCH_SHARE).add(centre)
+    shrunk.push(point.x, point.y, point.z)
+  }
+  return shrunk
+}
+
+function propCutFailures(built: BuiltPocket) {
+  const hosts = allMeasuredEntities().filter(({ measured: host }) => HOST_KINDS.includes(host.entity.kind))
+  const identity = new Matrix4()
+  return allMeasuredEntities()
+    .filter((candidate) => candidate.built === built && !HOST_KINDS.includes(candidate.measured.entity.kind))
+    .flatMap(({ measured: prop }) => {
+      const geometry = new BufferGeometry()
+      geometry.setAttribute('position', new Float32BufferAttribute(shrunkAboutCentre(prop.entity.positions, prop.bounds.getCenter(new Vector3())), 3))
+      const cut = hosts.find(({ measured: host }) => host.bounds.intersectsBox(prop.bounds) && host.bvh.intersectsGeometry(geometry, identity))
+      return cut ? [`${built.id} ${prop.entity.kind}@${where(built, prop)} cuts into ${cut.built.id} ${cut.measured.entity.kind}@${where(cut.built, cut.measured)}`] : []
+    })
 }
 
 describe.each(pocketsUnderTest().map((built) => [built.id, built] as const))('entities in %s', (_, built) => {
   test('are not buried in one another', () => {
     expect(failureReport('Entities inside entities', buriedEntityFailures(built))).toBe('')
+  })
+
+  test('props do not cut into buildings or walls', () => {
+    expect(failureReport('Props cutting into buildings', propCutFailures(built))).toBe('')
   })
 })

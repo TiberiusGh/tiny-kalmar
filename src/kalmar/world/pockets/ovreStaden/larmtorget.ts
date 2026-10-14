@@ -18,7 +18,7 @@ const COLORS = {
   umbrellas: ['#e2674f', '#f2c744', '#4f9be2'].map((hex) => new Color(hex)),
 }
 
-const BOLLARDS: UnitPoint[] = [[-3.4, 3.4], [2.6, 2.6], [3.4, -3.3], [-4.0, -2.0]]
+const BOLLARDS: UnitPoint[] = [[-3.4, 3.4], [2, 2.5], [3.4, -3.3], [-4.0, -2.0]]
 
 function addFountain(parts: PocketParts) {
   const basin = [{ radius: 1.0, height: 0 }, { radius: 1.0, height: 0.34 }, { radius: 0.85, height: 0.34 }, { radius: 0.85, height: 0.18 }]
@@ -51,6 +51,6 @@ export function addLarmtorget(parts: PocketParts) {
   addLampPost(parts.structure, [3.0, -2.4])
   BOLLARDS.forEach((point) => addBollard(parts.structure, point))
   addBin(parts.structure, [0.6, -3.4])
-  addBin(parts.structure, [2.4, 3.2])
+  addBin(parts.structure, [1.3, 3])
   addManholeCover(parts.details, [0.9, 1.4])
 }

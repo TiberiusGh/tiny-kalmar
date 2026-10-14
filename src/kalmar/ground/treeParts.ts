@@ -1,4 +1,4 @@
-import { BufferGeometry, Color, CylinderGeometry, IcosahedronGeometry, Quaternion, Vector3 } from 'three'
+import { BufferGeometry, Color, ConeGeometry, CylinderGeometry, IcosahedronGeometry, Quaternion, Vector3 } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { paintedGeometry } from '../meshParts'
 
@@ -38,6 +38,14 @@ export function cluster({ centre, radius, squash = 0.85, spin = 0, color }: Clus
   return paintedGeometry(geometry.translate(centre.x, centre.y, centre.z), color)
 }
 
+export function detailedCluster({ centre, radius, squash = 0.85, spin = 0, color, detail = 1 }: Cluster & { detail?: number }) {
+  const geometry = flatShaded(new IcosahedronGeometry(radius, detail))
+  geometry.applyQuaternion(POLE_UPRIGHT)
+  geometry.scale(1, squash, 1)
+  geometry.rotateY(spin)
+  return paintedGeometry(geometry.translate(centre.x, centre.y, centre.z), color)
+}
+
 export function column(bottomRadius: number, topRadius: number, bottom: number, top: number, sides: number, color: Color, offset = new Vector3()) {
   const height = top - bottom
   const geometry = flatShaded(new CylinderGeometry(topRadius, bottomRadius, height, sides, 1, true))
@@ -48,6 +56,14 @@ export function cone(radius: number, bottom: number, top: number, sides: number,
   const height = top - bottom
   const geometry = flatShaded(new CylinderGeometry(0, radius, height, sides, 1, true))
   return paintedGeometry(geometry.rotateY(spin).translate(0, bottom + height / 2, 0), color)
+}
+
+export function outwardBranch(length: number, baseRadius: number, direction: number, droop: number, sides: number, color: Color) {
+  const geometry = flatShaded(new ConeGeometry(baseRadius, length, sides))
+  geometry.translate(0, length / 2, 0)
+  const directionVector = new Vector3(Math.cos(direction) * Math.cos(droop), -Math.sin(droop), Math.sin(direction) * Math.cos(droop)).normalize()
+  geometry.applyQuaternion(new Quaternion().setFromUnitVectors(UP, directionVector))
+  return paintedGeometry(geometry, color)
 }
 
 export function branchToCluster(start: Vector3, target: Cluster, startRadius: number, endRadius: number, color: Color) {
