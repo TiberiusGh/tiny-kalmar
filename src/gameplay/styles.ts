@@ -5,9 +5,10 @@ export const gameplayStyles = `
   font-family: 'Trebuchet MS', 'Avenir Next', system-ui, sans-serif; font-weight: 700; color: ${OUTLINE}; }
 .tp-card { background: #fffaf0; border: 3px solid ${OUTLINE}; border-radius: 16px; box-shadow: 0 4px 0 ${OUTLINE}; }
 
-.tp-checklist { position: absolute; top: max(16px, env(safe-area-inset-top)); left: max(16px, env(safe-area-inset-left)); width: 250px;
-  display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
-.tp-breadcrumb { display: inline-flex; align-items: center; gap: 3px; margin: 0 0 -2px 2px; pointer-events: auto; text-decoration: none;
+.tp-checklist { position: absolute; top: calc(52px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 250px;
+  display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.tp-breadcrumb { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left));
+  display: inline-flex; align-items: center; gap: 3px; pointer-events: auto; text-decoration: none;
   font: 400 18px/1 'Lilita One', 'Trebuchet MS', system-ui, sans-serif; letter-spacing: 0.02em; color: #0d9488;
   -webkit-text-stroke: 5px #fffaf0; paint-order: stroke fill; filter: drop-shadow(0 2px 0 ${OUTLINE});
   -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease; }
@@ -16,7 +17,8 @@ export const gameplayStyles = `
 .tp-breadcrumb svg path + path { stroke: currentColor; stroke-width: 4.5; }
 .tp-breadcrumb:hover { color: #0f766e; transform: translateX(-2px); }
 .tp-breadcrumb:active { transform: translateY(1px); filter: drop-shadow(0 1px 0 ${OUTLINE}); }
-.tp-quests-pill { font: inherit; font-size: 15px; color: ${OUTLINE}; padding: 7px 14px; cursor: pointer; pointer-events: auto;
+.tp-quests-pill { font: inherit; font-size: 13px; color: ${OUTLINE}; padding: 5px 13px; border-radius: 999px; box-shadow: 0 3px 0 ${OUTLINE};
+  white-space: nowrap; cursor: pointer; pointer-events: auto;
   -webkit-tap-highlight-color: transparent; }
 .tp-quests-pill:active { transform: translateY(2px); box-shadow: 0 2px 0 ${OUTLINE}; }
 .tp-quests-pill.pulse { animation: tp-pill-pulse 0.4s ease-in-out 3; }
@@ -99,6 +101,11 @@ html.touch .tp-hint { pointer-events: none; white-space: normal; text-align: cen
 @keyframes tp-bob { 50% { transform: translateY(-6px); } }
 @keyframes tp-blink { 50% { opacity: 0.15; } }
 @keyframes tp-pill-pulse { 50% { transform: scale(1.12); background: #fff0b8; } }
+
+@media (max-width: 600px) {
+  .tp-checklist { top: calc(46px + env(safe-area-inset-top)); }
+  .tp-quests-pill { font-size: 11px; padding: 4px 9px; }
+}
 `
 
 export function injectGameplayStyles() {

@@ -35,8 +35,8 @@ function isCompactScreen() {
 }
 
 export function createHud(container: HTMLElement, quests: QuestDefinition[]) {
+  createBreadcrumb(container)
   const checklist = createElement('div', 'tp-checklist', container)
-  createBreadcrumb(checklist)
   const questsPill = createElement('button', 'tp-card tp-quests-pill', checklist)
   const questsList = createElement('div', 'tp-quests-list', checklist)
   const questCards = createElement('div', 'tp-quests-cards', questsList)

@@ -211,6 +211,7 @@ export function createMultiplayer(options: {
   let pingTimer: number | null = null
   let reconnectTimer: number | null = null
   let hasLoggedOffline = false
+  let isStarted = false
 
   function updateStatus() {
     if (!isJoined) {
@@ -398,7 +399,7 @@ export function createMultiplayer(options: {
   }
 
   function connect() {
-    if (socket || document.hidden) return
+    if (!isStarted || socket || document.hidden) return
 
     let openedSocket: WebSocket
     try {
@@ -525,8 +526,12 @@ export function createMultiplayer(options: {
     if (isJoined) sendBinary(encodeState({ emote: activityEmoteId(activity) }))
   }
 
-  updateStatus()
-  connect()
+  function start() {
+    isStarted = true
+    connect()
+  }
 
-  return { update, emote, gesture, announce }
+  updateStatus()
+
+  return { update, emote, gesture, announce, start }
 }

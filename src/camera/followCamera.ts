@@ -46,6 +46,10 @@ export function createFollowCamera(camera: PerspectiveCamera, collider: Collider
     secondsSinceDrag = 0
   }
 
+  function turn(yawRadians: number) {
+    pendingYaw += yawRadians
+  }
+
   function zoom(radiusDelta: number) {
     desiredRadius = MathUtils.clamp(desiredRadius + radiusDelta, MIN_RADIUS, MAX_RADIUS)
   }
@@ -145,5 +149,5 @@ export function createFollowCamera(camera: PerspectiveCamera, collider: Collider
     return target.clone().sub(camera.position).normalize()
   }
 
-  return { update, forward, orbit, zoom }
+  return { update, forward, orbit, zoom, turn }
 }

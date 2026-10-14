@@ -3,6 +3,7 @@ import { MathUtils, Quaternion, Vector3, type Fog, type PerspectiveCamera } from
 const PLANET_FILL_SHARE = 0.78
 const CLEAR_VIEW_FOG_DISTANCE = 2000
 const ZOOM_SECONDS = 2.4
+const SPIN_RADIANS_PER_SECOND = 0.12
 const PLANET_CENTRE = new Vector3(0, 0, 0)
 
 type Stage = 'overview' | 'zooming' | 'finished'
@@ -26,6 +27,8 @@ export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
   const gameplayFog = { near: options.fog.near, far: options.fog.far }
   let stage: Stage = 'overview'
   let zoomElapsed = 0
+  let spinRadians = 0
+  let spinAtZoomStart = 0
   let onArrived = () => {}
 
   function overviewPose(camera: PerspectiveCamera) {
@@ -79,8 +82,17 @@ export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
 
   function startZoom(whenArrived: () => void) {
     onArrived = whenArrived
+    spinAtZoomStart = MathUtils.euclideanModulo(spinRadians + Math.PI, Math.PI * 2) - Math.PI
+    spinRadians = spinAtZoomStart
     stage = 'zooming'
   }
 
-  return { update, applyCamera, startZoom, isActive: () => stage !== 'finished' }
+  function cameraYawStep(deltaSeconds: number) {
+    const wantedSpin = stage === 'overview' ? spinRadians + SPIN_RADIANS_PER_SECOND * deltaSeconds : spinAtZoomStart * (1 - easeInOut(Math.min(zoomElapsed / ZOOM_SECONDS, 1)))
+    const step = wantedSpin - spinRadians
+    spinRadians = wantedSpin
+    return step
+  }
+
+  return { update, applyCamera, startZoom, cameraYawStep, isActive: () => stage !== 'finished' }
 }

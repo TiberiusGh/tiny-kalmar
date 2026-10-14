@@ -225,7 +225,12 @@ const touchControls = createTouchControls({
 const pipeline = createToonPipeline({ renderer, scene, camera })
 
 const introCamera = createIntroCamera({ planetRadius: planet.radius + PLANET_SILHOUETTE_MARGIN, fog })
-const titleScreen = createTitleScreen({ isReturningPlayer: gameplay.hasStartedQuests(), onBegin: () => introCamera.startZoom(startPlaying) })
+const titleScreen = createTitleScreen({ isReturningPlayer: gameplay.hasStartedQuests(), onBegin: beginIntroZoom })
+
+function beginIntroZoom() {
+  multiplayer.start()
+  introCamera.startZoom(startPlaying)
+}
 
 function startPlaying() {
   titleScreen.revealGame()
@@ -275,6 +280,7 @@ function frame(timestamp: number) {
   followCamera.update(character, deltaSeconds)
   activities.applyCamera(camera)
   introCamera.update(deltaSeconds)
+  followCamera.turn(introCamera.cameraYawStep(deltaSeconds))
   introCamera.applyCamera(camera)
   sky.update({ camera, up: character.up, elapsedSeconds })
   const lighting = timeOfDay.update(elapsedSeconds)
