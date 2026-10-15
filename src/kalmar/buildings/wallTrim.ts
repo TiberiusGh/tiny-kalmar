@@ -69,3 +69,10 @@ export function wallUp(wall: WallSurface, fraction: number) {
 export function wallFacet(soup: TriangleSoup, wall: WallSurface, corners: [number, number, number][], facing: Vector3, color: Color) {
   facingQuad(soup, corners.map(([fraction, height, outset]) => wall.pointAt(fraction, height, outset)), facing, color)
 }
+
+export function localWallSurface(centre: UnitPoint, facing: UnitPoint, halfSpan: number): WallSurface {
+  const along: UnitPoint = [-facing[1], facing[0]]
+  const start: UnitPoint = [centre[0] - along[0] * halfSpan, centre[1] - along[1] * halfSpan]
+  const end: UnitPoint = [centre[0] + along[0] * halfSpan, centre[1] + along[1] * halfSpan]
+  return wallSurface(start, end)
+}
