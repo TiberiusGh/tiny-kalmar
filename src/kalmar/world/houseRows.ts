@@ -29,7 +29,7 @@ export function houseStyle(palette: HousePalette, houseIndex: number, levels: nu
   const seed = houseIndex * 37 + levels
   const wallHeight = levelsToHeight(levels)
   if (palette === 'falu') {
-    return { facade: new Color(FALU_FACADES[houseIndex % FALU_FACADES.length]), plinth: new Color(FALU_PLINTH), roof: new Color(FALU_ROOFS[houseIndex % FALU_ROOFS.length]), wallHeight, seed }
+    return { facade: new Color(FALU_FACADES[houseIndex % FALU_FACADES.length]), plinth: new Color(FALU_PLINTH), roof: new Color(FALU_ROOFS[houseIndex % FALU_ROOFS.length]), wallHeight, seed, cladding: 'timber' }
   }
   if (palette === 'ochre') {
     const facade = new Color(OCHRE_FACADES[houseIndex % OCHRE_FACADES.length])

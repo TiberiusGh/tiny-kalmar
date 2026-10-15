@@ -65,6 +65,7 @@ function woodenStyle(house: WoodenHouse): BuildingStyle {
     roof: house.roof,
     wallHeight: levelsToHeight(house.levels),
     seed: house.levels * 11,
+    cladding: 'timber',
   }
 }
 

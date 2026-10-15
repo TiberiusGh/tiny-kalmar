@@ -50,6 +50,7 @@ function houseStyle(palette: RealRowPalette, houseIndex: number, levels: number)
     roof: new Color(colors.roofs[houseIndex % colors.roofs.length]),
     wallHeight: levelsToHeight(levels),
     seed: houseIndex * 37 + levels,
+    cladding: palette === 'malmenTimber' ? 'timber' : 'stucco',
   }
 }
 
