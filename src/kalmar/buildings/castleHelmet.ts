@@ -5,8 +5,8 @@ import { circleRing, type OrientedFrame } from './orientedFrame'
 import { lathe, prism, type LatheStep } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
 
-export const COPPER = new Color('#9dd0b5')
-const COPPER_SHADE = new Color('#78ad94')
+export const COPPER = new Color('#a9cebd')
+const COPPER_SHADE = new Color('#8bb4b5')
 const LANTERN_SHADOW = new Color('#2f3b3a')
 const GILT = new Color('#e8c25a')
 const BELL_STEPS: [number, number][] = [[1.0, 0], [0.92, 0.1], [0.94, 0.3], [0.86, 0.62], [0.62, 0.98], [0.34, 1.24], [0.26, 1.34]]

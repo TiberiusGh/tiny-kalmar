@@ -4,7 +4,7 @@ import { archedWall, block, type ArchOpening } from './castleBlocks'
 import { addBanner } from './castleProps'
 import { addCopperHelmet } from './castleHelmet'
 import type { CastleLayout } from './castleLayout'
-import { WALKWAY_COLOR, WALL_COLOR } from './castleRampart'
+import { RENDER_COLOR, TRIM_COLOR } from './castleTowers'
 import { unitsInFrame } from '../world/globe'
 import { surfaceDirection } from '../surfaceMapping'
 import type { TangentAxes } from '../surfaceMapping'
@@ -39,9 +39,7 @@ const GOLD_COLOR = new Color('#f2c54a')
 const CLOTH_COLOR = new Color('#f4efe2')
 const CLOTH_TOP_COLOR = new Color('#e3d6b6')
 const PEWTER_COLOR = new Color('#9aa3ab')
-const ROOF_COLOR = new Color('#a5523e')
-const KEEP_COLOR = new Color('#f3ead6')
-const KEEP_TRIM_COLOR = new Color('#ddd2bb')
+const ROOF_COLOR = new Color('#6d6a5f')
 const OUTER_WINDOW_ROW: WindowRow = { bottomHeight: 1.0, width: 0.3, height: 0.7, spacing: 1.1 }
 const TABLE_HALF_LENGTH = 1.5
 const TABLE_ACROSS: [number, number] = [-0.05, 0.32]
@@ -57,9 +55,9 @@ function archOpenings(halfLength: number): ArchOpening[] {
 
 function addShell(structure: TriangleSoup, frame: OrientedFrame) {
   const { halfLength, halfWidth } = frame
-  block(structure, frame, [-halfLength, halfLength], [-halfWidth, -halfWidth + BACK_WALL_THICKNESS], [-SINK_DEPTH, HALL_HEIGHT], WALL_COLOR, WALKWAY_COLOR)
+  block(structure, frame, [-halfLength, halfLength], [-halfWidth, -halfWidth + BACK_WALL_THICKNESS], [-SINK_DEPTH, HALL_HEIGHT], RENDER_COLOR, TRIM_COLOR)
   block(structure, frame, [-halfLength, halfLength], [-halfWidth + BACK_WALL_THICKNESS, halfWidth], [-0.2, FLOOR_HEIGHT], FLOOR_EDGE_COLOR, FLOOR_COLOR)
-  archedWall(structure, frame, [halfWidth - ARCADE_THICKNESS, halfWidth], archOpenings(halfLength), ARCH_SPRING_HEIGHT, HALL_HEIGHT, WALL_COLOR, WALKWAY_COLOR)
+  archedWall(structure, frame, [halfWidth - ARCADE_THICKNESS, halfWidth], archOpenings(halfLength), ARCH_SPRING_HEIGHT, HALL_HEIGHT, RENDER_COLOR, TRIM_COLOR)
 }
 
 function addThrone(structure: TriangleSoup, frame: OrientedFrame) {
@@ -109,9 +107,9 @@ function addKeep(hallRoof: TriangleSoup, frame: OrientedFrame) {
   const keep = subFrame(frame, [0, 0], [KEEP_HALF_SIZE, KEEP_HALF_SIZE])
   const cornice = subFrame(frame, [0, 0], [KEEP_HALF_SIZE + KEEP_CORNICE_OVERHANG, KEEP_HALF_SIZE + KEEP_CORNICE_OVERHANG])
   const ring = rectangleRing(keep)
-  prism(hallRoof, keep, HALL_HEIGHT - 0.3, KEEP_TOP_HEIGHT, KEEP_COLOR, KEEP_COLOR)
-  prism(hallRoof, cornice, KEEP_TOP_HEIGHT - 0.14, KEEP_TOP_HEIGHT, KEEP_TRIM_COLOR, KEEP_TRIM_COLOR, true)
-  ring.forEach((start, index) => addWindowRow(hallRoof, start, ring[(index + 1) % ring.length], KEEP_WINDOW_ROW, -1, { trim: KEEP_TRIM_COLOR }))
+  prism(hallRoof, keep, HALL_HEIGHT - 0.3, KEEP_TOP_HEIGHT, RENDER_COLOR, RENDER_COLOR)
+  prism(hallRoof, cornice, KEEP_TOP_HEIGHT - 0.14, KEEP_TOP_HEIGHT, TRIM_COLOR, TRIM_COLOR, true)
+  ring.forEach((start, index) => addWindowRow(hallRoof, start, ring[(index + 1) % ring.length], KEEP_WINDOW_ROW, -1, { trim: TRIM_COLOR }))
   const helmetRadius = (KEEP_HALF_SIZE + KEEP_CORNICE_OVERHANG) * Math.SQRT2
   const startAngle = Math.atan2(frame.alongAxis[1], frame.alongAxis[0]) + Math.PI / 4
   addCopperHelmet(hallRoof, { centre: keep.centre, baseHeight: KEEP_TOP_HEIGHT, radius: helmetRadius, heightScale: KEEP_HELMET_HEIGHT_SCALE, segmentCount: 4, startAngle }, true)

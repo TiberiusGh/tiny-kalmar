@@ -3,14 +3,13 @@ import { addWindowRow, type WindowRow } from './facade'
 import { archway, block, type Range } from './castleBlocks'
 import { addCopperHelmet } from './castleHelmet'
 import { RAMPART_HEIGHT, type CastleWing } from './castleLayout'
-import { RENDER_COLOR, STONE_COLOR } from './castleTowers'
+import { RENDER_COLOR, STONE_COLOR, TRIM_COLOR } from './castleTowers'
 import { leftPerpendicular, pointFromFrame, rectangleRing, subFrame, type OrientedFrame } from './orientedFrame'
 import { prism } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
 import { wallPanel, wallSurface } from './wallTrim'
 
 export const GATE_TOWER_HALF_SIZE = 0.8
-const CORNICE_COLOR = new Color('#ddd2bb')
 const KALMAR_BLUE = new Color('#2f5fa8')
 const KALMAR_GOLD = new Color('#f2c54a')
 const WALL_THICKNESS = 0.2
@@ -24,7 +23,7 @@ const HELMET_HEIGHT_SCALE = 0.95
 const FACE_WINDOWS: WindowRow = { bottomHeight: TOWER_TOP - 1.05, width: 0.22, height: 0.45, spacing: 0.55 }
 const SIDE_WINDOWS: WindowRow = { bottomHeight: TOWER_TOP - 0.85, width: 0.18, height: 0.32, spacing: 1.6 }
 const ARMS_BOTTOM = RAMPART_HEIGHT + 0.35
-const STONE_DRESSING = { trim: CORNICE_COLOR }
+const STONE_DRESSING = { trim: TRIM_COLOR }
 const GATE_JAMB_WIDTH = 0.14
 const GATE_LINTEL_HEIGHT = 0.16
 const PORTAL_OUTSET = 0.03
@@ -69,7 +68,7 @@ function addShell(structure: TriangleSoup, frame: OrientedFrame) {
   addEndWall(structure, frame, 1)
   prism(structure, subFrame(frame, [0, 0], [inner, inner]), CEILING_BOTTOM, TOWER_TOP, RENDER_COLOR, RENDER_COLOR, true)
   const cornice = subFrame(frame, [0, 0], [GATE_TOWER_HALF_SIZE + CORNICE_OVERHANG, GATE_TOWER_HALF_SIZE + CORNICE_OVERHANG])
-  prism(structure, cornice, TOWER_TOP - 0.12, TOWER_TOP, CORNICE_COLOR, CORNICE_COLOR, true)
+  prism(structure, cornice, TOWER_TOP - 0.12, TOWER_TOP, TRIM_COLOR, TRIM_COLOR, true)
 }
 
 function addFaceDetails(details: TriangleSoup, frame: OrientedFrame) {
@@ -80,7 +79,7 @@ function addFaceDetails(details: TriangleSoup, frame: OrientedFrame) {
   addWindowRow(details, ring[1], ring[2], SIDE_WINDOWS, -1, STONE_DRESSING)
   addWindowRow(details, ring[3], ring[0], SIDE_WINDOWS, -1, STONE_DRESSING)
   const face = wallSurface(outerStart, outerEnd)
-  wallPanel(details, face, 0.5, 0.5, ARMS_BOTTOM, 0.6, 0.02, CORNICE_COLOR)
+  wallPanel(details, face, 0.5, 0.5, ARMS_BOTTOM, 0.6, 0.02, TRIM_COLOR)
   wallPanel(details, face, 0.5, 0.4, ARMS_BOTTOM + 0.05, 0.5, 0.035, KALMAR_BLUE)
   wallPanel(details, face, 0.5, 0.4, ARMS_BOTTOM + 0.25, 0.1, 0.045, KALMAR_GOLD)
   wallPanel(details, face, 0.5, 0.1, ARMS_BOTTOM + 0.05, 0.5, 0.045, KALMAR_GOLD)

@@ -7,9 +7,9 @@ import { circleRing } from './orientedFrame'
 import { lathe, type LatheStep } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
 
-export const RENDER_COLOR = new Color('#f3ead6')
-export const STONE_COLOR = new Color('#aaa192')
-const CORNICE_COLOR = new Color('#ddd2bb')
+export const RENDER_COLOR = new Color('#e8bfa2')
+export const STONE_COLOR = new Color('#9c9588')
+export const TRIM_COLOR = new Color('#d6b08e')
 const SINK_DEPTH = 0.3
 const TOWER_SEGMENTS = 16
 const TOWER_BODY_HEIGHT = 4
@@ -20,7 +20,7 @@ const HELMET_RADIUS = TOWER_RADIUS + 0.13
 const SLIT_ROW: WindowRow = { bottomHeight: 1.45, width: 0.1, height: 0.42, spacing: 1 }
 const WINDOW_ROW: WindowRow = { bottomHeight: 2.85, width: 0.2, height: 0.5, spacing: 1 }
 const MINIMUM_OUTWARD_ALIGNMENT = -0.1
-const STONE_DRESSING = { trim: CORNICE_COLOR }
+const STONE_DRESSING = { trim: TRIM_COLOR }
 
 function bodyProfile(): LatheStep[] {
   return [
@@ -69,16 +69,15 @@ function addTowerOpenings(details: TriangleSoup, centre: UnitPoint, castleCentre
   ring.forEach((start, index) => {
     const end = ring[(index + 1) % TOWER_SEGMENTS]
     if (index % 2 === 1 || !facesOutward(start, end, centre, castleCentre)) return
-    addWindow(details, start, end, 0.5, SLIT_ROW, STONE_DRESSING)
-    addWindow(details, start, end, 0.5, WINDOW_ROW, STONE_DRESSING)
+    addWindow(details, start, end, 0.5, index % 4 === 0 ? WINDOW_ROW : SLIT_ROW, STONE_DRESSING)
   })
 }
 
 export function addCornerTower(structure: TriangleSoup, details: TriangleSoup, centre: UnitPoint, castleCentre: UnitPoint) {
   lathe(structure, centre, footProfile(), TOWER_SEGMENTS, STONE_COLOR)
   lathe(structure, centre, bodyProfile(), TOWER_SEGMENTS, RENDER_COLOR)
-  lathe(structure, centre, stringCourseProfile(), TOWER_SEGMENTS, CORNICE_COLOR)
-  lathe(structure, centre, corniceProfile(), TOWER_SEGMENTS, CORNICE_COLOR)
+  lathe(structure, centre, stringCourseProfile(), TOWER_SEGMENTS, TRIM_COLOR)
+  lathe(structure, centre, corniceProfile(), TOWER_SEGMENTS, TRIM_COLOR)
   addTowerOpenings(details, centre, castleCentre)
   addCopperHelmet(structure, { centre, baseHeight: TOWER_BODY_HEIGHT, radius: HELMET_RADIUS, heightScale: HELMET_RADIUS, segmentCount: TOWER_SEGMENTS, startAngle: 0 }, true)
 }
