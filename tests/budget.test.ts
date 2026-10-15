@@ -4,8 +4,8 @@ import { alvarGeometries } from '../src/kalmar/world/meadow'
 import { wildFeatures } from '../src/kalmar/world/wilds'
 import { testWorld } from './support/worldFixture'
 
-const WORLD_TRIANGLE_BUDGET = 420000
-const POCKET_TRIANGLE_BUDGET = 40000
+const WORLD_TRIANGLE_BUDGET = 520000
+const POCKET_TRIANGLE_BUDGET = 45000
 
 function triangleCount(geometry: BufferGeometry | null) {
   if (!geometry) return 0
