@@ -1,6 +1,7 @@
 import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { circleRing } from '../../../buildings/orientedFrame'
+import { addArchedWindow } from '../../../buildings/archedWindow'
 import { flatCap, lathe, prism, surfacePoint } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addPad, frameAt } from '../../decor'
@@ -23,14 +24,21 @@ const SMALL_TOWER_RADIUS = 0.55
 const SMALL_TOWER_TOPS = [2.1, 1.9, 1.6, 1.4, 1.8, 2.0, 2.2, 2.0]
 
 const COLORS = {
-  cliff: new Color('#b8a888'),
-  cliffLower: new Color('#a09274'),
+  cliff: new Color('#a8997f'),
+  cliffLower: new Color('#938670'),
   plateauTop: new Color('#7a7a4a'),
-  ramp: new Color('#b8a888'),
+  ramp: new Color('#a8997f'),
   flagstone: new Color('#cbb98e'),
   slit: new Color('#3b3a3c'),
   rubble: new Color('#a09274'),
+  dressing: new Color('#c1b397'),
+  ledge: new Color('#958870'),
 }
+const BIG_TOWER_OPENINGS = [
+  { angle: 0.5, bottom: 0.9, width: 0.3, height: 0.6 },
+  { angle: 1.5, bottom: 0.9, width: 0.3, height: 0.6 },
+  { angle: 1.0, bottom: 0.25, width: 0.14, height: 0.4 },
+]
 
 function windowRun(windowCount: number, top: number): WallBay[] {
   const run: WallBay[] = [{ width: 0.5, top: top + 0.05 }]
@@ -53,9 +61,10 @@ function offsetFromCentre(east: number, north: number): UnitPoint {
 }
 
 function addPlateau(parts: PocketParts) {
-  const profileLower = [{ radius: 3.55, height: -0.3 }, { radius: 3.4, height: 0.35 }]
+  const profileLower = [{ radius: 3.55, height: -0.3 }, { radius: 3.42, height: 0.3 }, { radius: 3.42, height: 0.35 }, { radius: 3.4, height: 0.35 }]
   const profileUpper = [{ radius: 3.4, height: 0.35 }, { radius: PLATEAU_TOP_RADIUS, height: PLATEAU_HEIGHT }]
   lathe(parts.structure, PLATEAU_CENTRE, profileLower, PLATEAU_SEGMENTS, COLORS.cliffLower)
+  lathe(parts.structure, PLATEAU_CENTRE, [{ radius: 3.47, height: 0.28 }, { radius: 3.47, height: 0.33 }], PLATEAU_SEGMENTS, COLORS.ledge)
   lathe(parts.structure, PLATEAU_CENTRE, profileUpper, PLATEAU_SEGMENTS, COLORS.cliff)
   flatCap(parts.structure, circleRing(PLATEAU_CENTRE, PLATEAU_TOP_RADIUS, PLATEAU_SEGMENTS, 0), PLATEAU_HEIGHT, COLORS.plateauTop)
 }
@@ -88,9 +97,10 @@ function addTowers(parts: PocketParts) {
   addTowerStub(parts.structure, bigCentre, PLATEAU_HEIGHT, BIG_TOWER_RADIUS, BIG_TOWER_TOPS)
   const smallCorners: UnitPoint[] = [[WALL_HALF_LENGTH, -WALL_HALF_WIDTH], [-WALL_HALF_LENGTH, -WALL_HALF_WIDTH], [-WALL_HALF_LENGTH, WALL_HALF_WIDTH]]
   for (const [east, north] of smallCorners) addTowerStub(parts.structure, offsetFromCentre(east, north), PLATEAU_HEIGHT, SMALL_TOWER_RADIUS, SMALL_TOWER_TOPS)
-  for (const angle of [0.6, 1.4, 2.4]) {
-    const slit: UnitPoint = [bigCentre[0] + Math.cos(angle) * BIG_TOWER_RADIUS, bigCentre[1] + Math.sin(angle) * BIG_TOWER_RADIUS]
-    prism(parts.details, frameAt(slit, 0.05, 0.05), PLATEAU_HEIGHT + 1.0, PLATEAU_HEIGHT + 1.5, COLORS.slit, COLORS.slit)
+  for (const opening of BIG_TOWER_OPENINGS) {
+    const facing: UnitPoint = [Math.cos(opening.angle), Math.sin(opening.angle)]
+    const centre: UnitPoint = [bigCentre[0] + facing[0] * BIG_TOWER_RADIUS * 0.96, bigCentre[1] + facing[1] * BIG_TOWER_RADIUS * 0.96]
+    addArchedWindow(parts.details, { centre, facing, bottom: PLATEAU_HEIGHT + opening.bottom, width: opening.width, height: opening.height, surround: 0.05 }, { pane: COLORS.slit, surround: COLORS.dressing })
   }
 }
 
