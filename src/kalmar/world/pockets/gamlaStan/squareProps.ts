@@ -1,12 +1,9 @@
 import { Color } from 'three'
-import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addLampPost, addTrees, frameAt } from '../../decor'
 import { addBike, addBin, addBollard, addFlagPole, addManholeCover, addMarketStall, addPlanter } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 
-const FLAG_BLUE = new Color('#2f6fb0')
-const FLAG_YELLOW = new Color('#f2c744')
 const STALL_AWNINGS = ['#c8353a', '#2f6fb0', '#f2c744'].map((hex) => new Color(hex))
 
 const STALLS: UnitPoint[] = [[-2.6, -4.4], [-1.3, -4.4]]
@@ -26,16 +23,8 @@ const BOLLARDS: UnitPoint[] = [[-3.4, 5.9], [-2.6, 5.9], [3.4, 5.9], [2.6, 5.9]]
 const BINS: UnitPoint[] = [[-4.2, 6.1], [4.2, 6.1], [4.6, -4.1]]
 const MANHOLES: UnitPoint[] = [[0.8, 2.6], [-1.6, -1.8]]
 
-function addSwedishFlag(parts: PocketParts, poleBase: UnitPoint) {
-  addFlagPole(parts.structure, poleBase)
-  const clothCentre: UnitPoint = [poleBase[0] + 0.45, poleBase[1]]
-  prism(parts.details, frameAt(clothCentre, 0.4, 0.02), 2.45, 3.0, FLAG_BLUE, FLAG_BLUE)
-  prism(parts.details, frameAt(clothCentre, 0.4, 0.025), 2.68, 2.8, FLAG_YELLOW, FLAG_YELLOW)
-  prism(parts.details, frameAt([clothCentre[0] - 0.15, clothCentre[1]], 0.07, 0.025), 2.45, 3.0, FLAG_YELLOW, FLAG_YELLOW)
-}
-
 export function addSquareProps(parts: PocketParts) {
-  addSwedishFlag(parts, [3, 1.4])
+  addFlagPole(parts.structure, [3, 1.4])
   STALLS.forEach((centre, index) => addMarketStall(parts.structure, frameAt(centre, 0.5, 0.4, 0), STALL_AWNINGS[index % STALL_AWNINGS.length]))
   BENCHES.forEach((bench) => addBench(parts.structure, bench.centre, bench.heading))
   LAMPS.forEach((point) => addLampPost(parts.structure, point))
