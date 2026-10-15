@@ -1,4 +1,4 @@
-import { Box3, Color, DoubleSide, Group, MathUtils, Mesh, Sphere, Vector3, type BufferAttribute } from 'three'
+import { Box3, Color, DoubleSide, Group, MathUtils, Mesh, Sphere, Vector3, type BufferAttribute, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { toonMaterial } from '../../render/toonMaterial'
 import { createGrass } from '../../world/grass'
@@ -20,7 +20,8 @@ import { addPocketSignage } from './signage'
 import { signLabelGroup } from './signLabelMeshes'
 import { withLaneRecords } from './laneRecords'
 import { withSolidFootprints } from './solidFootprints'
-import { foamGeometries, shallowGeometries } from './waterMeshes'
+import { foamGeometries, shallowGeometries, sparkleGeometries, waveBandGeometries } from './waterMeshes'
+import { isSolidWildFeature, isUnderWildRock, wildFeatures } from './wilds'
 
 interface PocketChunk {
   meshes: Mesh[]
@@ -35,6 +36,13 @@ const LEAF_CLUSTER_MINIMUM_RADIUS = 0.25
 const FOAM_PULSE_SECONDS = 3
 const FOAM_BRIGHT_COLOR = new Color('#f6fcf9')
 const FOAM_DIM_COLOR = new Color('#c4ece3')
+const WAVE_PULSE_SECONDS = 4.5
+const WAVE_BRIGHT_COLOR = new Color('#a9e2da')
+const WAVE_DIM_COLOR = new Color('#5fb3b0')
+const SPARKLE_GROUP_COUNT = 3
+const SPARKLE_TWINKLE_SECONDS = 1.6
+const SPARKLE_BRIGHT_COLOR = new Color('#ffffff')
+const SPARKLE_DIM_COLOR = new Color('#5fb3b0')
 
 export function builtParts(pocket: Pocket) {
   const parts = emptyPocketParts()
@@ -136,9 +144,25 @@ function foamMesh() {
   return mesh
 }
 
+function pulsingWaterMesh(name: string, geometry: BufferGeometry, color: Color) {
+  const mesh = new Mesh(geometry, toonMaterial({ color: color.clone(), variation: 'none' }))
+  mesh.name = name
+  mesh.receiveShadow = true
+  mesh.userData.excludeFromOutline = true
+  return mesh
+}
+
+function pulseBetween(mesh: Mesh, dim: Color, bright: Color, phase: number) {
+  const pulse = (Math.sin(phase * Math.PI * 2) + 1) / 2
+  ;(mesh.material as ReturnType<typeof toonMaterial>).color.lerpColors(dim, bright, MathUtils.smoothstep(pulse, 0, 1))
+}
+
 export function greenGrassRoots(grounds: (PocketGround & { parts: Pick<PocketParts, 'grassRoots'> })[]) {
   const allRoots = [...grounds.flatMap(({ parts }) => parts.grassRoots), ...meadowGrassRoots()]
-  return allRoots.filter((root) => isGreenGround(root.position.clone().normalize(), grounds))
+  return allRoots.filter((root) => {
+    const direction = root.position.clone().normalize()
+    return isGreenGround(direction, grounds) && !isUnderWildRock(direction)
+  })
 }
 
 export function createKalmarWorld() {
@@ -147,16 +171,25 @@ export function createKalmarWorld() {
   const interiorRoofs = entries.flatMap(({ name, parts }) => interiorRoofMeshes(name, parts))
   const meadowTrees = meadowTreeGeometries()
   const grass = createGrass({ roots: greenGrassRoots(entries) })
+  const wildRocks = wildFeatures().filter(isSolidWildFeature).map((feature) => feature.geometry)
+  const wildPlants = wildFeatures().filter((feature) => !isSolidWildFeature(feature)).map((feature) => feature.geometry)
   const foam = foamMesh()
+  const waveBands = pulsingWaterMesh('wave-bands', mergeGeometries(waveBandGeometries()), WAVE_BRIGHT_COLOR)
+  const sparkles = sparkleGeometries(SPARKLE_GROUP_COUNT).map((geometry, index) => pulsingWaterMesh(`sparkles-${index}`, geometry, SPARKLE_BRIGHT_COLOR))
   const foamMaterial = foam.material as ReturnType<typeof toonMaterial>
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.flatMap((chunk) => [...chunk.meshes, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-tree-trunks', meadowTrees.map((tree) => tree.trunk), true), foliageMesh('meadow-tree-foliage', meadowTrees), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('shallows', shallowGeometries(), false), foam, grass.object)
+  group.add(...chunks.flatMap((chunk) => [...chunk.meshes, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-tree-trunks', meadowTrees.map((tree) => tree.trunk), true), foliageMesh('meadow-tree-foliage', meadowTrees), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('wild-rocks', wildRocks, true), mergedMesh('wild-plants', wildPlants, false), mergedMesh('shallows', shallowGeometries(), false), foam, waveBands, ...sparkles, grass.object)
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2
     foamMaterial.color.lerpColors(FOAM_DIM_COLOR, FOAM_BRIGHT_COLOR, MathUtils.smoothstep(pulse, 0, 1))
+  }
+
+  function animateWater(elapsedSeconds: number) {
+    pulseBetween(waveBands, WAVE_DIM_COLOR, WAVE_BRIGHT_COLOR, elapsedSeconds / WAVE_PULSE_SECONDS)
+    sparkles.forEach((sparkle, index) => pulseBetween(sparkle, SPARKLE_DIM_COLOR, SPARKLE_BRIGHT_COLOR, elapsedSeconds / SPARKLE_TWINKLE_SECONDS + index / SPARKLE_GROUP_COUNT))
   }
 
   function cullChunks(characterPosition: Vector3) {
@@ -175,7 +208,7 @@ export function createKalmarWorld() {
 
   return {
     group,
-    collisionGeometries: [...entries.flatMap(({ parts }) => collisionOf(parts)), ...withoutColors(pathGeometries()), ...withoutColors(meadowTrees.map((tree) => tree.trunk))],
+    collisionGeometries: [...entries.flatMap(({ parts }) => collisionOf(parts)), ...withoutColors(pathGeometries()), ...withoutColors(meadowTrees.map((tree) => tree.trunk)), ...withoutColors(wildRocks)],
     footprints: entries.flatMap(({ parts }) => parts.footprints),
     benchSeats: entries.flatMap(({ parts }) => parts.seats),
     leafSources: [...entries.flatMap(({ parts }) => leafSourcesOf(parts.trees)), ...leafSourcesOf(meadowTrees)],
@@ -184,6 +217,7 @@ export function createKalmarWorld() {
       setFoliageTime(frame.elapsedSeconds)
       grass.update(frame)
       pulseFoam(frame.elapsedSeconds)
+      animateWater(frame.elapsedSeconds)
       cullChunks(frame.characterPosition)
       hideRoofsAboveCharacter(frame.characterPosition)
     },

@@ -1,5 +1,7 @@
 import { Color } from 'three'
 import { lathe } from '../../../buildings/primitives'
+import { addPlacedGeometry } from '../../../ground/rocks'
+import { reedClump } from '../../../ground/wildPlants'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addLampPost, addMeadowGrass, addTrees, frameAt } from '../../decor'
 import { addJetty, addLane } from '../../furniture'
@@ -11,13 +13,13 @@ export const PIER_START: UnitPoint = [2.2, 0]
 export const PIER_END: UnitPoint = [6.2, 0]
 const PAVILION_CENTRE: UnitPoint = [6.3, 0]
 const SANDCASTLE_CENTRE: UnitPoint = [1.7, -2.6]
+const REED_SEED = 9150
 const REED_SPOTS: UnitPoint[] = [[3, 3.6], [3.2, 4], [3, 4.4], [3.1, -4.2], [3, -4.7], [3.2, -5.1]]
 
 const COLORS = {
   pavilionWall: new Color('#e9e3d2'),
   pavilionRoof: new Color('#7a3b2c'),
   sandcastle: new Color('#d8bd8c'),
-  reed: new Color('#9aa05a'),
 }
 
 const LANES: UnitPoint[][] = [
@@ -38,7 +40,7 @@ function addSandcastle(parts: PocketParts) {
 }
 
 function addReeds(parts: PocketParts) {
-  for (const spot of REED_SPOTS) lathe(parts.structure, spot, [{ radius: 0.09, height: 0 }, { radius: 0.04, height: 0.6 }, { radius: 0, height: 0.8 }], 5, COLORS.reed)
+  REED_SPOTS.forEach((spot, index) => addPlacedGeometry(parts.plants, spot, reedClump(REED_SEED + index), REED_SEED + index))
 }
 
 function addRedTimberHouses(parts: PocketParts) {

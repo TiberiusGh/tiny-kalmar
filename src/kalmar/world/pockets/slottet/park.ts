@@ -7,6 +7,8 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBench, addBlossomTree, addDiscPad, addFlowerBed, addLampPost, addMeadowGrass, addTrees, frameAt, LAWN_LIFT } from '../../decor'
 import { addFlagPole } from '../../furniture'
 import type { PocketParts, WaterBodyDefinition } from '../../pocketKit'
+import { addPlacedGeometry } from '../../../ground/rocks'
+import { lilyPads, reedClump } from '../../../ground/wildPlants'
 import { BANDSTAND_BASE_HEIGHT, TERRACE_CENTRE, addBandstandTerrace } from './bandstandTerrace'
 
 export const pondWaterBody: WaterBodyDefinition = { points: [[11.7, -0.4], [11.7, 2.2]], radii: [1, 1] }
@@ -23,6 +25,11 @@ const LAWN_COLOR = new Color('#9ccf6b')
 const DUCK_COLOR = new Color('#f6f1e4')
 const BEAK_COLOR = new Color('#f0a43a')
 const DUCK_POSITIONS: UnitPoint[] = [[11.5, 0.5], [11.9, 1.2], [11.3, 1.5]]
+const LILY_PAD_SPOTS: UnitPoint[] = [[11.6, 0.0], [11.9, 1.8]]
+const POND_REED_SPOTS: UnitPoint[] = [[12.5, 0.6], [10.9, 2.4]]
+const POND_PLANT_SEED = 7500
+const LILY_PAD_LIFT = 0.012
+const REED_SINK = 0.1
 const BIG_TREES: UnitPoint[] = [[-12.3, -2.2], [-12.0, 0.1], [-11.0, 6.8], [-7.2, 10.2], [-1.5, 12.0], [4.0, 11.4], [-9.4, -2.8], [-8.6, -4.0], [-6.5, -7.8], [8.6, -9.0], [9.8, -8.6], [10.5, 7.2]]
 const BLOSSOM_TREES: UnitPoint[] = [[-8.6, -9.9], [-3.4, -12.2]]
 const FLOWER_BEDS: UnitPoint[] = [[6.4, -10.6], [-4.4, -11.4]]
@@ -54,11 +61,17 @@ function addDucks(parts: PocketParts) {
   }
 }
 
+function addPondPlants(parts: PocketParts) {
+  LILY_PAD_SPOTS.forEach((spot, index) => addPlacedGeometry(parts.plants, spot, lilyPads(POND_PLANT_SEED + index), POND_PLANT_SEED + index, SEA_LEVEL_HEIGHT + LILY_PAD_LIFT))
+  POND_REED_SPOTS.forEach((spot, index) => addPlacedGeometry(parts.plants, spot, reedClump(POND_PLANT_SEED + 10 + index), POND_PLANT_SEED + 10 + index, SEA_LEVEL_HEIGHT - REED_SINK))
+}
+
 export function addStadsparken(parts: PocketParts) {
   addDiscPad(parts.details, [-5.2, -10.9], 1.8, LAWN_LIFT, LAWN_COLOR)
   addBandstandTerrace(parts)
   addBandstand(parts)
   addDucks(parts)
+  addPondPlants(parts)
   addTrees(parts, BIG_TREES, 7100)
   BLOSSOM_TREES.forEach((point, index) => addBlossomTree(parts, point, 7300 + index))
   FLOWER_BEDS.forEach((centre, index) => addFlowerBed(parts, frameAt(centre, 0.8, 0.35), 720 + index))

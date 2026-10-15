@@ -3,7 +3,7 @@ import { buildingFootprints } from '../../../buildings/footprints'
 import { rectangleRing } from '../../../buildings/orientedFrame'
 import { addHouse } from '../../../buildings/houses'
 import { PLINTH_DARKNESS } from '../../../buildings/palette'
-import { lathe } from '../../../buildings/primitives'
+import { addRock, boulderRings, LIMESTONE } from '../../../ground/rocks'
 import { levelsToHeight } from '../../../projection'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { frameAt } from '../../decor'
@@ -12,8 +12,12 @@ import type { PocketParts } from '../../pocketKit'
 const SHORE_ROCKS: { point: UnitPoint; radius: number; height: number }[] = [
   { point: [-1.4, -4.5], radius: 0.5, height: 0.35 },
   { point: [3.2, -3.5], radius: 0.45, height: 0.4 },
+  { point: [-0.55, -4.75], radius: 0.18, height: 0.14 },
+  { point: [-2.2, -4.0], radius: 0.14, height: 0.1 },
+  { point: [3.95, -3.0], radius: 0.16, height: 0.13 },
 ]
-const ROCK_COLOR = new Color('#8e8f93')
+const ROCK_SEGMENTS = 7
+const ROCK_SEED = 9300
 const OBSERVATORY_WALL = new Color('#f4efe0')
 const OBSERVATORY_CENTRE: UnitPoint = [-3.55, -0.63]
 const OBSERVATORY_HEADING_DEGREES = 280
@@ -26,12 +30,11 @@ function addObservatory(parts: PocketParts) {
   parts.footprints.push(...buildingFootprints(outline))
 }
 
-function addShoreRock(parts: PocketParts, point: UnitPoint, radius: number, height: number) {
-  const profile = [{ radius, height: -0.6 }, { radius: radius * 0.9, height: height * 0.55 }, { radius: radius * 0.5, height }, { radius: 0, height: height * 1.08 }]
-  lathe(parts.structure, point, profile, 7, ROCK_COLOR, point[0])
+function addShoreRock(parts: PocketParts, point: UnitPoint, radius: number, height: number, seed: number) {
+  addRock(parts.structure, point, boulderRings(radius, height), ROCK_SEGMENTS, seed, LIMESTONE)
 }
 
 export function addOttenby(parts: PocketParts) {
   addObservatory(parts)
-  for (const rock of SHORE_ROCKS) addShoreRock(parts, rock.point, rock.radius, rock.height)
+  SHORE_ROCKS.forEach((rock, index) => addShoreRock(parts, rock.point, rock.radius, rock.height, ROCK_SEED + index))
 }
