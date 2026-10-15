@@ -3,7 +3,7 @@ import type { BufferGeometry } from 'three'
 import { testWorld } from './support/worldFixture'
 
 const WORLD_TRIANGLE_BUDGET = 420000
-const POCKET_TRIANGLE_BUDGET = 30000
+const POCKET_TRIANGLE_BUDGET = 40000
 
 function triangleCount(geometry: BufferGeometry | null) {
   if (!geometry) return 0

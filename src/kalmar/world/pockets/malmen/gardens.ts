@@ -41,7 +41,7 @@ const UTILITY_POLES: UnitPoint[] = [[-0.9, 6.2], [1.5, 2.6], [1.5, 0.5]]
 
 function woodenStyle(building: WoodenBuilding): BuildingStyle {
   const facade = new Color(building.facade)
-  return { facade, plinth: new Color('#d9d2c0'), roof: new Color(building.roof), wallHeight: levelsToHeight(building.levels), seed: building.levels * 13 }
+  return { facade, plinth: new Color('#d9d2c0'), roof: new Color(building.roof), wallHeight: levelsToHeight(building.levels), seed: building.levels * 13, cladding: 'timber' }
 }
 
 function addWoodenBuilding(parts: PocketParts, building: WoodenBuilding) {

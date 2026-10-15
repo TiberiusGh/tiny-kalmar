@@ -3,12 +3,15 @@ import { pick, stableRandom } from '../meshParts'
 import { levelsToHeight } from '../projection'
 import type { KalmarBuilding } from '../worldData'
 
+export type Cladding = 'stucco' | 'timber'
+
 export interface BuildingStyle {
   facade: Color
   plinth: Color
   roof: Color
   wallHeight: number
   seed: number
+  cladding?: Cladding
 }
 
 export const FACADE_COLORS = ['#efc96f', '#e8a08a', '#f4e8c8', '#bfd8b0', '#a9c0d0', '#f6f3ea', '#e5b0b5', '#e6c08a']
@@ -67,6 +70,25 @@ const DARK_WALL_LIGHTNESS = 0.3
 const LIGHT_WALL_LIGHTNESS = 0.7
 const LIGHT_WALL_TRIM_DARKNESS = 0.75
 const MID_WALL_TRIM_LIGHTENING = 0.4
+
+const TIMBER_TRIM = new Color('#f4f1e8')
+const PALE_TIMBER_TRIM = new Color('#6f8f86')
+const PALE_TIMBER_LIGHTNESS = 0.82
+
+export function isTimber(style: BuildingStyle) {
+  return style.cladding === 'timber'
+}
+
+function timberTrimColor(facade: Color) {
+  const { l: lightness } = facade.getHSL({ h: 0, s: 0, l: 0 })
+  if (lightness > PALE_TIMBER_LIGHTNESS) return PALE_TIMBER_TRIM.clone()
+  return TIMBER_TRIM.clone()
+}
+
+export function houseTrimColor(style: BuildingStyle) {
+  if (isTimber(style)) return timberTrimColor(style.facade)
+  return trimColorFor(style.facade)
+}
 
 export function trimColorFor(facade: Color) {
   const { l: lightness } = facade.getHSL({ h: 0, s: 0, l: 0 })
