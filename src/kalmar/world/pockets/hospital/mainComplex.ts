@@ -29,7 +29,11 @@ const COLORS = {
   door: new Color('#4a7f9a'),
   stairGlass: new Color('#a9c6d6'),
   stairFrame: new Color('#5f7684'),
+  plant: new Color('#9aa3aa'),
+  louvre: new Color('#6c757c'),
+  cross: new Color('#c8333a'),
 }
+const STAIR_BAND_SPACING = 0.55
 
 const WING_WINDOWS = { bottomHeight: 0.5, width: 0.7, height: 0.6, spacing: 1.05 }
 const TOWER_WINDOWS = { bottomHeight: 0.5, width: 0.55, height: 0.6, spacing: 0.8 }
@@ -76,6 +80,23 @@ function addTower(parts: PocketParts) {
 function addStairTower(parts: PocketParts) {
   const frame = frameAt(STAIR_TOWER_CENTRE, 0.4, 0.6)
   prism(parts.structure, frame, -0.3, 3.3, COLORS.stairGlass, COLORS.stairFrame)
+  for (let bandBottom = STAIR_BAND_SPACING; bandBottom < 3.3; bandBottom += STAIR_BAND_SPACING) {
+    prism(parts.details, frameAt(STAIR_TOWER_CENTRE, 0.42, 0.62), bandBottom, bandBottom + 0.05, COLORS.stairFrame, COLORS.stairFrame)
+  }
+}
+
+function addRoofPlant(parts: PocketParts) {
+  const roofTop = TOWER_HEIGHT + 0.16
+  prism(parts.structure, frameAt([TOWER_CENTRE[0], TOWER_CENTRE[1] - 0.25], 0.5, 0.55), roofTop, roofTop + 0.45, COLORS.plant, COLORS.roofSlab)
+  prism(parts.details, frameAt([TOWER_CENTRE[0], TOWER_CENTRE[1] - 0.25], 0.52, 0.57), roofTop + 0.15, roofTop + 0.3, COLORS.louvre, COLORS.louvre)
+}
+
+function addHospitalCross(parts: PocketParts) {
+  const faceY = TOWER_CENTRE[1] + TOWER_HALF_WIDTH + 0.03
+  const signBottom = TOWER_HEIGHT - 0.95
+  prism(parts.details, frameAt([TOWER_CENTRE[0], faceY], 0.3, 0.02), signBottom, signBottom + 0.6, COLORS.whiteBand, COLORS.whiteBand)
+  prism(parts.details, frameAt([TOWER_CENTRE[0], faceY + 0.02], 0.07, 0.02), signBottom + 0.08, signBottom + 0.52, COLORS.cross, COLORS.cross)
+  prism(parts.details, frameAt([TOWER_CENTRE[0], faceY + 0.02], 0.22, 0.02), signBottom + 0.23, signBottom + 0.37, COLORS.cross, COLORS.cross)
 }
 
 export function addMainComplex(parts: PocketParts) {
@@ -83,5 +104,7 @@ export function addMainComplex(parts: PocketParts) {
     addWing(parts)
     addTower(parts)
     addStairTower(parts)
+    addRoofPlant(parts)
+    addHospitalCross(parts)
   })
 }
