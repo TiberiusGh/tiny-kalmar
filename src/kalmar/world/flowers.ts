@@ -14,6 +14,13 @@ const STEM_RADIUS = 0.009
 const STEM_SIDE_COUNT = 3
 const MAXIMUM_LEAN = 0.35
 const LEAF_LENGTH = 0.07
+const TULIP_PETALS = 5
+const LAVENDER_BUDS = 4
+const DAISY_PETALS = 9
+const DAISY_WHITE = new Color('#fbf8ef')
+const LAVENDER_PURPLE = new Color('#9a7bd6')
+
+type FlowerKind = 'open' | 'tulip' | 'daisy' | 'lavender'
 const LEAF_HALF_WIDTH = 0.022
 
 interface FlowerAxes {
@@ -111,15 +118,65 @@ function flowerSpec(random: SeededRandom): FlowerSpec {
   }
 }
 
+function addTulipCup(soup: TriangleSoup, axes: FlowerAxes, headCentre: Vector3, spec: FlowerSpec) {
+  const pointAt = (angle: number, radius: number, rise: number) => headCentre.clone().add(radialOffset(axes, angle, radius)).add(axes.stalk.clone().multiplyScalar(rise))
+  const cupHeight = spec.headRadius * 1.3
+  for (let petal = 0; petal < TULIP_PETALS; petal++) {
+    const angle = spec.leanAngle + (petal / TULIP_PETALS) * Math.PI * 2
+    const halfAngle = Math.PI / TULIP_PETALS
+    const base = pointAt(angle, spec.headRadius * 0.15, 0)
+    const left = pointAt(angle - halfAngle, spec.headRadius * 0.55, cupHeight * 0.55)
+    const right = pointAt(angle + halfAngle, spec.headRadius * 0.55, cupHeight * 0.55)
+    const tip = pointAt(angle, spec.headRadius * 0.45, cupHeight)
+    const outward = radialOffset(axes, angle, 1)
+    soup.addFacingTriangle(base, left, tip, outward, spec.petalColor)
+    soup.addFacingTriangle(base, tip, right, outward, spec.petalColor)
+  }
+}
+
+function addLavenderSpike(soup: TriangleSoup, axes: FlowerAxes, headCentre: Vector3, spec: FlowerSpec) {
+  for (let bud = 0; bud < LAVENDER_BUDS; bud++) {
+    const budCentre = headCentre.clone().add(axes.stalk.clone().multiplyScalar(bud * spec.headRadius * 0.45 - spec.headRadius * 0.3))
+    const radius = spec.headRadius * (0.38 - bud * 0.05)
+    const top = budCentre.clone().add(axes.stalk.clone().multiplyScalar(radius * 1.6))
+    const ring = Array.from({ length: 3 }, (_, corner) => budCentre.clone().add(radialOffset(axes, spec.leanAngle + bud + (corner / 3) * Math.PI * 2, radius)))
+    ring.forEach((corner, index) => soup.addFacingTriangle(corner, ring[(index + 1) % ring.length], top, corner.clone().sub(budCentre).add(axes.stalk.clone().multiplyScalar(radius)), spec.petalColor))
+  }
+}
+
+function addOpenBloom(soup: TriangleSoup, axes: FlowerAxes, headCentre: Vector3, spec: FlowerSpec, petalTurn: number) {
+  for (let petal = 0; petal < spec.petalCount; petal++) addPetal(soup, axes, headCentre, petalTurn + (petal / spec.petalCount) * Math.PI * 2, spec)
+  addCentre(soup, axes, headCentre, spec)
+}
+
+function flowerKind(random: SeededRandom): FlowerKind {
+  const roll = random.next()
+  if (roll < 0.2) return 'tulip'
+  if (roll < 0.35) return 'lavender'
+  if (roll < 0.55) return 'daisy'
+  return 'open'
+}
+
+function adjustedSpec(spec: FlowerSpec, kind: FlowerKind): FlowerSpec {
+  if (kind === 'daisy') return { ...spec, petalCount: DAISY_PETALS, petalColor: DAISY_WHITE, centreColor: SUNNY_CENTRE_COLOR }
+  if (kind === 'lavender') return { ...spec, petalColor: LAVENDER_PURPLE, stemHeight: spec.stemHeight * 1.2, headRadius: spec.headRadius * 0.8 }
+  if (kind === 'tulip') return { ...spec, stemHeight: spec.stemHeight * 1.25, leanAmount: spec.leanAmount * 0.4 }
+  return spec
+}
+
 export function addFlower(soup: TriangleSoup, centre: UnitPoint, lift: number, seed: number) {
   const random = createSeededRandom(seed)
-  const spec = flowerSpec(random)
+  const baseSpec = flowerSpec(random)
+  const kind = flowerKind(random)
+  const spec = adjustedSpec(baseSpec, kind)
   const axes = flowerAxes(centre, spec, lift)
   const headCentre = addStem(soup, axes, spec.stemHeight)
   const firstLeafAngle = random.range(0, Math.PI * 2)
-  addLeaf(soup, axes, spec.stemHeight * 0.25, firstLeafAngle, LEAF_COLORS[0])
-  addLeaf(soup, axes, spec.stemHeight * 0.5, firstLeafAngle + Math.PI * 0.85, LEAF_COLORS[1])
+  addLeaf(soup, axes, spec.stemHeight * 0.2, firstLeafAngle, LEAF_COLORS[0])
+  addLeaf(soup, axes, spec.stemHeight * 0.45, firstLeafAngle + Math.PI * 0.85, LEAF_COLORS[1])
+  addLeaf(soup, axes, spec.stemHeight * 0.05, firstLeafAngle + Math.PI * 1.5, LEAF_COLORS[0])
   const petalTurn = random.range(0, Math.PI * 2)
-  for (let petal = 0; petal < spec.petalCount; petal++) addPetal(soup, axes, headCentre, petalTurn + (petal / spec.petalCount) * Math.PI * 2, spec)
-  addCentre(soup, axes, headCentre, spec)
+  if (kind === 'tulip') return addTulipCup(soup, axes, headCentre, spec)
+  if (kind === 'lavender') return addLavenderSpike(soup, axes, headCentre, spec)
+  addOpenBloom(soup, axes, headCentre, spec, petalTurn)
 }

@@ -133,3 +133,68 @@ export function flatRing(soup: TriangleSoup, space: LocalSpace, outer: [number, 
     soup.addOutwardTriangle(a, c, d, color)
   })
 }
+
+export function rod(soup: TriangleSoup, from: Vector3, to: Vector3, radius: number, color: Color, sideCount = 5) {
+  const direction = to.clone().sub(from).normalize()
+  let reference = from.clone().normalize()
+  if (Math.abs(reference.dot(direction)) > 0.95) reference = new Vector3(1, 0, 0)
+  const firstSide = direction.clone().cross(reference).normalize()
+  const secondSide = direction.clone().cross(firstSide).normalize()
+  const offsets = Array.from({ length: sideCount }, (_, side) => {
+    const angle = (side / sideCount) * Math.PI * 2
+    return firstSide.clone().multiplyScalar(Math.cos(angle) * radius).add(secondSide.clone().multiplyScalar(Math.sin(angle) * radius))
+  })
+  offsets.forEach((offset, side) => {
+    const next = offsets[(side + 1) % sideCount]
+    const facing = offset.clone().add(next)
+    const corners = [from.clone().add(offset), from.clone().add(next), to.clone().add(next), to.clone().add(offset)]
+    soup.addFacingTriangle(corners[0], corners[1], corners[2], facing, color)
+    soup.addFacingTriangle(corners[0], corners[2], corners[3], facing, color)
+  })
+}
+
+export function rodPath(soup: TriangleSoup, points: Vector3[], radius: number, color: Color, sideCount = 5) {
+  for (let index = 0; index < points.length - 1; index++) rod(soup, points[index], points[index + 1], radius, color, sideCount)
+}
+
+export function tiltedSlat(soup: TriangleSoup, space: LocalSpace, halfLength: number, lower: [number, number], upper: [number, number], thickness: number, color: Color) {
+  const ring = (along: number) => [
+    space.position(along, lower[0], lower[1]),
+    space.position(along, upper[0], upper[1]),
+    space.position(along, upper[0] - thickness, upper[1]),
+    space.position(along, lower[0] - thickness, lower[1]),
+  ]
+  cuboid(soup, [...ring(-halfLength), ...ring(halfLength)], color)
+}
+
+export function doubleSidedQuad(soup: TriangleSoup, corners: Vector3[], color: Color) {
+  const [a, b, c, d] = corners
+  soup.addQuad(a, b, c, d, color)
+  soup.addQuad(a, d, c, b, color)
+}
+
+export interface FlagCloth {
+  hoist: Vector3
+  outward: Vector3
+  sideways: Vector3
+  up: Vector3
+  width: number
+  height: number
+}
+
+export function wavyFlag(soup: TriangleSoup, cloth: FlagCloth, columnStops: number[], rowStops: number[], colorAt: (column: number, row: number) => Color) {
+  const pointAt = (alongFraction: number, upFraction: number) => {
+    const ripple = Math.sin(alongFraction * Math.PI * 2.2) * 0.06 * cloth.width * alongFraction
+    const droop = alongFraction * alongFraction * 0.08 * cloth.height
+    return cloth.hoist.clone()
+      .addScaledVector(cloth.outward, alongFraction * cloth.width)
+      .addScaledVector(cloth.sideways, ripple)
+      .addScaledVector(cloth.up, upFraction * cloth.height - droop)
+  }
+  for (let column = 0; column < columnStops.length - 1; column++) {
+    for (let row = 0; row < rowStops.length - 1; row++) {
+      const corners = [pointAt(columnStops[column], rowStops[row]), pointAt(columnStops[column + 1], rowStops[row]), pointAt(columnStops[column + 1], rowStops[row + 1]), pointAt(columnStops[column], rowStops[row + 1])]
+      doubleSidedQuad(soup, corners, colorAt(column, row))
+    }
+  }
+}
