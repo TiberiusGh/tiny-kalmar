@@ -1,9 +1,11 @@
-import { Color, ConeGeometry, DodecahedronGeometry, Matrix4, Quaternion, Vector3 } from 'three'
+import { Matrix4, Quaternion, Vector3 } from 'three'
 import { fractalNoise } from '../../planet/noise'
 import { createSeededRandom } from '../../world/seededRandom'
 import { bushGeometriesAtDirection, treeGeometriesAtDirection } from '../ground/trees'
 import { globeDirection, placementAxes, surfaceDistance, unitsInFrame } from './globe'
-import { paintedGeometry, stableRandom } from '../meshParts'
+import { stableRandom } from '../meshParts'
+import { boulderRings, craggyRock, LIMESTONE, slabRings } from '../ground/rocks'
+import { juniper, wildflowerClump } from '../ground/wildPlants'
 import { ISLAND_STRAIGHT_HALF_LENGTH, STRAIT_CENTRE_OFFSET, STRAIT_HALF_WIDTH } from './pockets/kalmarsund'
 import { pockets, type Pocket } from './layout'
 import { distanceOutsidePaths } from './pathRoutes'
@@ -21,9 +23,13 @@ const SHORE_CLEARANCE = 2.2
 const MAXIMUM_TREE_COUNT = 360
 const LONELY_DISTANCE = 3.6
 const TREE_SEED_OFFSET = 30000
-const JUNIPER_COLOR = new Color('#3f6b45')
-const LIMESTONE_COLOR = new Color('#b9b5a8')
-const STONE_CHANCE = 0.3
+const ALVAR_SPACING = 0.75
+const ALVAR_POCKET_CLEARANCE = 0.8
+const ALVAR_SHORE_CLEARANCE = 1
+const ALVAR_PATH_CLEARANCE = 0.8
+const SLAB_CHANCE = 0.2
+const STONE_CHANCE = 0.32
+const FLOWER_CHANCE = 0.18
 const BUSH_CHANCE = 0.45
 const BUSH_DISTANCE = 0.75
 const GRASS_CANDIDATE_COUNT = 60000
@@ -37,7 +43,7 @@ const islandAxes = placementAxes(pockets.kalmarsund)
 
 const pocketCentres = Object.values<Pocket>(pockets).map((pocket) => ({ direction: globeDirection(pocket), flatRadius: pocket.kit.flatRadius }))
 
-function randomDirection(random: ReturnType<typeof createSeededRandom>) {
+export function randomDirection(random: ReturnType<typeof createSeededRandom>) {
   const height = random.range(-1, 1)
   const angle = random.range(0, Math.PI * 2)
   const ring = Math.sqrt(1 - height * height)
@@ -55,6 +61,13 @@ function isClearMeadow(direction: Vector3) {
   return distanceOutsidePaths(direction) > PATH_CLEARANCE
 }
 
+function isClearAlvar(direction: Vector3) {
+  if (pocketCentres.some((pocket) => surfaceDistance(direction, pocket.direction) < pocket.flatRadius + ALVAR_POCKET_CLEARANCE)) return false
+  const shore = shoreAt(direction)
+  if (shore && (shore.isWater || shore.shoreDistance < ALVAR_SHORE_CLEARANCE)) return false
+  return distanceOutsidePaths(direction) > ALVAR_PATH_CLEARANCE
+}
+
 function distanceToNearestContent(direction: Vector3, chosen: Vector3[]) {
   const pocketDistance = Math.min(...pocketCentres.map((pocket) => surfaceDistance(direction, pocket.direction) - pocket.flatRadius))
   const treeDistance = Math.min(Infinity, ...chosen.map((other) => surfaceDistance(direction, other)))
@@ -65,7 +78,7 @@ function isSpacedFrom(chosen: Vector3[], direction: Vector3) {
   return chosen.every((other) => surfaceDistance(direction, other) > TREE_SPACING)
 }
 
-function isOnOland(direction: Vector3) {
+export function isOnOland(direction: Vector3) {
   const [across, along] = unitsInFrame(islandAxes, direction)
   const insideStraight = Math.abs(across) < STRAIT_CENTRE_OFFSET - STRAIT_HALF_WIDTH && Math.abs(along) <= ISLAND_STRAIGHT_HALF_LENGTH
   const capCentre = Math.sign(along) * ISLAND_STRAIGHT_HALF_LENGTH
@@ -81,12 +94,16 @@ function placedOnGround(direction: Vector3, seed: number) {
   return new Matrix4().compose(up.clone().multiplyScalar(terrainRadiusAt(up) - 0.05), lean.multiply(turn), new Vector3(scale, scale, scale))
 }
 
+function alvarShape(seed: number) {
+  const roll = stableRandom(seed * 3.1)
+  if (roll < SLAB_CHANCE) return craggyRock(slabRings(0.45 + stableRandom(seed * 1.9) * 0.3, 0.12), 7, seed, LIMESTONE)
+  if (roll < STONE_CHANCE) return craggyRock(boulderRings(0.28, 0.24), 6, seed, LIMESTONE)
+  if (roll < STONE_CHANCE + FLOWER_CHANCE) return wildflowerClump(seed)
+  return juniper(seed)
+}
+
 function alvarPlant(direction: Vector3, seed: number) {
-  const isStone = stableRandom(seed * 3.1) < STONE_CHANCE
-  const shape = isStone ? new DodecahedronGeometry(0.35, 0).scale(1, 0.55, 1).translate(0, 0.12, 0) : new ConeGeometry(0.32, 1.3, 6).translate(0, 0.65, 0)
-  const geometry = shape.toNonIndexed().applyMatrix4(placedOnGround(direction, seed))
-  geometry.deleteAttribute('uv')
-  return paintedGeometry(geometry, isStone ? LIMESTONE_COLOR : JUNIPER_COLOR)
+  return alvarShape(seed).applyMatrix4(placedOnGround(direction, seed))
 }
 
 function chosenTreeDirections() {
@@ -109,14 +126,30 @@ function bushDirectionBeside(direction: Vector3, seed: number) {
   return direction.clone().addScaledVector(offset, BUSH_DISTANCE / terrainRadiusAt(direction)).normalize()
 }
 
-export function meadowTreeGeometries() {
-  return chosenTreeDirections().flatMap((direction, index) => {
+interface MeadowPlanting {
+  direction: Vector3
+  seed: number
+  isBush: boolean
+}
+
+function bushBeside(direction: Vector3, seed: number): MeadowPlanting[] {
+  if (stableRandom(seed * 4.7) > BUSH_CHANCE) return []
+  const bushDirection = bushDirectionBeside(direction, seed)
+  if (!isClearMeadow(bushDirection)) return []
+  return [{ direction: bushDirection, seed, isBush: true }]
+}
+
+export function meadowPlantings() {
+  return chosenTreeDirections().flatMap((direction, index): MeadowPlanting[] => {
     const seed = TREE_SEED_OFFSET + index
-    const tree = treeGeometriesAtDirection(direction, seed, terrainRadiusAt(direction) - 0.05)
-    if (stableRandom(seed * 4.7) > BUSH_CHANCE) return [tree]
-    const bushDirection = bushDirectionBeside(direction, seed)
-    if (!isClearMeadow(bushDirection)) return [tree]
-    return [tree, bushGeometriesAtDirection(bushDirection, seed, terrainRadiusAt(bushDirection) - 0.05)]
+    return [{ direction, seed, isBush: false }, ...bushBeside(direction, seed)]
+  })
+}
+
+export function meadowTreeGeometries() {
+  return meadowPlantings().map(({ direction, seed, isBush }) => {
+    const groundRadius = terrainRadiusAt(direction) - 0.05
+    return isBush ? bushGeometriesAtDirection(direction, seed, groundRadius) : treeGeometriesAtDirection(direction, seed, groundRadius)
   })
 }
 
@@ -149,7 +182,7 @@ export function alvarGeometries() {
   const chosen: Vector3[] = []
   for (let candidate = 0; candidate < CANDIDATE_COUNT; candidate++) {
     const direction = randomDirection(random)
-    if (!isOnOland(direction) || !isClearMeadow(direction) || !isSpacedFrom(chosen, direction)) continue
+    if (!isOnOland(direction) || !isClearAlvar(direction) || chosen.some((other) => surfaceDistance(direction, other) < ALVAR_SPACING)) continue
     chosen.push(direction)
   }
   return chosen.map((direction, index) => alvarPlant(direction, TREE_SEED_OFFSET + 5000 + index))

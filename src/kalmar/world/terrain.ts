@@ -67,7 +67,7 @@ function terraced(height: number) {
   return (floorLevel + riser) * TERRACE_STEP
 }
 
-function isCliffCoast(direction: Vector3) {
+export function isCliffCoast(direction: Vector3) {
   return fractalNoise(direction.x * CLIFF_FREQUENCY, direction.y * CLIFF_FREQUENCY, direction.z * CLIFF_FREQUENCY, CLIFF_SEED, 2) > CLIFF_THRESHOLD
 }
 

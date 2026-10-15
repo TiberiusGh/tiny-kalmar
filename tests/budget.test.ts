@@ -1,5 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import type { BufferGeometry } from 'three'
+import { alvarGeometries } from '../src/kalmar/world/meadow'
+import { wildFeatures } from '../src/kalmar/world/wilds'
 import { testWorld } from './support/worldFixture'
 
 const WORLD_TRIANGLE_BUDGET = 420000
@@ -25,8 +27,9 @@ describe('triangle budget', () => {
   test('the whole world stays within budget', () => {
     const { planet, meadowTrees } = testWorld()
     const meadow = meadowTrees.reduce((total, tree) => total + triangleCount(tree.trunk) + tree.crowns.reduce((sum, crown) => sum + triangleCount(crown), 0), 0)
-    const total = pocketTriangles().reduce((sum, pocket) => sum + pocket.triangles, 0) + meadow + triangleCount(planet.collisionGeometry)
-    console.log(`world triangles: ${total}`)
+    const nature = [...wildFeatures().map((feature) => feature.geometry), ...alvarGeometries()].reduce((sum, geometry) => sum + triangleCount(geometry), 0)
+    const total = pocketTriangles().reduce((sum, pocket) => sum + pocket.triangles, 0) + meadow + nature + triangleCount(planet.collisionGeometry)
+    console.log(`world triangles: ${total} (nature ${nature})`)
     expect(total).toBeLessThan(WORLD_TRIANGLE_BUDGET)
   })
 })

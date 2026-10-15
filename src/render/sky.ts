@@ -62,7 +62,9 @@ void main() {
   float density = cloudDensity(direction) * band;
   float body = step(0.54, density);
   float highlight = step(0.62, cloudDensity(direction + normalize(up) * 0.02) * band);
-  vec3 cloud = mix(cloudShadeColor, cloudLightColor, highlight);
+  float supported = step(0.58, cloudDensity(direction - normalize(up) * 0.035) * band);
+  vec3 cloud = mix(cloudShadeColor * 0.88, cloudShadeColor, supported);
+  cloud = mix(cloud, cloudLightColor, highlight);
   gl_FragColor = vec4(mix(sky, cloud, body), 1.0);
 }
 `
