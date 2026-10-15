@@ -2,6 +2,7 @@ import { Color, Vector3 } from 'three'
 import { addWindowRow, type WindowRow } from './facade'
 import { archedWall, block, type ArchOpening } from './castleBlocks'
 import { addBanner } from './castleProps'
+import { addCopperHelmet } from './castleHelmet'
 import type { CastleLayout } from './castleLayout'
 import { WALKWAY_COLOR, WALL_COLOR } from './castleRampart'
 import { unitsInFrame } from '../world/globe'
@@ -23,9 +24,8 @@ const ROOF_OVERHANG = 0.12
 const ROOF_RISE = 1.25
 const KEEP_HALF_SIZE = 0.62
 const KEEP_TOP_HEIGHT = 5.2
-const KEEP_DOME_STEPS = [[0.7, 0], [0.82, 0.18], [0.7, 0.5], [0.4, 0.85], [0.25, 1.05]]
-const KEEP_LANTERN_STEPS = [[0.24, 1.05], [0.24, 1.55]]
-const KEEP_SPIRE_STEPS = [[0.32, 1.55], [0.1, 2.1], [0, 2.8]]
+const KEEP_CORNICE_OVERHANG = 0.07
+const KEEP_HELMET_HEIGHT_SCALE = 0.9
 const KEEP_WINDOW_ROW: WindowRow = { bottomHeight: 3.4, width: 0.16, height: 0.9, spacing: 0.7 }
 const FLOOR_COLOR = new Color('#b5835a')
 const FLOOR_EDGE_COLOR = new Color('#8c6a48')
@@ -39,10 +39,9 @@ const GOLD_COLOR = new Color('#f2c54a')
 const CLOTH_COLOR = new Color('#f4efe2')
 const CLOTH_TOP_COLOR = new Color('#e3d6b6')
 const PEWTER_COLOR = new Color('#9aa3ab')
-const ROOF_COLOR = new Color('#a9b0ba')
-const KEEP_COLOR = new Color('#ebd0bc')
-const KEEP_TRIM_COLOR = new Color('#c9b4a0')
-const COPPER_COLOR = new Color('#a9cebd')
+const ROOF_COLOR = new Color('#a5523e')
+const KEEP_COLOR = new Color('#f3ead6')
+const KEEP_TRIM_COLOR = new Color('#ddd2bb')
 const OUTER_WINDOW_ROW: WindowRow = { bottomHeight: 1.0, width: 0.3, height: 0.7, spacing: 1.1 }
 const TABLE_HALF_LENGTH = 1.5
 const TABLE_ACROSS: [number, number] = [-0.05, 0.32]
@@ -108,14 +107,14 @@ function addRoof(hallRoof: TriangleSoup, frame: OrientedFrame) {
 
 function addKeep(hallRoof: TriangleSoup, frame: OrientedFrame) {
   const keep = subFrame(frame, [0, 0], [KEEP_HALF_SIZE, KEEP_HALF_SIZE])
-  const cornice = subFrame(frame, [0, 0], [KEEP_HALF_SIZE + 0.07, KEEP_HALF_SIZE + 0.07])
+  const cornice = subFrame(frame, [0, 0], [KEEP_HALF_SIZE + KEEP_CORNICE_OVERHANG, KEEP_HALF_SIZE + KEEP_CORNICE_OVERHANG])
   const ring = rectangleRing(keep)
   prism(hallRoof, keep, HALL_HEIGHT - 0.3, KEEP_TOP_HEIGHT, KEEP_COLOR, KEEP_COLOR)
-  prism(hallRoof, cornice, KEEP_TOP_HEIGHT - 0.14, KEEP_TOP_HEIGHT, KEEP_TRIM_COLOR, KEEP_TRIM_COLOR)
-  ring.forEach((start, index) => addWindowRow(hallRoof, start, ring[(index + 1) % ring.length], KEEP_WINDOW_ROW))
-  lathe(hallRoof, keep.centre, KEEP_DOME_STEPS.map(([radius, rise]) => ({ radius, height: KEEP_TOP_HEIGHT + rise })), 8, COPPER_COLOR, Math.PI / 8)
-  lathe(hallRoof, keep.centre, KEEP_LANTERN_STEPS.map(([radius, rise]) => ({ radius, height: KEEP_TOP_HEIGHT + rise })), 6, KEEP_COLOR)
-  lathe(hallRoof, keep.centre, KEEP_SPIRE_STEPS.map(([radius, rise]) => ({ radius, height: KEEP_TOP_HEIGHT + rise })), 6, COPPER_COLOR)
+  prism(hallRoof, cornice, KEEP_TOP_HEIGHT - 0.14, KEEP_TOP_HEIGHT, KEEP_TRIM_COLOR, KEEP_TRIM_COLOR, true)
+  ring.forEach((start, index) => addWindowRow(hallRoof, start, ring[(index + 1) % ring.length], KEEP_WINDOW_ROW, -1, { trim: KEEP_TRIM_COLOR }))
+  const helmetRadius = (KEEP_HALF_SIZE + KEEP_CORNICE_OVERHANG) * Math.SQRT2
+  const startAngle = Math.atan2(frame.alongAxis[1], frame.alongAxis[0]) + Math.PI / 4
+  addCopperHelmet(hallRoof, { centre: keep.centre, baseHeight: KEEP_TOP_HEIGHT, radius: helmetRadius, heightScale: KEEP_HELMET_HEIGHT_SCALE, segmentCount: 4, startAngle }, true)
 }
 
 export function addHall(structure: TriangleSoup, details: TriangleSoup, hallRoof: TriangleSoup, layout: CastleLayout) {
