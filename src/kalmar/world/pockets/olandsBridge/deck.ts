@@ -1,6 +1,7 @@
 import { Color } from 'three'
-import { prism } from '../../../buildings/primitives'
+import { lathe, prism } from '../../../buildings/primitives'
 import type { TriangleSoup } from '../../../buildings/triangleSoup'
+import type { UnitPoint } from '../../../sphericalGeometry'
 import { frameAt } from '../../decor'
 import { addSlantedBox } from '../../slantedBox'
 import { BRIDGE_HALF_LENGTH, bridgeStations, DECK_HALF_WIDTH, deckHeightAt, girderBottomAt, RAIL_HEIGHT } from './profile'
@@ -15,11 +16,16 @@ const PIER_COLUMN_OFFSET = 0.62
 const PIER_COLUMN_HALF_SIZE = 0.08
 const MINIMUM_PIER_CLEARANCE = 0.3
 const HEAVY_PIER_CLEARANCE = 0.9
+const PIER_TAPER = 0.035
+const BEAM_DEPTH = 0.12
+const BEAM_HALF_THICKNESS = 0.09
+const HAUNCH_LENGTH = 0.3
+const HAUNCH_DROP = 0.16
 
 const COLORS = {
   asphalt: new Color('#d2d3cf'),
-  concrete: new Color('#cdc9b8'),
-  concreteDark: new Color('#a9a592'),
+  concrete: new Color('#c6c2b0'),
+  concreteDark: new Color('#aaa591'),
   rail: new Color('#e4e6e6'),
 }
 
@@ -76,12 +82,38 @@ function pierAlongPositions() {
   return Array.from({ length: count }, (_, step) => -BRIDGE_HALF_LENGTH + PIER_SPACING * (step + 0.5))
 }
 
-function addPierPair(soup: TriangleSoup, along: number, girderBottom: number) {
-  const columnHalfSize = girderBottom > HEAVY_PIER_CLEARANCE ? PIER_COLUMN_HALF_SIZE * 1.6 : PIER_COLUMN_HALF_SIZE
-  for (const side of [-1, 1]) {
-    const column = frameAt([side * PIER_COLUMN_OFFSET, along], columnHalfSize, columnHalfSize)
-    prism(soup, column, PIER_BOTTOM_HEIGHT, girderBottom, COLORS.concrete, COLORS.concrete)
+function addTaperedColumn(soup: TriangleSoup, centre: UnitPoint, topHalfSize: number, girderBottom: number) {
+  const profile = [{ radius: (topHalfSize + PIER_TAPER) * Math.SQRT2, height: PIER_BOTTOM_HEIGHT }, { radius: topHalfSize * Math.SQRT2, height: girderBottom }]
+  lathe(soup, centre, profile, 4, COLORS.concrete, Math.PI / 4)
+}
+
+function addHaunchedBeam(soup: TriangleSoup, along: number, girderBottom: number, beamReach: number) {
+  const haunchStart = beamReach - HAUNCH_LENGTH
+  const beamBottom = girderBottom - BEAM_DEPTH
+  const sections: [number, number, number, number][] = [
+    [-beamReach, -haunchStart, beamBottom - HAUNCH_DROP, beamBottom],
+    [-haunchStart, haunchStart, beamBottom, beamBottom],
+    [haunchStart, beamReach, beamBottom, beamBottom - HAUNCH_DROP],
+  ]
+  for (const [startAcross, endAcross, startBottom, endBottom] of sections) {
+    addSlantedBox(soup, {
+      start: [startAcross, along],
+      end: [endAcross, along],
+      halfWidth: BEAM_HALF_THICKNESS,
+      bottomHeightAt: ([across]) => startBottom + ((endBottom - startBottom) * (across - startAcross)) / (endAcross - startAcross),
+      topHeightAt: () => girderBottom + 0.02,
+      sideColor: COLORS.concreteDark,
+      topColor: COLORS.concreteDark,
+      hasEndCaps: startAcross === -beamReach || endAcross === beamReach,
+    })
   }
+}
+
+function addPierPair(soup: TriangleSoup, along: number, girderBottom: number) {
+  const isHeavy = girderBottom > HEAVY_PIER_CLEARANCE
+  const columnHalfSize = isHeavy ? PIER_COLUMN_HALF_SIZE * 1.6 : PIER_COLUMN_HALF_SIZE
+  for (const side of [-1, 1]) addTaperedColumn(soup, [side * PIER_COLUMN_OFFSET, along], columnHalfSize, girderBottom)
+  if (isHeavy) return addHaunchedBeam(soup, along, girderBottom, PIER_COLUMN_OFFSET + columnHalfSize + 0.04)
   const crossBeam = frameAt([0, along], 0.07, PIER_COLUMN_OFFSET + 0.12, 90)
   prism(soup, crossBeam, girderBottom - 0.14, girderBottom + 0.02, COLORS.concreteDark, COLORS.concreteDark)
 }
