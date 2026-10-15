@@ -3,8 +3,8 @@ import { recordPavedArea } from '../pavedAreas'
 import { Color } from 'three'
 import { addDoor, addWindowRow, slotCount } from '../../buildings/facade'
 import { buildingFootprints } from '../../buildings/footprints'
-import { rectangleRing } from '../../buildings/orientedFrame'
-import { hippedRoof, prism, pyramidRoof } from '../../buildings/primitives'
+import { rectangleRing, subFrame, type OrientedFrame } from '../../buildings/orientedFrame'
+import { hippedRoof, prism, pyramidRoof, surfacePoint } from '../../buildings/primitives'
 import type { TriangleSoup } from '../../buildings/triangleSoup'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addPad, frameAt, SAND_LIFT } from '../decor'
@@ -25,12 +25,17 @@ const TRACK_END = 10.2
 const RAIL_OFFSET = 0.36
 const SLEEPER_SPACING = 0.55
 const TRAIN_TRACK = TRACK_ROWS[0]
+const MANSARD_OVERHANG = 0.06
+const MANSARD_INSET = 0.35
+const MANSARD_LOWER_RISE = 0.85
+const MANSARD_UPPER_RISE = 0.3
 
 const COLORS = {
   wall: new Color('#e6d9a8'),
   plinth: new Color('#b8a98a'),
   roof: new Color('#6a4b45'),
   mansard: new Color('#1c1e27'),
+  mansardTop: new Color('#2b2e38'),
   copperRoof: new Color('#a6b6af'),
   awning: new Color('#2f6fb3'),
   clock: new Color('#fbf8ee'),
@@ -93,9 +98,37 @@ function addStationRoofs(parts: PocketParts) {
   }
   const centralFrame = frameAt(BUILDING_CENTRE, 1.7, BUILDING_HALF_WIDTH)
   prism(parts.structure, centralFrame, WALL_HEIGHT, WALL_HEIGHT + 0.7, COLORS.wall, COLORS.wall)
-  hippedRoof(parts.painted, centralFrame, WALL_HEIGHT + 0.7, 1.3, 0.1, COLORS.mansard)
-  for (const along of [-0.8, 0.8]) prism(parts.painted, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH + 0.2], 0.25, 0.2), WALL_HEIGHT + 0.7, WALL_HEIGHT + 1.3, COLORS.mansard, COLORS.trim)
+  prism(parts.structure, frameAt(BUILDING_CENTRE, 1.78, BUILDING_HALF_WIDTH + 0.08), WALL_HEIGHT + 0.6, WALL_HEIGHT + 0.7, COLORS.trim, COLORS.trim)
+  addMansard(parts.painted, centralFrame, WALL_HEIGHT + 0.7)
+  for (const along of [-0.8, 0.8]) addDormer(parts, along)
   prism(parts.details, frameAt([0, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.02], 0.3, 0.02), WALL_HEIGHT + 0.1, WALL_HEIGHT + 0.6, COLORS.clock, COLORS.clock)
+  addFacadeClockHands(parts)
+}
+
+function addFacadeClockHands(parts: PocketParts) {
+  const faceNorth = BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.05
+  prism(parts.details, frameAt([0, faceNorth], 0.022, 0.012), WALL_HEIGHT + 0.33, WALL_HEIGHT + 0.53, COLORS.clockHand, COLORS.clockHand)
+  prism(parts.details, frameAt([0.06, faceNorth], 0.08, 0.012), WALL_HEIGHT + 0.31, WALL_HEIGHT + 0.36, COLORS.clockHand, COLORS.clockHand)
+}
+
+function addMansard(soup: TriangleSoup, frame: OrientedFrame, eaveHeight: number) {
+  const lower = rectangleRing(subFrame(frame, [0, 0], [frame.halfLength + MANSARD_OVERHANG, frame.halfWidth + MANSARD_OVERHANG]))
+  const upperFrame = subFrame(frame, [0, 0], [frame.halfLength - MANSARD_INSET, frame.halfWidth - MANSARD_INSET])
+  const upper = rectangleRing(upperFrame)
+  const breakHeight = eaveHeight + MANSARD_LOWER_RISE
+  lower.forEach((corner, index) => {
+    const next = (index + 1) % lower.length
+    soup.addOutwardTriangle(surfacePoint(corner, eaveHeight), surfacePoint(lower[next], eaveHeight), surfacePoint(upper[next], breakHeight), COLORS.mansard)
+    soup.addOutwardTriangle(surfacePoint(corner, eaveHeight), surfacePoint(upper[next], breakHeight), surfacePoint(upper[index], breakHeight), COLORS.mansard)
+  })
+  hippedRoof(soup, upperFrame, breakHeight, MANSARD_UPPER_RISE, 0.04, COLORS.mansardTop)
+}
+
+function addDormer(parts: PocketParts, along: number) {
+  const dormer = frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH + 0.2], 0.22, 0.2)
+  prism(parts.painted, dormer, WALL_HEIGHT + 0.7, WALL_HEIGHT + 1.25, COLORS.trim, COLORS.trim)
+  prism(parts.details, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.005], 0.12, 0.01), WALL_HEIGHT + 0.8, WALL_HEIGHT + 1.15, COLORS.clockHand, COLORS.clockHand)
+  pyramidRoof(parts.painted, rectangleRing(dormer), WALL_HEIGHT + 1.25, 0.2, 0.04, COLORS.mansard)
 }
 
 function addAwnings(parts: PocketParts) {

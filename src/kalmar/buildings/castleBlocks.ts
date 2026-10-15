@@ -66,7 +66,7 @@ function archSoffit(soup: TriangleSoup, frame: OrientedFrame, acrossRange: Range
   }
 }
 
-function archway(soup: TriangleSoup, frame: OrientedFrame, acrossRange: Range, opening: ArchOpening, springHeight: number, topHeight: number, wallColor: Color, topColor: Color) {
+export function archway(soup: TriangleSoup, frame: OrientedFrame, acrossRange: Range, opening: ArchOpening, springHeight: number, topHeight: number, wallColor: Color, topColor: Color) {
   spandrelFace(soup, frame, acrossRange[0], -1, opening, springHeight, topHeight, wallColor)
   spandrelFace(soup, frame, acrossRange[1], 1, opening, springHeight, topHeight, wallColor)
   archSoffit(soup, frame, acrossRange, opening, springHeight, wallColor)
