@@ -28,10 +28,27 @@ function slerpDirection(from: Vector3, to: Vector3, blend: number) {
   return from.clone().multiplyScalar(fromWeight).addScaledVector(to, toWeight).normalize()
 }
 
+function ovalRadiusAt(bearing: number, oval: OvalRadians) {
+  const along = Math.cos(bearing - oval.turn)
+  const across = Math.sin(bearing - oval.turn)
+  return (oval.halfLong * oval.halfShort) / Math.hypot(oval.halfShort * along, oval.halfLong * across)
+}
+
+export interface OvalRadians {
+  halfLong: number
+  halfShort: number
+  turn: number
+}
+
 export function walkLoopAround(center: Vector3, radiusRadians: number): WalkLoop {
-  const waypoints = Array.from({ length: WAYPOINT_COUNT }, (_, index) =>
-    directionOffsetFrom(center, (index / WAYPOINT_COUNT) * Math.PI * 2, radiusRadians),
-  )
+  return walkOvalAround(center, { halfLong: radiusRadians, halfShort: radiusRadians, turn: 0 })
+}
+
+export function walkOvalAround(center: Vector3, oval: OvalRadians): WalkLoop {
+  const waypoints = Array.from({ length: WAYPOINT_COUNT }, (_, index) => {
+    const bearing = (index / WAYPOINT_COUNT) * Math.PI * 2
+    return directionOffsetFrom(center, bearing, ovalRadiusAt(bearing, oval))
+  })
   const segmentAngles = waypoints.map((waypoint, index) => waypoint.angleTo(waypoints[(index + 1) % WAYPOINT_COUNT]))
   const totalAngle = segmentAngles.reduce((sum, angle) => sum + angle, 0)
   return { waypoints, segmentAngles, totalAngle }

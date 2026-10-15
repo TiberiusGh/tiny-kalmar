@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, test } from 'vitest'
+import { npcDefinitions } from '../src/gameplay/content'
+import { townsfolkOutfit } from '../src/gameplay/townsfolk'
 import { findPart, PART_SLOTS } from '../src/character/avatarCatalog'
 import { DEFAULT_OUTFIT, GENDERS, loadOutfit, parseOutfitJson, randomOutfit, sanitizeOutfit, saveOutfit, seededOutfit, switchGender, type Outfit } from '../src/character/outfit'
 
+const TOWNSFOLK_SAMPLE = 10
+const MINIMUM_GENDER_SHARE = 0.3
 const NEW_PLAYER_COUNT = 30
 const MINIMUM_DISTINCT_OUTFITS = 20
 
@@ -159,5 +163,29 @@ describe('outfits without a gender', () => {
   test('a saved outfit round trips', () => {
     const outfit = randomOutfit()
     expect(parseOutfitJson(JSON.stringify(outfit))).toEqual(outfit)
+  })
+})
+
+describe('people in town', () => {
+  test('quest NPCs wear parts that fit their gender', () => {
+    for (const definition of npcDefinitions) {
+      const outfit = { ...seededOutfit(definition.id), ...definition.outfit } as Outfit
+      PART_SLOTS.forEach((slot) => {
+        const onlyFor = findPart(slot, outfit[slot])!.onlyFor
+        if (onlyFor !== undefined) expect(onlyFor, `${definition.id} ${slot} ${outfit[slot]}`).toBe(outfit.gender)
+      })
+    }
+  })
+
+  test('quest NPCs include both men and women', () => {
+    const genders = new Set(npcDefinitions.map((definition) => definition.outfit?.gender))
+    expect(genders.has('men') && genders.has('women')).toBe(true)
+  })
+
+  test('townsfolk are a mix of men and women', () => {
+    const genders = Array.from({ length: TOWNSFOLK_SAMPLE }, (_, index) => townsfolkOutfit(index).gender)
+    const womenShare = genders.filter((gender) => gender === 'women').length / genders.length
+    expect(womenShare).toBeGreaterThan(MINIMUM_GENDER_SHARE)
+    expect(womenShare).toBeLessThan(1 - MINIMUM_GENDER_SHARE)
   })
 })

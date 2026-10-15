@@ -27,6 +27,7 @@ import { createKalmarPlanet } from './kalmar/kalmarPlanet'
 import { createKalmarWorld } from './kalmar/world/world'
 import { placeDirection } from './kalmar/world/places'
 import { placementMapping } from './kalmar/world/globe'
+import { standingPositionOn } from './kalmar/world/standing'
 import { createToonPipeline } from './render/toonPipeline'
 import { createSky, SKY_HORIZON_COLOR } from './render/sky'
 import { createTimeOfDay } from './render/timeOfDay'
@@ -49,7 +50,6 @@ import { ambienceAmountsAt, footstepSurfaceAt } from './kalmar/world/surfaceSoun
 const SUN_DISTANCE = 30
 const SHADOW_REACH_ABOVE = 18
 const SHADOW_REACH_BELOW = 18
-const GROUND_PROBE_HEIGHT = 0.6
 const SUN_REFERENCE_AXIS = new Vector3(0, 1, 0)
 const CAPSULE_RADIUS = 0.22
 const CAPSULE_HEIGHT = 1.1
@@ -173,11 +173,7 @@ scene.add(rides.group)
 const collider = createCollider([planet.collisionGeometry, ...props.collisionGeometries])
 
 function standingPosition(direction: Vector3) {
-  const ground = planet.surfacePosition(direction)
-  const up = ground.clone().normalize()
-  const probeStart = ground.clone().addScaledVector(up, GROUND_PROBE_HEIGHT)
-  const hit = collider.raycastFirst(probeStart, up.negate(), GROUND_PROBE_HEIGHT * 2)
-  return hit ? hit.point : ground
+  return standingPositionOn(collider, planet.surfacePosition, direction)
 }
 
 const groundedPlanet = { ...planet, surfacePosition: standingPosition }

@@ -1,3 +1,4 @@
+import { FOLIAGE_SWAY_UNIFORMS } from './foliageSway'
 import {
   Color,
   DepthTexture,
@@ -66,7 +67,7 @@ function createRenderTargets(width: number, height: number) {
 
 function createNormalIdMaterial() {
   return new ShaderMaterial({
-    uniforms: { objectId: { value: 0 } },
+    uniforms: { objectId: { value: 0 }, swayWeight: { value: 0 }, ...FOLIAGE_SWAY_UNIFORMS },
     vertexShader: normalIdVertexShader,
     fragmentShader: normalIdFragmentShader,
     side: FrontSide,
@@ -153,6 +154,7 @@ export function createToonPipeline(options: { renderer: WebGLRenderer; scene: Sc
     const objectId = stableObjectId(object)
     object.onBeforeRender = (...args) => {
       normalIdMaterial.uniforms.objectId.value = objectId
+      normalIdMaterial.uniforms.swayWeight.value = object.userData.swaysInWind === true ? 1 : 0
       normalIdMaterial.uniformsNeedUpdate = true
       originalOnBeforeRender.apply(object, args)
     }

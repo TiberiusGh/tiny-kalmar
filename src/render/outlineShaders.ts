@@ -1,5 +1,9 @@
+import { FOLIAGE_SWAY_DECLARATIONS, FOLIAGE_SWAY_OFFSET } from './foliageSway'
+
 export const normalIdVertexShader = /* glsl */ `
 #include <common>
+${FOLIAGE_SWAY_DECLARATIONS}
+uniform float swayWeight;
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
 
@@ -20,6 +24,10 @@ void main() {
   #include <skinnormal_vertex>
   #include <defaultnormal_vertex>
   #include <begin_vertex>
+  if (swayWeight > 0.5) {
+    ${FOLIAGE_SWAY_OFFSET}
+    transformed += foliageSwayOffset;
+  }
   #include <morphtarget_vertex>
   #include <skinning_vertex>
   #include <project_vertex>

@@ -3,7 +3,7 @@ import type { Avatar } from '../src/character/avatar'
 import { createNpcs } from '../src/gameplay/npcs'
 import { describe, expect, test } from 'vitest'
 import { npcDefinitions } from '../src/gameplay/content'
-import { findPlacement } from '../src/gameplay/placement'
+import { findPlacement, walksAround } from '../src/gameplay/placement'
 import { surfaceDistance } from '../src/kalmar/world/globe'
 import { BufferGeometry, Float32BufferAttribute } from 'three'
 import { MeshBVH } from 'three-mesh-bvh'
@@ -54,7 +54,7 @@ describe('quest NPCs', () => {
 
   test('walking NPCs keep their whole loop', () => {
     const failures = placements().flatMap(({ definition, placement }) => {
-      if (definition.walkLoopRadius === undefined || placement.walkLoop) return []
+      if (!walksAround(definition) || placement.walkLoop) return []
       return [`${definition.id} wanted to roam but no open loop was found near ${definition.location.place}`]
     })
     expect(failureReport('Lost walk loops', failures)).toBe('')
@@ -69,7 +69,7 @@ describe('quest NPCs', () => {
       footprints: builtPockets.flatMap((built) => built.parts.footprints),
       createAvatar: () => stubAvatar(avatarObjects),
     })
-    const failures = npcs.filter((npc) => npc.definition.walkLoopRadius !== undefined).flatMap((npc) => {
+    const failures = npcs.filter((npc) => walksAround(npc.definition)).flatMap((npc) => {
       const avatarObject = avatarObjects[npcs.indexOf(npc)]
       const turns: number[] = []
       let previous = facingOf(avatarObject)

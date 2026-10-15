@@ -1,6 +1,6 @@
 import { Matrix4, Quaternion, Vector3, type Scene } from 'three'
 import type { Avatar } from '../character/avatar'
-import { seededOutfit, type Outfit } from '../character/outfit'
+import { GENDERS, seededOutfit, switchGender, type Outfit } from '../character/outfit'
 import type { Planet } from '../planet/planet'
 import type { PathRoute } from '../kalmar/world/pathRoutes'
 import type { Pocket } from '../kalmar/world/layout'
@@ -33,11 +33,15 @@ function startRouteIndices(graph: WalkGraph) {
   return indices.filter((index) => graph.routes[index].totalDistance >= MINIMUM_START_ROUTE_DISTANCE)
 }
 
+export function townsfolkOutfit(index: number) {
+  return switchGender(seededOutfit(`townsfolk-${index}`), GENDERS[index % GENDERS.length])
+}
+
 function createWalkers(graph: WalkGraph, createAvatar: (outfit: Outfit) => Avatar) {
   const startRoutes = startRouteIndices(graph)
   const walkerCount = Math.min(WALKER_COUNT, startRoutes.length)
   return Array.from({ length: walkerCount }, (_, index): Walker => ({
-    avatar: createAvatar(seededOutfit(`townsfolk-${index}`)),
+    avatar: createAvatar(townsfolkOutfit(index)),
     person: createTownsperson({
       graph,
       seed: index + 1,

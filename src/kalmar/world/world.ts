@@ -74,6 +74,7 @@ function foliageMesh(name: string, trees: PocketParts['trees']) {
   mesh.name = name
   mesh.castShadow = true
   mesh.receiveShadow = true
+  mesh.userData.swaysInWind = true
   return mesh
 }
 
