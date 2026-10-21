@@ -1,10 +1,12 @@
 import { createFlamingoRig } from './flamingoRig'
-import { createTigerRig, createZebraRig } from './bigCatAndZebraRigs'
+import { createLemurRig, createMacaqueRig } from './primateRigs'
+import { createTigerRig } from './tigerRig'
+import { createZebraRig } from './zebraRig'
 import type { CreatureRig } from './quadrupedRig'
 import { createSheepRig } from './sheepRig'
 import type { Temperament } from './wanderer'
 
-export type Species = 'sheep' | 'tiger' | 'zebra' | 'flamingo'
+export type Species = 'sheep' | 'tiger' | 'zebra' | 'flamingo' | 'macaque' | 'lemur'
 
 export interface SpeciesProfile {
   temperament: Temperament
@@ -63,8 +65,9 @@ export const speciesProfiles: Record<Species, SpeciesProfile> = {
       rests: [
         { activity: 'standing', weight: 2, minimumSeconds: 1.5, maximumSeconds: 3 },
         { activity: 'looking', weight: 2, minimumSeconds: 2, maximumSeconds: 4 },
+        { activity: 'sitting', weight: 3, minimumSeconds: 8, maximumSeconds: 18 },
       ],
-      restChance: 0.3,
+      restChance: 0.4,
     },
     separation: 1.1,
     createRig: createTigerRig,
@@ -85,5 +88,40 @@ export const speciesProfiles: Record<Species, SpeciesProfile> = {
     },
     separation: 0.3,
     createRig: createFlamingoRig,
+  },
+  macaque: {
+    temperament: {
+      walkSpeed: 0.4,
+      turnRate: 2.4,
+      radius: 0.2,
+      route: 'roam',
+      destinationDistance: { minimum: 0.3, maximum: 0.9 },
+      rests: [
+        { activity: 'sitting', weight: 6, minimumSeconds: 6, maximumSeconds: 16 },
+        { activity: 'grazing', weight: 3, minimumSeconds: 3, maximumSeconds: 7 },
+        { activity: 'looking', weight: 3, minimumSeconds: 2, maximumSeconds: 4 },
+        { activity: 'standing', weight: 1, minimumSeconds: 1.5, maximumSeconds: 3 },
+      ],
+      restChance: 1,
+    },
+    separation: 0.45,
+    createRig: createMacaqueRig,
+  },
+  lemur: {
+    temperament: {
+      walkSpeed: 0.45,
+      turnRate: 2.6,
+      radius: 0.18,
+      route: 'roam',
+      destinationDistance: { minimum: 0.3, maximum: 1 },
+      rests: [
+        { activity: 'sitting', weight: 6, minimumSeconds: 6, maximumSeconds: 14 },
+        { activity: 'looking', weight: 3, minimumSeconds: 2, maximumSeconds: 4 },
+        { activity: 'standing', weight: 2, minimumSeconds: 1.5, maximumSeconds: 3 },
+      ],
+      restChance: 1,
+    },
+    separation: 0.4,
+    createRig: createLemurRig,
   },
 }

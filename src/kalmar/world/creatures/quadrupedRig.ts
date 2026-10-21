@@ -7,6 +7,13 @@ export interface CreatureRig {
   pose(state: WandererState, elapsedSeconds: number, deltaSeconds: number): void
 }
 
+export interface SeatSpec {
+  bodyPitch: number
+  bodyDrop: number
+  frontLegAngle: number
+  rearLegAngle: number
+}
+
 export interface QuadrupedSpec {
   body: BufferGeometry
   head: BufferGeometry
@@ -22,6 +29,7 @@ export interface QuadrupedSpec {
   walkingHeadPitch: number
   tailPivot: Triple
   tailSwish: { amplitude: number; speed: number }
+  seat?: SeatSpec
   swingAmplitude: number
   strideRadiansPerUnit: number
   modelScale: number
@@ -32,25 +40,27 @@ const MUNCH_SPEED = 9
 const MUNCH_AMPLITUDE = 0.05
 const WALK_NOD_AMPLITUDE = 0.04
 const MOVING_SPEED_THRESHOLD = 0.02
+const SEAT_BLEND_RATE = 2.5
 
 interface Leg {
   pivot: Group
   swingSign: 1 | -1
+  isFront: boolean
 }
 
-function legAt(spec: QuadrupedSpec, along: number, across: number, swingSign: 1 | -1): Leg {
+function legAt(spec: QuadrupedSpec, along: number, across: number, swingSign: 1 | -1, isFront: boolean): Leg {
   const pivot = new Group()
   pivot.position.set(along, spec.hipHeight, across)
   pivot.add(partMesh('leg', spec.leg))
-  return { pivot, swingSign }
+  return { pivot, swingSign, isFront }
 }
 
 function createLegs(spec: QuadrupedSpec) {
   return [
-    legAt(spec, spec.frontHipAlong, -spec.hipAcross, 1),
-    legAt(spec, spec.frontHipAlong, spec.hipAcross, -1),
-    legAt(spec, spec.rearHipAlong, -spec.hipAcross, -1),
-    legAt(spec, spec.rearHipAlong, spec.hipAcross, 1),
+    legAt(spec, spec.frontHipAlong, -spec.hipAcross, 1, true),
+    legAt(spec, spec.frontHipAlong, spec.hipAcross, -1, true),
+    legAt(spec, spec.rearHipAlong, -spec.hipAcross, -1, false),
+    legAt(spec, spec.rearHipAlong, spec.hipAcross, 1, false),
   ]
 }
 
@@ -64,11 +74,25 @@ export function createQuadrupedRig(spec: QuadrupedSpec): CreatureRig {
   tail.position.set(...spec.tailPivot)
   tail.add(partMesh('tail', spec.tail))
   const legs = createLegs(spec)
-  root.add(partMesh('body', spec.body), neck, tail, ...legs.map((leg) => leg.pivot))
+  const frame = new Group()
+  frame.add(partMesh('body', spec.body), neck, tail, ...legs.map((leg) => leg.pivot))
+  root.add(frame)
   let walkBlend = 0
+  let seatBlend = 0
+
+  function seatLegAngle(leg: Leg) {
+    if (!spec.seat) return 0
+    const worldAngle = leg.isFront ? spec.seat.frontLegAngle : spec.seat.rearLegAngle
+    return (worldAngle - spec.seat.bodyPitch) * seatBlend
+  }
+
+  function poseFrame() {
+    frame.rotation.z = (spec.seat?.bodyPitch ?? 0) * seatBlend
+    frame.position.y = -(spec.seat?.bodyDrop ?? 0) * seatBlend
+  }
 
   function poseLegs(phase: number) {
-    for (const leg of legs) leg.pivot.rotation.z = Math.sin(phase) * spec.swingAmplitude * walkBlend * leg.swingSign
+    for (const leg of legs) leg.pivot.rotation.z = Math.sin(phase) * spec.swingAmplitude * walkBlend * (1 - seatBlend) * leg.swingSign + seatLegAngle(leg)
   }
 
   function poseNeck(state: WandererState, phase: number, elapsedSeconds: number) {
@@ -77,7 +101,8 @@ export function createQuadrupedRig(spec: QuadrupedSpec): CreatureRig {
     const carried = spec.walkingHeadPitch * walkBlend * (1 - lowering)
     const nod = Math.sin(phase * 2) * WALK_NOD_AMPLITUDE * walkBlend
     neck.position.set(spec.neckPivot[0] + spec.loweredNeckShift[0] * lowering, spec.neckPivot[1] + spec.loweredNeckShift[1] * lowering, spec.neckPivot[2])
-    neck.rotation.set(0, state.headYaw, -spec.loweringAngle * lowering + carried + nod + munch)
+    const levelled = -(spec.seat?.bodyPitch ?? 0) * seatBlend
+    neck.rotation.set(0, state.headYaw, -spec.loweringAngle * lowering + carried + nod + munch + levelled)
   }
 
   function poseTail(elapsedSeconds: number) {
@@ -89,7 +114,10 @@ export function createQuadrupedRig(spec: QuadrupedSpec): CreatureRig {
     pose(state, elapsedSeconds, deltaSeconds) {
       const isMoving = state.speed > MOVING_SPEED_THRESHOLD ? 1 : 0
       walkBlend = MathUtils.clamp(walkBlend + (isMoving - walkBlend) * Math.min(1, WALK_BLEND_RATE * deltaSeconds), 0, 1)
+      const seatTarget = state.activity === 'sitting' ? 1 : 0
+      seatBlend = MathUtils.clamp(seatBlend + (seatTarget - seatBlend) * Math.min(1, SEAT_BLEND_RATE * deltaSeconds), 0, 1)
       const phase = state.walkedDistance * spec.strideRadiansPerUnit
+      poseFrame()
       poseLegs(phase)
       poseNeck(state, phase, elapsedSeconds)
       poseTail(elapsedSeconds)

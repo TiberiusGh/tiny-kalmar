@@ -3,7 +3,7 @@ import { createSeededRandom } from '../../../world/seededRandom'
 import type { UnitPoint } from '../../sphericalGeometry'
 import type { Obstacle, Pasture } from './pasture'
 
-export type RestActivity = 'grazing' | 'looking' | 'standing'
+export type RestActivity = 'grazing' | 'looking' | 'standing' | 'sitting'
 export type Activity = RestActivity | 'walking'
 
 export interface RestOption {
@@ -60,7 +60,7 @@ const INITIAL_REST_SECONDS = { minimum: 0.5, maximum: 4 }
 const HEAD_LOWERING_RATE = 1.4
 const HEAD_YAW_RATE = 1.6
 const YAW_RETARGET_SECONDS = { minimum: 1, maximum: 2.4 }
-const YAW_RANGE_BY_ACTIVITY: Record<Activity, number> = { walking: 0, standing: 0, grazing: 0.25, looking: 0.9 }
+const YAW_RANGE_BY_ACTIVITY: Record<Activity, number> = { walking: 0, standing: 0, grazing: 0.25, looking: 0.9, sitting: 0.5 }
 const PACE_ACROSS_JITTER = 0.15
 const PACE_END_MARGIN = 0.1
 

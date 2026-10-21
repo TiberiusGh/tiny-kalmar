@@ -4,8 +4,9 @@ import type { CreatureRig } from './quadrupedRig'
 import type { WandererState } from './wanderer'
 
 const COLORS = {
-  feather: new Color('#f27fa1'),
-  featherLight: new Color('#f7a3bb'),
+  feather: new Color('#ee6f96'),
+  featherLight: new Color('#f9b4c8'),
+  featherDeep: new Color('#e2557f'),
   wingTip: new Color('#2a2420'),
   leg: new Color('#e0587f'),
   beakBase: new Color('#f8cdd9'),
@@ -17,11 +18,12 @@ const MODEL_SCALE = 0.85
 const LEG_SEGMENT_LENGTH = 0.28
 const HIP_HEIGHT = 0.56
 const HIP_ACROSS = 0.05
-const NECK_BASE = { along: 0.17, height: 0.7 }
-const NECK_SEGMENT_LENGTH = 0.1
-const RESTING_NECK_BENDS = [-0.35, 0.55, 0.55, -0.9, -0.5]
-const FEEDING_NECK_BENDS = [-0.5, -0.55, -0.55, -0.45, -0.2]
-const HEAD_DROOP = -0.35
+const NECK_BASE = { along: 0.17, height: 0.72 }
+const NECK_SEGMENT_LENGTH = 0.085
+const RESTING_NECK_BENDS = [-0.5, 0.2, 0.25, 0.3, 0.15, -0.2, -0.6]
+const FEEDING_NECK_BENDS = [-0.3, -0.45, -0.4, -0.3, -0.2, -0.1, -0.05]
+const RESTING_HEAD_PITCH = -0.3
+const FEEDING_HEAD_PITCH = 1.3
 const SWAY_SPEED = 0.9
 const SWAY_AMPLITUDE = 0.1
 const SWING_AMPLITUDE = 0.5
@@ -36,21 +38,26 @@ const LEG_SIDES = [-1, 1]
 
 const flamingoGeometry = memoized(() => ({
   body: mergedPart([
-    blob(COLORS.feather, [0.22, 0.12, 0.1], [0, 0.62, 0]),
-    blob(COLORS.featherLight, [0.12, 0.11, 0.09], [0.14, 0.64, 0]),
-    blob(COLORS.featherLight, [0.2, 0.09, 0.11], [-0.03, 0.67, 0]),
-    blob(COLORS.wingTip, [0.09, 0.03, 0.09], [-0.21, 0.63, 0]),
-    blob(COLORS.feather, [0.08, 0.04, 0.05], [-0.27, 0.6, 0]),
+    blob(COLORS.featherLight, [0.22, 0.12, 0.1], [0, 0.62, 0]),
+    blob(COLORS.featherLight, [0.13, 0.11, 0.09], [0.14, 0.65, 0]),
+    blob(COLORS.feather, [0.2, 0.08, 0.115], [-0.03, 0.68, 0]),
+    blob(COLORS.featherDeep, [0.14, 0.05, 0.12], [-0.08, 0.72, 0]),
+    blob(COLORS.wingTip, [0.1, 0.035, 0.1], [-0.22, 0.65, 0]),
+    blob(COLORS.featherLight, [0.07, 0.04, 0.05], [-0.28, 0.6, 0]),
   ]),
-  upperLeg: mergedPart([limb(COLORS.leg, 0.016, 0.013, LEG_SEGMENT_LENGTH)]),
-  lowerLeg: mergedPart([limb(COLORS.leg, 0.013, 0.011, LEG_SEGMENT_LENGTH), blob(COLORS.leg, [0.06, 0.008, 0.04], [0.03, -LEG_SEGMENT_LENGTH, 0])]),
-  neckSegment: mergedPart([limb(COLORS.feather, 0.026, 0.022, NECK_SEGMENT_LENGTH, [0, 0, 0], [Math.PI, 0, 0])]),
+  upperLeg: mergedPart([limb(COLORS.leg, 0.014, 0.011, LEG_SEGMENT_LENGTH), blob(COLORS.featherDeep, [0.022, 0.022, 0.022], [0, -LEG_SEGMENT_LENGTH, 0])]),
+  lowerLeg: mergedPart([limb(COLORS.leg, 0.011, 0.009, LEG_SEGMENT_LENGTH), blob(COLORS.leg, [0.06, 0.008, 0.04], [0.03, -LEG_SEGMENT_LENGTH, 0])]),
+  neckSegments: RESTING_NECK_BENDS.map((_, index) => {
+    const color = new Color().lerpColors(COLORS.featherLight, COLORS.feather, index / (RESTING_NECK_BENDS.length - 1))
+    return mergedPart([limb(color, 0.024, 0.02, NECK_SEGMENT_LENGTH + 0.01, [0, 0, 0], [Math.PI, 0, 0])])
+  }),
   head: mergedPart([
-    blob(COLORS.feather, [0.05, 0.04, 0.035], [0.03, 0, 0]),
-    blob(COLORS.beakBase, [0.05, 0.02, 0.025], [0.1, -0.012, 0], [0, 0, -0.15]),
-    blob(COLORS.beakTip, [0.035, 0.018, 0.02], [0.15, -0.035, 0], [0, 0, -0.5]),
-    blob(COLORS.eye, [0.012, 0.012, 0.012], [0.04, 0.015, -0.032]),
-    blob(COLORS.eye, [0.012, 0.012, 0.012], [0.04, 0.015, 0.032]),
+    blob(COLORS.feather, [0.05, 0.04, 0.036], [0.03, 0, 0]),
+    blob(COLORS.beakBase, [0.05, 0.026, 0.028], [0.09, -0.008, 0], [0, 0, -0.1]),
+    blob(COLORS.beakBase, [0.04, 0.022, 0.024], [0.14, -0.024, 0], [0, 0, -0.5]),
+    blob(COLORS.beakTip, [0.035, 0.018, 0.02], [0.175, -0.055, 0], [0, 0, -1.0]),
+    blob(COLORS.eye, [0.012, 0.012, 0.012], [0.045, 0.014, -0.034]),
+    blob(COLORS.eye, [0.012, 0.012, 0.012], [0.045, 0.014, 0.034]),
   ]),
 }))
 
@@ -76,9 +83,9 @@ function createNeck() {
   const base = new Group()
   base.position.set(NECK_BASE.along, NECK_BASE.height, 0)
   base.rotation.order = 'YZX'
-  const segments = RESTING_NECK_BENDS.map(() => {
+  const segments = RESTING_NECK_BENDS.map((_, index) => {
     const segment = new Group()
-    segment.add(partMesh('neck', geometry.neckSegment))
+    segment.add(partMesh('neck', geometry.neckSegments[index]))
     return segment
   })
   const head = new Group()
@@ -118,7 +125,7 @@ export function createFlamingoRig(): CreatureRig {
       const sway = Math.sin(elapsedSeconds * SWAY_SPEED + index * 0.9) * SWAY_AMPLITUDE * (1 - state.headLowering)
       segment.rotation.z = RESTING_NECK_BENDS[index] + sway + FEEDING_NECK_BENDS[index] * state.headLowering
     })
-    neck.head.rotation.z = -Math.PI / 2 + HEAD_DROOP
+    neck.head.rotation.z = MathUtils.lerp(RESTING_HEAD_PITCH, FEEDING_HEAD_PITCH, state.headLowering)
   }
 
   return {
