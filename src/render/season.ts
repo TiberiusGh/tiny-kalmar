@@ -1,3 +1,5 @@
+import { LAND_TOP_RADIUS } from '../kalmar/projection'
+
 export type Season = 'spring' | 'summer' | 'autumn' | 'winter'
 
 const SEASONS: Season[] = ['spring', 'summer', 'autumn', 'winter']
@@ -35,7 +37,9 @@ float isBroadleaf = smoothstep(0.1, 0.16, foliageLuma);
 float turnsInAutumn = step(0.3, foliageTreeHash) * foliageGreenness * isBroadleaf;
 diffuseColor.rgb = mix(diffuseColor.rgb, autumnLeaves, turnsInAutumn * autumnTint);
 float snowOnCrown = smoothstep(0.05, 0.45, vFoliageUpness);
-diffuseColor.rgb = mix(diffuseColor.rgb, SNOW_COLOR, snowOnCrown * snowCover);
+float foliageHeight = length(vFoliageWorldPosition) - ${LAND_TOP_RADIUS.toFixed(4)};
+float buriedInSnow = 1.0 - smoothstep(0.12, 0.3, foliageHeight);
+diffuseColor.rgb = mix(diffuseColor.rgb, SNOW_COLOR, max(snowOnCrown, buriedInSnow) * snowCover);
 `
 
 export const GRASS_SEASON_FRAGMENT = /* glsl */ `
