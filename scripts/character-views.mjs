@@ -57,18 +57,20 @@ for (const [pocketId, east, north] of spots) {
   shots.push((await send('Page.captureScreenshot', { format: 'png' })).result.data)
 }
 
-const columns = 2
+const columns = Number(process.env.COLUMNS ?? 2)
+const cellWidth = 1280 / columns
+const cellHeight = 800 / columns
 const rows = Math.ceil(shots.length / columns)
 const composeGrid = `(async (images) => {
   const canvas = document.createElement('canvas')
   canvas.width = 1280
-  canvas.height = ${rows * 400}
+  canvas.height = ${rows * cellHeight}
   const context = canvas.getContext('2d')
   for (const [index, data] of images.entries()) {
     const image = new Image()
     image.src = 'data:image/png;base64,' + data
     await image.decode()
-    context.drawImage(image, (index % ${columns}) * 640, Math.floor(index / ${columns}) * 400, 640, 400)
+    context.drawImage(image, (index % ${columns}) * ${cellWidth}, Math.floor(index / ${columns}) * ${cellHeight}, ${cellWidth}, ${cellHeight})
   }
   return canvas.toDataURL('image/png').split(',')[1]
 })(${JSON.stringify(shots)})`
