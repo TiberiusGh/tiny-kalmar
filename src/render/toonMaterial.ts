@@ -14,6 +14,7 @@ export function pavingHeightStrength(heightAboveGround: number) {
 
 export const lampGlowUniform = { value: 0 }
 const LAMP_GLASS_LINEAR = new Color('#ffe9a8')
+const WINDOW_PANE_LINEAR = new Color('#34475c')
 
 type SurfaceShader = Parameters<NonNullable<MeshToonMaterial['onBeforeCompile']>>[0]
 
@@ -102,7 +103,7 @@ float lumaOfSurface = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));
 float isPaving = groundLevelness * step(0.92, vSurfaceUpness) * step(saturationOfSurface, 0.3) * step(0.35, lumaOfSurface) * step(lumaOfSurface, 0.82);
 vec2 cobble = cobbleCell(vSurfaceWorldPosition * 2.6);
 float mortar = 1.0 - smoothstep(0.03, 0.09, cobble.x);
-vec3 paved = diffuseColor.rgb * (0.94 + cobble.y * 0.12) * (1.0 - mortar * 0.3);
+vec3 paved = diffuseColor.rgb * (0.96 + cobble.y * 0.08) * (1.0 - mortar * 0.18);
 diffuseColor.rgb = mix(diffuseColor.rgb, paved, isPaving);
 `
 
@@ -113,6 +114,10 @@ diffuseColor.rgb *= 0.95 + step(0.72, speckle) * 0.1 - step(speckle, 0.18) * 0.0
 
 const LAMP_UNIFORM_DECLARATION = /* glsl */ `
 uniform vec3 lampGlassColor;
+uniform vec3 windowPaneColor;
+const vec3 LIT_WINDOW_COLOR = vec3(1.0, 0.62, 0.26);
+const float LIT_WINDOW_SHARE = 0.55;
+const float WINDOW_ROOM_SIZE = 1.1;
 `
 
 const LAMP_POOL_REACH = 3.8
@@ -136,13 +141,17 @@ totalEmissiveRadiance += diffuseColor.rgb * LAMP_POOL_COLOR * min(lampPoolLight,
 const LAMP_SURFACE_TEST = /* glsl */ `
 #ifdef USE_COLOR
 float isLampSurface = 1.0 - step(0.06, distance(vColor.rgb, lampGlassColor));
+float isWindowPane = 1.0 - step(0.02, distance(vColor.rgb, windowPaneColor));
 #else
 float isLampSurface = 0.0;
+float isWindowPane = 0.0;
 #endif
+float isLitRoom = step(surfaceHash(floor(vSurfaceWorldPosition / WINDOW_ROOM_SIZE)), LIT_WINDOW_SHARE);
 `
 
 const LAMP_EMISSION = /* glsl */ `
 totalEmissiveRadiance += lampGlassColor * isLampSurface * lampGlow * 1.8;
+totalEmissiveRadiance += LIT_WINDOW_COLOR * isWindowPane * isLitRoom * lampGlow * 1.1;
 `
 
 function variationShader(variation: SurfaceVariation) {
@@ -162,6 +171,7 @@ function addLampPools(shader: SurfaceShader) {
 
 function addLampGlow(shader: SurfaceShader) {
   shader.uniforms.lampGlassColor = { value: LAMP_GLASS_LINEAR }
+  shader.uniforms.windowPaneColor = { value: WINDOW_PANE_LINEAR }
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>${LAMP_UNIFORM_DECLARATION}`)
     .replace('#include <color_fragment>', `#include <color_fragment>${LAMP_SURFACE_TEST}`)

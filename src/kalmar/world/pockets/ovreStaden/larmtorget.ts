@@ -9,8 +9,8 @@ const FOUNTAIN_CENTRE: UnitPoint = [-1.8, 1.7]
 const CAFE_TABLES: UnitPoint[] = [[1.2, -2.4], [2.4, -1.9], [1.0, -3.7]]
 
 const COLORS = {
-  basin: new Color('#2f4a3c'),
-  column: new Color('#263d31'),
+  basin: new Color('#4a6b58'),
+  column: new Color('#3e5a4a'),
   water: new Color('#4c86a8'),
   statue: new Color('#5a4630'),
   tableTop: new Color('#f4efe2'),

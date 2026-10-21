@@ -7,7 +7,7 @@ import { constantHeight, hippedRoof, wallBand } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
 
 const PLINTH = new Color('#81745f')
-const SLATE = new Color('#4a423b')
+const SLATE = new Color('#5f5852')
 const SINK_DEPTH = 0.3
 const ROOF_RISE = 1.5
 const ROOF_OVERHANG = 0.1
