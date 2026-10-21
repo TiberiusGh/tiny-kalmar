@@ -93,5 +93,11 @@ export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
     return step
   }
 
-  return { update, applyCamera, startZoom, cameraYawStep, isActive: () => stage !== 'finished' }
+  function overviewShare() {
+    if (stage === 'overview') return 1
+    if (stage === 'finished') return 0
+    return 1 - easeInOut(Math.min(zoomElapsed / ZOOM_SECONDS, 1))
+  }
+
+  return { update, applyCamera, startZoom, cameraYawStep, overviewShare, isActive: () => stage !== 'finished' }
 }

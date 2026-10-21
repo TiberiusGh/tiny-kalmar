@@ -28,6 +28,7 @@ import { createKalmarWorld } from './kalmar/world/world'
 import { placeDirection } from './kalmar/world/places'
 import { placementMapping } from './kalmar/world/globe'
 import { standingPositionOn } from './kalmar/world/standing'
+import { createLampHalos } from './render/lampHalos'
 import { createLampLights, findLampPositions } from './render/lampLights'
 import { waterUniforms } from './render/waterSurface'
 import { createToonPipeline } from './render/toonPipeline'
@@ -176,7 +177,10 @@ const creatures = createCreatures({ solidsByPocket: props.solidsByPocket })
 scene.add(creatures.group)
 const rides = createRides()
 scene.add(rides.group)
-const lampLights = createLampLights(findLampPositions(props.group))
+const lampPositions = findLampPositions(props.group)
+const lampLights = createLampLights(lampPositions)
+const lampHalos = createLampHalos(lampPositions)
+scene.add(lampHalos.object)
 const collider = createCollider([planet.collisionGeometry, ...props.collisionGeometries])
 
 function standingPosition(direction: Vector3) {
@@ -312,10 +316,12 @@ function frame(timestamp: number) {
   introCamera.update(deltaSeconds)
   followCamera.turn(introCamera.cameraYawStep(deltaSeconds))
   introCamera.applyCamera(camera, { up: character.up, heading: followCamera.heading() })
+  pipeline.setTiltShift(introCamera.overviewShare())
   sky.update({ camera, up: character.up, elapsedSeconds })
   const lighting = timeOfDay.update(elapsedSeconds)
   keepSunAbovePlayer(sun, character, lighting.sunElevation)
   lampLights.update(character.position)
+  lampHalos.update()
   props.update({ elapsedSeconds, characterPosition: character.position, characterSpeed: character.horizontalSpeed })
   gameplay.update({ deltaSeconds, elapsedSeconds, playerPosition: character.position })
   townsfolk.update({ deltaSeconds, playerPosition: character.position })

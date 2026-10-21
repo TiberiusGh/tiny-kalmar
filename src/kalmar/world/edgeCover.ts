@@ -92,15 +92,15 @@ function addGrassTuft(soup: TriangleSoup, point: UnitPoint, random: SeededRandom
   for (let blade = 0; blade < bladeCount; blade++) {
     const angle = (blade / bladeCount) * Math.PI * 2 + random.range(0, 1)
     const bladeBase = base.clone().addScaledVector(firstSide, Math.cos(angle) * 0.05).addScaledVector(secondSide, Math.sin(angle) * 0.05)
-    const lean = firstSide.clone().multiplyScalar(Math.cos(angle) * 0.07).addScaledVector(secondSide, Math.sin(angle) * 0.07)
-    addCone(soup, bladeBase, up, lean, 0.045, random.range(0.16, 0.26), blade === 0 ? WEED_COLOR : color)
+    const lean = firstSide.clone().multiplyScalar(Math.cos(angle) * 0.05).addScaledVector(secondSide, Math.sin(angle) * 0.05)
+    addCone(soup, bladeBase, up, lean, 0.05, random.range(0.09, 0.15), blade === 0 ? WEED_COLOR : color)
   }
 }
 
 function addFlowerHead(soup: TriangleSoup, point: UnitPoint, random: SeededRandom) {
   const base = surfacePoint(point, 0)
   const up = base.clone().normalize()
-  const stalkHeight = random.range(0.2, 0.28)
+  const stalkHeight = random.range(0.12, 0.17)
   addCone(soup, base, up, NO_LEAN, 0.03, stalkHeight, STALK_COLOR)
   const headBase = base.addScaledVector(up, stalkHeight)
   const color = random.pick(FLOWER_COLORS)

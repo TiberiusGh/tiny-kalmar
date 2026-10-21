@@ -49,7 +49,7 @@ float skyNoise(vec3 point) {
 }
 
 float cloudDensity(vec3 direction) {
-  vec3 drifted = direction * 2.1 + vec3(time, 0.0, time * 0.6);
+  vec3 drifted = direction * 2.9 + vec3(time, 0.0, time * 0.6);
   vec3 warped = drifted + (skyNoise(drifted * 1.3) - 0.5) * 0.25;
   return skyNoise(warped) * 0.7 + skyNoise(warped * 2.6) * 0.22 + skyNoise(warped * 6.3) * 0.08;
 }

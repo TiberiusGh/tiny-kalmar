@@ -88,6 +88,7 @@ function createCompositeMaterial(camera: PerspectiveCamera) {
       outlineColor: { value: new Color(OUTLINE_COLOR).convertLinearToSRGB() },
       cameraProjection: { value: camera.projectionMatrix },
       cameraProjectionInverse: { value: camera.projectionMatrixInverse },
+      tiltShift: { value: 0 },
     },
     vertexShader: compositeVertexShader,
     fragmentShader: compositeFragmentShader,
@@ -225,5 +226,9 @@ export function createToonPipeline(options: { renderer: WebGLRenderer; scene: Sc
 
   applySize()
 
-  return { render, setSize }
+  function setTiltShift(amount: number) {
+    compositeMaterial.uniforms.tiltShift.value = amount
+  }
+
+  return { render, setSize, setTiltShift }
 }

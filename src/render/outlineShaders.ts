@@ -86,6 +86,7 @@ uniform float lineWidth;
 uniform vec3 outlineColor;
 uniform mat4 cameraProjection;
 uniform mat4 cameraProjectionInverse;
+uniform float tiltShift;
 
 varying vec2 vUv;
 
@@ -223,6 +224,30 @@ vec3 withOcclusion(vec3 color, vec2 uv) {
   return mix(color, color * OCCLUSION_TINT, occlusionAmount(uv));
 }
 
+const int TILT_SHIFT_TAPS = 12;
+const float TILT_SHIFT_MAX_PIXELS = 9.0;
+
+float tiltShiftBlurShare(vec2 uv) {
+  return tiltShift * smoothstep(0.12, 0.42, abs(uv.y - 0.5));
+}
+
+vec3 tiltShiftedColor(vec2 uv, float blurShare) {
+  vec3 sum = linearToOutputTexel(texture2D(colorTexture, uv)).rgb;
+  float rotation = 6.2831853 * interleavedGradientNoise(gl_FragCoord.xy);
+  for (int index = 0; index < TILT_SHIFT_TAPS; index++) {
+    float reach = sqrt((float(index) + 0.5) / float(TILT_SHIFT_TAPS));
+    float angle = rotation + float(index) * 2.3999632;
+    vec2 offset = vec2(cos(angle), sin(angle)) * reach * blurShare * TILT_SHIFT_MAX_PIXELS / resolution;
+    sum += linearToOutputTexel(texture2D(colorTexture, uv + offset)).rgb;
+  }
+  return sum / float(TILT_SHIFT_TAPS + 1);
+}
+
+vec3 sceneColorAt(vec2 uv, float blurShare) {
+  if (blurShare < 0.01) return linearToOutputTexel(texture2D(colorTexture, uv)).rgb;
+  return tiltShiftedColor(uv, blurShare);
+}
+
 const float INK_SURFACE_DARKENING = 0.38;
 
 vec3 inkFor(vec3 gradedSurface) {
@@ -230,8 +255,9 @@ vec3 inkFor(vec3 gradedSurface) {
 }
 
 void main() {
-  vec4 sceneColor = linearToOutputTexel(texture2D(colorTexture, vUv));
-  vec3 gradedColor = colorGrade(withOcclusion(sceneColor.rgb, vUv));
-  gl_FragColor = vec4(mix(gradedColor, inkFor(gradedColor), outlineStrength(vUv)), 1.0);
+  float blurShare = tiltShiftBlurShare(vUv);
+  vec3 gradedColor = colorGrade(withOcclusion(sceneColorAt(vUv, blurShare), vUv));
+  float ink = outlineStrength(vUv) * (1.0 - blurShare);
+  gl_FragColor = vec4(mix(gradedColor, inkFor(gradedColor), ink), 1.0);
 }
 `
