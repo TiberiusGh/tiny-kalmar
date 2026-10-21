@@ -28,6 +28,7 @@ import { createKalmarWorld } from './kalmar/world/world'
 import { placeDirection } from './kalmar/world/places'
 import { placementMapping } from './kalmar/world/globe'
 import { standingPositionOn } from './kalmar/world/standing'
+import { createLampLights, findLampPositions } from './render/lampLights'
 import { createToonPipeline } from './render/toonPipeline'
 import { createSky, SKY_HORIZON_COLOR } from './render/sky'
 import { createTimeOfDay } from './render/timeOfDay'
@@ -55,6 +56,7 @@ const CAPSULE_RADIUS = 0.22
 const CAPSULE_HEIGHT = 1.1
 const MAX_PIXEL_RATIO = isTouchDevice() ? 1.25 : 1.5
 const SHADOW_MAP_SIZE = isTouchDevice() ? 1024 : 2048
+const SHADOW_INTENSITY = 0.7
 const EMOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5']
 const GESTURE_KEYS = ['Digit6', 'Digit7', 'Digit8', 'Digit9']
 const SPAWN_SPREAD_UNITS = 1.6
@@ -92,6 +94,7 @@ function createSun(scene: Scene) {
   sun.shadow.camera.far = SUN_DISTANCE + SHADOW_REACH_BELOW
   sun.shadow.bias = -0.0015
   sun.shadow.normalBias = 0.3
+  sun.shadow.intensity = SHADOW_INTENSITY
   const hemisphere = new HemisphereLight('#dff6ff', '#6b8f5e', 1.3)
   scene.add(sun, sun.target)
   scene.add(hemisphere)
@@ -170,6 +173,7 @@ const creatures = createCreatures({ solidsByPocket: props.solidsByPocket })
 scene.add(creatures.group)
 const rides = createRides()
 scene.add(rides.group)
+const lampLights = createLampLights(findLampPositions(props.group))
 const collider = createCollider([planet.collisionGeometry, ...props.collisionGeometries])
 
 function standingPosition(direction: Vector3) {
@@ -307,6 +311,7 @@ function frame(timestamp: number) {
   sky.update({ camera, up: character.up, elapsedSeconds })
   const lighting = timeOfDay.update(elapsedSeconds)
   keepSunAbovePlayer(sun, character, lighting.sunElevation)
+  lampLights.update(character.position)
   props.update({ elapsedSeconds, characterPosition: character.position, characterSpeed: character.horizontalSpeed })
   gameplay.update({ deltaSeconds, elapsedSeconds, playerPosition: character.position })
   townsfolk.update({ deltaSeconds, playerPosition: character.position })

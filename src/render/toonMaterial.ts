@@ -1,4 +1,5 @@
 import { LAND_TOP_RADIUS } from '../kalmar/projection'
+import { LAMP_LIGHT_COUNT, lampLightPositionsUniform } from './lampLights'
 import { Color, DataTexture, MeshToonMaterial, NearestFilter, RedFormat, type ColorRepresentation } from 'three'
 
 export type SurfaceVariation = 'standard' | 'ground' | 'pocket' | 'gravel' | 'none'
@@ -111,8 +112,25 @@ diffuseColor.rgb *= 0.95 + step(0.72, speckle) * 0.1 - step(speckle, 0.18) * 0.0
 `
 
 const LAMP_UNIFORM_DECLARATION = /* glsl */ `
-uniform float lampGlow;
 uniform vec3 lampGlassColor;
+`
+
+const LAMP_POOL_REACH = 3.8
+
+const LAMP_POOL_DECLARATION = /* glsl */ `
+uniform float lampGlow;
+uniform vec3 lampLightPositions[${LAMP_LIGHT_COUNT}];
+const vec3 LAMP_POOL_COLOR = vec3(1.0, 0.72, 0.38);
+`
+
+const LAMP_POOL_LIGHT = /* glsl */ `
+float lampPoolLight = 0.0;
+for (int index = 0; index < ${LAMP_LIGHT_COUNT}; index++) {
+  vec3 toLamp = lampLightPositions[index] - vSurfaceWorldPosition;
+  float reach = max(0.0, 1.0 - dot(toLamp, toLamp) / ${(LAMP_POOL_REACH * LAMP_POOL_REACH).toFixed(2)});
+  lampPoolLight += reach * reach;
+}
+totalEmissiveRadiance += diffuseColor.rgb * LAMP_POOL_COLOR * min(lampPoolLight, 1.4) * lampGlow * 1.7;
 `
 
 const LAMP_SURFACE_TEST = /* glsl */ `
@@ -134,8 +152,15 @@ function variationShader(variation: SurfaceVariation) {
   return STANDARD_VARIATION
 }
 
-function addLampGlow(shader: SurfaceShader) {
+function addLampPools(shader: SurfaceShader) {
   shader.uniforms.lampGlow = lampGlowUniform
+  shader.uniforms.lampLightPositions = lampLightPositionsUniform
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', `#include <common>${LAMP_POOL_DECLARATION}`)
+    .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>${LAMP_POOL_LIGHT}`)
+}
+
+function addLampGlow(shader: SurfaceShader) {
   shader.uniforms.lampGlassColor = { value: LAMP_GLASS_LINEAR }
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <common>', `#include <common>${LAMP_UNIFORM_DECLARATION}`)
@@ -152,6 +177,7 @@ function withSurfaceVariation(material: MeshToonMaterial, variation: SurfaceVari
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${NOISE_FUNCTIONS}`)
       .replace('#include <color_fragment>', `#include <color_fragment>\n${variationShader(variation)}`)
+    addLampPools(shader)
     if (variation === 'pocket') addLampGlow(shader)
   }
   material.customProgramCacheKey = () => `surface-variation-${variation}`

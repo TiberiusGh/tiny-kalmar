@@ -86,6 +86,8 @@ function createCompositeMaterial(camera: PerspectiveCamera) {
       cameraFar: { value: camera.far },
       lineWidth: { value: MIN_LINE_WIDTH },
       outlineColor: { value: new Color(OUTLINE_COLOR).convertLinearToSRGB() },
+      cameraProjection: { value: camera.projectionMatrix },
+      cameraProjectionInverse: { value: camera.projectionMatrixInverse },
     },
     vertexShader: compositeVertexShader,
     fragmentShader: compositeFragmentShader,

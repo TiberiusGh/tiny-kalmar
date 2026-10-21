@@ -80,6 +80,8 @@ uniform float cameraNear;
 uniform float cameraFar;
 uniform float lineWidth;
 uniform vec3 outlineColor;
+uniform mat4 cameraProjection;
+uniform mat4 cameraProjectionInverse;
 
 varying vec2 vUv;
 
@@ -172,6 +174,51 @@ vec3 colorGrade(vec3 color) {
   return clamp(color, 0.0, 1.0);
 }
 
+const int OCCLUSION_SAMPLES = 12;
+const float OCCLUSION_RADIUS = 1.1;
+const float OCCLUSION_STRENGTH = 5.0;
+const vec3 OCCLUSION_TINT = vec3(0.5, 0.54, 0.68);
+
+vec3 viewPositionAt(vec2 uv, float depth) {
+  vec4 view = cameraProjectionInverse * vec4(vec3(uv, depth) * 2.0 - 1.0, 1.0);
+  return view.xyz / view.w;
+}
+
+float interleavedGradientNoise(vec2 pixel) {
+  return fract(52.9829189 * fract(dot(pixel, vec2(0.06711056, 0.00583715))));
+}
+
+float occlusionFrom(vec3 position, vec3 normal, vec2 sampleUv) {
+  float sampleDepth = texture2D(depthTexture, sampleUv).r;
+  if (sampleDepth >= 1.0) return 0.0;
+  vec3 toSample = viewPositionAt(sampleUv, sampleDepth) - position;
+  float distanceSquared = dot(toSample, toSample);
+  float facing = max(0.0, dot(normal, toSample) * inversesqrt(distanceSquared + 0.0001) - 0.2);
+  float falloff = max(0.0, 1.0 - distanceSquared / (OCCLUSION_RADIUS * OCCLUSION_RADIUS));
+  return facing * falloff;
+}
+
+float occlusionAmount(vec2 uv) {
+  float depth = texture2D(depthTexture, uv).r;
+  if (depth >= 1.0) return 0.0;
+  vec3 position = viewPositionAt(uv, depth);
+  vec3 normal = decodeNormal(texture2D(normalIdTexture, uv));
+  vec2 radiusUv = 0.5 * OCCLUSION_RADIUS * vec2(cameraProjection[0][0], cameraProjection[1][1]) / -position.z;
+  float rotation = 6.2831853 * interleavedGradientNoise(gl_FragCoord.xy);
+  float occlusion = 0.0;
+  for (int index = 0; index < OCCLUSION_SAMPLES; index++) {
+    float reach = (float(index) + 0.5) / float(OCCLUSION_SAMPLES);
+    float angle = rotation + float(index) * 2.3999632;
+    occlusion += occlusionFrom(position, normal, uv + vec2(cos(angle), sin(angle)) * radiusUv * reach);
+  }
+  float distanceFade = 1.0 - smoothstep(FADE_START_DISTANCE, FADE_END_DISTANCE, -position.z);
+  return clamp(occlusion / float(OCCLUSION_SAMPLES) * OCCLUSION_STRENGTH, 0.0, 1.0) * distanceFade;
+}
+
+vec3 withOcclusion(vec3 color, vec2 uv) {
+  return mix(color, color * OCCLUSION_TINT, occlusionAmount(uv));
+}
+
 const float INK_SURFACE_DARKENING = 0.38;
 
 vec3 inkFor(vec3 gradedSurface) {
@@ -180,7 +227,7 @@ vec3 inkFor(vec3 gradedSurface) {
 
 void main() {
   vec4 sceneColor = linearToOutputTexel(texture2D(colorTexture, vUv));
-  vec3 gradedColor = colorGrade(sceneColor.rgb);
+  vec3 gradedColor = colorGrade(withOcclusion(sceneColor.rgb, vUv));
   gl_FragColor = vec4(mix(gradedColor, inkFor(gradedColor), outlineStrength(vUv)), 1.0);
 }
 `
