@@ -1,11 +1,18 @@
 import { Color } from 'three'
 import type { UnitPoint } from '../../sphericalGeometry'
-import { addBench, addDiscPad, addLampPost, addMeadowGrass, addTrees, frameAt, PLAZA_LIFT } from '../decor'
-import { addFlagPole, addLane } from '../furniture'
+import { addDiscPad, addMeadowGrass, frameAt, PLAZA_LIFT } from '../decor'
+import { addLane } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addFarjestadenDessiQuay } from './dessiQuays'
 import { FARJESTADEN_LANE } from './dessiBerths'
 import { addEntrance } from './farjestaden/entrance'
+import { addFlamingoPond } from './farjestaden/flamingoPond'
+import { addMonkeyIsland } from './farjestaden/monkeyIsland'
+import { addOakForest } from './farjestaden/oaks'
+import { addInflatableClown } from './farjestaden/clown'
+import { addStatues } from './farjestaden/statues'
+import { addTigerEnclosure } from './farjestaden/tigerPen'
+import { addZebraSavanna } from './farjestaden/savanna'
 import { addFairground } from './farjestaden/fairground'
 import { addFerrisWheel } from './farjestaden/ferrisWheel'
 import { addWaterPark } from './farjestaden/waterPark'
@@ -19,35 +26,40 @@ const LANES: UnitPoint[][] = [
   [[0, 5.1], [0, 2.4], [0, 0.2], [0, -2.4], [0, -5.1]],
   [[0, 0.2], [2.4, 0.4]],
 ]
-const OAKS: UnitPoint[] = [[4.5, 4.0], [1.6, -4.6], [-1.4, -5], [5.1, 0.4], [-1.3, 5.0]]
+const COASTER_LANE: UnitPoint[] = [[0, 0.2], [0.6, -0.5], [1.2, -1.2]]
+const COASTER_LANE_HALF_WIDTH = 0.6
 
 function build(parts: PocketParts) {
   for (const lane of LANES) addLane(parts.details, lane, LANE_HALF_WIDTH, 'gravel')
   addLane(parts.details, FARJESTADEN_LANE, 0.5, 'gravel')
+  addLane(parts.details, COASTER_LANE, COASTER_LANE_HALF_WIDTH, 'gravel')
   addFarjestadenDessiQuay(parts)
   addDiscPad(parts.details, [0, 0.2], 1.3, PLAZA_LIFT, PLAZA_COLOR)
   addFairground(parts)
   addEntrance(parts)
+  addInflatableClown(parts)
+  addStatues(parts)
+  addTigerEnclosure(parts)
+  addZebraSavanna(parts)
+  addFlamingoPond(parts)
+  addMonkeyIsland(parts)
   addWaterPark(parts)
   addFerrisWheel(parts, WHEEL_HUB)
   addRollerCoaster(parts)
-  addFlagPole(parts.structure, [-4.6, -1.6])
-  addLampPost(parts.structure, [-1.0, 1.2])
-  addBench(parts.structure, [1.4, 1.1], 0)
-  addTrees(parts, OAKS, 7100)
+  addOakForest(parts)
   addMeadowGrass(parts, frameAt([0, 0], 4, 4), 60, 7201)
 }
 
 export const farjestaden: PocketKit = {
   build,
   flatRadius: 6,
-  places: { 'Ölands djurpark': [-1.2, 0.2] },
+  places: { 'Ölands djurpark': [0, 0.2] },
   waterBodies: [],
   walkRoutes: [
     [[-5.1, 0.2], [-2.3, 0.2], [0, 0.2], [0, 0]],
     [[0, 5.1], [0, 2.4], [0, 0.2], [0, 0]],
     [[0, -5.1], [0, -2.4], [0, 0.2], [0, 0]],
-    [[-5.1, 0.2], [-2.3, 0.2], [-1.2, 0.2]],
+    [[-5.1, 0.2], [-2.3, 0.2], [0, 0.2], [0.6, -0.5], [1.2, -1.2]],
     [[0, 0.2], [2.4, 0.4]],
     FARJESTADEN_LANE,
   ],
