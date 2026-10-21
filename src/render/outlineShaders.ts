@@ -1,9 +1,11 @@
+import { FLAG_WAVE_DECLARATIONS, FLAG_WAVE_OFFSET } from './flagWave'
 import { FOLIAGE_SWAY_DECLARATIONS, FOLIAGE_SWAY_OFFSET } from './foliageSway'
 
 export const normalIdVertexShader = /* glsl */ `
 #include <common>
 ${FOLIAGE_SWAY_DECLARATIONS}
 uniform float swayWeight;
+${FLAG_WAVE_DECLARATIONS}
 #include <morphtarget_pars_vertex>
 #include <skinning_pars_vertex>
 
@@ -28,6 +30,8 @@ void main() {
     ${FOLIAGE_SWAY_OFFSET}
     transformed += foliageSwayOffset;
   }
+  ${FLAG_WAVE_OFFSET}
+  transformed += flagWaveOffset;
   #include <morphtarget_vertex>
   #include <skinning_vertex>
   #include <project_vertex>

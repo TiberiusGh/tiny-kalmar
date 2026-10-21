@@ -5,6 +5,8 @@ import { createGrass } from '../../world/grass'
 import { mergedMesh, withoutColors } from '../meshParts'
 import { withSceneEntities } from './sceneEntities'
 import { withPavedAreas } from './pavedAreas'
+import { withSignsOfLife } from './signsOfLife'
+import { wavingFlagMaterial } from '../../render/flagWave'
 import { setFoliageTime, swayingFoliageMaterial } from '../../render/foliageSway'
 import type { LeafSource } from '../../world/fallingLeaves'
 import { isGreenGround, type PocketGround } from './groundCover'
@@ -52,8 +54,10 @@ export function builtParts(pocket: Pocket) {
       withLaneRecords(parts.lanes, () => {
         withSceneEntities(parts.entities, () => {
           withPavedAreas(parts.pavedAreas, () => {
-            pocket.kit.build(parts)
-            addPocketSignage(pocket, parts)
+            withSignsOfLife(parts.signsOfLife, () => {
+              pocket.kit.build(parts)
+              addPocketSignage(pocket, parts)
+            })
           })
         })
       })
@@ -64,7 +68,7 @@ export function builtParts(pocket: Pocket) {
 }
 
 function hasVisibleContent(parts: PocketParts) {
-  return !parts.structure.isEmpty() || !parts.painted.isEmpty() || !parts.details.isEmpty() || !parts.plants.isEmpty() || parts.trees.length > 0
+  return !parts.structure.isEmpty() || !parts.painted.isEmpty() || !parts.details.isEmpty() || !parts.plants.isEmpty() || !parts.signsOfLife.flags.isEmpty() || parts.trees.length > 0
 }
 
 function boundingSphereOf(meshes: Mesh[]) {
@@ -99,6 +103,14 @@ function leafSourcesOf(trees: PocketParts['trees']): LeafSource[] {
   )
 }
 
+function flagMeshes(name: string, parts: PocketParts) {
+  if (parts.signsOfLife.flags.isEmpty()) return []
+  const mesh = new Mesh(parts.signsOfLife.flags.toGeometry(), wavingFlagMaterial())
+  mesh.name = `pocket-${name}-flags`
+  mesh.receiveShadow = true
+  return [mesh]
+}
+
 function paintedMeshes(name: string, parts: PocketParts) {
   if (parts.painted.isEmpty()) return []
   return [mergedMesh(`pocket-${name}-painted`, [parts.painted.toGeometry()], true)]
@@ -110,7 +122,7 @@ function chunkMeshes(name: string, parts: PocketParts) {
   const foliageMeshes = parts.trees.length > 0 ? [foliageMesh(`pocket-${name}-foliage`, parts.trees)] : []
   const groundSoups = [parts.details, parts.plants].filter((soup) => !soup.isEmpty())
   const groundMeshes = groundSoups.length === 0 ? [] : [mergedMesh(`pocket-${name}-ground`, groundSoups.map((soup) => soup.toGeometry()), false, 'pocket')]
-  return [...castingMeshes, ...foliageMeshes, ...paintedMeshes(name, parts), ...groundMeshes]
+  return [...castingMeshes, ...foliageMeshes, ...flagMeshes(name, parts), ...paintedMeshes(name, parts), ...groundMeshes]
 }
 
 function chunkOf(name: string, parts: PocketParts): PocketChunk {
@@ -213,6 +225,7 @@ export function createKalmarWorld() {
     collisionGeometries: [...entries.flatMap(({ parts }) => collisionOf(parts)), ...withoutColors(pathGeometries()), ...withoutColors(meadowTrees.map((tree) => tree.trunk)), ...withoutColors(wildRocks)],
     footprints: entries.flatMap(({ parts }) => parts.footprints),
     benchSeats: entries.flatMap(({ parts }) => parts.seats),
+    chimneyTops: entries.flatMap(({ parts }) => parts.signsOfLife.chimneyTops),
     leafSources: [...entries.flatMap(({ parts }) => leafSourcesOf(parts.trees)), ...leafSourcesOf(meadowTrees)],
     solidsByPocket: Object.fromEntries(entries.map(({ name, parts }) => [name, parts.solids])),
     update(frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) {

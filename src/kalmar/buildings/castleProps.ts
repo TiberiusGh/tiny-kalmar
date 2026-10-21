@@ -1,9 +1,10 @@
-import { Color } from 'three'
+import { Color, Vector3 } from 'three'
 import type { UnitPoint } from '../sphericalGeometry'
 import { block, doubleSidedQuad } from './castleBlocks'
 import { circleRing, pointFromFrame, rectangleRing, subFrame, type OrientedFrame } from './orientedFrame'
 import { flatCap, lathe, pyramidRoof, surfacePoint, type LatheStep } from './primitives'
 import type { TriangleSoup } from './triangleSoup'
+import { addFlagCloth } from '../world/signsOfLife'
 
 const POLE_COLOR = new Color('#6b5a45')
 const KALMAR_BLUE = new Color('#2f5fa8')
@@ -44,13 +45,21 @@ const BARREL_HOOP_PROFILES: LatheStep[][] = [0.09, 0.31].map((height) => [
   { radius: 0.172, height: height + 0.03 },
 ])
 
+function clothSidewaysAt(base: UnitPoint, tip: UnitPoint) {
+  const baseDirection = surfacePoint(base, 0).normalize()
+  const alongCloth = surfacePoint(tip, 0).sub(surfacePoint(base, 0)).normalize()
+  return new Vector3().crossVectors(baseDirection, alongCloth).normalize()
+}
+
 export function addFlagPole(soup: TriangleSoup, base: UnitPoint, bottomHeight: number, topHeight: number, direction: UnitPoint) {
   lathe(soup, base, [{ radius: 0.025, height: bottomHeight }, { radius: 0.025, height: topHeight }], 5, POLE_COLOR)
   const tip: UnitPoint = [base[0] + direction[0] * FLAG_LENGTH, base[1] + direction[1] * FLAG_LENGTH]
+  const sideways = clothSidewaysAt(base, tip)
   for (const [stripe, color] of [KALMAR_BLUE, KALMAR_GOLD].entries()) {
     const stripeTop = topHeight - 0.05 - stripe * FLAG_STRIPE_HEIGHT
     const stripeBottom = stripeTop - FLAG_STRIPE_HEIGHT
-    doubleSidedQuad(soup, surfacePoint(base, stripeBottom), surfacePoint(tip, stripeBottom), surfacePoint(tip, stripeTop), surfacePoint(base, stripeTop), color)
+    const corners = [surfacePoint(base, stripeBottom), surfacePoint(tip, stripeBottom), surfacePoint(tip, stripeTop), surfacePoint(base, stripeTop)]
+    addFlagCloth(soup, corners, [0, 1, 1, 0], sideways, color)
   }
 }
 

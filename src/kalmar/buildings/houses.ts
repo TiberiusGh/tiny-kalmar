@@ -10,6 +10,7 @@ import { houseTrimColor, isTimber, type BuildingStyle } from './palette'
 import { addBargeBoards, addDormer, addRoofTileCourses, fitsDormer, type GableRoof } from './roofDetails'
 import type { TriangleSoup } from './triangleSoup'
 import { recordSolid } from '../world/solidFootprints'
+import { recordChimneyTop } from '../world/signsOfLife'
 
 type RoofShape = 'gable' | 'pyramid' | 'flat'
 
@@ -45,6 +46,8 @@ const DOOR_COLORS = ['#6b4432', '#2f5d62', '#8a3b32', '#3d4f7a']
 const CHIMNEY_COLORS = ['#9a5d4a', '#d9cdb5']
 const CHIMNEY_HALF_SIZE = 0.07
 const CHIMNEY_STYLE_COUNT = 3
+const CHIMNEY_TOP_ABOVE_RIDGE = 0.42
+const SMOKING_CHIMNEY_SHARE = 0.34
 const CHIMNEY_POT_COLOR = new Color('#4a4038')
 const CHIMNEY_BAND_COLOR = new Color('#efe6d2')
 const CORNICE_OUTSET = 0.06
@@ -185,7 +188,14 @@ function addTaperedChimney(soup: TriangleSoup, frame: OrientedFrame, style: Buil
   prism(soup, cap, ridgeHeight + 0.36, ridgeHeight + 0.41, brick, brick.clone().multiplyScalar(0.7))
 }
 
+function recordSmokingChimney(frame: OrientedFrame, style: BuildingStyle) {
+  if (stableRandom(style.seed + 9) >= SMOKING_CHIMNEY_SHARE) return
+  const { alongOffset, ridgeHeight } = chimneyBase(frame, style)
+  recordChimneyTop(surfacePoint(pointFromFrame(frame, alongOffset, 0), ridgeHeight + CHIMNEY_TOP_ABOVE_RIDGE))
+}
+
 function addChimney(soup: TriangleSoup, frame: OrientedFrame, style: BuildingStyle) {
+  recordSmokingChimney(frame, style)
   const brick = new Color(CHIMNEY_COLORS[style.seed % CHIMNEY_COLORS.length])
   const chimneyStyle = Math.floor(stableRandom(style.seed + 5) * CHIMNEY_STYLE_COUNT)
   if (chimneyStyle === 1) return addPottedChimney(soup, frame, style, brick)

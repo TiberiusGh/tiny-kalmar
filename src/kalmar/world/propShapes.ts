@@ -4,6 +4,7 @@ import { constantHeight, flatCap, lathe, prism, surfacePoint, wallBand } from '.
 import type { OrientedFrame } from '../buildings/orientedFrame'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
+import { addFlagCloth } from './signsOfLife'
 
 export const SEA_LEVEL_HEIGHT = SEA_RADIUS - LAND_TOP_RADIUS
 
@@ -194,7 +195,8 @@ export function wavyFlag(soup: TriangleSoup, cloth: FlagCloth, columnStops: numb
   for (let column = 0; column < columnStops.length - 1; column++) {
     for (let row = 0; row < rowStops.length - 1; row++) {
       const corners = [pointAt(columnStops[column], rowStops[row]), pointAt(columnStops[column + 1], rowStops[row]), pointAt(columnStops[column + 1], rowStops[row + 1]), pointAt(columnStops[column], rowStops[row + 1])]
-      doubleSidedQuad(soup, corners, colorAt(column, row))
+      const windWeights = [columnStops[column], columnStops[column + 1], columnStops[column + 1], columnStops[column]]
+      addFlagCloth(soup, corners, windWeights, cloth.sideways, colorAt(column, row))
     }
   }
 }

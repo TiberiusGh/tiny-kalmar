@@ -40,6 +40,7 @@ import { createActivities } from './gameplay/activities/activities'
 import { ringBell } from './gameplay/activities/bellSound'
 import { createTownsfolk } from './gameplay/townsfolk'
 import { createBirds } from './world/birds'
+import { createChimneySmoke } from './world/chimneySmoke'
 import { createFallingLeaves } from './world/fallingLeaves'
 import { createCreatures } from './kalmar/world/creatures/creatures'
 import { createRides } from './kalmar/world/rides/rides'
@@ -230,6 +231,7 @@ const gameplay = createGameplay({
 
 const townsfolk = createTownsfolk({ scene, planet: groundedPlanet, routes: pathRoutes, pockets: Object.values<Pocket>(pockets), createAvatar })
 const birds = createBirds({ scene, flocks: kalmarFlocks() })
+const chimneySmoke = createChimneySmoke({ scene, chimneyTops: props.chimneyTops })
 const fallingLeaves = createFallingLeaves({ scene, sources: props.leafSources, groundRadiusAt: (direction) => planet.terrainRadiusAt(direction) })
 const soundscape = createSoundscape({ footstepSurfaceAt, ambienceAmountsAt })
 
@@ -318,6 +320,7 @@ function frame(timestamp: number) {
   gameplay.update({ deltaSeconds, elapsedSeconds, playerPosition: character.position })
   townsfolk.update({ deltaSeconds, playerPosition: character.position })
   birds.update(elapsedSeconds)
+  chimneySmoke.update(elapsedSeconds)
   fallingLeaves.update({ deltaSeconds, playerPosition: character.position })
   creatures.update({ deltaSeconds, elapsedSeconds, characterPosition: character.position })
   rides.update({ deltaSeconds, elapsedSeconds, characterPosition: character.position })
