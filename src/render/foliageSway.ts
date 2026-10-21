@@ -1,5 +1,6 @@
 import type { WebGLProgramParametersWithUniforms } from 'three'
 import { LAND_TOP_RADIUS } from '../kalmar/projection'
+import { FOLIAGE_SEASON_FRAGMENT, FOLIAGE_SEASON_VERTEX, SEASON_DECLARATION, seasonUniforms } from './season'
 import { toonMaterial } from './toonMaterial'
 
 const foliageTime = { value: 0 }
@@ -24,15 +25,24 @@ const SWAY_DISPLACEMENT = `
 #include <begin_vertex>
 ${FOLIAGE_SWAY_OFFSET}
 transformed += foliageSwayOffset;
+${FOLIAGE_SEASON_VERTEX}
+`
+
+const FOLIAGE_SEASON_VARYINGS = `
+varying vec3 vFoliageWorldPosition;
+varying float vFoliageUpness;
 `
 
 export function swayingFoliageMaterial() {
   const material = toonMaterial({ vertexColors: true, variation: 'none' })
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    Object.assign(shader.uniforms, FOLIAGE_SWAY_UNIFORMS)
+    Object.assign(shader.uniforms, FOLIAGE_SWAY_UNIFORMS, seasonUniforms)
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${FOLIAGE_SWAY_DECLARATIONS}`)
+      .replace('#include <common>', `#include <common>\n${FOLIAGE_SWAY_DECLARATIONS}\n${FOLIAGE_SEASON_VARYINGS}`)
       .replace('#include <begin_vertex>', SWAY_DISPLACEMENT)
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\n${SEASON_DECLARATION}\n${FOLIAGE_SEASON_VARYINGS}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${FOLIAGE_SEASON_FRAGMENT}`)
   }
   material.customProgramCacheKey = () => 'swaying-foliage'
   return material

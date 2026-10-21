@@ -41,11 +41,11 @@ function tangentSide(up: Vector3) {
   return new Vector3().crossVectors(helper, up).normalize()
 }
 
-export function createFallingLeaves(options: { scene: Scene; sources: LeafSource[]; groundRadiusAt: (direction: Vector3) => number }) {
+export function createFallingLeaves(options: { scene: Scene; sources: LeafSource[]; leafColor: string; groundRadiusAt: (direction: Vector3) => number }) {
   const random = createSeededRandom(LEAF_SEED)
   const geometry = leafGeometry()
   const leaves: FallingLeaf[] = Array.from({ length: LEAF_POOL_SIZE }, () => {
-    const mesh = new Mesh(geometry, new MeshToonMaterial({ color: new Color('#8fbe6f'), side: DoubleSide }))
+    const mesh = new Mesh(geometry, new MeshToonMaterial({ color: new Color(options.leafColor), side: DoubleSide }))
     mesh.visible = false
     mesh.userData.excludeFromOutline = true
     options.scene.add(mesh)

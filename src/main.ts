@@ -43,6 +43,8 @@ import { createTownsfolk } from './gameplay/townsfolk'
 import { createBirds } from './world/birds'
 import { createChimneySmoke } from './world/chimneySmoke'
 import { createFallingLeaves } from './world/fallingLeaves'
+import { applySeason, currentSeason, type Season } from './render/season'
+import { createSnowfall } from './render/snowfall'
 import { createCreatures } from './kalmar/world/creatures/creatures'
 import { createRides } from './kalmar/world/rides/rides'
 import { kalmarFlocks } from './kalmar/world/skyLife'
@@ -102,6 +104,11 @@ function createSun(scene: Scene) {
   scene.add(sun, sun.target)
   scene.add(hemisphere)
   return { sun, hemisphere }
+}
+
+function leafColorIn(season: Season) {
+  if (season === 'autumn') return '#d9822b'
+  return '#8fbe6f'
 }
 
 function isLineOfSightBlocked(from: Vector3, to: Vector3) {
@@ -236,7 +243,11 @@ const gameplay = createGameplay({
 const townsfolk = createTownsfolk({ scene, planet: groundedPlanet, routes: pathRoutes, pockets: Object.values<Pocket>(pockets), createAvatar })
 const birds = createBirds({ scene, flocks: kalmarFlocks() })
 const chimneySmoke = createChimneySmoke({ scene, chimneyTops: props.chimneyTops })
-const fallingLeaves = createFallingLeaves({ scene, sources: props.leafSources, groundRadiusAt: (direction) => planet.terrainRadiusAt(direction) })
+const season = currentSeason()
+applySeason(season)
+const fallingLeaves = createFallingLeaves({ scene, sources: season === 'winter' ? [] : props.leafSources, leafColor: leafColorIn(season), groundRadiusAt: (direction) => planet.terrainRadiusAt(direction) })
+const snowfall = season === 'winter' ? createSnowfall() : null
+if (snowfall) scene.add(snowfall.object)
 const soundscape = createSoundscape({ footstepSurfaceAt, ambienceAmountsAt })
 
 const keyboard = createKeyboard()
@@ -328,6 +339,7 @@ function frame(timestamp: number) {
   birds.update(elapsedSeconds)
   chimneySmoke.update(elapsedSeconds)
   fallingLeaves.update({ deltaSeconds, playerPosition: character.position })
+  snowfall?.update({ centre: camera.position, up: character.up, elapsedSeconds, deltaSeconds })
   creatures.update({ deltaSeconds, elapsedSeconds, characterPosition: character.position })
   rides.update({ deltaSeconds, elapsedSeconds, characterPosition: character.position })
   multiplayer.update({ deltaSeconds, elapsedSeconds, local: { ...character, outfit } })

@@ -1,5 +1,6 @@
 import { LAND_TOP_RADIUS } from '../kalmar/projection'
 import { LAMP_LIGHT_COUNT, lampLightPositionsUniform } from './lampLights'
+import { SEASON_DECLARATION, seasonUniforms, SNOW_ON_SURFACE } from './season'
 import { addWaterSurface, WATER_VARIATION } from './waterSurface'
 import { Color, DataTexture, MeshToonMaterial, NearestFilter, RedFormat, type ColorRepresentation } from 'three'
 
@@ -178,6 +179,11 @@ function variationShader(variation: SurfaceVariation) {
   return STANDARD_VARIATION
 }
 
+function seasonalCover(variation: SurfaceVariation) {
+  if (variation === 'water') return ''
+  return SNOW_ON_SURFACE
+}
+
 function addLampPools(shader: SurfaceShader) {
   shader.uniforms.lampGlow = lampGlowUniform
   shader.uniforms.lampLightPositions = lampLightPositionsUniform
@@ -203,9 +209,9 @@ function withSurfaceVariation(material: MeshToonMaterial, variation: SurfaceVari
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSurfaceWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSurfaceUpness = dot(normalize(mat3(modelMatrix) * objectNormal), normalize((modelMatrix * vec4(transformed, 1.0)).xyz));')
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${NOISE_FUNCTIONS}`)
-      .replace('#include <common>', `#include <common>\n${CLOUD_SHADOW}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${variationShader(variation)}\n${CLOUD_SHADOW_DARKENING}`)
-    Object.assign(shader.uniforms, cloudShadowUniforms)
+      .replace('#include <common>', `#include <common>\n${CLOUD_SHADOW}\n${SEASON_DECLARATION}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${variationShader(variation)}\n${CLOUD_SHADOW_DARKENING}\n${seasonalCover(variation)}`)
+    Object.assign(shader.uniforms, cloudShadowUniforms, seasonUniforms)
     addLampPools(shader)
     if (variation === 'pocket') addLampGlow(shader)
     if (variation === 'water') addWaterSurface(shader)

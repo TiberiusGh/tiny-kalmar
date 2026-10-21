@@ -1,3 +1,4 @@
+import { GRASS_SEASON_FRAGMENT, SEASON_DECLARATION, seasonUniforms } from '../render/season'
 import {
   BufferGeometry,
   Color,
@@ -209,14 +210,14 @@ function grassMaterial() {
   const material = toonMaterial({ variation: 'none' })
   material.side = DoubleSide
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
-    Object.assign(shader.uniforms, uniforms)
+    Object.assign(shader.uniforms, uniforms, seasonUniforms)
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', `#include <common>\n${vertexDeclarations}`)
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal = normalize(instanceUp);')
       .replace('#include <begin_vertex>', bladeVertexPosition)
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${fragmentDeclarations}`)
-      .replace('#include <color_fragment>', bladeFragmentColor)
+      .replace('#include <common>', `#include <common>\n${fragmentDeclarations}\n${SEASON_DECLARATION}`)
+      .replace('#include <color_fragment>', `${bladeFragmentColor}\n${GRASS_SEASON_FRAGMENT}`)
   }
 
   return { material, uniforms }
