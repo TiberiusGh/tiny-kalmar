@@ -19,8 +19,9 @@ function distanceToFitPlanet(camera: PerspectiveCamera, planetRadius: number) {
   return planetRadius / Math.sin(tighterHalfAngle * PLANET_FILL_SHARE)
 }
 
-function screenUpOf(camera: PerspectiveCamera) {
-  return new Vector3(0, 1, 0).applyQuaternion(camera.quaternion)
+export interface OverviewAnchor {
+  up: Vector3
+  heading: Vector3
 }
 
 export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
@@ -31,13 +32,11 @@ export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
   let spinAtZoomStart = 0
   let onArrived = () => {}
 
-  function overviewPose(camera: PerspectiveCamera) {
-    const gameplayDirection = camera.position.clone().normalize()
-    const forwardOnScreen = screenUpOf(camera)
-    camera.position.copy(gameplayDirection).multiplyScalar(distanceToFitPlanet(camera, options.planetRadius))
-    camera.up.copy(forwardOnScreen)
+  function overviewPose(camera: PerspectiveCamera, anchor: OverviewAnchor) {
+    camera.position.copy(anchor.up).multiplyScalar(distanceToFitPlanet(camera, options.planetRadius))
+    camera.up.copy(anchor.heading)
     camera.lookAt(PLANET_CENTRE)
-    return { direction: gameplayDirection, distance: camera.position.length(), quaternion: camera.quaternion.clone() }
+    return { direction: anchor.up.clone(), distance: camera.position.length(), quaternion: camera.quaternion.clone() }
   }
 
   function setFog(clearShare: number) {
@@ -45,9 +44,9 @@ export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
     options.fog.far = MathUtils.lerp(gameplayFog.far, CLEAR_VIEW_FOG_DISTANCE, clearShare)
   }
 
-  function zoomTowardGameplayCamera(camera: PerspectiveCamera) {
+  function zoomTowardGameplayCamera(camera: PerspectiveCamera, anchor: OverviewAnchor) {
     const gameplay = { direction: camera.position.clone().normalize(), distance: camera.position.length(), quaternion: camera.quaternion.clone(), up: camera.up.clone() }
-    const overview = overviewPose(camera)
+    const overview = overviewPose(camera, anchor)
     const progress = easeInOut(Math.min(zoomElapsed / ZOOM_SECONDS, 1))
     const turn = new Quaternion().setFromUnitVectors(overview.direction, gameplay.direction)
     const direction = overview.direction.clone().applyQuaternion(new Quaternion().slerp(turn, progress))
@@ -67,15 +66,15 @@ export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
     onArrived()
   }
 
-  function applyCamera(camera: PerspectiveCamera) {
+  function applyCamera(camera: PerspectiveCamera, anchor: OverviewAnchor) {
     if (stage === 'finished') return
     if (stage === 'overview') {
       const gameplayUp = camera.up.clone()
-      overviewPose(camera)
+      overviewPose(camera, anchor)
       camera.up.copy(gameplayUp)
       setFog(1)
     } else {
-      zoomTowardGameplayCamera(camera)
+      zoomTowardGameplayCamera(camera, anchor)
     }
     camera.updateMatrixWorld()
   }

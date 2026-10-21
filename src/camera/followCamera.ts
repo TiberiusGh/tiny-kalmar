@@ -149,5 +149,9 @@ export function createFollowCamera(camera: PerspectiveCamera, collider: Collider
     return target.clone().sub(camera.position).normalize()
   }
 
-  return { update, forward, orbit, zoom, turn }
+  function heading() {
+    return cameraBack.clone().negate()
+  }
+
+  return { update, forward, heading, orbit, zoom, turn }
 }

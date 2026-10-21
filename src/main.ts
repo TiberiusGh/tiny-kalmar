@@ -307,7 +307,7 @@ function frame(timestamp: number) {
   activities.applyCamera(camera)
   introCamera.update(deltaSeconds)
   followCamera.turn(introCamera.cameraYawStep(deltaSeconds))
-  introCamera.applyCamera(camera)
+  introCamera.applyCamera(camera, { up: character.up, heading: followCamera.heading() })
   sky.update({ camera, up: character.up, elapsedSeconds })
   const lighting = timeOfDay.update(elapsedSeconds)
   keepSunAbovePlayer(sun, character, lighting.sunElevation)
