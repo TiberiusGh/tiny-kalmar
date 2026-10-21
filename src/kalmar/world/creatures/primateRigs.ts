@@ -119,8 +119,10 @@ const lemurSpec = memoized((): QuadrupedSpec => ({
   modelScale: 1,
 }))
 
+const MACAQUE_MODEL_SCALE = 0.6
+
 export function createMacaqueRig() {
-  return createQuadrupedRig(macaqueSpec())
+  return createQuadrupedRig({ ...macaqueSpec(), modelScale: MACAQUE_MODEL_SCALE })
 }
 
 export function createLemurRig() {
