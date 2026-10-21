@@ -15,6 +15,7 @@ import { withSurfaceMapping } from '../surfaceMapping'
 import { placementMapping } from './globe'
 import { pockets, type Pocket } from './layout'
 import { benchSeatsOf } from './benchSeats'
+import { edgeCoverGeometry } from './edgeCover'
 import { alvarGeometries, meadowGrassRoots, meadowTreeGeometries } from './meadow'
 import { pathGeometries } from './paths'
 import { emptyPocketParts, type PocketParts } from './pocketKit'
@@ -178,6 +179,16 @@ export function greenGrassRoots(grounds: (PocketGround & { parts: Pick<PocketPar
   })
 }
 
+function edgeCoverMesh(grounds: PocketGround[]) {
+  const geometry = edgeCoverGeometry(grounds)
+  if (!geometry) return []
+  const mesh = new Mesh(geometry, swayingFoliageMaterial())
+  mesh.name = 'edge-cover'
+  mesh.receiveShadow = true
+  mesh.userData.swaysInWind = true
+  return [mesh]
+}
+
 export function createKalmarWorld() {
   const entries = Object.entries<Pocket>(pockets).map(([name, pocket]) => ({ name, pocket, parts: builtParts(pocket) }))
   const chunks = entries.filter(({ parts }) => hasVisibleContent(parts)).map(({ name, parts }) => chunkOf(name, parts))
@@ -193,7 +204,7 @@ export function createKalmarWorld() {
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.flatMap((chunk) => [...chunk.meshes, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-tree-trunks', meadowTrees.map((tree) => tree.trunk), true), foliageMesh('meadow-tree-foliage', meadowTrees), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('wild-rocks', wildRocks, true), mergedMesh('wild-plants', wildPlants, false), mergedMesh('shallows', shallowGeometries(), false), foam, waveBands, ...sparkles, grass.object)
+  group.add(...chunks.flatMap((chunk) => [...chunk.meshes, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-tree-trunks', meadowTrees.map((tree) => tree.trunk), true), foliageMesh('meadow-tree-foliage', meadowTrees), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('wild-rocks', wildRocks, true), mergedMesh('wild-plants', wildPlants, false), mergedMesh('shallows', shallowGeometries(), false), foam, waveBands, ...sparkles, grass.object, ...edgeCoverMesh(entries))
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2
