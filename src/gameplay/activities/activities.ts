@@ -6,8 +6,10 @@ import type { MovementInput } from '../../input/keyboard'
 import type { BenchSeat } from '../../kalmar/world/benchSeats'
 import type { Planet } from '../../planet/planet'
 import type { ActivityName } from '../../network/protocol'
+import type { RollerCoasterTrain } from '../../kalmar/world/rides/rollerCoasterRide'
 import { createBenchSitting } from './benchSitting'
 import { cathedralBellInteraction } from './cathedralBell'
+import { createCoasterRide } from './coasterRide'
 import { createDessiFerry } from './dessi/dessiFerry'
 import { createFerryRide } from './ferryRide'
 import { createLighthouseLookout } from './lighthouseLookout'
@@ -17,6 +19,7 @@ export function createActivities(options: {
   planet: Planet
   avatar: Avatar
   seats: BenchSeat[]
+  coaster: RollerCoasterTrain
   teleport: (target: Vector3) => void
   addObstacle: (obstacle: Obstacle) => void
   announce: (activity: ActivityName) => void
@@ -26,13 +29,15 @@ export function createActivities(options: {
   const dessi = createDessiFerry(options)
   const bell = cathedralBellInteraction({ planet: options.planet, announceRinging: () => options.announce('bell') })
   const lookout = createLighthouseLookout({ planet: options.planet, avatar: options.avatar })
-  const interactionPoints = [...sitting.interactionPoints, ...ferry.interactionPoints, ...dessi.interactionPoints, bell, lookout.interactionPoint]
+  const coasterRide = createCoasterRide(options)
+  const interactionPoints = [...sitting.interactionPoints, ...ferry.interactionPoints, ...dessi.interactionPoints, bell, lookout.interactionPoint, coasterRide.interactionPoint]
 
   function update(frame: { deltaSeconds: number; character: CharacterState; movement: MovementInput }) {
     sitting.update(frame)
     ferry.update(frame)
     dessi.update(frame)
     lookout.update(frame)
+    coasterRide.update(frame)
   }
 
   function applyCamera(camera: PerspectiveCamera) {
@@ -44,6 +49,6 @@ export function createActivities(options: {
     update,
     applyCamera,
     startRemoteDessi: dessi.startRemoteCrossing,
-    isPlayerBusy: () => sitting.isSeated() || ferry.isRiding() || dessi.isRiding() || lookout.isActive(),
+    isPlayerBusy: () => sitting.isSeated() || ferry.isRiding() || dessi.isRiding() || lookout.isActive() || coasterRide.isRiding(),
   }
 }

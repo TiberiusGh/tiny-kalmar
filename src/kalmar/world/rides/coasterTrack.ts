@@ -1,50 +1,55 @@
-import type { UnitPoint } from '../../sphericalGeometry'
-import { TRACK_NODES, type TrackNode } from '../pockets/farjestaden/rollerCoaster'
+import { HIGHEST_HEIGHT, LIFT_END_DISTANCE, LIFT_START_DISTANCE, TRACK_LENGTH, trackPoseAt, wrappedDistance } from '../pockets/farjestaden/appelmaskenTrack'
+import { STATION_STOP_DISTANCE } from '../pockets/farjestaden/rollerCoaster'
 
-export interface TrackPose {
-  point: UnitPoint
-  height: number
-}
-
-interface TrackSegment {
-  from: TrackNode
-  to: TrackNode
-  length: number
-}
-
-const SLOWEST_SPEED = 0.5
-const GRAVITY_PULL = 0.8
-
-function segmentBetween(from: TrackNode, to: TrackNode): TrackSegment {
-  return { from, to, length: Math.hypot(to.point[0] - from.point[0], to.point[1] - from.point[1], to.height - from.height) }
-}
-
-const segments = TRACK_NODES.map((node, index) => segmentBetween(node, TRACK_NODES[(index + 1) % TRACK_NODES.length]))
-const highestNodeHeight = Math.max(...TRACK_NODES.map((node) => node.height))
-
-export const TRACK_LENGTH = segments.reduce((total, segment) => total + segment.length, 0)
-
-function poseOnSegment(segment: TrackSegment, distanceAlong: number): TrackPose {
-  const fraction = distanceAlong / segment.length
-  return {
-    point: [segment.from.point[0] + (segment.to.point[0] - segment.from.point[0]) * fraction, segment.from.point[1] + (segment.to.point[1] - segment.from.point[1]) * fraction],
-    height: segment.from.height + (segment.to.height - segment.from.height) * fraction,
-  }
-}
-
-export function wrappedDistance(distance: number) {
-  return ((distance % TRACK_LENGTH) + TRACK_LENGTH) % TRACK_LENGTH
-}
-
-export function poseAtDistance(distance: number): TrackPose {
-  let remaining = wrappedDistance(distance)
-  for (const segment of segments) {
-    if (remaining <= segment.length) return poseOnSegment(segment, remaining)
-    remaining -= segment.length
-  }
-  return poseOnSegment(segments[segments.length - 1], segments[segments.length - 1].length)
-}
+export const DWELL_SECONDS = 5
+const LIFT_SPEED = 0.45
+const SLOWEST_SPEED = 0.6
+const GRAVITY_PULL = 0.9
+const BRAKE_DISTANCE = 1.4
+const CREEP_SPEED = 0.2
 
 export function speedAtHeight(height: number) {
-  return Math.sqrt(SLOWEST_SPEED ** 2 + 2 * GRAVITY_PULL * (highestNodeHeight - height))
+  return Math.sqrt(SLOWEST_SPEED ** 2 + 2 * GRAVITY_PULL * (HIGHEST_HEIGHT - height))
+}
+
+function isOnLift(distance: number) {
+  return distance >= LIFT_START_DISTANCE && distance <= LIFT_END_DISTANCE
+}
+
+function speedAfterLeaving(travelled: number) {
+  const leadDistance = wrappedDistance(STATION_STOP_DISTANCE + travelled)
+  if (travelled < LIFT_START_DISTANCE - STATION_STOP_DISTANCE || isOnLift(leadDistance)) return LIFT_SPEED
+  const freeSpeed = speedAtHeight(trackPoseAt(leadDistance).height)
+  const distanceToStop = TRACK_LENGTH - travelled
+  if (distanceToStop > BRAKE_DISTANCE) return freeSpeed
+  return CREEP_SPEED + (freeSpeed - CREEP_SPEED) * (distanceToStop / BRAKE_DISTANCE)
+}
+
+export function createTrainMotion() {
+  let dwellRemaining = DWELL_SECONDS
+  let travelled = 0
+  let lapsCompleted = 0
+
+  function arrive() {
+    travelled = 0
+    dwellRemaining = DWELL_SECONDS
+    lapsCompleted += 1
+  }
+
+  function update(deltaSeconds: number) {
+    if (dwellRemaining > 0) {
+      dwellRemaining -= deltaSeconds
+      return
+    }
+    const step = speedAfterLeaving(travelled) * deltaSeconds
+    if (travelled + step >= TRACK_LENGTH) return arrive()
+    travelled += step
+  }
+
+  return {
+    update,
+    leadDistance: () => wrappedDistance(STATION_STOP_DISTANCE + travelled),
+    isDwelling: () => dwellRemaining > 0,
+    lapsCompleted: () => lapsCompleted,
+  }
 }

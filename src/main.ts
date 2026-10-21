@@ -40,6 +40,7 @@ import { createTitleScreen } from './gameplay/titleScreen'
 import { createActivities } from './gameplay/activities/activities'
 import { ringBell } from './gameplay/activities/bellSound'
 import { createTownsfolk } from './gameplay/townsfolk'
+import { createCoasterRiders } from './gameplay/coasterRiders'
 import { createBirds } from './world/birds'
 import { createChimneySmoke } from './world/chimneySmoke'
 import { createFallingLeaves } from './world/fallingLeaves'
@@ -215,6 +216,7 @@ const activities = createActivities({
   planet,
   avatar,
   seats: props.benchSeats,
+  coaster: rides.coaster,
   teleport: controller.teleport,
   addObstacle: controller.addObstacle,
   announce: multiplayer.announce,
@@ -240,6 +242,7 @@ const gameplay = createGameplay({
   isPlayerBusy: activities.isPlayerBusy,
 })
 
+const coasterRiders = createCoasterRiders({ scene, coaster: rides.coaster, createAvatar })
 const townsfolk = createTownsfolk({ scene, planet: groundedPlanet, routes: pathRoutes, pockets: Object.values<Pocket>(pockets), createAvatar })
 const birds = createBirds({ scene, flocks: kalmarFlocks() })
 const chimneySmoke = createChimneySmoke({ scene, chimneyTops: props.chimneyTops })
@@ -342,6 +345,7 @@ function frame(timestamp: number) {
   snowfall?.update({ centre: camera.position, up: character.up, elapsedSeconds, deltaSeconds })
   creatures.update({ deltaSeconds, elapsedSeconds, characterPosition: character.position })
   rides.update({ deltaSeconds, elapsedSeconds, characterPosition: character.position })
+  coasterRiders.update({ deltaSeconds, isVisible: rides.group.visible })
   multiplayer.update({ deltaSeconds, elapsedSeconds, local: { ...character, outfit } })
 
   pipeline.render()

@@ -1,72 +1,134 @@
-import { Color, Group, Matrix4 } from 'three'
+import { Color, Group, Matrix4, Vector3 } from 'three'
 import { blob, box, mergedPart, partMesh } from '../creatures/creatureParts'
-import { LAND_TOP_RADIUS } from '../../projection'
-import type { SurfaceMapping } from '../../surfaceMapping'
-import { TRACK_HALF_THICKNESS } from '../pockets/farjestaden/rollerCoaster'
-import { poseAtDistance, speedAtHeight, wrappedDistance, type TrackPose } from './coasterTrack'
+import { LIFT_END_DISTANCE } from '../pockets/farjestaden/appelmaskenTrack'
+import { RAIL_TOP_LIFT, STATION_STOP_DISTANCE, stationPlatformPoint, trackFrameAt } from '../pockets/farjestaden/rollerCoaster'
+import { withSurfaceMapping, type SurfaceMapping } from '../../surfaceMapping'
+import { createTrainMotion } from './coasterTrack'
 
-const CAR_COUNT = 3
-const CAR_SPACING = 0.42
-const TANGENT_PROBE_DISTANCE = 0.15
-const START_DISTANCE = 3
+export const CAR_COUNT = 6
+export const CAR_SPACING = 0.58
+export const SEATS_PER_CAR = 2
+const SEAT_SIDE_OFFSET = 0.1
+const SEAT_FLOOR_LIFT = 0.05
+const BOARDING_CAR = 1.5
+const EXIT_DISTANCE_BEHIND_STOP = 2.2
+const EXIT_LIFT = 0.1
+
+export interface CoasterSeat {
+  position: Vector3
+  forward: Vector3
+  up: Vector3
+}
 
 const COLORS = {
-  shell: new Color('#4fa7d9'),
-  stripe: new Color('#f5c542'),
-  seat: new Color('#2d3b4a'),
-  skin: new Color('#f0c9a4'),
-  shirts: [new Color('#d9544c'), new Color('#7bbf5a'), new Color('#f06a8b'), new Color('#f5f1e6')],
+  body: new Color('#6cc04a'),
+  bodyShade: new Color('#4f9a35'),
+  belly: new Color('#f2d04a'),
+  seat: new Color('#7a2f8f'),
+  bar: new Color('#f4f1e8'),
+  eye: new Color('#ffffff'),
+  pupil: new Color('#1d1d1f'),
+  mouth: new Color('#8a1f1d'),
+  cheek: new Color('#f08aa0'),
+  antennaTip: new Color('#d23a2c'),
+}
+
+function bodySegment() {
+  return [
+    blob(COLORS.body, [0.24, 0.12, 0.19], [0, 0.1, 0]),
+    blob(COLORS.bodyShade, [0.08, 0.1, 0.17], [-0.24, 0.1, 0]),
+    box(COLORS.belly, [0.2, 0.02, 0.17], [0, 0.015, 0]),
+    box(COLORS.seat, [0.13, 0.025, 0.17], [-0.04, 0.17, 0]),
+    box(COLORS.seat, [0.025, 0.09, 0.17], [-0.17, 0.25, 0]),
+    box(COLORS.bar, [0.015, 0.015, 0.16], [0.1, 0.31, 0]),
+  ]
+}
+
+function wormHead() {
+  return [
+    blob(COLORS.body, [0.2, 0.22, 0.2], [0.3, 0.3, 0]),
+    ...[-1, 1].flatMap((side) => [
+      blob(COLORS.eye, [0.06, 0.07, 0.06], [0.44, 0.39, side * 0.08]),
+      blob(COLORS.pupil, [0.03, 0.035, 0.03], [0.49, 0.39, side * 0.08]),
+      blob(COLORS.cheek, [0.03, 0.025, 0.04], [0.45, 0.27, side * 0.13]),
+      box(COLORS.pupil, [0.012, 0.11, 0.012], [0.28, 0.58, side * 0.07], [side * 0.25, 0, 0]),
+      blob(COLORS.antennaTip, [0.04, 0.04, 0.04], [0.28, 0.69, side * 0.1]),
+    ]),
+    box(COLORS.mouth, [0.015, 0.02, 0.09], [0.49, 0.23, 0]),
+    box(COLORS.mouth, [0.015, 0.02, 0.025], [0.48, 0.25, 0.1], [0.5, 0, 0]),
+    box(COLORS.mouth, [0.015, 0.02, 0.025], [0.48, 0.25, -0.1], [-0.5, 0, 0]),
+  ]
 }
 
 function carGeometry(carIndex: number) {
-  const shirt = (rider: number) => COLORS.shirts[(carIndex * 2 + rider) % COLORS.shirts.length]
-  return mergedPart([
-    box(COLORS.shell, [0.17, 0.045, 0.1], [0, 0.07, 0]),
-    box(COLORS.stripe, [0.172, 0.012, 0.102], [0, 0.085, 0]),
-    blob(COLORS.shell, [0.1, 0.06, 0.1], [0.2, 0.09, 0]),
-    box(COLORS.seat, [0.015, 0.06, 0.09], [-0.15, 0.17, 0]),
-    box(COLORS.seat, [0.15, 0.025, 0.09], [-0.01, 0.025, 0]),
-    ...[-1, 1].flatMap((side) => [
-      blob(shirt(side > 0 ? 1 : 0), [0.05, 0.06, 0.04], [-0.04, 0.19, side * 0.05]),
-      blob(COLORS.skin, [0.035, 0.035, 0.035], [-0.04, 0.275, side * 0.05]),
-    ]),
-  ])
+  const isHead = carIndex === 0
+  return mergedPart(isHead ? [...bodySegment(), ...wormHead()] : bodySegment())
 }
 
-function groundPosition(mapping: SurfaceMapping, pose: TrackPose) {
-  return mapping.directionAt(pose.point).multiplyScalar(LAND_TOP_RADIUS + pose.height + TRACK_HALF_THICKNESS)
+function carPlacement(distance: number) {
+  const frame = trackFrameAt(distance)
+  const position = frame.centre.clone().addScaledVector(frame.up, RAIL_TOP_LIFT)
+  const basis = new Matrix4().makeBasis(frame.forward, frame.up, frame.side)
+  return { position, basis, frame }
 }
 
-function orientationAt(mapping: SurfaceMapping, distance: number) {
-  const behind = groundPosition(mapping, poseAtDistance(distance - TANGENT_PROBE_DISTANCE))
-  const ahead = groundPosition(mapping, poseAtDistance(distance + TANGENT_PROBE_DISTANCE))
-  const forward = ahead.sub(behind).normalize()
-  const up = groundPosition(mapping, poseAtDistance(distance)).normalize()
-  up.addScaledVector(forward, -up.dot(forward)).normalize()
-  return new Matrix4().makeBasis(forward, up, forward.clone().cross(up))
-}
+export type RollerCoasterTrain = ReturnType<typeof createRollerCoasterTrain>
 
 export function createRollerCoasterTrain(mapping: SurfaceMapping) {
   const group = new Group()
   group.name = 'roller-coaster-train'
   const cars = Array.from({ length: CAR_COUNT }, (_, index) => partMesh(`coaster-car-${index}`, carGeometry(index)))
   group.add(...cars)
-  let leadDistance = START_DISTANCE
+  const motion = createTrainMotion()
+  const seats: CoasterSeat[] = Array.from({ length: CAR_COUNT * SEATS_PER_CAR }, () => ({ position: new Vector3(), forward: new Vector3(), up: new Vector3() }))
 
   function placeCars() {
-    cars.forEach((car, index) => {
-      const distance = leadDistance - index * CAR_SPACING
-      car.position.copy(groundPosition(mapping, poseAtDistance(distance)))
-      car.quaternion.setFromRotationMatrix(orientationAt(mapping, distance))
+    withSurfaceMapping(mapping, placeCarsOnTrack)
+  }
+
+  function placeCarsOnTrack() {
+    cars.forEach((car, carIndex) => {
+      const { position, basis, frame } = carPlacement(motion.leadDistance() - carIndex * CAR_SPACING)
+      car.position.copy(position)
+      car.quaternion.setFromRotationMatrix(basis)
+      for (let seatIndex = 0; seatIndex < SEATS_PER_CAR; seatIndex++) {
+        const seat = seats[carIndex * SEATS_PER_CAR + seatIndex]
+        const sideways = (seatIndex === 0 ? -1 : 1) * SEAT_SIDE_OFFSET
+        seat.position.copy(position).addScaledVector(frame.up, SEAT_FLOOR_LIFT).addScaledVector(frame.side, sideways).addScaledVector(frame.forward, -0.04)
+        seat.forward.copy(frame.forward)
+        seat.up.copy(frame.up)
+      }
     })
+  }
+
+  function stationPoints() {
+    const boardingPosition = stationPlatformPoint(STATION_STOP_DISTANCE - BOARDING_CAR * CAR_SPACING)
+    const exitPosition = stationPlatformPoint(STATION_STOP_DISTANCE - EXIT_DISTANCE_BEHIND_STOP)
+    const exitFacing = stationPlatformPoint(STATION_STOP_DISTANCE - EXIT_DISTANCE_BEHIND_STOP, 1.5).sub(exitPosition).normalize()
+    return { boardingPosition, exitPosition: exitPosition.addScaledVector(exitPosition.clone().normalize(), EXIT_LIFT), exitFacing }
+  }
+
+  let previousLeadDistance = motion.leadDistance()
+  let crestCount = 0
+
+  function countCrest() {
+    const leadDistance = motion.leadDistance()
+    if (previousLeadDistance < LIFT_END_DISTANCE && leadDistance >= LIFT_END_DISTANCE) crestCount += 1
+    previousLeadDistance = leadDistance
   }
 
   placeCars()
   return {
     group,
     cars,
+    seats,
+    ...withSurfaceMapping(mapping, stationPoints),
+    isDwelling: motion.isDwelling,
+    lapsCompleted: motion.lapsCompleted,
+    crestCount: () => crestCount,
     update(deltaSeconds: number) {
-      leadDistance = wrappedDistance(leadDistance + speedAtHeight(poseAtDistance(leadDistance).height) * deltaSeconds)
+      motion.update(deltaSeconds)
+      countCrest()
       placeCars()
     },
   }
