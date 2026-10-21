@@ -26,7 +26,8 @@ const SUPPORT_HALF_SIZE = 0.035
 const SUPPORT_MINIMUM_HEIGHT = 0.25
 const SUPPORT_TRACK_CLEARANCE = 0.4
 const APPLE_SIDES = 14
-const TUNNEL_MOUTH_RADIUS = 0.3
+const APPLE_SCALE = 0.75
+const TUNNEL_MOUTH_RADIUS = 0.26
 const PLATFORM_OFFSET = 0.52
 const PLATFORM_HALF_WIDTH = 0.3
 const PLATFORM_HEIGHT = 0.14
@@ -161,18 +162,18 @@ function addApple(parts: PocketParts) {
     { radius: 0.42, height: 1.2 },
     { radius: 0.12, height: 1.14 },
     { radius: 0, height: 1.1 },
-  ]
+  ].map((step) => ({ radius: step.radius * APPLE_SCALE, height: step.height * APPLE_SCALE }))
   lathe(parts.structure, pose.point, profile, APPLE_SIDES, COLORS.apple)
-  prism(parts.structure, frameAt(pose.point, 0.04, 0.04, 20), 1.1, 1.38, COLORS.stem, COLORS.stem)
-  const leafTip: UnitPoint = [pose.point[0] + ALONG[0] * 0.38, pose.point[1] + ALONG[1] * 0.38]
-  parts.structure.addTriangle(surfacePoint(pose.point, 1.3), surfacePoint(leafTip, 1.42), surfacePoint([pose.point[0] + OUTWARD[0] * 0.14, pose.point[1] + OUTWARD[1] * 0.14], 1.36), COLORS.leaf)
+  prism(parts.structure, frameAt(pose.point, 0.04, 0.04, 20), 1.1 * APPLE_SCALE, 1.38 * APPLE_SCALE, COLORS.stem, COLORS.stem)
+  const leafTip: UnitPoint = [pose.point[0] + ALONG[0] * 0.3, pose.point[1] + ALONG[1] * 0.3]
+  parts.structure.addTriangle(surfacePoint(pose.point, 1.3 * APPLE_SCALE), surfacePoint(leafTip, 1.42 * APPLE_SCALE), surfacePoint([pose.point[0] + OUTWARD[0] * 0.12, pose.point[1] + OUTWARD[1] * 0.12], 1.36 * APPLE_SCALE), COLORS.leaf)
   for (const direction of [-1, 1]) addTunnelMouth(parts.details, direction)
 }
 
 function addTunnelMouth(soup: TriangleSoup, direction: number) {
   const frame = trackFrameAt(APPLE_DISTANCE)
   const facing = frame.forward.clone().multiplyScalar(direction)
-  const centre = frame.centre.clone().addScaledVector(facing, 0.86).addScaledVector(frame.up, 0.12)
+  const centre = frame.centre.clone().addScaledVector(facing, 0.86 * APPLE_SCALE).addScaledVector(frame.up, 0.06)
   const rim = Array.from({ length: 10 }, (_, index) => {
     const angle = (index / 10) * Math.PI * 2
     return centre.clone().addScaledVector(frame.side, Math.cos(angle) * TUNNEL_MOUTH_RADIUS).addScaledVector(frame.up, Math.sin(angle) * TUNNEL_MOUTH_RADIUS)
@@ -259,7 +260,9 @@ export function addRollerCoaster(parts: PocketParts) {
     addClosedTube(parts.structure, 0, -SPINE_DROP, SPINE_RADIUS, COLORS.spine)
     addTies(parts.structure)
     addSupports(parts.structure)
-    addApple(parts)
+  })
+  asEntity('tunnel', () => addApple(parts))
+  asEntity('building', () => {
     addStation(parts)
     addNameBoard(parts)
   })
