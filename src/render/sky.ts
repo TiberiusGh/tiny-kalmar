@@ -49,8 +49,9 @@ float skyNoise(vec3 point) {
 }
 
 float cloudDensity(vec3 direction) {
-  vec3 drifted = direction * 3.2 + vec3(time, 0.0, time * 0.6);
-  return skyNoise(drifted) * 0.6 + skyNoise(drifted * 2.3) * 0.3 + skyNoise(drifted * 5.1) * 0.1;
+  vec3 drifted = direction * 2.1 + vec3(time, 0.0, time * 0.6);
+  vec3 warped = drifted + (skyNoise(drifted * 1.3) - 0.5) * 0.25;
+  return skyNoise(warped) * 0.7 + skyNoise(warped * 2.6) * 0.22 + skyNoise(warped * 6.3) * 0.08;
 }
 
 void main() {
@@ -60,11 +61,9 @@ void main() {
 
   float band = smoothstep(-0.02, 0.12, elevation) * (1.0 - smoothstep(0.55, 0.85, elevation));
   float density = cloudDensity(direction) * band;
-  float body = step(0.54, density);
-  float highlight = step(0.62, cloudDensity(direction + normalize(up) * 0.02) * band);
-  float supported = step(0.58, cloudDensity(direction - normalize(up) * 0.035) * band);
-  vec3 cloud = mix(cloudShadeColor * 0.88, cloudShadeColor, supported);
-  cloud = mix(cloud, cloudLightColor, highlight);
+  float body = smoothstep(0.535, 0.55, density);
+  float cloudBelow = smoothstep(0.535, 0.55, cloudDensity(direction - normalize(up) * 0.03) * band);
+  vec3 cloud = mix(cloudShadeColor, cloudLightColor, cloudBelow);
   gl_FragColor = vec4(mix(sky, cloud, body), 1.0);
 }
 `

@@ -24,7 +24,7 @@ export function createKalmarPlanet(): Planet {
   ground.name = 'ground'
   ground.receiveShadow = true
 
-  const water = new Mesh(mergeGeometries(waterSurfaceGeometries()), toonMaterial({ color: WATER_COLOR, variation: 'none' }))
+  const water = new Mesh(mergeGeometries(waterSurfaceGeometries()), toonMaterial({ color: WATER_COLOR, variation: 'water' }))
   water.name = 'water'
   water.receiveShadow = true
 

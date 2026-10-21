@@ -29,6 +29,7 @@ import { placeDirection } from './kalmar/world/places'
 import { placementMapping } from './kalmar/world/globe'
 import { standingPositionOn } from './kalmar/world/standing'
 import { createLampLights, findLampPositions } from './render/lampLights'
+import { waterUniforms } from './render/waterSurface'
 import { createToonPipeline } from './render/toonPipeline'
 import { createSky, SKY_HORIZON_COLOR } from './render/sky'
 import { createTimeOfDay } from './render/timeOfDay'
@@ -126,6 +127,7 @@ function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState, el
   const sunDirection = sunDirectionAbove(character.position, elevation)
   sun.target.position.copy(character.position)
   sun.position.copy(character.position).addScaledVector(sunDirection, SUN_DISTANCE)
+  waterUniforms.sunDirection.value.copy(sunDirection)
 }
 
 export function spreadSpawnDirection(direction: Vector3) {

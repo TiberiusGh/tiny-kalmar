@@ -20,6 +20,7 @@ import { addPocketSignage } from './signage'
 import { signLabelGroup } from './signLabelMeshes'
 import { withLaneRecords } from './laneRecords'
 import { withSolidFootprints } from './solidFootprints'
+import { waterUniforms } from '../../render/waterSurface'
 import { foamGeometries, shallowGeometries, sparkleGeometries, waveBandGeometries } from './waterMeshes'
 import { isSolidWildFeature, isUnderWildRock, wildFeatures } from './wilds'
 
@@ -188,6 +189,7 @@ export function createKalmarWorld() {
   }
 
   function animateWater(elapsedSeconds: number) {
+    waterUniforms.waterTime.value = elapsedSeconds
     pulseBetween(waveBands, WAVE_DIM_COLOR, WAVE_BRIGHT_COLOR, elapsedSeconds / WAVE_PULSE_SECONDS)
     sparkles.forEach((sparkle, index) => pulseBetween(sparkle, SPARKLE_DIM_COLOR, SPARKLE_BRIGHT_COLOR, elapsedSeconds / SPARKLE_TWINKLE_SECONDS + index / SPARKLE_GROUP_COUNT))
   }

@@ -1,8 +1,9 @@
 import { LAND_TOP_RADIUS } from '../kalmar/projection'
 import { LAMP_LIGHT_COUNT, lampLightPositionsUniform } from './lampLights'
+import { addWaterSurface, WATER_VARIATION } from './waterSurface'
 import { Color, DataTexture, MeshToonMaterial, NearestFilter, RedFormat, type ColorRepresentation } from 'three'
 
-export type SurfaceVariation = 'standard' | 'ground' | 'pocket' | 'gravel' | 'none'
+export type SurfaceVariation = 'standard' | 'ground' | 'pocket' | 'gravel' | 'water' | 'none'
 
 const PAVING_FADE_START_HEIGHT = 0.6
 const PAVING_FADE_END_HEIGHT = 0.95
@@ -13,6 +14,10 @@ export function pavingHeightStrength(heightAboveGround: number) {
 }
 
 export const lampGlowUniform = { value: 0 }
+export const cloudShadowUniforms = {
+  cloudShadowTime: { value: 0 },
+  cloudShadowStrength: { value: 1 },
+}
 const LAMP_GLASS_LINEAR = new Color('#ffe9a8')
 const WINDOW_PANE_LINEAR = new Color('#34475c')
 
@@ -112,6 +117,17 @@ float speckle = surfaceNoise(vSurfaceWorldPosition * 14.0);
 diffuseColor.rgb *= 0.95 + step(0.72, speckle) * 0.1 - step(speckle, 0.18) * 0.08;
 `
 
+const CLOUD_SHADOW = /* glsl */ `
+uniform float cloudShadowTime;
+uniform float cloudShadowStrength;
+`
+
+const CLOUD_SHADOW_DARKENING = /* glsl */ `
+vec3 cloudShadowPoint = vSurfaceWorldPosition * 0.09 + vec3(cloudShadowTime * 0.05, cloudShadowTime * 0.02, cloudShadowTime * 0.035);
+float cloudShadowCover = smoothstep(0.5, 0.56, surfaceNoise(cloudShadowPoint) * 0.7 + surfaceNoise(cloudShadowPoint * 2.1) * 0.3);
+diffuseColor.rgb *= 1.0 - cloudShadowCover * 0.26 * cloudShadowStrength;
+`
+
 const LAMP_UNIFORM_DECLARATION = /* glsl */ `
 uniform vec3 lampGlassColor;
 uniform vec3 windowPaneColor;
@@ -158,6 +174,7 @@ function variationShader(variation: SurfaceVariation) {
   if (variation === 'ground') return GROUND_VARIATION
   if (variation === 'pocket') return POCKET_VARIATION
   if (variation === 'gravel') return GRAVEL_VARIATION
+  if (variation === 'water') return WATER_VARIATION
   return STANDARD_VARIATION
 }
 
@@ -186,9 +203,12 @@ function withSurfaceVariation(material: MeshToonMaterial, variation: SurfaceVari
       .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSurfaceWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSurfaceUpness = dot(normalize(mat3(modelMatrix) * objectNormal), normalize((modelMatrix * vec4(transformed, 1.0)).xyz));')
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${NOISE_FUNCTIONS}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${variationShader(variation)}`)
+      .replace('#include <common>', `#include <common>\n${CLOUD_SHADOW}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n${variationShader(variation)}\n${CLOUD_SHADOW_DARKENING}`)
+    Object.assign(shader.uniforms, cloudShadowUniforms)
     addLampPools(shader)
     if (variation === 'pocket') addLampGlow(shader)
+    if (variation === 'water') addWaterSurface(shader)
   }
   material.customProgramCacheKey = () => `surface-variation-${variation}`
   return material

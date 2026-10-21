@@ -1,9 +1,12 @@
 import { Color, type DirectionalLight, type Fog, type HemisphereLight } from 'three'
-import { lampGlowUniform } from './toonMaterial'
+import { cloudShadowUniforms, lampGlowUniform } from './toonMaterial'
+import { waterUniforms } from './waterSurface'
 import type { SkyColors } from './sky'
 
 export const DAY_CYCLE_SECONDS = 720
 const CYCLE_START_OFFSET_SECONDS = 60
+const DAYTIME_SUN_INTENSITY = 2.4
+const NIGHT_SUN_INTENSITY = 0.8
 
 export interface DayLighting {
   sunColor: Color
@@ -200,6 +203,9 @@ function applyLighting(scene: TimeOfDayScene, lighting: DayLighting) {
     cloudShade: lighting.cloudShade,
   })
   lampGlowUniform.value = lighting.lampGlow
+  waterUniforms.waterSkyColor.value.copy(lighting.horizon)
+  waterUniforms.sunGlint.value = lighting.sunIntensity / DAYTIME_SUN_INTENSITY
+  cloudShadowUniforms.cloudShadowStrength.value = Math.max(0, (lighting.sunIntensity - NIGHT_SUN_INTENSITY) / (DAYTIME_SUN_INTENSITY - NIGHT_SUN_INTENSITY))
 }
 
 export function cycleFractionFromUrl(): number | null {
@@ -217,6 +223,7 @@ export function createTimeOfDay(scene: TimeOfDayScene) {
     const fraction = fixedFraction ?? normalisedFraction((elapsedSeconds + CYCLE_START_OFFSET_SECONDS) / DAY_CYCLE_SECONDS)
     const lighting = dayLightingAt(fraction)
     applyLighting(scene, lighting)
+    cloudShadowUniforms.cloudShadowTime.value = elapsedSeconds
     return lighting
   }
 
