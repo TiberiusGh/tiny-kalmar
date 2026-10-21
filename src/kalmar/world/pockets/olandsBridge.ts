@@ -10,7 +10,7 @@ import { addMainlandDessiQuay } from './dessiQuays'
 const GRAVEL_COLOR = new Color('#ecdcb4')
 const SAILBOAT_COLOR = new Color('#f4f1e8')
 const ISLAND_END_LANE: UnitPoint[] = [[0, -6.4], [0, -5]]
-const MAINLAND_TREES: UnitPoint[] = [[-3, 5.6], [3.6, 5.2]]
+const MAINLAND_TREES: UnitPoint[] = [[-3, 5.6], [3.9, 6.2]]
 
 function build(parts: PocketParts) {
   addDeck(parts.structure)
@@ -30,7 +30,7 @@ function build(parts: PocketParts) {
 export const olandsBridge: PocketKit = {
   build,
   flatRadius: 7,
-  waterBodies: [],
+  waterBodies: [{ points: [[-4.5, 0.6], [-1.8, 1], [1.8, 1], [4.5, 0.6]], radii: [2.4, 4, 4, 2.4] }],
   places: {},
   walkRoutes: [
     [[0, -6.4], [0, 0], [0, 6.4]],

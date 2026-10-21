@@ -43,6 +43,30 @@ function outerAndInner(rings: UnitPoint[][]) {
   return { outer: sorted[0], inner: sorted[1] }
 }
 
+const SHORE_BAND_SLACK = 0.25
+
+function triangleDepthInWater(positions: ArrayLike<number>, firstVertex: number) {
+  const centroid = new Vector3()
+  for (let corner = 0; corner < 3; corner++) centroid.add(new Vector3(positions[(firstVertex + corner) * 3], positions[(firstVertex + corner) * 3 + 1], positions[(firstVertex + corner) * 3 + 2]))
+  const shore = shoreAt(centroid.normalize())
+  if (!shore || !shore.isWater) return 0
+  return shore.shoreDistance
+}
+
+function onlyNearRealShore(geometry: BufferGeometry, bandWidth: number) {
+  const flat = geometry.index ? geometry.toNonIndexed() : geometry
+  const positions = flat.getAttribute('position').array
+  const kept: number[] = []
+  for (let vertex = 0; vertex < positions.length / 3; vertex += 3) {
+    if (triangleDepthInWater(positions, vertex) > bandWidth + SHORE_BAND_SLACK) continue
+    for (let value = vertex * 3; value < (vertex + 3) * 3; value++) kept.push(positions[value])
+  }
+  const filtered = new BufferGeometry()
+  filtered.setAttribute('position', new Float32BufferAttribute(kept, 3))
+  filtered.computeVertexNormals()
+  return filtered
+}
+
 function capInChainFrame(chain: WaterChain, outer: UnitPoint[], hole: UnitPoint[] | undefined, heightAboveSea: number) {
   const holes = hole ? [orientedRing(hole, false)] : []
   return withSurfaceMapping(tangentFrameMapping(chain.axes), () => capGeometry(orientedRing(outer, true), holes, SEA_RADIUS + heightAboveSea, WATER_MAX_EDGE))
@@ -74,8 +98,8 @@ export function shallowGeometries(): BufferGeometry[] {
   return waterChains.flatMap((chain) => {
     const scale = bandScale(chain)
     return [
-      ...bandGeometries(chain, 0, SHALLOW_OUTER_WIDTH * scale, 0.02).map((geometry) => paintedGeometry(geometry, SHALLOW_DEEP_COLOR)),
-      ...bandGeometries(chain, 0, SHALLOW_INNER_WIDTH * scale, 0.035).map((geometry) => paintedGeometry(geometry, SHALLOW_LIGHT_COLOR)),
+      ...bandGeometries(chain, 0, SHALLOW_OUTER_WIDTH * scale, 0.02).map((geometry) => paintedGeometry(onlyNearRealShore(geometry, SHALLOW_OUTER_WIDTH * scale), SHALLOW_DEEP_COLOR)),
+      ...bandGeometries(chain, 0, SHALLOW_INNER_WIDTH * scale, 0.035).map((geometry) => paintedGeometry(onlyNearRealShore(geometry, SHALLOW_INNER_WIDTH * scale), SHALLOW_LIGHT_COLOR)),
     ]
   })
 }
@@ -83,7 +107,7 @@ export function shallowGeometries(): BufferGeometry[] {
 export function foamGeometries(): BufferGeometry[] {
   return waterChains.flatMap((chain) => {
     const scale = bandScale(chain)
-    return bandGeometries(chain, FOAM_NEAR_WIDTH * scale, FOAM_FAR_WIDTH * scale, 0.05)
+    return bandGeometries(chain, FOAM_NEAR_WIDTH * scale, FOAM_FAR_WIDTH * scale, 0.05).map((geometry) => onlyNearRealShore(geometry, FOAM_FAR_WIDTH * scale))
   })
 }
 
@@ -115,7 +139,7 @@ function waveBandsOf(chain: WaterChain, random: SeededRandom) {
   const narrowest = Math.min(...chain.radii)
   return WAVE_BAND_DISTANCES.filter((distance) => narrowest > distance + WAVE_BAND_MARGIN).flatMap((distance) =>
     waterOutline(chain, distance).rings.flatMap((ring) =>
-      dashesAlong(ring, random).map((dash) => withSurfaceMapping(tangentFrameMapping(chain.axes), () => ribbonGeometry(dash, WAVE_BAND_WIDTH, SEA_RADIUS + WAVE_BAND_HEIGHT, WAVE_RESAMPLE_SPACING))),
+      dashesAlong(ring, random).map((dash) => onlyNearRealShore(withSurfaceMapping(tangentFrameMapping(chain.axes), () => ribbonGeometry(dash, WAVE_BAND_WIDTH, SEA_RADIUS + WAVE_BAND_HEIGHT, WAVE_RESAMPLE_SPACING)), distance)),
     ),
   )
 }

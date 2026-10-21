@@ -15,6 +15,7 @@ export interface WaterBodyDefinition {
   points: UnitPoint[]
   radii: number[]
   closed?: boolean
+  widensIntoOpenLand?: boolean
 }
 
 export interface SignLabel {

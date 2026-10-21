@@ -2,7 +2,7 @@ import { CatmullRomCurve3, MathUtils, Vector3 } from 'three'
 import { SEA_RADIUS } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
 import type { TangentAxes } from '../surfaceMapping'
-import { placementAxes, placementMapping, surfaceDistance, unitsInFrame } from './globe'
+import { globeDirection, placementAxes, placementMapping, surfaceDistance, unitsInFrame } from './globe'
 import { pockets, type Pocket } from './layout'
 import type { WaterBodyDefinition } from './pocketKit'
 
@@ -30,6 +30,8 @@ const CHAIN_SPACING_UNITS = 1.6
 export const SHORE_REACH_UNITS = 4
 const CAP_SEGMENTS = 10
 const MINIMUM_OUTLINE_RADIUS = 0.3
+const WIDEST_OPEN_WATER_RADIUS = 5
+const POCKET_SHORE_MARGIN = 1.2
 
 function sampleCount(curve: CatmullRomCurve3) {
   return Math.max(2, Math.ceil(curve.getLength() / CHAIN_SPACING_UNITS) + 1)
@@ -49,6 +51,15 @@ function boundsOf(directions: Vector3[], radii: number[]) {
   return { boundsCentre: centre, boundsCosine: Math.cos(Math.min(Math.PI, farthestAngle + SHORE_REACH_UNITS / SEA_RADIUS)) }
 }
 
+function openLandReach(direction: Vector3) {
+  const builtPockets = Object.values<Pocket>(pockets).filter((pocket) => pocket.kit.flatRadius > 0)
+  return Math.min(...builtPockets.map((pocket) => surfaceDistance(direction, globeDirection(pocket)) - pocket.kit.flatRadius - POCKET_SHORE_MARGIN))
+}
+
+function widenedIntoOpenLand(direction: Vector3, baseRadius: number) {
+  return MathUtils.clamp(openLandReach(direction), baseRadius, WIDEST_OPEN_WATER_RADIUS)
+}
+
 function waterChain(pocket: Pocket, definition: WaterBodyDefinition): WaterChain {
   const axes = placementAxes(pocket)
   const mapping = placementMapping(pocket)
@@ -59,7 +70,8 @@ function waterChain(pocket: Pocket, definition: WaterBodyDefinition): WaterChain
   const lastFraction = closed ? (count - 1) / count : 1
   const fractions = Array.from({ length: count }, (_, index) => (index / (count - 1)) * lastFraction)
   const directions = fractions.map((fraction) => curve.getPoint(fraction).normalize())
-  const radii = fractions.map((fraction) => radiusAt(definition.radii, fraction, closed))
+  const baseRadii = fractions.map((fraction) => radiusAt(definition.radii, fraction, closed))
+  const radii = definition.widensIntoOpenLand ? baseRadii.map((radius, index) => widenedIntoOpenLand(directions[index], radius)) : baseRadii
   return { axes, closed, directions, radii, ...boundsOf(directions, radii) }
 }
 
