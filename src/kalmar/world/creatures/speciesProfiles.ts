@@ -93,7 +93,7 @@ export const speciesProfiles: Record<Species, SpeciesProfile> = {
     temperament: {
       walkSpeed: 0.4,
       turnRate: 2.4,
-      radius: 0.2,
+      radius: 0.12,
       route: 'roam',
       destinationDistance: { minimum: 0.3, maximum: 0.9 },
       rests: [

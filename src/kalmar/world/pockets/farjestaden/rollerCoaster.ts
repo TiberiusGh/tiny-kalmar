@@ -6,8 +6,9 @@ import type { UnitPoint } from '../../../sphericalGeometry'
 import { frameAt } from '../../decor'
 import { addFence } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
+import { box, localSpace } from '../../propShapes'
 import { asEntity } from '../../sceneEntities'
-import { addLandmarkPlaque } from '../../landmarkPlaque'
+import { addFaceLabel } from '../../signLabels'
 import { ALONG, APPLE_DISTANCE, COASTER_CENTRE, OUTWARD, TRACK_LENGTH, trackPoseAt, trackPosesEvery, type TrackPose } from './appelmaskenTrack'
 
 export const RAIL_HALF_GAUGE = 0.12
@@ -30,6 +31,9 @@ const PLATFORM_OFFSET = 0.52
 const PLATFORM_HALF_WIDTH = 0.3
 const PLATFORM_HEIGHT = 0.14
 const CANOPY_HEIGHT = 1.95
+const NAME_BOARD_SIDE_OFFSET = 0.78
+const NAME_BOARD_HALF_LENGTH = 0.75
+const NAME_BOARD_RISE = 0.42
 const FENCE_ALONG_RADIUS = 2.95
 const FENCE_OUTWARD_RADIUS = 2.05
 const FENCE_SEGMENTS = 28
@@ -49,6 +53,7 @@ const COLORS = {
   post: new Color('#f4f1e8'),
   canopy: new Color('#3f8f4e'),
   canopyTrim: new Color('#f2c230'),
+  nameBoard: new Color('#d23a2c'),
 }
 
 interface TrackFrame {
@@ -216,6 +221,24 @@ function addCanopy(parts: PocketParts, start: number) {
   }
 }
 
+function addNameBoard(parts: PocketParts) {
+  const middle = trackPoseAt(STATION_STOP_DISTANCE - STATION_TRAIN_LENGTH / 2).point
+  const centre: UnitPoint = [middle[0] - OUTWARD[0] * NAME_BOARD_SIDE_OFFSET, middle[1] - OUTWARD[1] * NAME_BOARD_SIDE_OFFSET]
+  const space = localSpace(centre, (Math.atan2(ALONG[1], ALONG[0]) * 180) / Math.PI)
+  const board = { along: 0, across: 0, halfLength: NAME_BOARD_HALF_LENGTH, halfWidth: 0.04 }
+  box(parts.structure, space, { ...board, bottom: CANOPY_HEIGHT + 0.03, top: CANOPY_HEIGHT + NAME_BOARD_RISE }, COLORS.nameBoard, COLORS.canopyTrim)
+  addFaceLabel(parts.labels, space, {
+    text: 'Äppelmasken',
+    along: 0,
+    across: board.halfWidth + 0.002,
+    height: CANOPY_HEIGHT + 0.03 + NAME_BOARD_RISE / 2,
+    faceAlong: 0,
+    faceAcross: 1,
+    width: NAME_BOARD_HALF_LENGTH * 1.8,
+    style: 'board',
+  })
+}
+
 function fencePoint(segment: number): UnitPoint {
   const angle = (segment / FENCE_SEGMENTS) * Math.PI * 2
   const along = Math.cos(angle) * FENCE_ALONG_RADIUS
@@ -229,11 +252,6 @@ function addEnclosure(parts: PocketParts) {
   addFence(parts.structure, afterGap, 'picket')
 }
 
-function addNameSign(parts: PocketParts) {
-  const entrance: UnitPoint = [0.95, -1.75]
-  addLandmarkPlaque(parts.structure, entrance, 45, { labels: parts.labels, text: 'Äppelmasken' })
-}
-
 export function addRollerCoaster(parts: PocketParts) {
   asEntity('ride', () => {
     addClosedTube(parts.structure, RAIL_HALF_GAUGE, 0, RAIL_RADIUS, COLORS.rail)
@@ -243,7 +261,7 @@ export function addRollerCoaster(parts: PocketParts) {
     addSupports(parts.structure)
     addApple(parts)
     addStation(parts)
+    addNameBoard(parts)
   })
   addEnclosure(parts)
-  addNameSign(parts)
 }

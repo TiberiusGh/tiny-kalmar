@@ -13,10 +13,10 @@ export const ZEBRA_START: UnitPoint = [-3.05, -3.95]
 export const FLAMINGO_POND = { centre: [-1.6, 3.3] as UnitPoint, radius: 0.6 }
 export const FLAMINGO_STARTS: UnitPoint[] = [[-1.8, 3.2], [-1.4, 3.4], [-1.55, 3.1]]
 export const MONKEY_ISLAND = {
-  centre: [-1.7, 5.1] as UnitPoint,
-  radius: 0.38,
-  moatRadius: 0.58,
-  starts: [[-1.7, 5.1], [-1.55, 5.2], [-1.85, 5.0]] as UnitPoint[],
+  centre: [-1.75, 5.15] as UnitPoint,
+  radius: 0.55,
+  moatRadius: 0.72,
+  starts: [[-1.75, 5.15], [-1.55, 5.35], [-1.85, 4.9]] as UnitPoint[],
 }
 
 export function penOutline({ centre, halfEast, halfNorth }: PenShape): UnitPoint[] {
