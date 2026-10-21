@@ -21,6 +21,9 @@ const GRAVITY = -0.00981
 const JUMP_IMPULSE = 0.15
 const WATER_JUMP_IMPULSE = 0.19
 const JUMP_GROUND_IGNORE_TICKS = 12
+const SHORE_PUSH_TICKS = 8
+const SHORE_EXIT_REACH = 1.25
+const SHORE_PROBE_AHEAD = 0.3
 const MOVING_DAMPING = 0.92
 const IDLE_DAMPING = 0.65
 const IDLE_DAMPING_BLEND_PER_TICK = 0.05
@@ -82,6 +85,7 @@ export function createCharacterController(options: {
   let horizontalSpeed = 0
   let jumpPending = false
   let touchedWallLastTick = false
+  let shorePushTicks = 0
 
   const state: CharacterState = {
     position: position.clone(),
@@ -174,10 +178,27 @@ export function createCharacterController(options: {
     return Math.abs(correction.clone().normalize().dot(up)) < FLOOR_MIN_UPWARDNESS
   }
 
-  function wantsToLeaveWater(isMoving: boolean) {
+  function wantsToLeaveWater(movement: Vector3) {
     if (position.length() >= waterSurfaceRadius) return false
     if (groundIgnoreTicks > 0) return false
-    return jumpPending || (isMoving && touchedWallLastTick)
+    if (jumpPending) return true
+    return shorePushTicks >= SHORE_PUSH_TICKS && hasClimbableShoreAhead(movement)
+  }
+
+  function hasClimbableShoreAhead(movement: Vector3) {
+    const ahead = tangentDirection(movement, up)
+    if (ahead.lengthSq() < 1e-8) return false
+    ahead.normalize()
+    const probeOrigin = position.clone().addScaledVector(ahead, capsuleRadius + SHORE_PROBE_AHEAD).addScaledVector(up, SHORE_EXIT_REACH)
+    const hit = collider.raycastFirst(probeOrigin, up.clone().negate(), SHORE_EXIT_REACH)
+    if (!hit) return false
+    if (Math.abs(hit.normal.dot(up)) < FLOOR_MIN_UPWARDNESS) return false
+    if (hit.point.length() < waterSurfaceRadius) return false
+    return hasRoomToStandOn(hit.point)
+  }
+
+  function hasRoomToStandOn(ledge: Vector3) {
+    return collider.raycastFirst(ledge.clone().addScaledVector(up, STEP_UP_CLEARANCE), up, capsuleHeight) === null
   }
 
   function raycastGroundBelow(feet: Vector3) {
@@ -239,7 +260,8 @@ export function createCharacterController(options: {
     const acceleration = movement.clone().multiplyScalar(MOVE_ACCELERATION)
     if (!onFloor) acceleration.addScaledVector(up, GRAVITY)
 
-    if (wantsToLeaveWater(isMoving)) {
+    shorePushTicks = isMoving && touchedWallLastTick ? shorePushTicks + 1 : 0
+    if (wantsToLeaveWater(movement)) {
       velocity.addScaledVector(up, WATER_JUMP_IMPULSE - Math.max(0, velocity.dot(up)))
       groundIgnoreTicks = JUMP_GROUND_IGNORE_TICKS
       onFloor = false
