@@ -6,26 +6,37 @@ import { rod, rodPath } from '../../propShapes'
 import { asEntity } from '../../sceneEntities'
 import { blob, stripedCone } from './shapes'
 
-export const SLIDE_TOWER: UnitPoint = [3.4, 4.3]
-const SLIDE_POOL_ENTRY_DIRECTION_RADIANS = Math.atan2(3.7 - SLIDE_TOWER[1], 1.9 - SLIDE_TOWER[0])
-const TOWER_RADIUS = 0.3
-const PLATFORM_RADIUS = 0.5
+const TOWER_RADIUS = 0.28
+const TOWER_SEGMENTS = 16
+const PLATFORM_RADIUS = 0.48
+const CANOPY_POST_RADIUS = 0.42
 const PLATFORM_HEIGHT = 2.3
-const STEPS_PER_TURN = 10
+const CANOPY_EAVE = PLATFORM_HEIGHT + 0.6
+const CANOPY_APEX = PLATFORM_HEIGHT + 0.95
+const CANOPY_RADIUS = 0.6
+const SLIDE_START_HEIGHT = PLATFORM_HEIGHT - 0.05
+const HELIX_RADIUS = 0.68
+const DROP_PER_TURN = 1.17
+const STEPS_PER_TURN = 12
 const TUBE_RADIUS = 0.085
 const STRUT_EVERY_NTH_POINT = 3
+const RUN_OUT_STEPS = 4
 
 interface SlideSpec {
-  helixRadius: number
-  turns: number
+  endAngleOffset: number
   endHeight: number
-  mouth: UnitPoint
+  mouthAcross: number
   color: Color
 }
 
+interface PathPoint {
+  point: UnitPoint
+  height: number
+}
+
 const SLIDES: SlideSpec[] = [
-  { helixRadius: 0.74, turns: 1.5, endHeight: 0.5, mouth: [2.5, 3.85], color: new Color('#2d7dd2') },
-  { helixRadius: 0.58, turns: 1.0, endHeight: 0.45, mouth: [2.65, 3.5], color: new Color('#58a9ee') },
+  { endAngleOffset: 0.4, endHeight: 0.45, mouthAcross: -0.17, color: new Color('#2d7dd2') },
+  { endAngleOffset: -0.4, endHeight: 1.18, mouthAcross: 0.17, color: new Color('#58a9ee') },
 ]
 
 const COLORS = {
@@ -35,61 +46,84 @@ const COLORS = {
   canopy: [new Color('#f5c542'), new Color('#f4f1e8')],
 }
 
-function helixPoints(spec: SlideSpec): { point: UnitPoint; height: number }[] {
-  const stepCount = Math.round(spec.turns * STEPS_PER_TURN)
-  const endAngle = SLIDE_POOL_ENTRY_DIRECTION_RADIANS
-  const startAngle = endAngle - spec.turns * Math.PI * 2
+function pointAround(centre: UnitPoint, angle: number, radius: number): UnitPoint {
+  return [centre[0] + Math.cos(angle) * radius, centre[1] + Math.sin(angle) * radius]
+}
+
+function angleToward(from: UnitPoint, to: UnitPoint) {
+  return Math.atan2(to[1] - from[1], to[0] - from[0])
+}
+
+function helixPoints(tower: UnitPoint, endAngle: number, endHeight: number): PathPoint[] {
+  const turns = (SLIDE_START_HEIGHT - endHeight) / DROP_PER_TURN
+  const stepCount = Math.round(turns * STEPS_PER_TURN)
   return Array.from({ length: stepCount + 1 }, (_, step) => {
     const progress = step / stepCount
-    const angle = startAngle + progress * spec.turns * Math.PI * 2
+    const angle = endAngle - (1 - progress) * turns * Math.PI * 2
+    return { point: pointAround(tower, angle, HELIX_RADIUS), height: SLIDE_START_HEIGHT - progress * (SLIDE_START_HEIGHT - endHeight) }
+  })
+}
+
+function mouthPoint(tower: UnitPoint, pool: UnitPoint, across: number): UnitPoint {
+  const towardTower = angleToward(pool, tower)
+  const nearSide = pointAround(pool, towardTower, 0.3)
+  return pointAround(nearSide, towardTower + Math.PI / 2, across)
+}
+
+function runOutPoints(from: PathPoint, mouth: UnitPoint): PathPoint[] {
+  const mouthHeight = TUBE_RADIUS + 0.01
+  return Array.from({ length: RUN_OUT_STEPS }, (_, step) => {
+    const progress = (step + 1) / RUN_OUT_STEPS
+    const easedDrop = progress * progress * (3 - 2 * progress)
     return {
-      point: [SLIDE_TOWER[0] + Math.cos(angle) * spec.helixRadius, SLIDE_TOWER[1] + Math.sin(angle) * spec.helixRadius],
-      height: PLATFORM_HEIGHT - 0.05 - progress * (PLATFORM_HEIGHT - 0.05 - spec.endHeight),
+      point: [from.point[0] + (mouth[0] - from.point[0]) * progress, from.point[1] + (mouth[1] - from.point[1]) * progress],
+      height: from.height - (from.height - mouthHeight) * easedDrop,
     }
   })
 }
 
-function tubePath(spec: SlideSpec) {
-  const helix = helixPoints(spec)
-  const last = helix[helix.length - 1]
-  const halfway: UnitPoint = [(last.point[0] + spec.mouth[0]) / 2, (last.point[1] + spec.mouth[1]) / 2]
-  return [...helix, { point: halfway, height: spec.endHeight * 0.55 }, { point: spec.mouth, height: 0.1 }]
+function tubePath(tower: UnitPoint, pool: UnitPoint, spec: SlideSpec): PathPoint[] {
+  const endAngle = angleToward(tower, pool) + spec.endAngleOffset
+  const helix = helixPoints(tower, endAngle, spec.endHeight)
+  const platformEdge = { point: pointAround(tower, angleToward(tower, helix[0].point), PLATFORM_RADIUS), height: SLIDE_START_HEIGHT }
+  return [platformEdge, ...helix, ...runOutPoints(helix[helix.length - 1], mouthPoint(tower, pool, spec.mouthAcross))]
 }
 
-function addStruts(parts: PocketParts, path: ReturnType<typeof tubePath>) {
-  path.forEach(({ point, height }, index) => {
-    if (index % STRUT_EVERY_NTH_POINT !== 1 || index >= path.length - 3) return
-    const towardTower = Math.atan2(SLIDE_TOWER[1] - point[1], SLIDE_TOWER[0] - point[0])
-    const towerSurface: UnitPoint = [SLIDE_TOWER[0] - Math.cos(towardTower) * TOWER_RADIUS, SLIDE_TOWER[1] - Math.sin(towardTower) * TOWER_RADIUS]
-    rod(parts.structure, surfacePoint(towerSurface, height), surfacePoint(point, height), 0.022, COLORS.strut, 3)
-    if (height < 1.2) rod(parts.structure, surfacePoint(point, 0), surfacePoint(point, height), 0.03, COLORS.strut, 4)
+function addStruts(parts: PocketParts, tower: UnitPoint, path: PathPoint[], color: Color) {
+  path.slice(1, -RUN_OUT_STEPS).forEach(({ point, height }, index) => {
+    if (index % STRUT_EVERY_NTH_POINT !== 1) return
+    const towerSurface = pointAround(tower, angleToward(tower, point), TOWER_RADIUS)
+    rod(parts.structure, surfacePoint(towerSurface, height), surfacePoint(point, height), 0.022, color, 3)
   })
 }
 
-function addSlide(parts: PocketParts, spec: SlideSpec) {
-  const path = tubePath(spec)
+function addSlide(parts: PocketParts, tower: UnitPoint, pool: UnitPoint, spec: SlideSpec) {
+  const path = tubePath(tower, pool, spec)
   const positions: Vector3[] = path.map(({ point, height }) => surfacePoint(point, height))
-  rodPath(parts.structure, positions, TUBE_RADIUS, spec.color, 8)
-  for (const { point, height } of path) blob(parts.structure, point, height, TUBE_RADIUS * 1.02, TUBE_RADIUS * 1.02, spec.color, 6)
-  addStruts(parts, path)
-  const start = path[0]
-  rod(parts.structure, surfacePoint(SLIDE_TOWER, PLATFORM_HEIGHT - 0.05), surfacePoint(start.point, start.height), 0.05, spec.color, 6)
-}
-
-function addTower(parts: PocketParts) {
-  lathe(parts.structure, SLIDE_TOWER, [{ radius: TOWER_RADIUS, height: 0 }, { radius: TOWER_RADIUS, height: PLATFORM_HEIGHT }], 8, COLORS.tower)
-  lathe(parts.structure, SLIDE_TOWER, [{ radius: PLATFORM_RADIUS, height: PLATFORM_HEIGHT - 0.1 }, { radius: PLATFORM_RADIUS, height: PLATFORM_HEIGHT }, { radius: 0, height: PLATFORM_HEIGHT }], 8, COLORS.platform)
-  for (let post = 0; post < 4; post++) {
-    const angle = (post / 4) * Math.PI * 2 + Math.PI / 4
-    const base: UnitPoint = [SLIDE_TOWER[0] + Math.cos(angle) * 0.44, SLIDE_TOWER[1] + Math.sin(angle) * 0.44]
-    rod(parts.structure, surfacePoint(base, PLATFORM_HEIGHT), surfacePoint(base, PLATFORM_HEIGHT + 0.6), 0.03, COLORS.tower, 4)
-  }
-  stripedCone(parts.structure, SLIDE_TOWER, 0.65, PLATFORM_HEIGHT + 0.6, PLATFORM_HEIGHT + 0.95, COLORS.canopy, 8)
-}
-
-export function addSpiralSlides(parts: PocketParts) {
-  asEntity('ride', () => {
-    addTower(parts)
-    for (const spec of SLIDES) addSlide(parts, spec)
+  asEntity('slide', () => {
+    rodPath(parts.structure, positions, TUBE_RADIUS, spec.color, 8)
+    for (const { point, height } of path.slice(1)) blob(parts.structure, point, height, TUBE_RADIUS * 1.02, TUBE_RADIUS * 1.02, spec.color, 6)
+    addStruts(parts, tower, path, COLORS.strut)
   })
+}
+
+function canopyUndersideHeight(radius: number) {
+  return CANOPY_EAVE + (CANOPY_APEX - CANOPY_EAVE) * (1 - radius / CANOPY_RADIUS)
+}
+
+function addTower(parts: PocketParts, tower: UnitPoint) {
+  asEntity('slideTower', () => {
+    lathe(parts.structure, tower, [{ radius: TOWER_RADIUS, height: 0 }, { radius: TOWER_RADIUS, height: PLATFORM_HEIGHT }], TOWER_SEGMENTS, COLORS.tower)
+    lathe(parts.structure, tower, [{ radius: PLATFORM_RADIUS, height: PLATFORM_HEIGHT - 0.1 }, { radius: PLATFORM_RADIUS, height: PLATFORM_HEIGHT }, { radius: 0, height: PLATFORM_HEIGHT }], TOWER_SEGMENTS, COLORS.platform)
+    for (let post = 0; post < 4; post++) {
+      const base = pointAround(tower, (post / 4) * Math.PI * 2 + Math.PI / 4, CANOPY_POST_RADIUS)
+      rod(parts.structure, surfacePoint(base, PLATFORM_HEIGHT), surfacePoint(base, canopyUndersideHeight(CANOPY_POST_RADIUS)), 0.03, COLORS.tower, 4)
+    }
+    stripedCone(parts.structure, tower, CANOPY_RADIUS, CANOPY_EAVE, CANOPY_APEX, COLORS.canopy, 8)
+  })
+}
+
+export function addSpiralSlides(parts: PocketParts, tower: UnitPoint, pool: UnitPoint) {
+  for (const spec of SLIDES) addSlide(parts, tower, pool, spec)
+  addTower(parts, tower)
 }

@@ -7,8 +7,8 @@ import { localSpace, rod, type LocalSpace } from '../../propShapes'
 import { asEntity } from '../../sceneEntities'
 import { blob } from './shapes'
 
-export const CLOWN_POSITION: UnitPoint = [-1.35, 1.55]
-const FACING_HEADING_DEGREES = 180
+const CLOWN_POSITION: UnitPoint = [-1.25, 1.5]
+const FACING_HEADING_DEGREES = 315
 
 const COLORS = {
   jacket: new Color('#c8302f'),

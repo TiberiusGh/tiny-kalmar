@@ -91,7 +91,7 @@ export function gondolaPivot(hub: UnitPoint, angleDegrees: number): WheelPoint {
 }
 
 export function addFerrisWheel(parts: PocketParts, hub: UnitPoint) {
-  asEntity('ride', () => {
+  asEntity('ferrisWheel', () => {
     addLegs(parts.structure, hub)
     prism(parts.structure, frameAt(hub, LEG_OFFSET + 0.06, 0.08), HUB_HEIGHT - 0.08, HUB_HEIGHT + 0.08, LEG_COLOR, LEG_COLOR)
   })

@@ -7,8 +7,8 @@ import { box, doubleSidedQuad, localSpace, rod, rodPath, type LocalSpace } from 
 import { asEntity } from '../../sceneEntities'
 import { blob } from './shapes'
 
-export const GIRAFFE_POSITION: UnitPoint = [-2.0, -0.65]
-export const ELEPHANT_POSITION: UnitPoint = [-5.45, -1.3]
+const GIRAFFE_POSITION: UnitPoint = [-4.1, 1.2]
+const ELEPHANT_POSITION: UnitPoint = [-1.2, -4.35]
 const PLINTH_HEIGHT = 0.1
 
 const COLORS = {
@@ -94,5 +94,5 @@ function addElephant(soup: TriangleSoup, space: LocalSpace) {
 
 export function addStatues(parts: PocketParts) {
   asEntity('statue', () => addGiraffe(parts.structure, localSpace(GIRAFFE_POSITION, 0)))
-  asEntity('statue', () => addElephant(parts.structure, localSpace(ELEPHANT_POSITION, 270)))
+  asEntity('statue', () => addElephant(parts.structure, localSpace(ELEPHANT_POSITION, 90)))
 }

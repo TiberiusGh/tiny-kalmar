@@ -7,7 +7,7 @@ import { asEntity } from '../../sceneEntities'
 import { box, localSpace, tiltedSlat } from '../../propShapes'
 import { addFaceLabel } from '../../signLabels'
 
-const BUILDING_CENTRE: UnitPoint = [-3.75, -1.85]
+const BUILDING_CENTRE: UnitPoint = [-3.9, -1.45]
 const HALF_LENGTH = 0.95
 const HALF_WIDTH = 0.5
 const WALL_HEIGHT = 1.15

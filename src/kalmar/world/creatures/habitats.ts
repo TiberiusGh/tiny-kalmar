@@ -1,11 +1,13 @@
 import type { UnitPoint } from '../../sphericalGeometry'
-import { LAWN_LIFT, PLAZA_LIFT } from '../decor'
+import { frameAt, LAWN_LIFT, PLAZA_LIFT } from '../decor'
 import type { PocketId } from '../layout'
 import { JUNIPERS } from '../pockets/alvaret/alvar'
 import { SHEEP_PASTURES } from '../pockets/alvaret/pastures'
 import { POST_MILLS } from '../pockets/alvaret/windmills'
-import { FLAMINGO_POND, FLAMINGO_STARTS, MONKEY_ISLAND, TIGER_PEN, TIGER_START, ZEBRA_PEN, ZEBRA_START } from '../pockets/farjestaden/enclosures'
-import { circleObstacle, circlePasture, rectanglePasture, type Obstacle, type Pasture } from './pasture'
+import {
+  ACACIA_TRUNK, FLAMINGO_WADING_SPOTS, MONKEY_ISLAND, TIGER_LOG, TIGER_PEN, TIGER_ROCKS, TIGER_START, ZEBRA_PEN, ZEBRA_START, ZEBRA_TROUGH, type Boulder, type Log,
+} from '../pockets/farjestaden/enclosures'
+import { circleObstacle, circlePasture, frameObstacle, rectanglePasture, type Obstacle, type Pasture } from './pasture'
 import type { Species } from './speciesProfiles'
 
 export interface Habitat {
@@ -19,11 +21,10 @@ export interface Habitat {
 
 const JUNIPER_RADIUS = 0.4
 const WINDMILL_RADIUS = 0.8
-const MONKEY_ISLAND_TOP = 0.3
-const MONKEY_ROAMING_RADIUS = 0.42
-const FLAMINGO_SHORE_CLEARANCE = 0.08
-const DEAD_TREE_RADIUS = 0.12
-const MACAQUE_COUNT = 2
+const FLAMINGO_WADING_RADIUS = 0.35
+const DEAD_TREE_RADIUS = 0.11
+const ACACIA_TRUNK_RADIUS = 0.1
+const DECOR_MARGIN = 0.03
 
 const alvarObstacles: Obstacle[] = [
   ...JUNIPERS.map((juniper) => circleObstacle(juniper.point, JUNIPER_RADIUS * juniper.scale)),
@@ -39,18 +40,47 @@ const sheepHabitats: Habitat[] = SHEEP_PASTURES.map((pasture) => ({
   groundLift: LAWN_LIFT,
 }))
 
+function boulderObstacle(boulder: Boulder) {
+  return circleObstacle(boulder.point, boulder.radius + DECOR_MARGIN)
+}
+
+function logObstacle({ start, end, radius }: Log) {
+  const centre: UnitPoint = [(start[0] + end[0]) / 2, (start[1] + end[1]) / 2]
+  const halfLength = Math.hypot(end[0] - start[0], end[1] - start[1]) / 2 + radius
+  const headingDegrees = (Math.atan2(end[1] - start[1], end[0] - start[0]) * 180) / Math.PI
+  return frameObstacle(frameAt(centre, halfLength, radius + DECOR_MARGIN, headingDegrees))
+}
+
+function flamingoHabitat(spot: UnitPoint): Habitat {
+  return { pocketId: 'farjestaden', species: 'flamingo', pasture: circlePasture(spot, FLAMINGO_WADING_RADIUS), obstacles: [], starts: [spot], groundLift: PLAZA_LIFT }
+}
+
 const djurparkHabitats: Habitat[] = [
-  { pocketId: 'farjestaden', species: 'tiger', pasture: rectanglePasture(TIGER_PEN.centre, TIGER_PEN.halfEast, TIGER_PEN.halfNorth), obstacles: [], starts: [TIGER_START], groundLift: LAWN_LIFT },
-  { pocketId: 'farjestaden', species: 'zebra', pasture: rectanglePasture(ZEBRA_PEN.centre, ZEBRA_PEN.halfEast, ZEBRA_PEN.halfNorth), obstacles: [], starts: [ZEBRA_START], groundLift: LAWN_LIFT },
+  {
+    pocketId: 'farjestaden',
+    species: 'tiger',
+    pasture: rectanglePasture(TIGER_PEN.centre, TIGER_PEN.halfEast, TIGER_PEN.halfNorth),
+    obstacles: [...TIGER_ROCKS.map(boulderObstacle), logObstacle(TIGER_LOG)],
+    starts: [TIGER_START],
+    groundLift: LAWN_LIFT,
+  },
+  {
+    pocketId: 'farjestaden',
+    species: 'zebra',
+    pasture: rectanglePasture(ZEBRA_PEN.centre, ZEBRA_PEN.halfEast, ZEBRA_PEN.halfNorth),
+    obstacles: [circleObstacle(ACACIA_TRUNK, ACACIA_TRUNK_RADIUS), frameObstacle(frameAt(ZEBRA_TROUGH.centre, ZEBRA_TROUGH.halfLength + DECOR_MARGIN, ZEBRA_TROUGH.halfWidth + DECOR_MARGIN))],
+    starts: [ZEBRA_START],
+    groundLift: LAWN_LIFT,
+  },
   {
     pocketId: 'farjestaden',
     species: 'macaque',
-    pasture: circlePasture(MONKEY_ISLAND.centre, MONKEY_ROAMING_RADIUS),
-    obstacles: [circleObstacle([MONKEY_ISLAND.centre[0] - 0.15, MONKEY_ISLAND.centre[1] + 0.08], DEAD_TREE_RADIUS)],
-    starts: MONKEY_ISLAND.starts.slice(1, 1 + MACAQUE_COUNT),
-    groundLift: MONKEY_ISLAND_TOP,
+    pasture: circlePasture(MONKEY_ISLAND.centre, MONKEY_ISLAND.topRadius),
+    obstacles: [circleObstacle(MONKEY_ISLAND.deadTree, DEAD_TREE_RADIUS)],
+    starts: MONKEY_ISLAND.starts,
+    groundLift: MONKEY_ISLAND.topHeight,
   },
-  { pocketId: 'farjestaden', species: 'flamingo', pasture: circlePasture(FLAMINGO_POND.centre, FLAMINGO_POND.radius - FLAMINGO_SHORE_CLEARANCE), obstacles: [], starts: FLAMINGO_STARTS, groundLift: PLAZA_LIFT },
+  ...FLAMINGO_WADING_SPOTS.map(flamingoHabitat),
 ]
 
 export const habitats: Habitat[] = [...sheepHabitats, ...djurparkHabitats]

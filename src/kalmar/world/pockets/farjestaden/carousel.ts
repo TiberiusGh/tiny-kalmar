@@ -7,7 +7,7 @@ import { localSpace, rod } from '../../propShapes'
 import { asEntity } from '../../sceneEntities'
 import { blob, stripedCone, stripedSkirt } from './shapes'
 
-export const CAROUSEL_CENTRE: UnitPoint = [-1.5, -2.4]
+const CAROUSEL_CENTRE: UnitPoint = [-1.65, -1.6]
 const PLATFORM_RADIUS = 0.8
 const PLATFORM_TOP = 0.12
 const DRUM_RADIUS = 0.24
@@ -69,7 +69,7 @@ function addHorses(soup: TriangleSoup) {
 }
 
 export function addCarousel(parts: PocketParts) {
-  asEntity('ride', () => {
+  asEntity('carousel', () => {
     addPlatformAndDrum(parts.structure)
     addCanopy(parts.structure)
     addHorses(parts.structure)
