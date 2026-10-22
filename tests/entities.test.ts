@@ -7,11 +7,11 @@ import { failureReport, localPoint, pocketsUnderTest, testWorld, type BuiltPocke
 const BURIED_DEPTH = 0.08
 const MINIMUM_INSIDE_VOTES = 3
 const SAMPLE_EDGE_STEP = 0.25
-const HOST_KINDS = ['building', 'castle', 'wall', 'bridge', 'monument', 'ride', 'fence', 'hedge']
+const HOST_KINDS = ['building', 'castle', 'wall', 'bridge', 'monument', 'ride', 'tunnel', 'fence', 'hedge']
 const PROP_TOUCH_SHARE = 0.95
 const VEHICLE_KINDS = ['car', 'bus', 'ambulance', 'train']
 const FACADE_CLEARANCE = 0.12
-const JOINED_KINDS = [['wall', 'wall'], ['castle', 'wall'], ['hedge', 'hedge'], ['fence', 'fence']]
+const JOINED_KINDS = [['wall', 'wall'], ['castle', 'wall'], ['hedge', 'hedge'], ['fence', 'fence'], ['tunnel', 'ride']]
 
 interface MeasuredEntity {
   entity: SceneEntity
