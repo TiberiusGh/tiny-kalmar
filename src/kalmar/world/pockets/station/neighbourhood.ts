@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -37,10 +38,12 @@ function addLanes(parts: PocketParts) {
 
 function addBusTerminal(parts: PocketParts) {
   addPad(parts.details, frameAt([-3.6, -8], 2.6, 1.5), PLAZA_LIFT, new Color('#c9c2b2'))
-  prism(parts.painted, frameAt([-4.2, -6.6], 3, 0.5), 2, 2.12, COLORS.terminalRoof, COLORS.terminalRoof)
-  for (const along of [-7.14, -1.26]) {
-    for (const north of [-6.16, -7.04]) prism(parts.structure, frameAt([along, north], 0.06, 0.06), 0, 2, COLORS.terminalPost, COLORS.terminalPost)
-  }
+  asEntity('busShelter', () => {
+    prism(parts.painted, frameAt([-3.8, -6.6], 2.6, 0.5), 2, 2.12, COLORS.terminalRoof, COLORS.terminalRoof)
+    for (const along of [-6.34, -1.26]) {
+      for (const north of [-6.16, -7.04]) prism(parts.structure, frameAt([along, north], 0.06, 0.06), 0, 2, COLORS.terminalPost, COLORS.terminalPost)
+    }
+  })
   BUS_BAY_CENTRES.forEach((centre, index) => addBus(parts.painted, [centre[0], BUS_BAY_NORTH], BUS_HEADING_DEGREES, BUS_COLORS[index]))
   addBusStop(parts.structure, BUS_STOP_POINT, BUS_STOP_HEADING_DEGREES)
 }

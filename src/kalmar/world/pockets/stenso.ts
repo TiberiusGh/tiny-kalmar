@@ -29,7 +29,7 @@ const OAKS: UnitPoint[] = [[-5.6, -0.8], [-3, 4.9], [3.2, -2.4], [5.3, 3], [-1.2
 
 function addBoulder(parts: PocketParts) {
   addRock(parts.structure, BOULDER_CENTRE, boulderRings(0.66, 1.12), 9, BOULDER_SEED, PINK_GRANITE)
-  addRock(parts.structure, [BOULDER_CENTRE[0] - 0.25, BOULDER_CENTRE[1] - 0.2], boulderRings(0.3, 0.42), 6, BOULDER_SEED + 1, GRANITE)
+  addRock(parts.structure, [BOULDER_CENTRE[0] - 0.75, BOULDER_CENTRE[1] - 0.6], boulderRings(0.3, 0.42), 6, BOULDER_SEED + 1, GRANITE)
   SMALL_STONE_ANGLES_DEGREES.forEach((angleDegrees, index) => {
     const angle = (angleDegrees * Math.PI) / 180
     const stoneCentre: UnitPoint = [BOULDER_CENTRE[0] + Math.cos(angle) * SMALL_STONE_DISTANCE, BOULDER_CENTRE[1] + Math.sin(angle) * SMALL_STONE_DISTANCE]

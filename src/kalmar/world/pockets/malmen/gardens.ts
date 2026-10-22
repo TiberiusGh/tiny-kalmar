@@ -5,7 +5,7 @@ import type { BuildingStyle } from '../../../buildings/palette'
 import { levelsToHeight } from '../../../projection'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBlossomTree, addFlowerBed, addLampPost, addTree, frameAt } from '../../decor'
-import { addBin, addFence, addManholeCover, addPoleWithLamp, addStreetWires, addUtilityPole } from '../../furniture'
+import { addBin, addFence, addManholeCover, addPoleWithLamp, addPowerLine } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 
 interface WoodenBuilding {
@@ -57,8 +57,7 @@ export function addGardens(parts: PocketParts) {
   FLOWER_BEDS.forEach((point, index) => addFlowerBed(parts, frameAt(point, 0.5, 0.3), 5500 + index))
   LAMP_POSTS.forEach((point) => addLampPost(parts.structure, point))
   LAMP_POLES.forEach((pole) => addPoleWithLamp(parts.structure, pole.point, pole.heading))
-  UTILITY_POLES.forEach((point) => addUtilityPole(parts.structure, point))
-  addStreetWires(parts.structure, UTILITY_POLES)
+  addPowerLine(parts.structure, UTILITY_POLES)
   addBin(parts.structure, [1.5, 1.4])
   addManholeCover(parts.details, [0.2, -0.6])
 }

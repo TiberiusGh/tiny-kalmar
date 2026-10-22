@@ -50,8 +50,10 @@ function addMillTower(parts: PocketParts) {
 
 function addEntranceCannons(parts: PocketParts) {
   for (const east of [2.9, 6.3]) {
-    prism(parts.structure, frameAt([east, 5.4], 0.35, 0.12), 0.1, 0.4, CANNON, CANNON)
-    prism(parts.structure, frameAt([east - 0.25, 5.4], 0.12, 0.2), 0, 0.2, CANNON, CANNON)
+    asEntity('cannon', () => {
+      prism(parts.structure, frameAt([east, 5.4], 0.35, 0.12), 0.1, 0.4, CANNON, CANNON)
+      prism(parts.structure, frameAt([east - 0.25, 5.4], 0.12, 0.2), 0, 0.2, CANNON, CANNON)
+    })
   }
 }
 
@@ -59,6 +61,6 @@ export function addSteamMill(parts: PocketParts) {
   asEntity('building', () => {
     addMillBody(parts)
     addMillTower(parts)
-    addEntranceCannons(parts)
   })
+  addEntranceCannons(parts)
 }

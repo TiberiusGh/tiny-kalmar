@@ -155,8 +155,8 @@ function addClockTower(parts: PocketParts) {
 
 function addPlatformAndCanopy(parts: PocketParts) {
   const platform = frameAt([0, 0.1], 5.8, 1.4)
-  prism(parts.structure, platform, -0.2, PLATFORM_HEIGHT, COLORS.platform, COLORS.platform)
   addPad(parts.details, frameAt([0, 1.35], 5.7, 0.07), PLATFORM_HEIGHT + 0.005, COLORS.safetyLine)
+  prism(parts.structure, platform, -0.2, PLATFORM_HEIGHT, COLORS.platform, COLORS.platform)
   prism(parts.painted, frameAt([0, 0], 5.4, 1.5), CANOPY_HEIGHT, CANOPY_HEIGHT + 0.12, COLORS.canopyRoof, COLORS.canopyRoof)
   prism(parts.structure, frameAt([0, 1.5], 5.4, 0.03), CANOPY_HEIGHT - 0.2, CANOPY_HEIGHT + 0.12, COLORS.canopyEdge, COLORS.canopyEdge)
   for (const along of [-5.3, -1.6, 1.6, 5.3]) prism(parts.structure, frameAt([along, 1.42], 0.07, 0.07), PLATFORM_HEIGHT, CANOPY_HEIGHT, COLORS.post, COLORS.post)
@@ -182,7 +182,7 @@ function addTracks(parts: PocketParts) {
   recordPavedArea({ shape: 'frame', frame: trackBed })
   for (const trackY of TRACK_ROWS) {
     addTrack(parts.details, trackY)
-    prism(parts.structure, frameAt([TRACK_START - 0.1, trackY], 0.2, 0.55), 0, 0.55, COLORS.buffer, COLORS.buffer)
+    asEntity('bufferStop', () => prism(parts.structure, frameAt([TRACK_START - 0.1, trackY], 0.2, 0.55), 0, 0.55, COLORS.buffer, COLORS.buffer))
   }
 }
 
@@ -191,10 +191,14 @@ function addTrain(parts: PocketParts) {
 }
 
 function build(parts: PocketParts) {
-  addStationBuilding(parts)
-  addClockTower(parts)
-  addPlatformAndCanopy(parts)
-  addPlatformBins(parts)
+  asEntity('building', () => {
+    addStationBuilding(parts)
+    addClockTower(parts)
+  })
+  asEntity('platform', () => {
+    addPlatformAndCanopy(parts)
+    addPlatformBins(parts)
+  })
   addTracks(parts)
   addTrain(parts)
   addStationNeighbourhood(parts)

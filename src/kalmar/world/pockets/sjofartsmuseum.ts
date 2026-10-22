@@ -1,3 +1,4 @@
+import { asEntity } from '../sceneEntities'
 import { Color } from 'three'
 import { buildingFootprints } from '../../buildings/footprints'
 import { addWindowRow } from '../../buildings/facade'
@@ -90,6 +91,10 @@ function addPorch(parts: PocketParts) {
 }
 
 function addAnchor(parts: PocketParts, base: UnitPoint) {
+  asEntity('anchor', () => addAnchorShapes(parts, base))
+}
+
+function addAnchorShapes(parts: PocketParts, base: UnitPoint) {
   prism(parts.structure, frameAt(base, 0.04, 0.04), 0, 1.1, COLORS.anchorIron, COLORS.anchorIron)
   for (const side of [-1, 1]) {
     prism(parts.structure, frameAt([base[0] + side * 0.18, base[1]], 0.18, 0.04), 0.95, 1.02, COLORS.anchorIron, COLORS.anchorIron)
@@ -99,8 +104,10 @@ function addAnchor(parts: PocketParts, base: UnitPoint) {
 }
 
 function addCannon(parts: PocketParts, centre: UnitPoint) {
-  prism(parts.structure, frameAt(centre, 0.4, 0.2), 0, 0.2, COLORS.cannonWood, COLORS.cannonWood)
-  prism(parts.structure, frameAt([centre[0] + 0.1, centre[1]], 0.45, 0.1), 0.2, 0.42, COLORS.cannon, COLORS.cannon)
+  asEntity('cannon', () => {
+    prism(parts.structure, frameAt(centre, 0.4, 0.2), 0, 0.2, COLORS.cannonWood, COLORS.cannonWood)
+    prism(parts.structure, frameAt([centre[0] + 0.1, centre[1]], 0.45, 0.1), 0.2, 0.42, COLORS.cannon, COLORS.cannon)
+  })
 }
 
 function addGarden(parts: PocketParts) {
@@ -108,8 +115,8 @@ function addGarden(parts: PocketParts) {
   addCannon(parts, [-3.2, -1.6])
   addBoatOnLand(parts.structure, [-3.2, 2.6], 90, 1.6, COLORS.hullPaint)
   addFlagPole(parts.structure, [-2.3, 4.6])
-  addFlowerBed(parts, frameAt([-0.6, 1.3], 0.5, 0.25), 7101)
-  addFlowerBed(parts, frameAt([1.5, 1.3], 0.5, 0.25), 7102)
+  addFlowerBed(parts, frameAt([-0.75, 1.3], 0.3, 0.25), 7101)
+  addFlowerBed(parts, frameAt([1.55, 1.3], 0.3, 0.25), 7102)
   addBench(parts.structure, [-1.4, 1.5], 90)
 }
 
@@ -122,8 +129,10 @@ function addBoundary(parts: PocketParts) {
 
 function build(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'gravel'))
-  addVilla(parts)
-  addPorch(parts)
+  asEntity('building', () => {
+    addVilla(parts)
+    addPorch(parts)
+  })
   addPlankFence(parts)
   addGarden(parts)
   addBoundary(parts)

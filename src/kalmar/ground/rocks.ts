@@ -1,3 +1,4 @@
+import { asEntity } from '../world/sceneEntities'
 import { BufferGeometry, Color, Float32BufferAttribute, Matrix4, Quaternion, Vector3 } from 'three'
 import { surfacePoint } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
@@ -155,5 +156,5 @@ export function addPlacedGeometry(soup: TriangleSoup, point: UnitPoint, geometry
 }
 
 export function addRock(soup: TriangleSoup, point: UnitPoint, rings: RockRing[], segmentCount: number, seed: number, palette: RockPalette) {
-  addPlacedGeometry(soup, point, craggyRock(rings, segmentCount, seed, palette), seed)
+  asEntity('rock', () => addPlacedGeometry(soup, point, craggyRock(rings, segmentCount, seed, palette), seed))
 }

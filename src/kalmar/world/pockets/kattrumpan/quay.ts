@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import { frameAt } from '../../decor'
@@ -64,12 +65,12 @@ function addWallPiece(parts: PocketParts, from: UnitPoint, to: UnitPoint) {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1])
   const heading = (Math.atan2(to[1] - from[1], to[0] - from[0]) * 180) / Math.PI
   const frame = frameAt([(from[0] + to[0]) / 2, (from[1] + to[1]) / 2], length / 2 + 0.08, WALL_HALF_THICKNESS, heading)
-  prism(parts.structure, frame, WALL_BOTTOM, WALL_TOP, WALL_COLOR, WALL_CAP_COLOR)
+  asEntity('wall', () => prism(parts.structure, frame, WALL_BOTTOM, WALL_TOP, WALL_COLOR, WALL_CAP_COLOR))
 }
 
 function addBollard(parts: PocketParts, shorePoint: ShorePoint) {
   const landwardPoint: UnitPoint = [shorePoint.point[0] + shorePoint.landwardNorth * 0.0, shorePoint.point[1] + shorePoint.landwardNorth * 0.35]
-  prism(parts.structure, frameAt(landwardPoint, 0.09, 0.09), 0, 0.32, BOLLARD_COLOR, BOLLARD_COLOR)
+  asEntity('bollard', () => prism(parts.structure, frameAt(landwardPoint, 0.09, 0.09), 0, 0.32, BOLLARD_COLOR, BOLLARD_COLOR))
 }
 
 function addLadder(parts: PocketParts, shorePoint: ShorePoint) {

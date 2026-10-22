@@ -68,7 +68,7 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
   station: [
     { at: [4.2, 4.7], targets: ['kattrumpan', via('station', 'kattrumpan', 'gamlaStan')] },
     { at: [-5.4, 7], targets: ['university', 'kattrumpan'] },
-    { at: [0, -7.4], targets: ['ango', via('station', 'ango', 'badet')] },
+    { at: [0, -7.6], targets: ['ango', via('station', 'ango', 'badet')] },
   ],
   arena: [
     { at: [-5, 7.9], targets: ['slottet', via('arena', 'slottet', 'gamlaStan')] },

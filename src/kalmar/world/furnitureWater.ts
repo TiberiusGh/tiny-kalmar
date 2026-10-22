@@ -46,12 +46,14 @@ export function addBoatOnLand(structure: TriangleSoup, point: UnitPoint, heading
 }
 
 export function addBoat(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color, waterlineHeight = SEA_LEVEL_HEIGHT) {
-  if (waterlineHeight === SEA_LEVEL_HEIGHT) recordSolid('boat', frameAt(point, length / 2, length / 5.2, headingDegrees))
-  addBoatHull(structure, point, headingDegrees, length, hullColor, waterlineHeight)
-  const space = localSpace(point, headingDegrees)
-  const width = length / 2.6
-  const top = waterlineHeight + HULL_FREEBOARD
-  for (const side of [-1, 1]) addStowedOar(structure, space, length, width, top, side)
+  asEntity('boat', () => {
+    if (waterlineHeight === SEA_LEVEL_HEIGHT) recordSolid('boat', frameAt(point, length / 2, length / 5.2, headingDegrees))
+    addBoatHull(structure, point, headingDegrees, length, hullColor, waterlineHeight)
+    const space = localSpace(point, headingDegrees)
+    const width = length / 2.6
+    const top = waterlineHeight + HULL_FREEBOARD
+    for (const side of [-1, 1]) addStowedOar(structure, space, length, width, top, side)
+  })
 }
 
 function addStowedOar(structure: TriangleSoup, space: LocalSpace, length: number, width: number, top: number, side: number) {
@@ -134,15 +136,17 @@ function addJettyEdges(structure: TriangleSoup, space: LocalSpace, length: numbe
 }
 
 export function addJetty(structure: TriangleSoup, start: UnitPoint, end: UnitPoint, halfWidth: number) {
-  const { length, space } = segmentSpace(start, end)
-  box(structure, space, { along: length / 2, across: 0, halfLength: length / 2, halfWidth, bottom: JETTY_TOP - 0.1, top: JETTY_TOP }, DECK_WOOD)
-  addPlanks(structure, space, length, halfWidth)
-  const postCount = Math.max(1, Math.round(length / JETTY_POST_SPACING))
-  for (let step = 0; step <= postCount; step++) {
-    for (const side of [-1, 1]) {
-      const postPoint = space.point((step / postCount) * length, side * (halfWidth - 0.04))
-      lathe(structure, postPoint, [{ radius: 0.05, height: SEA_LEVEL_HEIGHT - 0.5 }, { radius: 0.05, height: JETTY_TOP + 0.17 }, { radius: 0.035, height: JETTY_TOP + 0.2 }], 6, JETTY_POST)
+  asEntity('jetty', () => {
+    const { length, space } = segmentSpace(start, end)
+    box(structure, space, { along: length / 2, across: 0, halfLength: length / 2, halfWidth, bottom: JETTY_TOP - 0.1, top: JETTY_TOP }, DECK_WOOD)
+    addPlanks(structure, space, length, halfWidth)
+    const postCount = Math.max(1, Math.round(length / JETTY_POST_SPACING))
+    for (let step = 0; step <= postCount; step++) {
+      for (const side of [-1, 1]) {
+        const postPoint = space.point((step / postCount) * length, side * (halfWidth - 0.04))
+        lathe(structure, postPoint, [{ radius: 0.05, height: SEA_LEVEL_HEIGHT - 0.5 }, { radius: 0.05, height: JETTY_TOP + 0.17 }, { radius: 0.035, height: JETTY_TOP + 0.2 }], 6, JETTY_POST)
+      }
     }
-  }
-  addJettyEdges(structure, space, length, halfWidth)
+    addJettyEdges(structure, space, length, halfWidth)
+  })
 }

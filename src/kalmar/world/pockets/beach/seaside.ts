@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { lathe } from '../../../buildings/primitives'
 import { addPlacedGeometry } from '../../../ground/rocks'
@@ -33,6 +34,10 @@ function addPavilion(parts: PocketParts) {
 }
 
 function addSandcastle(parts: PocketParts) {
+  asEntity('sandcastle', () => addSandcastleShapes(parts))
+}
+
+function addSandcastleShapes(parts: PocketParts) {
   lathe(parts.structure, SANDCASTLE_CENTRE, [{ radius: 0.5, height: 0 }, { radius: 0.4, height: 0.3 }, { radius: 0.15, height: 0.5 }, { radius: 0, height: 0.55 }], 8, COLORS.sandcastle)
   for (const offset of [-0.55, 0.55]) {
     lathe(parts.structure, [SANDCASTLE_CENTRE[0], SANDCASTLE_CENTRE[1] + offset], [{ radius: 0.22, height: 0 }, { radius: 0.15, height: 0.3 }, { radius: 0, height: 0.36 }], 6, COLORS.sandcastle)
@@ -50,8 +55,10 @@ function addRedTimberHouses(parts: PocketParts) {
 
 export function addSeaside(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'flagstone'))
-  addJetty(parts.structure, PIER_START, PIER_END, 0.4)
-  addPavilion(parts)
+  asEntity('jetty', () => {
+    addJetty(parts.structure, PIER_START, PIER_END, 0.4)
+    addPavilion(parts)
+  })
   addSandcastle(parts)
   addReeds(parts)
   addRedTimberHouses(parts)

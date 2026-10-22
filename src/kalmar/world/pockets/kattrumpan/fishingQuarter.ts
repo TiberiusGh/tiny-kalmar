@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { addHouse } from '../../../buildings/houses'
 import { buildingFootprints } from '../../../buildings/footprints'
@@ -27,7 +28,7 @@ const NET_COLOR = new Color('#b59b6a')
 const SMOKEHOUSE_WALL = new Color('#7a4a3a')
 const SMOKEHOUSE_ROOF = new Color('#3f4247')
 const CHIMNEY_COLOR = new Color('#9a8c7e')
-const SMOKEHOUSE_FRAME = frameAt([6.8, 5.4], 0.7, 0.7)
+const SMOKEHOUSE_FRAME = frameAt([7.3, 4.9], 0.6, 0.6)
 
 function addHut(parts: PocketParts, hut: (typeof HUTS)[number], index: number) {
   const outline = rectangleRing(frameAt(hut.centre, hut.halfLength, hut.halfWidth, hut.heading))
@@ -38,13 +39,19 @@ function addHut(parts: PocketParts, hut: (typeof HUTS)[number], index: number) {
 
 function addSmokehouse(parts: PocketParts) {
   const ring = rectangleRing(SMOKEHOUSE_FRAME)
-  prism(parts.structure, SMOKEHOUSE_FRAME, 0, 1.3, SMOKEHOUSE_WALL, SMOKEHOUSE_WALL)
-  pyramidRoof(parts.structure, ring, 1.3, 0.7, 0.12, SMOKEHOUSE_ROOF)
-  prism(parts.structure, frameAt([7, 5.6], 0.14, 0.14), 1.2, 2.5, CHIMNEY_COLOR, CHIMNEY_COLOR)
+  asEntity('building', () => {
+    prism(parts.structure, SMOKEHOUSE_FRAME, 0, 1.3, SMOKEHOUSE_WALL, SMOKEHOUSE_WALL)
+    pyramidRoof(parts.structure, ring, 1.3, 0.7, 0.12, SMOKEHOUSE_ROOF)
+    prism(parts.structure, frameAt([7.5, 5.1], 0.14, 0.14), 1.2, 2.5, CHIMNEY_COLOR, CHIMNEY_COLOR)
+  })
   parts.footprints.push(...buildingFootprints(ring))
 }
 
 function addDryingNet(parts: PocketParts, start: UnitPoint, headingDegrees: number) {
+  asEntity('dryingNet', () => addDryingNetShapes(parts, start, headingDegrees))
+}
+
+function addDryingNetShapes(parts: PocketParts, start: UnitPoint, headingDegrees: number) {
   const frame = frameAt(start, 0.8, 0.02, headingDegrees)
   prism(parts.structure, frame, 0.55, 1.05, NET_COLOR, NET_COLOR)
   for (const along of [-0.8, 0.8]) {
@@ -71,7 +78,7 @@ export function addFishingQuarter(parts: PocketParts) {
   addSmokehouse(parts)
   addFishStalls(parts)
   addBackHouses(parts)
-  addDryingNet(parts, [-6.4, 4.2], 0)
+  addDryingNet(parts, [-7.0, 4.2], 0)
   addDryingNet(parts, [8.6, -5.4], 90)
   addPad(parts.details, frameAt([8.4, 3.6], 1, 0.7), LAWN_LIFT, new Color('#b8a98a'))
   for (const spot of CRATE_SPOTS) addCrates(parts.structure, spot, 15)

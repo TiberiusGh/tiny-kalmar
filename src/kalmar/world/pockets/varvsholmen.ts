@@ -1,3 +1,4 @@
+import { asEntity } from '../sceneEntities'
 import { Color } from 'three'
 import { buildingFootprints } from '../../buildings/footprints'
 import { rectangleRing } from '../../buildings/orientedFrame'
@@ -35,7 +36,7 @@ const MARINA_BOATS: { point: UnitPoint; heading: number; length: number; color: 
   { point: [-4.3, -1.1], heading: 80, length: 1.1, color: '#2f5d8a' },
 ]
 const MARINA_BUOYS: UnitPoint[] = [[-4.6, -3.2], [-3.4, -0.9]]
-const MOORING_POSTS: UnitPoint[] = [[-2.6, -3.1], [-2.6, -1.9]]
+const MOORING_POSTS: { point: UnitPoint; footHeight: number }[] = [{ point: [-2.6, -3.1], footHeight: -0.18 }, { point: [-2.6, -1.9], footHeight: -0.25 }]
 
 function arcPoint(angleDegrees: number): UnitPoint {
   const angle = (angleDegrees * Math.PI) / 180
@@ -71,12 +72,19 @@ function addCornerTower(parts: PocketParts) {
   parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
 }
 
+function addMarinaBoat(parts: PocketParts, boat: (typeof MARINA_BOATS)[number], hasMast: boolean) {
+  asEntity('boat', () => {
+    addBoat(parts.structure, boat.point, boat.heading, boat.length, new Color(boat.color))
+    if (!hasMast) return
+    prism(parts.structure, frameAt(boat.point, 0.04, 0.04), SEA_LEVEL_HEIGHT, SEA_LEVEL_HEIGHT + 2, MAST, MAST)
+  })
+}
+
 function addMarina(parts: PocketParts) {
   addJetty(parts.structure, [-2.1, -2.5], [-3.1, -2.5], 0.35)
-  MARINA_BOATS.forEach((boat) => addBoat(parts.structure, boat.point, boat.heading, boat.length, new Color(boat.color)))
-  MOORING_POSTS.forEach((post) => prism(parts.structure, frameAt(post, 0.08, 0.08), SEA_LEVEL_HEIGHT - 0.3, 0.5, MOORING_POST, MOORING_POST))
-  MARINA_BUOYS.forEach((buoy) => prism(parts.structure, frameAt(buoy, 0.1, 0.1), SEA_LEVEL_HEIGHT - 0.2, SEA_LEVEL_HEIGHT + 0.3, BUOY, BUOY))
-  prism(parts.structure, frameAt(MARINA_BOATS[0].point, 0.04, 0.04), SEA_LEVEL_HEIGHT, SEA_LEVEL_HEIGHT + 2, MAST, MAST)
+  MARINA_BOATS.forEach((boat, index) => addMarinaBoat(parts, boat, index === 0))
+  MOORING_POSTS.forEach((post) => asEntity('mooringPost', () => prism(parts.structure, frameAt(post.point, 0.08, 0.08), post.footHeight, 0.5, MOORING_POST, MOORING_POST)))
+  MARINA_BUOYS.forEach((buoy) => asEntity('buoy', () => prism(parts.structure, frameAt(buoy, 0.1, 0.1), SEA_LEVEL_HEIGHT - 0.2, SEA_LEVEL_HEIGHT + 0.3, BUOY, BUOY)))
 }
 
 function addQuayYard(parts: PocketParts) {
@@ -89,8 +97,10 @@ function addQuayYard(parts: PocketParts) {
 function build(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, 0.7, 'flagstone'))
   addDiscPad(parts.details, [0, 0], 1.6, PLAZA_LIFT, QUAY_STONE)
-  ARC_ANGLES_DEGREES.forEach((angleDegrees) => addScienceParkBlock(parts, angleDegrees, angleDegrees === 135 ? DEEP_BLUE : CREAM))
-  addCornerTower(parts)
+  asEntity('building', () => {
+    ARC_ANGLES_DEGREES.forEach((angleDegrees) => addScienceParkBlock(parts, angleDegrees, angleDegrees === 135 ? DEEP_BLUE : CREAM))
+    addCornerTower(parts)
+  })
   addMarina(parts)
   addQuayYard(parts)
   addTrees(parts, [[5.4, 0.2], [4.4, 1.2], [5.6, 1.6], [-0.6, 5.8]], 8800)

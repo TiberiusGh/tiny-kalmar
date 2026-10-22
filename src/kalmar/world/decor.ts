@@ -169,7 +169,7 @@ export function addLampPost(structure: TriangleSoup, point: UnitPoint) {
     lathe(structure, point, [{ radius: 0.04, height: 1.48 }, { radius: 0.07, height: 1.54 }, { radius: 0.125, height: 1.59 }, { radius: 0.125, height: 1.62 }, { radius: 0.11, height: 1.62 }], LANTERN_SIDES, LAMP_POLE_COLOR)
     lathe(structure, point, [{ radius: 0.11, height: 1.62 }, { radius: 0.16, height: 1.85 }], LANTERN_SIDES, LAMP_GLASS_COLOR)
     addLanternFrame(structure, space)
-    lathe(structure, point, [{ radius: 0.16, height: 1.85 }, { radius: 0.205, height: 1.87 }, { radius: 0.205, height: 1.9 }, { radius: 0.12, height: 1.98 }, { radius: 0.06, height: 2.02 }], LANTERN_SIDES, LAMP_POLE_COLOR)
+    lathe(structure, point, [{ radius: 0.16, height: 1.85 }, { radius: 0.205, height: 1.87 }, { radius: 0.205, height: 1.9 }, { radius: 0.12, height: 1.98 }, { radius: 0.06, height: 2.02 }, { radius: 0, height: 2.02 }], LANTERN_SIDES, LAMP_POLE_COLOR)
     lathe(structure, point, [{ radius: 0.025, height: 2.02 }, { radius: 0.035, height: 2.05 }, { radius: 0.02, height: 2.08 }, { radius: 0, height: 2.15 }], 5, LAMP_POLE_COLOR)
   })
 }

@@ -1,3 +1,4 @@
+import { asEntity } from './sceneEntities'
 import { Color } from 'three'
 import { pointFromFrame, type OrientedFrame } from '../buildings/orientedFrame'
 import { prism } from '../buildings/primitives'
@@ -49,10 +50,12 @@ const SIDE_LATERALS: Record<TerraceSide, readonly [number, number]> = {
 }
 
 export function addTerrace(parts: PocketParts, terrace: TerraceDefinition): void {
-  addTerraceBody(parts, terrace)
-  for (const stairs of terrace.stairs) {
-    addStairs(parts, terrace, stairs)
-  }
+  asEntity('terrace', () => {
+    addTerraceBody(parts, terrace)
+    for (const stairs of terrace.stairs) {
+      addStairs(parts, terrace, stairs)
+    }
+  })
 }
 
 function addTerraceBody(parts: PocketParts, terrace: TerraceDefinition): void {

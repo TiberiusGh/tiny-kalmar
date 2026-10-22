@@ -45,15 +45,17 @@ function addBuilding(parts: PocketParts) {
 
 function addPavilion(parts: PocketParts) {
   const frame = frameAt(PAVILION_CENTRE, 0.9, 0.55)
-  prism(parts.structure, frame, -0.1, 0.9, PAVILION_WALL_COLOR, PAVILION_ROOF_COLOR)
+  asEntity('building', () => prism(parts.structure, frame, -0.1, 0.9, PAVILION_WALL_COLOR, PAVILION_ROOF_COLOR))
   parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
 }
 
 function addForecourt(parts: PocketParts) {
   const sculptureCentre = SCULPTURE_CENTRE
   addDiscPad(parts.details, sculptureCentre, SCULPTURE_PAD_RADIUS, PLAZA_LIFT, PLAZA_COLOR)
-  lathe(parts.structure, sculptureCentre, [{ radius: 0.3, height: 0 }, { radius: 0.3, height: 0.35 }], 6, SCULPTURE_BASE_COLOR)
-  lathe(parts.structure, sculptureCentre, [{ radius: 0.2, height: 0.35 }, { radius: 0.34, height: 0.8 }, { radius: 0.12, height: 1.2 }, { radius: 0, height: 1.35 }], 7, SCULPTURE_COLOR)
+  asEntity('sculpture', () => {
+    lathe(parts.structure, sculptureCentre, [{ radius: 0.3, height: 0 }, { radius: 0.3, height: 0.35 }], 6, SCULPTURE_BASE_COLOR)
+    lathe(parts.structure, sculptureCentre, [{ radius: 0.2, height: 0.35 }, { radius: 0.34, height: 0.8 }, { radius: 0.12, height: 1.2 }, { radius: 0, height: 1.35 }], 7, SCULPTURE_COLOR)
+  })
   addBench(parts.structure, [10.6, -2.1], 0)
   addLampPost(parts.structure, [8.1, -5.1])
   addLampPost(parts.structure, [10.5, -2.5])

@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -17,12 +18,14 @@ const GULL_COLOR = new Color('#fdfdfb')
 const PLAZA_COLOR = new Color('#e3d6b8')
 const TREE_SPOTS: UnitPoint[] = [[2.9, 9.6], [-6.6, 8.6], [9.6, -3.4], [5.4, -9]]
 
-const QUAY_BOLLARDS: UnitPoint[] = [[-2.2, -7.5], [1.6, -8.1], [3.8, -8.1]]
+const QUAY_BOLLARDS: UnitPoint[] = [[-2.2, -7.5], [1.1, -8.0], [3.8, -8.1]]
 const BINS: UnitPoint[] = [[-4.1, -6.5], [2.6, -6.2], [-4.2, 0.5]]
 
 function addGull(parts: PocketParts, point: UnitPoint) {
-  prism(parts.structure, frameAt(point, 0.05, 0.05), 0, 0.75, POST_COLOR, POST_COLOR)
-  prism(parts.structure, frameAt(point, 0.12, 0.06, 20), 0.75, 0.9, GULL_COLOR, GULL_COLOR)
+  asEntity('gullPost', () => {
+    prism(parts.structure, frameAt(point, 0.05, 0.05), 0, 0.75, POST_COLOR, POST_COLOR)
+    prism(parts.structure, frameAt(point, 0.12, 0.06, 20), 0.75, 0.9, GULL_COLOR, GULL_COLOR)
+  })
 }
 
 function addPaving(parts: PocketParts) {

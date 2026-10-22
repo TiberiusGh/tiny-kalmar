@@ -4,10 +4,12 @@ import type { TriangleSoup } from '../../../buildings/triangleSoup'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { frameAt } from '../../decor'
 import { addSlantedBox } from '../../slantedBox'
-import { BRIDGE_HALF_LENGTH, bridgeStations, DECK_HALF_WIDTH, deckHeightAt, girderBottomAt, RAIL_HEIGHT } from './profile'
+import { BRIDGE_HALF_LENGTH, bridgeStations, DECK_HALF_WIDTH, deckHeightAt, girderBottomAt, ISLAND_DECK_START, RAIL_HEIGHT } from './profile'
 
 const RAIL_HALF_WIDTH = 0.035
-const RAIL_HALF_LENGTH = BRIDGE_HALF_LENGTH - 0.4
+const RAIL_INSET = 0.4
+const RAIL_START = ISLAND_DECK_START + RAIL_INSET
+const RAIL_END = BRIDGE_HALF_LENGTH - RAIL_INSET
 const RAIL_POST_SPACING = 0.6
 const RAIL_BAR_THICKNESS = 0.07
 const PIER_SPACING = 0.8
@@ -46,7 +48,7 @@ export function addDeck(soup: TriangleSoup) {
 }
 
 function railStations() {
-  return bridgeStations().filter((along) => Math.abs(along) <= RAIL_HALF_LENGTH + 1e-6)
+  return bridgeStations().filter((along) => along >= RAIL_START - 1e-6 && along <= RAIL_END + 1e-6)
 }
 
 function addRailBar(soup: TriangleSoup, across: number, barHeight: number) {
@@ -70,7 +72,7 @@ export function addParapets(soup: TriangleSoup) {
     const across = side * (DECK_HALF_WIDTH - RAIL_HALF_WIDTH * 2)
     addRailBar(soup, across, RAIL_HEIGHT - RAIL_BAR_THICKNESS)
     addRailBar(soup, across, RAIL_HEIGHT * 0.45)
-    for (let along = -RAIL_HALF_LENGTH; along <= RAIL_HALF_LENGTH + 1e-6; along += RAIL_POST_SPACING) {
+    for (let along = RAIL_START; along <= RAIL_END + 1e-6; along += RAIL_POST_SPACING) {
       const height = deckHeightAt([0, along])
       prism(soup, frameAt([across, along], 0.03, 0.03), height, height + RAIL_HEIGHT, COLORS.rail, COLORS.rail)
     }

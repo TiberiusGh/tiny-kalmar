@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { SEA_LEVEL_HEIGHT } from '../../furniture'
 import { Color } from 'three'
 import { buildingFootprints } from '../../../buildings/footprints'
@@ -40,9 +41,13 @@ const BENCHES: { point: UnitPoint; heading: number }[] = [
   { point: [10.4, 1.2], heading: 90 },
   { point: [-5.0, 11.6], heading: 180 },
 ]
-const LAMPS: UnitPoint[] = [[-8.9, -8.0], [-3.0, -10.9], [1.7, -11.2], [10.3, -0.8], [-11.9, 1.2], [-4.5, 11.0], [3.0, 11.0]]
+const LAMPS: UnitPoint[] = [[-8.9, -8.0], [-3.0, -10.9], [2.75, -12.75], [10.3, -0.8], [-11.9, 1.2], [-4.5, 11.0], [3.0, 11.0]]
 
 function addBandstand(parts: PocketParts) {
+  asEntity('bandstand', () => addBandstandShapes(parts))
+}
+
+function addBandstandShapes(parts: PocketParts) {
   lathe(parts.structure, BANDSTAND_CENTRE, [{ radius: BANDSTAND_RADIUS, height: BANDSTAND_BASE_HEIGHT }, { radius: BANDSTAND_RADIUS, height: BANDSTAND_FLOOR_HEIGHT }, { radius: 0, height: BANDSTAND_FLOOR_HEIGHT }], 8, FLOOR_COLOR)
   for (let post = 0; post < POST_COUNT; post++) {
     const angle = (post / POST_COUNT) * Math.PI * 2

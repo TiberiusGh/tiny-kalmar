@@ -1,3 +1,4 @@
+import { asEntity } from '../sceneEntities'
 import { Color } from 'three'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addDiscPad, addMeadowGrass, addTrees, frameAt, PLAZA_LIFT } from '../decor'
@@ -9,14 +10,16 @@ import { addMainlandDessiQuay } from './dessiQuays'
 
 const GRAVEL_COLOR = new Color('#ecdcb4')
 const SAILBOAT_COLOR = new Color('#f4f1e8')
-const ISLAND_END_LANE: UnitPoint[] = [[0, -6.4], [0, -5]]
+const ISLAND_END_LANE: UnitPoint[] = [[0, -6.4], [0, -3]]
 const MAINLAND_TREES: UnitPoint[] = [[-3, 5.6], [3.9, 6.2]]
 
 function build(parts: PocketParts) {
-  addDeck(parts.structure)
-  addParapets(parts.structure)
-  addPiers(parts.structure)
-  addLamps(parts.structure)
+  asEntity('bridge', () => {
+    addDeck(parts.structure)
+    addParapets(parts.structure)
+    addPiers(parts.structure)
+    addLamps(parts.structure)
+  })
   addMainlandDessiQuay(parts)
   addLane(parts.details, ISLAND_END_LANE, 0.6, 'asphalt')
   addDiscPad(parts.details, [0, 6.7], 1.7, PLAZA_LIFT, GRAVEL_COLOR)

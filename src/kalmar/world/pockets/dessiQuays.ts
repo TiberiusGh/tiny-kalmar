@@ -1,3 +1,4 @@
+import { asEntity } from '../sceneEntities'
 import { Color } from 'three'
 import { prism } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
@@ -61,17 +62,21 @@ function addTimetableLabels(parts: PocketParts, position: UnitPoint, headingDegr
 
 function addTimetableSign(parts: PocketParts, centre: UnitPoint, headingDegrees: number, along: number, across: number, destination: string) {
   const position = pointAlongFrame(centre, headingDegrees, along, across)
-  prism(parts.structure, frameAt(position, POST_HALF_THICKNESS, POST_HALF_WIDTH, headingDegrees), QUAY_TOP_HEIGHT, QUAY_TOP_HEIGHT + BOARD_TOP, COLORS.signPost, COLORS.signPost)
-  prism(parts.structure, frameAt(position, BOARD_HALF_THICKNESS, BOARD_HALF_WIDTH, headingDegrees), QUAY_TOP_HEIGHT + BOARD_BOTTOM, QUAY_TOP_HEIGHT + BOARD_TOP, COLORS.signBoard, COLORS.signBoard)
-  addTimetableLabels(parts, position, headingDegrees, destination)
+  asEntity('signpost', () => {
+    prism(parts.structure, frameAt(position, POST_HALF_THICKNESS, POST_HALF_WIDTH, headingDegrees), QUAY_TOP_HEIGHT, QUAY_TOP_HEIGHT + BOARD_TOP, COLORS.signPost, COLORS.signPost)
+    prism(parts.structure, frameAt(position, BOARD_HALF_THICKNESS, BOARD_HALF_WIDTH, headingDegrees), QUAY_TOP_HEIGHT + BOARD_BOTTOM, QUAY_TOP_HEIGHT + BOARD_TOP, COLORS.signBoard, COLORS.signBoard)
+    addTimetableLabels(parts, position, headingDegrees, destination)
+  })
 }
 
 function addQuay(parts: PocketParts, centre: UnitPoint, halfSize: UnitPoint, headingDegrees: number) {
   const [halfLength, halfWidth] = halfSize
-  prism(parts.structure, frameAt(centre, halfLength, halfWidth, headingDegrees), QUAY_BOTTOM_HEIGHT, QUAY_TOP_HEIGHT, COLORS.concrete, COLORS.concrete)
-  const fenderCentre = pointAlongFrame(centre, headingDegrees, halfLength - FENDER_THICKNESS / 2, 0)
-  prism(parts.structure, frameAt(fenderCentre, FENDER_THICKNESS / 2, halfWidth, headingDegrees), QUAY_BOTTOM_HEIGHT, QUAY_TOP_HEIGHT + 0.04, COLORS.timber, COLORS.timber)
-  addBollards(parts, centre, headingDegrees, halfLength - 0.25, halfWidth)
+  asEntity('quay', () => {
+    prism(parts.structure, frameAt(centre, halfLength, halfWidth, headingDegrees), QUAY_BOTTOM_HEIGHT, QUAY_TOP_HEIGHT, COLORS.concrete, COLORS.concrete)
+    const fenderCentre = pointAlongFrame(centre, headingDegrees, halfLength - FENDER_THICKNESS / 2, 0)
+    prism(parts.structure, frameAt(fenderCentre, FENDER_THICKNESS / 2, halfWidth, headingDegrees), QUAY_BOTTOM_HEIGHT, QUAY_TOP_HEIGHT + 0.04, COLORS.timber, COLORS.timber)
+    addBollards(parts, centre, headingDegrees, halfLength - 0.25, halfWidth)
+  })
 }
 
 export function addMainlandDessiQuay(parts: PocketParts) {

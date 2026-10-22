@@ -140,11 +140,32 @@ function clippedToRoofSide(ring: UnitPoint[], frame: OrientedFrame, side: number
   return clipped
 }
 
+function isOnRidge(frame: OrientedFrame, point: UnitPoint) {
+  return Math.abs(acrossAt(frame, point)) < 1e-9
+}
+
+function gableApexesBetween(frame: OrientedFrame, start: UnitPoint, end: UnitPoint): UnitPoint[] {
+  const startAlong = pointInFrame(frame, start)[0]
+  const endAlong = pointInFrame(frame, end)[0]
+  const direction = Math.sign(endAlong - startAlong)
+  return [-direction * frame.halfLength, direction * frame.halfLength]
+    .filter((along) => (along - startAlong) * (endAlong - along) > 0)
+    .map((along) => pointFromFrame(frame, along, 0))
+}
+
+function withGableApexPoints(slope: UnitPoint[], frame: OrientedFrame) {
+  return slope.flatMap((start, index) => {
+    const end = slope[(index + 1) % slope.length]
+    if (!isOnRidge(frame, start) || !isOnRidge(frame, end)) return [start]
+    return [start, ...gableApexesBetween(frame, start, end)]
+  })
+}
+
 function addGableRoof(soup: TriangleSoup, ring: UnitPoint[], frame: OrientedFrame, style: BuildingStyle) {
   const roofHeightAt = gableHeightAt(frame, style)
   const eaveRing = outsetRing(ring, EAVE_OVERHANG)
   for (const side of [-1, 1]) {
-    const slope = clippedToRoofSide(eaveRing, frame, side)
+    const slope = withGableApexPoints(clippedToRoofSide(eaveRing, frame, side), frame)
     if (slope.length < 3) continue
     const corners = slope.map((point) => surfacePoint(point, roofHeightAt(point) + ROOF_LIFT))
     const contour = slope.map(([east, north]) => new Vector2(east, north))

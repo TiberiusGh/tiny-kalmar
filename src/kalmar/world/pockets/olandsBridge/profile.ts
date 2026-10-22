@@ -2,6 +2,7 @@ import { MathUtils } from 'three'
 import type { UnitPoint } from '../../../sphericalGeometry'
 
 export const BRIDGE_HALF_LENGTH = 6.4
+export const ISLAND_DECK_START = -3
 export const DECK_HALF_WIDTH = 1.2
 export const RAIL_HEIGHT = 0.45
 export const GIRDER_THICKNESS = 0.26
@@ -33,6 +34,7 @@ export function girderBottomAt(point: UnitPoint) {
 }
 
 export function bridgeStations(): number[] {
-  const count = Math.round((BRIDGE_HALF_LENGTH * 2) / SEGMENT_LENGTH)
-  return Array.from({ length: count + 1 }, (_, step) => -BRIDGE_HALF_LENGTH + (step / count) * BRIDGE_HALF_LENGTH * 2)
+  const length = BRIDGE_HALF_LENGTH - ISLAND_DECK_START
+  const count = Math.round(length / SEGMENT_LENGTH)
+  return Array.from({ length: count + 1 }, (_, step) => ISLAND_DECK_START + (step / count) * length)
 }

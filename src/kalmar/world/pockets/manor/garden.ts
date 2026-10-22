@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { lathe } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -26,7 +27,7 @@ function addHedgeBoundary(parts: PocketParts) {
 
 function addSundial(parts: PocketParts) {
   const profile = [{ radius: 0.3, height: 0 }, { radius: 0.2, height: 0.2 }, { radius: 0.08, height: 0.3 }, { radius: 0.08, height: 0.6 }, { radius: 0.25, height: 0.66 }, { radius: 0, height: 0.66 }]
-  lathe(parts.structure, SUNDIAL_CENTRE, profile, 8, COLORS.stone)
+  asEntity('sundial', () => lathe(parts.structure, SUNDIAL_CENTRE, profile, 8, COLORS.stone))
 }
 
 export function addKitchenGarden(parts: PocketParts) {

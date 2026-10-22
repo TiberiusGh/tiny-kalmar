@@ -91,13 +91,13 @@ export function addBikeRack(parts: PocketParts, start: UnitPoint, headingDegrees
   const length = bikeCount * BIKE_SPACING
   const rack = frameAt(pointFromFrame(frameAt(start, 0, 0, headingDegrees), length / 2, 0), length / 2, 0.04, headingDegrees)
   const rackSpace = localSpace(rack.centre, headingDegrees)
-  for (const across of [-0.16, 0.16]) box(parts.structure, rackSpace, { along: 0, across, halfLength: length / 2, halfWidth: 0.025, bottom: 0, top: 0.04 }, RACK_COLOR)
-  prism(parts.structure, rack, 0, 0.03, RACK_COLOR, RACK_COLOR)
-  for (let bike = 0; bike < bikeCount; bike++) {
-    const along = -length / 2 + (bike + 0.5) * BIKE_SPACING
-    addRackHoops(parts.structure, rackSpace, along)
-    addBike(parts.structure, pointFromFrame(rack, along, 0.25), headingDegrees + 90)
-  }
+  const bikeSlots = Array.from({ length: bikeCount }, (_, bike) => -length / 2 + (bike + 0.5) * BIKE_SPACING)
+  asEntity('bikeRack', () => {
+    for (const across of [-0.16, 0.16]) box(parts.structure, rackSpace, { along: 0, across, halfLength: length / 2, halfWidth: 0.025, bottom: 0, top: 0.04 }, RACK_COLOR)
+    prism(parts.structure, rack, 0, 0.03, RACK_COLOR, RACK_COLOR)
+    for (const along of bikeSlots) addRackHoops(parts.structure, rackSpace, along)
+  })
+  for (const along of bikeSlots) addBike(parts.structure, pointFromFrame(rack, along, 0.25), headingDegrees + 90)
 }
 
 function canopyPoint(space: LocalSpace, angle: number, radius: number, height: number) {

@@ -6,7 +6,7 @@ import { PLINTH_DARKNESS, type BuildingStyle } from '../../buildings/palette'
 import { levelsToHeight } from '../../projection'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addBench, addBlossomTree, addFlowerBed, addMeadowGrass, addTrees, frameAt } from '../decor'
-import { addBin, addBoat, addFence, addJetty, addLane, addPoleWithLamp, addStreetWires, addUtilityPole } from '../furniture'
+import { addBin, addBoat, addFence, addJetty, addLane, addPoleWithLamp, addPowerLine } from '../furniture'
 import type { PocketKit, PocketParts } from '../pocketKit'
 
 const LANE_HALF_WIDTH = 0.7
@@ -88,8 +88,7 @@ function addHarbourSide(parts: PocketParts) {
 }
 
 function addStreetFurniture(parts: PocketParts) {
-  UTILITY_POLES.forEach((point) => addUtilityPole(parts.structure, point))
-  addStreetWires(parts.structure, UTILITY_POLES)
+  addPowerLine(parts.structure, UTILITY_POLES)
   LAMP_POLES.forEach((pole) => addPoleWithLamp(parts.structure, pole.point, pole.heading))
   addBin(parts.structure, [0.4, 1.4])
 }

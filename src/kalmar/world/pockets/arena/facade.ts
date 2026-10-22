@@ -61,5 +61,8 @@ export function addFacadeDetails(parts: PocketParts) {
   ENTRANCE_DEGREES.forEach((degrees) => addEntrance(parts, degrees))
   LETTERING_DEGREES.forEach((degrees) => addLettering(parts, degrees))
   addMullions(parts)
+}
+
+export function addRoofFloodlights(parts: PocketParts) {
   FLOODLIGHT_DEGREES.forEach((degrees) => addRoofFloodlight(parts, degrees))
 }

@@ -1,10 +1,11 @@
+import { asEntity } from '../sceneEntities'
 import { Color } from 'three'
 import { lathe, prism } from '../../buildings/primitives'
 import type { UnitPoint } from '../../sphericalGeometry'
 import { addPad, frameAt, LAWN_LIFT, SAND_LIFT } from '../decor'
 import type { PocketKit, PocketParts } from '../pocketKit'
 import { addBowl } from './arena/bowl'
-import { addFacadeDetails } from './arena/facade'
+import { addFacadeDetails, addRoofFloodlights } from './arena/facade'
 import { addArenaSurroundings, ARENA_WALK_ROUTES } from './arena/surroundings'
 
 const PITCH_HALF_LENGTH = 2.5
@@ -42,21 +43,28 @@ function addPitch(parts: PocketParts) {
 function addGoals(parts: PocketParts) {
   for (const side of [-1, 1]) {
     const along = side * (PITCH_HALF_LENGTH - 0.1)
-    for (const across of [-GOAL_HALF_WIDTH, GOAL_HALF_WIDTH]) prism(parts.structure, frameAt([along, across], 0.03, 0.03), 0, GOAL_HEIGHT, COLORS.line, COLORS.line)
-    prism(parts.structure, frameAt([along, 0], 0.03, GOAL_HALF_WIDTH + 0.03), GOAL_HEIGHT - 0.05, GOAL_HEIGHT, COLORS.line, COLORS.line)
+    asEntity('goal', () => {
+      for (const across of [-GOAL_HALF_WIDTH, GOAL_HALF_WIDTH]) prism(parts.structure, frameAt([along, across], 0.03, 0.03), 0, GOAL_HEIGHT, COLORS.line, COLORS.line)
+      prism(parts.structure, frameAt([along, 0], 0.03, GOAL_HALF_WIDTH + 0.03), GOAL_HEIGHT - 0.05, GOAL_HEIGHT, COLORS.line, COLORS.line)
+    })
   }
 }
 
 function addFloodlights(parts: PocketParts) {
   for (const spot of FLOODLIGHT_SPOTS) {
-    lathe(parts.structure, spot, [{ radius: 0.14, height: -0.1 }, { radius: 0.08, height: FLOODLIGHT_HEIGHT }], 6, COLORS.mast)
-    lathe(parts.structure, spot, [{ radius: 0.08, height: FLOODLIGHT_HEIGHT - 0.1 }, { radius: 0.4, height: FLOODLIGHT_HEIGHT }, { radius: 0.4, height: FLOODLIGHT_HEIGHT + 0.3 }, { radius: 0, height: FLOODLIGHT_HEIGHT + 0.4 }], 6, COLORS.lamp)
+    asEntity('floodlight', () => {
+      lathe(parts.structure, spot, [{ radius: 0.14, height: -0.1 }, { radius: 0.08, height: FLOODLIGHT_HEIGHT }], 6, COLORS.mast)
+      lathe(parts.structure, spot, [{ radius: 0.08, height: FLOODLIGHT_HEIGHT - 0.1 }, { radius: 0.4, height: FLOODLIGHT_HEIGHT }, { radius: 0.4, height: FLOODLIGHT_HEIGHT + 0.3 }, { radius: 0, height: FLOODLIGHT_HEIGHT + 0.4 }], 6, COLORS.lamp)
+    })
   }
 }
 
 function build(parts: PocketParts) {
   addPitch(parts)
-  addBowl(parts)
+  asEntity('building', () => {
+    addBowl(parts)
+    addRoofFloodlights(parts)
+  })
   addFacadeDetails(parts)
   addGoals(parts)
   addFloodlights(parts)

@@ -1,3 +1,4 @@
+import { asEntity } from '../sceneEntities'
 import { Color } from 'three'
 import { addDoor } from '../../buildings/facade'
 import { rectangleRing } from '../../buildings/orientedFrame'
@@ -40,7 +41,7 @@ function addWindowBands(parts: PocketParts, centre: UnitPoint, halfLength: numbe
 
 function addMainBlock(parts: PocketParts) {
   const frame = frameAt(MAIN_CENTRE, MAIN_HALF_LENGTH, MAIN_HALF_WIDTH)
-  prism(parts.structure, frame, -0.3, MAIN_HEIGHT, COLORS.facadeYellow, COLORS.roof)
+  asEntity('building', () => prism(parts.structure, frame, -0.3, MAIN_HEIGHT, COLORS.facadeYellow, COLORS.roof))
   for (const level of [1, 2]) prism(parts.details, frameAt(MAIN_CENTRE, MAIN_HALF_LENGTH + 0.03, MAIN_HALF_WIDTH + 0.03), level * 0.9 - 0.04, level * 0.9 + 0.04, COLORS.band, COLORS.band)
   addWindowBands(parts, MAIN_CENTRE, MAIN_HALF_LENGTH, MAIN_HALF_WIDTH, 3)
   const ring = rectangleRing(frame)
@@ -49,20 +50,22 @@ function addMainBlock(parts: PocketParts) {
 
 function addTower(parts: PocketParts) {
   const frame = frameAt(TOWER_CENTRE, 1.1, 1.1)
-  prism(parts.structure, frame, -0.3, TOWER_HEIGHT, COLORS.brick, COLORS.roof)
+  asEntity('building', () => prism(parts.structure, frame, -0.3, TOWER_HEIGHT, COLORS.brick, COLORS.roof))
   addWindowBands(parts, TOWER_CENTRE, 1.1, 1.1, 5)
 }
 
 function addAtrium(parts: PocketParts) {
   const frame = frameAt(ATRIUM_CENTRE, 2, 1.2)
-  prism(parts.structure, frame, -0.08, 3.4, COLORS.glass, COLORS.roof)
+  asEntity('building', () => {
+    prism(parts.structure, frame, -0.08, 3.4, COLORS.glass, COLORS.roof)
+    prism(parts.structure, frameAt([ATRIUM_CENTRE[0], ATRIUM_CENTRE[1]], 2.1, 1.3), 3.4, 3.55, COLORS.facadeYellow, COLORS.facadeYellow)
+  })
   prism(parts.details, frameAt(ATRIUM_CENTRE, 2.02, 1.22), 1.6, 1.68, COLORS.mullion, COLORS.mullion)
   prism(parts.details, frameAt(ATRIUM_CENTRE, 2.02, 1.22), 2.6, 2.68, COLORS.mullion, COLORS.mullion)
   for (let column = -3; column <= 3; column++) {
     for (const side of [-1, 1]) prism(parts.details, frameAt([ATRIUM_CENTRE[0] + column * 0.6, ATRIUM_CENTRE[1] + side * 1.23], 0.025, 0.02), 0, 3.4, COLORS.mullion, COLORS.mullion)
   }
   prism(parts.details, frameAt([ATRIUM_CENTRE[0] + 2.02, ATRIUM_CENTRE[1]], 0.02, 1.0), 0.4, 3.2, COLORS.glassDark, COLORS.glassDark)
-  prism(parts.structure, frameAt([ATRIUM_CENTRE[0], ATRIUM_CENTRE[1]], 2.1, 1.3), 3.4, 3.55, COLORS.facadeYellow, COLORS.facadeYellow)
 }
 
 const WALK_ROUTES: UnitPoint[][] = [

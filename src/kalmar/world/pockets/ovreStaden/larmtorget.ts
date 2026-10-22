@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { lathe, prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -21,6 +22,10 @@ const COLORS = {
 const BOLLARDS: UnitPoint[] = [[-3.4, 3.4], [2, 2.5], [3.4, -3.3], [-4.0, -2.0]]
 
 function addFountain(parts: PocketParts) {
+  asEntity('fountain', () => addFountainShapes(parts))
+}
+
+function addFountainShapes(parts: PocketParts) {
   const basin = [{ radius: 1.0, height: 0 }, { radius: 1.0, height: 0.34 }, { radius: 0.85, height: 0.34 }, { radius: 0.85, height: 0.18 }]
   lathe(parts.structure, FOUNTAIN_CENTRE, basin, 10, COLORS.basin)
   lathe(parts.structure, FOUNTAIN_CENTRE, [{ radius: 0.85, height: 0.26 }, { radius: 0, height: 0.26 }], 10, COLORS.water)
@@ -31,9 +36,11 @@ function addFountain(parts: PocketParts) {
 }
 
 function addCafeTable(parts: PocketParts, centre: UnitPoint, umbrellaColor: Color) {
-  lathe(parts.structure, centre, [{ radius: 0.03, height: 0 }, { radius: 0.03, height: 1.05 }], 6, COLORS.tablePole)
-  lathe(parts.structure, centre, [{ radius: 0.32, height: 0.52 }, { radius: 0.32, height: 0.57 }, { radius: 0, height: 0.57 }], 8, COLORS.tableTop)
-  lathe(parts.structure, centre, [{ radius: 0.7, height: 0.95 }, { radius: 0.3, height: 1.2 }, { radius: 0, height: 1.28 }], 8, umbrellaColor)
+  asEntity('cafeTable', () => {
+    lathe(parts.structure, centre, [{ radius: 0.03, height: 0 }, { radius: 0.03, height: 1.05 }], 6, COLORS.tablePole)
+    lathe(parts.structure, centre, [{ radius: 0.32, height: 0.52 }, { radius: 0.32, height: 0.57 }, { radius: 0, height: 0.57 }], 8, COLORS.tableTop)
+    lathe(parts.structure, centre, [{ radius: 0.7, height: 0.95 }, { radius: 0.3, height: 1.2 }, { radius: 0, height: 1.28 }], 8, umbrellaColor)
+  })
   addBench(parts.structure, [centre[0] + 0.55, centre[1]], 90)
 }
 

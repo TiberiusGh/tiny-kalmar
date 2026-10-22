@@ -95,7 +95,7 @@ function addCrossArm(structure: TriangleSoup, space: LocalSpace, height: number,
   }
 }
 
-export function addUtilityPole(structure: TriangleSoup, point: UnitPoint) {
+function addUtilityPole(structure: TriangleSoup, point: UnitPoint) {
   asEntity('utilityPole', () => {
     recordSolid('utilityPole', frameAt(point, 0.08, 0.08))
     lathe(structure, point, [{ radius: 0.07, height: 0 }, { radius: 0.06, height: 1.2 }, { radius: 0.05, height: POLE_WIRE_HEIGHT + 0.12 }, { radius: 0.035, height: POLE_WIRE_HEIGHT + 0.16 }], 7, POLE_WOOD)
@@ -147,9 +147,16 @@ function addWire(structure: TriangleSoup, from: UnitPoint, to: UnitPoint, attach
   }
 }
 
-export function addStreetWires(structure: TriangleSoup, polePoints: UnitPoint[]) {
+function addStreetWires(structure: TriangleSoup, polePoints: UnitPoint[]) {
   for (let index = 0; index < polePoints.length - 1; index++) {
     addWire(structure, polePoints[index], polePoints[index + 1], POLE_WIRE_HEIGHT)
     addWire(structure, polePoints[index], polePoints[index + 1], POLE_WIRE_HEIGHT - WIRE_LOWER_OFFSET)
   }
+}
+
+export function addPowerLine(structure: TriangleSoup, polePoints: UnitPoint[]) {
+  asEntity('powerLine', () => {
+    polePoints.forEach((point) => addUtilityPole(structure, point))
+    addStreetWires(structure, polePoints)
+  })
 }

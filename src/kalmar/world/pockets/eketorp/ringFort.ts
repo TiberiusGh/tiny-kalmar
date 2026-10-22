@@ -15,8 +15,8 @@ const GATE_SEGMENT_INDICES = [5, 6]
 const HUT_WALL_HEIGHT = 0.4
 const HUT_ROOF_RISE = 0.45
 const HUTS: { centre: UnitPoint; halfLength: number; halfWidth: number; heading: number }[] = [
-  { centre: [-1.5, 1.3], halfLength: 0.4, halfWidth: 0.3, heading: 20 },
-  { centre: [1.5, 1.3], halfLength: 0.4, halfWidth: 0.3, heading: -20 },
+  { centre: [-1.4, 1.2], halfLength: 0.4, halfWidth: 0.3, heading: 20 },
+  { centre: [1.4, 1.2], halfLength: 0.4, halfWidth: 0.3, heading: -20 },
   { centre: [-1.8, -0.3], halfLength: 0.35, halfWidth: 0.3, heading: 90 },
   { centre: [1.8, -0.3], halfLength: 0.35, halfWidth: 0.3, heading: 90 },
   { centre: [-1.2, -1.5], halfLength: 0.4, halfWidth: 0.3, heading: 55 },

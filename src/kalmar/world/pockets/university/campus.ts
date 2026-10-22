@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -40,7 +41,7 @@ function addLanes(parts: PocketParts) {
 
 function addModernBlock(parts: PocketParts, centre: UnitPoint, halfLength: number, halfWidth: number, levels: number) {
   const top = 0.2 + levels * 0.9
-  prism(parts.structure, frameAt(centre, halfLength, halfWidth), -0.3, top, COLORS.white, COLORS.roof)
+  asEntity('building', () => prism(parts.structure, frameAt(centre, halfLength, halfWidth), -0.3, top, COLORS.white, COLORS.roof))
   for (let level = 0; level < levels; level++) {
     const bottom = 0.45 + level * 0.9
     for (const side of [-1, 1]) {
@@ -94,14 +95,14 @@ function addAtriumGardens(parts: PocketParts) {
 
 function addWaterfront(parts: PocketParts) {
   addPad(parts.details, frameAt([-1.5, 6.4], 0.6, 2.2), PLAZA_LIFT, new Color('#e6dcc4'))
-  for (const north of [5.4, 7.4]) prism(parts.structure, frameAt([-1.8, north], 0.1, 0.1), 0, 0.4, COLORS.bollard, COLORS.bollard)
+  for (const north of [5.4, 7.4]) asEntity('bollard', () => prism(parts.structure, frameAt([-1.8, north], 0.1, 0.1), 0, 0.4, COLORS.bollard, COLORS.bollard))
   QUAY_BOLLARDS.forEach((point) => addBollard(parts.structure, point))
-  MOORING_POSTS.forEach((post) => prism(parts.structure, frameAt(post, 0.09, 0.09), SEA_LEVEL_HEIGHT - 0.3, 0.55, COLORS.mooringPost, COLORS.mooringPost))
+  MOORING_POSTS.forEach((post) => asEntity('mooringPost', () => prism(parts.structure, frameAt(post, 0.09, 0.09), SEA_LEVEL_HEIGHT - 0.3, 0.55, COLORS.mooringPost, COLORS.mooringPost)))
   addBoat(parts.structure, [-5.2, 6.6], 90, 1.3, new Color(COLORS.boats[0]))
   addBoat(parts.structure, [-4.4, 5.4], 80, 1.1, new Color(COLORS.boats[2]))
   addMarketStall(parts.structure, frameAt([2.6, 6.6], 0.7, 0.4), new Color('#f5c542'))
-  addCrates(parts.structure, [-1.4, 7.2])
-  addBarrel(parts.structure, [-0.8, 7.5])
+  addCrates(parts.structure, [-1.4, 7.05])
+  addBarrel(parts.structure, [-0.7, 7.5])
 }
 
 export function addCampus(parts: PocketParts) {

@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
 import { addRock, pebbleRings, raukRings, RAUK_STONE } from '../../../ground/rocks'
@@ -31,6 +32,10 @@ function addStack(parts: PocketParts, point: UnitPoint, height: number, radius: 
 }
 
 function addArch(parts: PocketParts) {
+  asEntity('rockArch', () => addArchShapes(parts))
+}
+
+function addArchShapes(parts: PocketParts) {
   ARCH_PILLARS.forEach((pillar, index) => addStack(parts, pillar, ARCH_HEIGHT, ARCH_RADIUS, 0, SEED + 50 + index))
   const middle: UnitPoint = [(ARCH_PILLARS[0][0] + ARCH_PILLARS[1][0]) / 2, (ARCH_PILLARS[0][1] + ARCH_PILLARS[1][1]) / 2]
   prism(parts.structure, frameAt(middle, 0.7, 0.28, 16), ARCH_HEIGHT * 0.78, ARCH_HEIGHT * 0.78 + 0.28, LINTEL_COLOR, LINTEL_COLOR)

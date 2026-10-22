@@ -1,3 +1,4 @@
+import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { lathe } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
@@ -29,7 +30,9 @@ function addBollard(parts: PocketParts) {
 
 export function addHarbour(parts: PocketParts) {
   addLane(parts.details, LANE_FROM_OBSERVATORY, 0.5, 'gravel')
-  addJetty(parts.structure, HARBOUR_JETTY_START, HARBOUR_JETTY_END, JETTY_HALF_WIDTH)
-  addBollard(parts)
+  asEntity('jetty', () => {
+    addJetty(parts.structure, HARBOUR_JETTY_START, HARBOUR_JETTY_END, JETTY_HALF_WIDTH)
+    addBollard(parts)
+  })
   for (const boat of MOORED_BOATS) addBoat(parts.structure, pointAt(boat.along, boat.side), AXIS_HEADING_DEGREES + boat.headingOffset, boat.length, boat.color)
 }
