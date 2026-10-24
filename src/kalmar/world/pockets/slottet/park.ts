@@ -5,7 +5,7 @@ import { buildingFootprints } from '../../../buildings/footprints'
 import { circleRing } from '../../../buildings/orientedFrame'
 import { lathe, prism } from '../../../buildings/primitives'
 import type { UnitPoint } from '../../../sphericalGeometry'
-import { addBench, addBlossomTree, addDiscPad, addFlowerBed, addLampPost, addMeadowGrass, addTrees, frameAt, LAWN_LIFT } from '../../decor'
+import { addBench, addBlossomTree, addPicnicTable, addDiscPad, addFlowerBed, addLampPost, addMeadowGrass, addTrees, frameAt, LAWN_LIFT } from '../../decor'
 import { addFlagPole } from '../../furniture'
 import type { PocketParts, WaterBodyDefinition } from '../../pocketKit'
 import { addPlacedGeometry } from '../../../ground/rocks'
@@ -81,6 +81,7 @@ export function addStadsparken(parts: PocketParts) {
   BLOSSOM_TREES.forEach((point, index) => addBlossomTree(parts, point, 7300 + index))
   FLOWER_BEDS.forEach((centre, index) => addFlowerBed(parts, frameAt(centre, 0.8, 0.35), 720 + index))
   BENCHES.forEach(({ point, heading }) => addBench(parts.structure, point, heading))
+  addPicnicTable(parts.structure, [-5.45, -8.2], 30)
   addFlagPole(parts.structure, [-11.7, -0.8])
   addFlagPole(parts.structure, [-11.7, 1.6])
   LAMPS.forEach((point) => addLampPost(parts.structure, point))

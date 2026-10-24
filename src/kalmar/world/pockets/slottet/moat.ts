@@ -1,4 +1,3 @@
-import { Color } from 'three'
 import type { TriangleSoup } from '../../../buildings/triangleSoup'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { addBoat } from '../../furniture'
@@ -29,12 +28,12 @@ export const moatWaterBody: WaterBodyDefinition = {
   closed: true,
 }
 
-const BOATS: { point: UnitPoint; heading: number; length: number; hullColor: Color }[] = [
-  { point: [CASTLE_CENTRE[0], CASTLE_CENTRE[1] - MOAT_HALF_NORTH_SOUTH], heading: 0, length: 1.3, hullColor: new Color('#c8553d') },
-  { point: [CASTLE_CENTRE[0] + MOAT_HALF_EAST_WEST, CASTLE_CENTRE[1] - 1.5], heading: 90, length: 1.2, hullColor: new Color('#3f6fa8') },
-  { point: [CASTLE_CENTRE[0] + 2.5, CASTLE_CENTRE[1] + MOAT_HALF_NORTH_SOUTH - 0.2], heading: 0, length: 1.2, hullColor: new Color('#e8c35a') },
+const BOATS: { point: UnitPoint; heading: number; length: number }[] = [
+  { point: [CASTLE_CENTRE[0], CASTLE_CENTRE[1] - MOAT_HALF_NORTH_SOUTH], heading: 0, length: 1.3 },
+  { point: [CASTLE_CENTRE[0] + MOAT_HALF_EAST_WEST, CASTLE_CENTRE[1] - 1.5], heading: 90, length: 1.2 },
+  { point: [CASTLE_CENTRE[0] + 2.5, CASTLE_CENTRE[1] + MOAT_HALF_NORTH_SOUTH - 0.2], heading: 0, length: 1.2 },
 ]
 
 export function addMoatBoats(structure: TriangleSoup) {
-  BOATS.forEach(({ point, heading, length, hullColor }) => addBoat(structure, point, heading, length, hullColor))
+  BOATS.forEach(({ point, heading, length }) => addBoat(structure, point, heading, length))
 }

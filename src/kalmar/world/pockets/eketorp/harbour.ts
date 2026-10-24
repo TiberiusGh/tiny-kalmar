@@ -11,7 +11,7 @@ const SIDE: UnitPoint = [-AXIS[1], AXIS[0]]
 const AXIS_HEADING_DEGREES = 218
 const JETTY_HALF_WIDTH = 0.4
 const MOORED_BOATS = [
-  { along: 4.9, side: -0.9, headingOffset: -5, length: 0.95, color: new Color('#e9e3d2') },
+  { along: 4.9, side: -0.7, headingOffset: -5, length: 0.85 },
 ]
 const BOLLARD_COLOR = new Color('#3a3a3f')
 const LANE_FROM_OBSERVATORY: UnitPoint[] = [[-3.2, -1.6], [-2.95, -1.95], [-2.7, -2.15]]
@@ -34,5 +34,5 @@ export function addHarbour(parts: PocketParts) {
     addJetty(parts.structure, HARBOUR_JETTY_START, HARBOUR_JETTY_END, JETTY_HALF_WIDTH)
     addBollard(parts)
   })
-  for (const boat of MOORED_BOATS) addBoat(parts.structure, pointAt(boat.along, boat.side), AXIS_HEADING_DEGREES + boat.headingOffset, boat.length, boat.color)
+  for (const boat of MOORED_BOATS) addBoat(parts.structure, pointAt(boat.along, boat.side), AXIS_HEADING_DEGREES + boat.headingOffset, boat.length)
 }

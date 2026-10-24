@@ -9,7 +9,6 @@ import { addLamps } from './olandsBridge/lamps'
 import { addMainlandDessiQuay } from './dessiQuays'
 
 const GRAVEL_COLOR = new Color('#ecdcb4')
-const SAILBOAT_COLOR = new Color('#f4f1e8')
 const ISLAND_END_LANE: UnitPoint[] = [[0, -6.4], [0, -3]]
 const MAINLAND_TREES: UnitPoint[] = [[-3, 5.6], [-5.2, 4.2]]
 
@@ -24,8 +23,8 @@ function build(parts: PocketParts) {
   addLane(parts.details, ISLAND_END_LANE, 0.6, 'asphalt')
   addDiscPad(parts.details, [0, 6.7], 1.7, PLAZA_LIFT, GRAVEL_COLOR)
   addFlagPole(parts.structure, [2.2, 6])
-  addBoat(parts.structure, [5.6, -1.9], 80, 1.6, SAILBOAT_COLOR)
-  addBoat(parts.structure, [-3.2, -1], 100, 1.4, SAILBOAT_COLOR)
+  addBoat(parts.structure, [5.5, -1.4], 80, 1.6)
+  addBoat(parts.structure, [-3.2, -1], 100, 1.4)
   addTrees(parts, MAINLAND_TREES, 4200)
   addMeadowGrass(parts, frameAt([0, 6.4], 4, 1), 40, 4301)
 }

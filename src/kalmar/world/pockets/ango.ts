@@ -84,7 +84,7 @@ function addGardens(parts: PocketParts) {
 
 function addHarbourSide(parts: PocketParts) {
   addJetty(parts.structure, ...WATER_EDGE_JETTY, 0.4)
-  addBoat(parts.structure, [-6.25, 0], 90, 1.2, PAINTS.red)
+  addBoat(parts.structure, [-6.25, 0], 90, 1.2)
 }
 
 function addStreetFurniture(parts: PocketParts) {

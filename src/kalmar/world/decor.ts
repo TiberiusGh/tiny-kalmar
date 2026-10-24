@@ -7,7 +7,7 @@ import { TriangleSoup } from '../buildings/triangleSoup'
 import { pick, stableRandom } from '../meshParts'
 import { addFlower } from './flowers'
 import { registerBenchSeat } from './benchSeats'
-import { box, localSpace, rod, rodPath, tiltedSlat, type LocalSpace } from './propShapes'
+import { box, localSpace, rod, seedFromPoint, type LocalSpace } from './propShapes'
 import { BLOSSOM_COLOR, LEAF_COLORS, bushGeometriesAtDirection, treeGeometriesAtDirection } from '../ground/trees'
 import { LAND_TOP_RADIUS } from '../projection'
 import type { UnitPoint } from '../sphericalGeometry'
@@ -15,6 +15,7 @@ import { surfaceDirection } from '../surfaceMapping'
 import type { PocketParts } from './pocketKit'
 import { recordSolid } from './solidFootprints'
 import { recordPavedArea } from './pavedAreas'
+import { addPropModel, propHalfExtents, propSeatHeight, type PropModelName } from './propModels'
 
 export const LAWN_LIFT = 0.03
 export const SAND_LIFT = 0.04
@@ -25,11 +26,10 @@ const DISC_RING_STEP = 1.1
 const DISC_SEGMENTS = 18
 const TREE_GROUND_LIFT = 0.04
 const GRASS_LIFT = 0.02
-const BENCH_SLAT_COLORS = [new Color('#b97d4f'), new Color('#a96f45')]
-const BENCH_SEAT_SLATS = [0.09, 0.035, -0.02, -0.075]
-const BENCH_BACK_SLATS = [[0.29, 0.34], [0.37, 0.42], [0.45, 0.5]]
-const BENCH_IRON_RADIUS = 0.016
-const BENCH_FRAME_COLOR = new Color('#2f3a40')
+const BENCH_SEAT_HEIGHT = 0.245
+const BENCH_MODELS: PropModelName[] = ['benchClassic', 'benchCastIron', 'benchLog']
+const PICNIC_TABLE_MODELS: PropModelName[] = ['picnicTable', 'picnicTableWeathered']
+const PICNIC_TABLE_HEIGHT = 0.47
 const LAMP_POLE_COLOR = new Color('#2f3a40')
 const LANTERN_SIDES = 6
 const LAMP_BASE_COLOR = new Color('#8a929a')
@@ -113,31 +113,27 @@ export function addMeadowGrass(parts: PocketParts, frame: OrientedFrame, bladeCo
   }
 }
 
-function addBenchSideFrame(structure: TriangleSoup, space: LocalSpace, along: number) {
-  const at = (across: number, height: number) => space.position(along, across, height)
-  rodPath(structure, [at(0.12, 0), at(0.1, 0.12), at(0.1, 0.21)], BENCH_IRON_RADIUS, BENCH_FRAME_COLOR, 4)
-  rodPath(structure, [at(-0.1, 0), at(-0.11, 0.21), at(-0.13, 0.36), at(-0.155, 0.53)], BENCH_IRON_RADIUS, BENCH_FRAME_COLOR, 4)
-  rod(structure, at(0.125, 0.205), at(-0.12, 0.205), BENCH_IRON_RADIUS, BENCH_FRAME_COLOR, 4)
-  rodPath(structure, [at(-0.135, 0.37), at(0.1, 0.35), at(0.145, 0.33), at(0.14, 0.29), at(0.11, 0.26), at(0.1, 0.21)], BENCH_IRON_RADIUS * 0.9, BENCH_FRAME_COLOR, 4)
-  for (const across of [0.12, -0.1]) box(structure, space, { along, across, halfLength: 0.03, halfWidth: 0.035, bottom: 0, top: 0.02 }, BENCH_FRAME_COLOR)
+export function addPicnicTable(structure: TriangleSoup, centre: UnitPoint, headingDegrees = 0) {
+  asEntity('picnicTable', () => {
+    const model = PICNIC_TABLE_MODELS[seedFromPoint(centre) % PICNIC_TABLE_MODELS.length]
+    const { halfLength, halfWidth } = propHalfExtents(model, PICNIC_TABLE_HEIGHT)
+    recordSolid('picnicTable', frameAt(centre, halfLength, halfWidth, headingDegrees))
+    addPropModel(structure, localSpace(centre, headingDegrees), model, PICNIC_TABLE_HEIGHT)
+  })
 }
 
-function addBenchSlats(structure: TriangleSoup, space: LocalSpace) {
-  BENCH_SEAT_SLATS.forEach((across, index) => {
-    box(structure, space, { along: 0, across, halfLength: 0.34, halfWidth: 0.022, bottom: 0.215, top: 0.245 }, BENCH_SLAT_COLORS[index % BENCH_SLAT_COLORS.length])
-  })
-  BENCH_BACK_SLATS.forEach(([lowerHeight, upperHeight], index) => {
-    const acrossAt = (height: number) => -0.108 - (height - 0.27) * 0.15
-    tiltedSlat(structure, space, 0.34, [acrossAt(lowerHeight), lowerHeight], [acrossAt(upperHeight), upperHeight], 0.025, BENCH_SLAT_COLORS[(index + 1) % BENCH_SLAT_COLORS.length])
-  })
+function benchModelAt(centre: UnitPoint): PropModelName {
+  return BENCH_MODELS[seedFromPoint(centre) % BENCH_MODELS.length]
 }
 
 export function addBench(structure: TriangleSoup, centre: UnitPoint, headingDegrees = 0) {
   asEntity('bench', () => {
-    recordSolid('bench', frameAt(centre, 0.34, 0.15, headingDegrees))
+    const model = benchModelAt(centre)
+    const scale = BENCH_SEAT_HEIGHT / propSeatHeight(model)
+    const { halfLength, halfWidth } = propHalfExtents(model, scale)
+    recordSolid('bench', frameAt(centre, halfLength, halfWidth, headingDegrees))
     const space = localSpace(centre, headingDegrees)
-    for (const side of [-1, 1]) addBenchSideFrame(structure, space, side * 0.27)
-    addBenchSlats(structure, space)
+    addPropModel(structure, space, model, scale)
     registerBenchSeat(structure, { position: space.position(0, 0.02, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize() })
   })
 }

@@ -9,7 +9,7 @@ import type { PocketParts } from '../../pocketKit'
 const GULL_POSTS: UnitPoint[] = [[-2.6, -7.6], [0.6, -7.6], [-4.8, -7.4], [3, -7.6]]
 const LAMP_SPOTS: UnitPoint[] = [[-5.4, 0.6], [-3, 0.4], [1.2, 3.8], [-2.4, -6.4], [0.9, -6.4], [3.8, -0.2]]
 const BENCHES: { point: UnitPoint; heading: number }[] = [
-  { point: [-4.4, -6.9], heading: 90 },
+  { point: [-4.45, -6.55], heading: 90 },
   { point: [2.2, -6.6], heading: 90 },
   { point: [-4.8, 0.2], heading: 0 },
 ]
@@ -19,7 +19,7 @@ const PLAZA_COLOR = new Color('#e3d6b8')
 const TREE_SPOTS: UnitPoint[] = [[2.9, 9.6], [-6.6, 8.6], [9.6, -3.4], [5.4, -9]]
 
 const QUAY_BOLLARDS: UnitPoint[] = [[-2.2, -7.5], [1.1, -8.0], [3.8, -8.1]]
-const BINS: UnitPoint[] = [[-4.1, -6.5], [2.6, -6.2], [-4.2, 0.5]]
+const BINS: UnitPoint[] = [[-4.1, -5.75], [2.6, -6.2], [-4.2, 0.5]]
 
 function addGull(parts: PocketParts, point: UnitPoint) {
   asEntity('gullPost', () => {

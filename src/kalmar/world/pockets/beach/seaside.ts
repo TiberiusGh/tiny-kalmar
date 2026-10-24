@@ -4,7 +4,7 @@ import { lathe } from '../../../buildings/primitives'
 import { addPlacedGeometry } from '../../../ground/rocks'
 import { reedClump } from '../../../ground/wildPlants'
 import type { UnitPoint } from '../../../sphericalGeometry'
-import { addBench, addLampPost, addMeadowGrass, addTrees, frameAt } from '../../decor'
+import { addBench, addLampPost, addMeadowGrass, addPicnicTable, addTrees, frameAt } from '../../decor'
 import { addJetty, addLane } from '../../furniture'
 import { addHouseRow } from '../../houseRows'
 import type { PocketParts } from '../../pocketKit'
@@ -65,6 +65,7 @@ export function addSeaside(parts: PocketParts) {
   addReeds(parts)
   addRedTimberHouses(parts)
   addBench(parts.structure, [1.0, 2.6], 270)
+  addPicnicTable(parts.structure, [0.5, 4.75], 90)
   addBench(parts.structure, [1.0, -1.2], 270)
   addLampPost(parts.structure, [0.6, 1.4])
   addLampPost(parts.structure, [0.6, -3.6])

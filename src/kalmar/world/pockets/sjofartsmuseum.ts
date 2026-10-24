@@ -29,7 +29,6 @@ const COLORS = {
   fretwork: new Color('#f6f1e2'),
   porchFloor: new Color('#b9a784'),
   anchorIron: new Color('#2f353b'),
-  hullPaint: new Color('#2f5f9e'),
   cannon: new Color('#3a3f45'),
   cannonWood: new Color('#7a5a3c'),
 }
@@ -113,7 +112,7 @@ function addCannon(parts: PocketParts, centre: UnitPoint) {
 function addGarden(parts: PocketParts) {
   ANCHOR_BASES.forEach((base) => addAnchor(parts, base))
   addCannon(parts, [-3.2, -1.6])
-  addBoatOnLand(parts.structure, [-3.2, 2.6], 90, 1.6, COLORS.hullPaint)
+  addBoatOnLand(parts.structure, [-3.2, 2.6], 90, 1.6)
   addFlagPole(parts.structure, [-2.3, 4.6])
   addFlowerBed(parts, frameAt([-0.75, 1.3], 0.3, 0.25), 7101)
   addFlowerBed(parts, frameAt([1.55, 1.3], 0.3, 0.25), 7102)

@@ -9,5 +9,5 @@ export function addFairground(parts: PocketParts) {
   addCarousel(parts)
   for (const position of LAMP_POSITIONS) addLampPost(parts.structure, [...position])
   addBench(parts.structure, [-1.15, 3.4], 90)
-  addBin(parts.structure, [-1.1, 4.1])
+  addBin(parts.structure, [-1.0, 4.45])
 }

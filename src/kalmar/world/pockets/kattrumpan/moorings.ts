@@ -11,13 +11,13 @@ const JETTIES: { start: UnitPoint; end: UnitPoint; halfWidth: number }[] = [
   { start: [1.95, -8.9], end: [1.95, -9.6], halfWidth: 0.4 },
 ]
 
-const BOATS: { point: UnitPoint; heading: number; length: number; color: string }[] = [
-  { point: [-5.2, -8.9], heading: 90, length: 1.2, color: '#f3efe4' },
-  { point: [-2.6, -9.6], heading: 90, length: 1.3, color: '#c9453b' },
-  { point: [3.0, -9.5], heading: 80, length: 1.3, color: '#f0b93c' },
+const BOATS: { point: UnitPoint; heading: number; length: number }[] = [
+  { point: [-5.2, -8.9], heading: 90, length: 1.2 },
+  { point: [-2.6, -9.6], heading: 90, length: 1.3 },
+  { point: [3.0, -9.5], heading: 80, length: 1.3 },
 ]
 
-const SAILBOAT = { point: [0.4, -9.8] as UnitPoint, heading: 0, length: 1.6, hull: '#2f5d8a' }
+const SAILBOAT = { point: [0.4, -9.8] as UnitPoint, heading: 0, length: 1.6 }
 const MAST_COLOR = new Color('#6b4f3a')
 const SAIL_COLOR = new Color('#faf6ea')
 const MAST_SEGMENTS = 6
@@ -33,7 +33,7 @@ function addSail(parts: PocketParts, boatPoint: UnitPoint) {
 
 function addSailboat(parts: PocketParts) {
   asEntity('boat', () => {
-    addBoat(parts.structure, SAILBOAT.point, SAILBOAT.heading, SAILBOAT.length, new Color(SAILBOAT.hull))
+    addBoat(parts.structure, SAILBOAT.point, SAILBOAT.heading, SAILBOAT.length)
     lathe(parts.structure, SAILBOAT.point, [{ radius: 0.06, height: SEA_LEVEL_HEIGHT }, { radius: 0.04, height: SEA_LEVEL_HEIGHT + 3 }, { radius: 0, height: SEA_LEVEL_HEIGHT + 3.1 }], MAST_SEGMENTS, MAST_COLOR)
     prism(parts.structure, frameAt([SAILBOAT.point[0] - 0.4, SAILBOAT.point[1]], 0.6, 0.04), SEA_LEVEL_HEIGHT + 0.45, SEA_LEVEL_HEIGHT + 0.52, MAST_COLOR, MAST_COLOR)
     addSail(parts, SAILBOAT.point)
@@ -42,6 +42,6 @@ function addSailboat(parts: PocketParts) {
 
 export function addMoorings(parts: PocketParts) {
   for (const jetty of JETTIES) addJetty(parts.structure, jetty.start, jetty.end, jetty.halfWidth)
-  for (const boat of BOATS) addBoat(parts.structure, boat.point, boat.heading, boat.length, new Color(boat.color))
+  for (const boat of BOATS) addBoat(parts.structure, boat.point, boat.heading, boat.length)
   addSailboat(parts)
 }

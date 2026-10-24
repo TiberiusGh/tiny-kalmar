@@ -31,9 +31,9 @@ const LANES: UnitPoint[][] = [
   [[4.7, -2.9], [2.4, -1.4], [0, 0]],
 ]
 
-const MARINA_BOATS: { point: UnitPoint; heading: number; length: number; color: string }[] = [
-  { point: [-3.7, -2.6], heading: 90, length: 1.2, color: '#f3efe4' },
-  { point: [-4.3, -1.1], heading: 80, length: 1.1, color: '#2f5d8a' },
+const MARINA_BOATS: { point: UnitPoint; heading: number; length: number }[] = [
+  { point: [-3.7, -2.6], heading: 90, length: 1.2 },
+  { point: [-4.3, -1.1], heading: 80, length: 1.1 },
 ]
 const MARINA_BUOYS: UnitPoint[] = [[-4.6, -3.2], [-3.4, -0.9]]
 const MOORING_POSTS: { point: UnitPoint; footHeight: number }[] = [{ point: [-2.6, -3.1], footHeight: -0.18 }, { point: [-2.6, -1.9], footHeight: -0.25 }]
@@ -74,7 +74,7 @@ function addCornerTower(parts: PocketParts) {
 
 function addMarinaBoat(parts: PocketParts, boat: (typeof MARINA_BOATS)[number], hasMast: boolean) {
   asEntity('boat', () => {
-    addBoat(parts.structure, boat.point, boat.heading, boat.length, new Color(boat.color))
+    addBoat(parts.structure, boat.point, boat.heading, boat.length)
     if (!hasMast) return
     prism(parts.structure, frameAt(boat.point, 0.04, 0.04), SEA_LEVEL_HEIGHT, SEA_LEVEL_HEIGHT + 2, MAST, MAST)
   })

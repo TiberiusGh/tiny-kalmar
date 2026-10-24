@@ -3,24 +3,25 @@ import { Color } from 'three'
 import { flatCap, lathe } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import type { UnitPoint } from '../sphericalGeometry'
-import { beam, box, flatRing, loft, localSpace, rod, rodPath, scaledOutline, SEA_LEVEL_HEIGHT, segmentSpace, type LocalSpace } from './propShapes'
+import { box, flatRing, loft, localSpace, rod, rodPath, scaledOutline, SEA_LEVEL_HEIGHT, seedFromPoint, segmentSpace, type LocalSpace } from './propShapes'
 import { frameAt } from './decor'
 import { recordSolid } from './solidFootprints'
+import { addPropModel, propHalfExtents, type PropModelName } from './propModels'
 
 const TRIM_WHITE = new Color('#f7f4ea')
 const BOAT_INSIDE = new Color('#d9b88a')
 const FLOOR_ABOVE_WATERLINE = 0.02
 const BOAT_BENCH = new Color('#a37650')
-const OAR_WOOD = new Color('#c9a56a')
 const DECK_WOOD = new Color('#9a7a58')
 const PLANK_WOODS = [new Color('#b08d66'), new Color('#a5835e'), new Color('#bb9870')]
 const BOAT_RIB = new Color('#b8936a')
-const OAR_BLADE = new Color('#d8c08c')
 const JETTY_POST = new Color('#5b4533')
 export const BOAT_BENCH_FRACTIONS = [-0.12, 0.2]
 export const HULL_DEPTH = 0.22
 export const HULL_FREEBOARD = 0.3
 const RIM_WIDTH = 0.06
+const SUBMERGED_HEIGHT_FRACTION = 0.35
+const BOAT_MODELS: PropModelName[] = ['boatDinghy', 'boatWooden', 'boatRowing']
 const JETTY_TOP = 0.05
 const JETTY_POST_SPACING = 1.2
 const PLANK_SPACING = 0.2
@@ -38,32 +39,30 @@ function insetScale(length: number, width: number) {
   return { along: (length - RIM_WIDTH * 2) / length, across: (width - RIM_WIDTH * 2) / width }
 }
 
-export function addBoatOnLand(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color) {
-  asEntity('boatOnLand', () => {
-    recordSolid('boatOnLand', frameAt(point, length / 2, length / 5.2, headingDegrees))
-    addBoat(structure, point, headingDegrees, length, hullColor, HULL_DEPTH)
+function boatModelAt(point: UnitPoint): PropModelName {
+  return BOAT_MODELS[seedFromPoint(point) % BOAT_MODELS.length]
+}
+
+function boatPlacement(point: UnitPoint, length: number) {
+  const model = boatModelAt(point)
+  return { model, scale: length / (2 * propHalfExtents(model, 1).halfLength) }
+}
+
+function addBoatModel(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, kind: 'boat' | 'boatOnLand', baseHeight: number, placement: ReturnType<typeof boatPlacement>) {
+  asEntity(kind, () => {
+    const { halfLength, halfWidth } = propHalfExtents(placement.model, placement.scale)
+    recordSolid(kind, frameAt(point, halfLength, halfWidth, headingDegrees))
+    addPropModel(structure, localSpace(point, headingDegrees, baseHeight), placement.model, placement.scale)
   })
 }
 
-export function addBoat(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color, waterlineHeight = SEA_LEVEL_HEIGHT) {
-  asEntity('boat', () => {
-    if (waterlineHeight === SEA_LEVEL_HEIGHT) recordSolid('boat', frameAt(point, length / 2, length / 5.2, headingDegrees))
-    addBoatHull(structure, point, headingDegrees, length, hullColor, waterlineHeight)
-    const space = localSpace(point, headingDegrees)
-    const width = length / 2.6
-    const top = waterlineHeight + HULL_FREEBOARD
-    for (const side of [-1, 1]) addStowedOar(structure, space, length, width, top, side)
-  })
+export function addBoatOnLand(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number) {
+  addBoatModel(structure, point, headingDegrees, 'boatOnLand', 0, boatPlacement(point, length))
 }
 
-function addStowedOar(structure: TriangleSoup, space: LocalSpace, length: number, width: number, top: number, side: number) {
-  const across = side * (width / 2 - RIM_WIDTH - 0.06)
-  const restHeight = top - 0.07
-  const handle = space.position(-length * 0.3, across, restHeight)
-  const bladeStart = space.position(length * 0.12, across * 0.85, restHeight)
-  const bladeEnd = space.position(length * 0.3, across * 0.7, restHeight)
-  rod(structure, handle, bladeStart, 0.014, OAR_WOOD, 4)
-  beam(structure, bladeStart, bladeEnd, 0.03, OAR_BLADE, true)
+export function addBoat(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number) {
+  const placement = boatPlacement(point, length)
+  addBoatModel(structure, point, headingDegrees, 'boat', SEA_LEVEL_HEIGHT - SUBMERGED_HEIGHT_FRACTION * placement.scale, placement)
 }
 
 export function addBoatHull(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, length: number, hullColor: Color, waterlineHeight = SEA_LEVEL_HEIGHT) {
