@@ -1,13 +1,20 @@
-import { AnimationMixer, Box3, Group, MathUtils, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type Bone } from 'three'
+import { AnimationMixer, Box3, Group, MathUtils, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type Bone, type Material, type Texture } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { toonMaterial } from '../../../render/toonMaterial'
 import { creatureModel, type CreatureModelName } from './creatureModels'
 import type { CreatureRig } from './quadrupedRig'
 import type { WandererState } from './wanderer'
 
+export interface GaitClips {
+  idle: string | null
+  walk: string
+  run: string | null
+}
+
 export interface SkinnedCreatureSpec {
   model: CreatureModelName
   height: number
+  clips: GaitClips
   walkClipSpeed: number
   runSpeedThreshold: number
   neckBone: string
@@ -22,18 +29,18 @@ const FACING_FORWARD_ALONG_X = Math.PI / 2
 const MODEL_SIDEWAYS_AXIS = new Vector3(1, 0, 0)
 const MODEL_UP_AXIS = new Vector3(0, 1, 0)
 
-let sharedMaterial: ReturnType<typeof toonMaterial> | null = null
+const sharedMaterials = new Map<CreatureModelName, ReturnType<typeof toonMaterial>>()
 
-function creatureMaterial() {
-  if (!sharedMaterial) sharedMaterial = toonMaterial({ vertexColors: true, variation: 'none' })
-  return sharedMaterial
+function coatMaterial(name: CreatureModelName, coat: Texture | null) {
+  if (!sharedMaterials.has(name)) sharedMaterials.set(name, coat ? toonMaterial({ map: coat, variation: 'none' }) : toonMaterial({ vertexColors: true, variation: 'none' }))
+  return sharedMaterials.get(name)!
 }
 
-function toonedClone(scene: Group) {
+function toonedClone(scene: Group, material: Material) {
   const model = clone(scene) as Group
   model.traverse((object) => {
     if (!(object instanceof SkinnedMesh)) return
-    object.material = creatureMaterial()
+    object.material = material
     object.castShadow = true
     object.receiveShadow = true
     object.frustumCulled = false
@@ -54,17 +61,17 @@ function bendBone(bone: Bone, modelAxis: Vector3, angle: number, model: Group) {
 }
 
 export function createSkinnedCreatureRig(spec: SkinnedCreatureSpec): CreatureRig {
-  const { scene, clips } = creatureModel(spec.model)
-  const model = toonedClone(scene)
+  const { scene, clips, coat } = creatureModel(spec.model)
+  const model = toonedClone(scene, coatMaterial(spec.model, coat))
   model.scale.setScalar(heightScale(model, spec.height))
   model.rotation.y = FACING_FORWARD_ALONG_X
   const root = new Group()
   root.add(model)
   const mixer = new AnimationMixer(model)
-  const actionOf = (name: string): AnimationAction => mixer.clipAction(clips.get(name)!).play()
-  const idle = actionOf('Idle')
-  const walk = actionOf('Walk')
-  const run = actionOf('Run')
+  const actionOf = (name: string | null): AnimationAction | null => (name ? mixer.clipAction(clips.get(name)!).play() : null)
+  const idle = actionOf(spec.clips.idle)
+  const walk = actionOf(spec.clips.walk)!
+  const run = actionOf(spec.clips.run)
   const neck = model.getObjectByName(spec.neckBone) as Bone
   const head = model.getObjectByName(spec.headBone) as Bone
   let gaitBlend = 0
@@ -74,12 +81,13 @@ export function createSkinnedCreatureRig(spec: SkinnedCreatureSpec): CreatureRig
     const rate = Math.min(1, GAIT_BLEND_RATE * deltaSeconds)
     gaitBlend = MathUtils.clamp(gaitBlend + ((state.speed > MOVING_SPEED_THRESHOLD ? 1 : 0) - gaitBlend) * rate, 0, 1)
     runBlend = MathUtils.clamp(runBlend + ((state.speed > spec.runSpeedThreshold ? 1 : 0) - runBlend) * rate, 0, 1)
-    idle.setEffectiveWeight(1 - gaitBlend)
-    walk.setEffectiveWeight(gaitBlend * (1 - runBlend))
-    run.setEffectiveWeight(gaitBlend * runBlend)
+    const runShare = run ? runBlend : 0
+    idle?.setEffectiveWeight(1 - gaitBlend)
+    walk.setEffectiveWeight(gaitBlend * (1 - runShare))
+    run?.setEffectiveWeight(gaitBlend * runShare)
     const timeScale = Math.max(state.speed, MOVING_SPEED_THRESHOLD) / spec.walkClipSpeed
     walk.setEffectiveTimeScale(timeScale)
-    run.setEffectiveTimeScale(timeScale)
+    run?.setEffectiveTimeScale(timeScale)
   }
 
   function poseHead(state: WandererState) {

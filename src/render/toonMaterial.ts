@@ -2,7 +2,7 @@ import { LAND_TOP_RADIUS } from '../kalmar/projection'
 import { LAMP_LIGHT_COUNT, lampLightPositionsUniform } from './lampLights'
 import { SEASON_DECLARATION, seasonUniforms, SNOW_ON_SURFACE } from './season'
 import { addWaterSurface, WATER_VARIATION } from './waterSurface'
-import { Color, DataTexture, MeshToonMaterial, NearestFilter, RedFormat, type ColorRepresentation } from 'three'
+import { Color, DataTexture, MeshToonMaterial, NearestFilter, RedFormat, type ColorRepresentation, type Texture } from 'three'
 
 export type SurfaceVariation = 'standard' | 'ground' | 'pocket' | 'gravel' | 'water' | 'none'
 
@@ -220,10 +220,11 @@ function withSurfaceVariation(material: MeshToonMaterial, variation: SurfaceVari
   return material
 }
 
-export function toonMaterial(options: { color?: ColorRepresentation; vertexColors?: boolean; variation?: SurfaceVariation } = {}) {
+export function toonMaterial(options: { color?: ColorRepresentation; vertexColors?: boolean; map?: Texture; variation?: SurfaceVariation } = {}) {
   const material = new MeshToonMaterial({
     color: new Color(options.color ?? 0xffffff),
     vertexColors: options.vertexColors ?? false,
+    map: options.map ?? null,
     gradientMap: threeToneGradientMap(),
   })
   return withSurfaceVariation(material, options.variation ?? 'standard')

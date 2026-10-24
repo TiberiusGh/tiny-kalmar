@@ -4,6 +4,7 @@ export function createZebraRig() {
   return createSkinnedCreatureRig({
     model: 'zebra',
     height: 1,
+    clips: { idle: 'Idle', walk: 'Walk', run: 'Run' },
     walkClipSpeed: 0.45,
     runSpeedThreshold: 0.9,
     neckBone: 'Neck',

@@ -30,6 +30,14 @@ const CREDITS: Credit[] = [
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
   },
   {
+    usageKey: 'tiger',
+    work: 'Running Tiger',
+    author: 'Amil (francescolima74)',
+    url: 'https://sketchfab.com/3d-models/running-tiger-fc2c7fd74dd04e39935803b884c77258',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  },
+  {
     usageKey: 'cars',
     work: 'Car Kit',
     author: 'Kenney',

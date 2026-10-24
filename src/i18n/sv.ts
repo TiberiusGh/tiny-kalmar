@@ -21,6 +21,7 @@ export const sv: Record<keyof typeof en, any> = {
     usage: {
       characters: 'Spelaren och invånarna',
       animals: 'Zebran',
+      tiger: 'Tigern (färgerna förenklade för spelets stil)',
       cars: 'Bilar, skåpbilar, taxi och ambulanser',
       map: 'Kustlinje och gator',
       font: 'Rubriktypsnitt',

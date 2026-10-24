@@ -6,5 +6,5 @@ function readCreatureFile(fileName: string) {
 }
 
 export function loadCreatureModelsFromDisk() {
-  return loadCreatureModels(readCreatureFile)
+  return loadCreatureModels(readCreatureFile, async () => null)
 }

@@ -64,8 +64,7 @@ export const speciesProfiles: Record<Species, SpeciesProfile> = {
       destinationDistance: { minimum: 0.8, maximum: 1.6 },
       rests: [
         { activity: 'standing', weight: 2, minimumSeconds: 1.5, maximumSeconds: 3 },
-        { activity: 'looking', weight: 2, minimumSeconds: 2, maximumSeconds: 4 },
-        { activity: 'sitting', weight: 3, minimumSeconds: 8, maximumSeconds: 18 },
+        { activity: 'looking', weight: 3, minimumSeconds: 2, maximumSeconds: 4 },
       ],
       restChance: 0.4,
     },
