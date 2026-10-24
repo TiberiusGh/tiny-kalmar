@@ -9,7 +9,7 @@ import { addFaceLabel } from '../../signLabels'
 const GUIDE_POST_POSITION: UnitPoint = [-0.85, -0.55]
 const BOARD_LENGTH = 0.62
 const BOARD_HEIGHT = 0.2
-const BOARD_TOP_START = 1.5
+const BOARD_TOP_START = 1.85
 const BOARD_STEP = 0.27
 const BOARD_OUTLINE: [number, number][] = [[-0.05, -0.02], [BOARD_LENGTH, -0.02], [BOARD_LENGTH + 0.1, 0], [BOARD_LENGTH, 0.02], [-0.05, 0.02]]
 
@@ -32,7 +32,7 @@ function addBoard(parts: PocketParts, text: string, headingDegrees: number, inde
 
 export function addGuidePost(parts: PocketParts) {
   asEntity('guidePost', () => {
-    lathe(parts.structure, GUIDE_POST_POSITION, [{ radius: 0.07, height: 0 }, { radius: 0.055, height: 1.75 }, { radius: 0, height: 1.8 }], 6, COLORS.post)
+    lathe(parts.structure, GUIDE_POST_POSITION, [{ radius: 0.07, height: 0 }, { radius: 0.055, height: 2.1 }, { radius: 0, height: 2.15 }], 6, COLORS.post)
     DESTINATIONS.forEach(({ text, headingDegrees }, index) => addBoard(parts, text, headingDegrees, index))
   })
 }

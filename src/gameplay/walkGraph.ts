@@ -3,12 +3,14 @@ import { SEA_RADIUS } from '../kalmar/projection'
 import { placementMapping } from '../kalmar/world/globe'
 import type { Pocket } from '../kalmar/world/layout'
 import type { PathRoute } from '../kalmar/world/pathRoutes'
+import { clearedRoute, isStraightWalkClear, type RouteClearance, type RouteEnd } from './routeClearance'
 
 export interface WalkRoute {
   directions: Vector3[]
   distances: number[]
   totalDistance: number
   lateralLimit: number
+  feetRadii: number[]
   stopDistances: number[]
   startNode: number
   endNode: number
@@ -90,30 +92,40 @@ function stopDistancesNear(directions: Vector3[], distances: number[], places: V
   return stops.sort((first, second) => first - second)
 }
 
-function nodeIndexFor(nodeCentres: Vector3[], direction: Vector3) {
-  const existing = nodeCentres.findIndex((centre) => arcDistance(centre, direction) < JOIN_DISTANCE)
-  if (existing >= 0) return existing
-  nodeCentres.push(direction.clone())
-  return nodeCentres.length - 1
+function canJoin(junction: RouteEnd[], end: RouteEnd, clearance: RouteClearance) {
+  return junction.every((member) => arcDistance(member.direction, end.direction) < JOIN_DISTANCE && isStraightWalkClear(clearance, member, end))
 }
 
-export function buildWalkGraph(worldRoutes: PathRoute[], pockets: Pocket[]): WalkGraph {
+function junctionIndexFor(junctions: RouteEnd[][], end: RouteEnd, clearance: RouteClearance) {
+  const existing = junctions.findIndex((junction) => canJoin(junction, end, clearance))
+  if (existing >= 0) {
+    junctions[existing].push(end)
+    return existing
+  }
+  junctions.push([end])
+  return junctions.length - 1
+}
+
+export function buildWalkGraph(worldRoutes: PathRoute[], pockets: Pocket[], clearance: RouteClearance): WalkGraph {
   const geometries = [...worldRoutes.map(worldGeometry), ...pockets.flatMap(pocketGeometries)]
   const places = placeDirections(pockets)
-  const nodeCentres: Vector3[] = []
-  const routes = geometries.map(({ directions, lateralLimit }): WalkRoute => {
+  const junctions: RouteEnd[][] = []
+  const routes = geometries.map(({ directions: authored, lateralLimit }): WalkRoute => {
+    const { directions, feetRadii, leftRoom, rightRoom } = clearedRoute(authored, lateralLimit, clearance)
+    const roomEverywhere = Math.min(lateralLimit, ...leftRoom, ...rightRoom)
     const distances = cumulativeDistances(directions)
     return {
       directions,
       distances,
       totalDistance: distances[distances.length - 1],
-      lateralLimit,
+      lateralLimit: roomEverywhere,
+      feetRadii,
       stopDistances: stopDistancesNear(directions, distances, places),
-      startNode: nodeIndexFor(nodeCentres, directions[0]),
-      endNode: nodeIndexFor(nodeCentres, directions[directions.length - 1]),
+      startNode: junctionIndexFor(junctions, { direction: directions[0], feetRadius: feetRadii[0] }, clearance),
+      endNode: junctionIndexFor(junctions, { direction: directions[directions.length - 1], feetRadius: feetRadii[feetRadii.length - 1] }, clearance),
     }
   })
-  const nodeDepartures: NodeDeparture[][] = nodeCentres.map(() => [])
+  const nodeDepartures: NodeDeparture[][] = junctions.map(() => [])
   routes.forEach((route, routeIndex) => {
     nodeDepartures[route.startNode].push({ routeIndex, fromStart: true })
     nodeDepartures[route.endNode].push({ routeIndex, fromStart: false })

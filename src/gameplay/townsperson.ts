@@ -5,6 +5,7 @@ import type { NodeDeparture, WalkGraph, WalkRoute } from './walkGraph'
 
 export interface Townsperson {
   direction: Vector3
+  feetRadius(): number
   forward: Vector3
   speed: number
   visitedNodes: Set<number>
@@ -39,6 +40,7 @@ const SEPARATION_DISTANCE = 1.5
 const AHEAD_COSINE = 0.3
 const MAXIMUM_PASSING_RADIANS = 1.05
 const PERSONAL_SPACE = 0.6
+const FULL_PASSING_ROOM = 0.35
 const MAXIMUM_SETTLE_SECONDS = 1.5
 
 function tangentTowards(from: Vector3, to: Vector3) {
@@ -72,6 +74,13 @@ function routeTangentAt(route: WalkRoute, distance: number, forwards: boolean, u
 
 function distanceAlongRoute(leg: Leg, progress: number) {
   return leg.forwards ? progress : leg.route.totalDistance - progress
+}
+
+function feetRadiusAt(route: WalkRoute, distance: number) {
+  const index = segmentIndexAt(route, distance)
+  const span = route.distances[index + 1] - route.distances[index]
+  const fraction = span < 1e-6 ? 0 : MathUtils.clamp((distance - route.distances[index]) / span, 0, 1)
+  return MathUtils.lerp(route.feetRadii[index], route.feetRadii[index + 1], fraction)
 }
 
 function targetAt(leg: Leg, progress: number) {
@@ -118,7 +127,7 @@ function crowdingSlowdown(direction: Vector3, forward: Vector3, obstacles: Vecto
   return slowdown
 }
 
-function passingTurnRadians(direction: Vector3, wanted: Vector3, obstacles: Vector3[]) {
+function passingTurnRadians(direction: Vector3, wanted: Vector3, obstacles: Vector3[], route: WalkRoute) {
   let turnRadians = 0
   for (const obstacle of obstacles) {
     if (obstacle === direction) continue
@@ -129,7 +138,7 @@ function passingTurnRadians(direction: Vector3, wanted: Vector3, obstacles: Vect
     if (aheadness < AHEAD_COSINE) continue
     turnRadians += (1 - gap / SEPARATION_DISTANCE) * aheadness * MAXIMUM_PASSING_RADIANS
   }
-  return Math.min(turnRadians, MAXIMUM_PASSING_RADIANS)
+  return Math.min(turnRadians, MAXIMUM_PASSING_RADIANS) * Math.min(1, route.lateralLimit / FULL_PASSING_ROOM)
 }
 
 export function createTownsperson(options: {
@@ -137,8 +146,9 @@ export function createTownsperson(options: {
   seed: number
   startRouteIndex: number
   startFraction: number
+  floorNear: (direction: Vector3, level: number) => number
 }): Townsperson {
-  const { graph, seed, startRouteIndex, startFraction } = options
+  const { graph, seed, startRouteIndex, startFraction, floorNear } = options
   const random = createSeededRandom(seed)
   const visitedNodes = new Set<number>()
   let leg = legFrom(startRouteIndex, random.next() < 0.5)
@@ -151,6 +161,7 @@ export function createTownsperson(options: {
   const restingForward = new Vector3()
   const direction = targetAt(leg, progress)
   const forward = routeTangentAt(leg.route, distanceAlongRoute(leg, progress), leg.forwards, direction)
+  let level = floorNear(direction, feetRadiusAt(leg.route, distanceAlongRoute(leg, progress)))
 
   function legFrom(routeIndex: number, forwards: boolean): Leg {
     const route = graph.routes[routeIndex]
@@ -219,7 +230,7 @@ export function createTownsperson(options: {
 
   function approachTarget(deltaSeconds: number, obstacles: Vector3[]) {
     const wanted = tangentTowards(direction, targetAt(leg, progress)).normalize()
-    wanted.applyAxisAngle(direction, -passingTurnRadians(direction, wanted, obstacles))
+    wanted.applyAxisAngle(direction, -passingTurnRadians(direction, wanted, obstacles, leg.route))
     turn(forward, direction, wanted, TURN_RATE * deltaSeconds)
     const alignment = Math.max(0, Math.cos(signedAngle(forward, wanted, direction)))
     const wantedSpeed = leg.cruiseSpeed * alignment * alignment * arrivalSlowdown() * crowdingSlowdown(direction, forward, obstacles)
@@ -251,9 +262,14 @@ export function createTownsperson(options: {
     const gap = gapToTarget()
     if (pendingPause === 0 && gap < LEAD_DISTANCE) advanceTarget(deltaSeconds)
     approachTarget(deltaSeconds, obstacles)
+    level = floorNear(direction, level)
     if (hasArrived(deltaSeconds)) beginPause()
   }
 
-  const person: Townsperson = { direction, forward, speed: 0, visitedNodes, update }
+  function feetRadius() {
+    return level
+  }
+
+  const person: Townsperson = { direction, feetRadius, forward, speed: 0, visitedNodes, update }
   return person
 }

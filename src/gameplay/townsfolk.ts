@@ -1,10 +1,10 @@
 import { Matrix4, Quaternion, Vector3, type Scene } from 'three'
 import type { Avatar } from '../character/avatar'
 import { GENDERS, seededOutfit, switchGender, type Outfit } from '../character/outfit'
-import type { Planet } from '../planet/planet'
 import type { PathRoute } from '../kalmar/world/pathRoutes'
 import type { Pocket } from '../kalmar/world/layout'
 import { createTownsperson, type Townsperson } from './townsperson'
+import type { RouteClearance } from './routeClearance'
 import { buildWalkGraph, type WalkGraph } from './walkGraph'
 
 const WALKER_COUNT = 10
@@ -37,7 +37,7 @@ export function townsfolkOutfit(index: number) {
   return switchGender(seededOutfit(`townsfolk-${index}`), GENDERS[index % GENDERS.length])
 }
 
-function createWalkers(graph: WalkGraph, createAvatar: (outfit: Outfit) => Avatar) {
+function createWalkers(graph: WalkGraph, clearance: RouteClearance, createAvatar: (outfit: Outfit) => Avatar) {
   const startRoutes = startRouteIndices(graph)
   const walkerCount = Math.min(WALKER_COUNT, startRoutes.length)
   return Array.from({ length: walkerCount }, (_, index): Walker => ({
@@ -47,19 +47,20 @@ function createWalkers(graph: WalkGraph, createAvatar: (outfit: Outfit) => Avata
       seed: index + 1,
       startRouteIndex: startRoutes[Math.floor((index * startRoutes.length) / walkerCount)],
       startFraction: (index * START_FRACTION_STEP) % 1,
+      floorNear: clearance.floorNear,
     }),
   }))
 }
 
 export function createTownsfolk(options: {
   scene: Scene
-  planet: Planet
   routes: PathRoute[]
   pockets: Pocket[]
+  clearance: RouteClearance
   createAvatar: (outfit: Outfit) => Avatar
 }) {
-  const { scene, planet, routes, pockets, createAvatar } = options
-  const walkers = createWalkers(buildWalkGraph(routes, pockets), createAvatar)
+  const { scene, routes, pockets, clearance, createAvatar } = options
+  const walkers = createWalkers(buildWalkGraph(routes, pockets, clearance), clearance, createAvatar)
   const obstacles = walkers.map((walker) => walker.person.direction)
   const playerDirection = new Vector3()
   obstacles.push(playerDirection)
@@ -68,7 +69,7 @@ export function createTownsfolk(options: {
   function updateWalker(walker: Walker, frame: Frame) {
     const { person, avatar } = walker
     person.update(frame.deltaSeconds, obstacles)
-    const position = planet.surfacePosition(person.direction)
+    const position = person.direction.clone().multiplyScalar(person.feetRadius())
     if (position.distanceTo(frame.playerPosition) > VISIBLE_DISTANCE) {
       avatar.object.visible = false
       return

@@ -3,7 +3,7 @@ import { LAND_TOP_RADIUS, SEA_RADIUS } from '../../kalmar/projection'
 import type { UnitPoint } from '../../kalmar/sphericalGeometry'
 import { placementMapping } from '../../kalmar/world/globe'
 import { pockets } from '../../kalmar/world/layout'
-import { PIER_START, PIER_END } from '../../kalmar/world/pockets/beach/seaside'
+import { PIER_END, PIER_START, PIER_WALKABLE_END } from '../../kalmar/world/pockets/beach/seaside'
 import { HARBOUR_JETTY_END, HARBOUR_JETTY_START } from '../../kalmar/world/pockets/eketorp/harbour'
 
 const JETTY_DECK_RADIUS = LAND_TOP_RADIUS + 0.05
@@ -42,8 +42,8 @@ export interface Jetty {
   landingFacing: Vector3
 }
 
-function jetty(mapping: ReturnType<typeof placementMapping>, start: UnitPoint, end: UnitPoint): Jetty {
-  const landingPosition = deckPosition(mapping, insetFromEnd(start, end))
+function jetty(mapping: ReturnType<typeof placementMapping>, start: UnitPoint, end: UnitPoint, walkableEnd = end): Jetty {
+  const landingPosition = deckPosition(mapping, insetFromEnd(start, walkableEnd))
   const endPosition = deckPosition(mapping, end)
   const up = landingPosition.clone().normalize()
   const landingFacing = landingPosition.clone().sub(endPosition)
@@ -51,5 +51,5 @@ function jetty(mapping: ReturnType<typeof placementMapping>, start: UnitPoint, e
   return { endDirection: mapping.directionAt(end), endPosition, landingPosition, landingFacing }
 }
 
-export const badetJetty = jetty(badet, PIER_START, PIER_END)
+export const badetJetty = jetty(badet, PIER_START, PIER_END, PIER_WALKABLE_END)
 export const olandJetty = jetty(eketorp, HARBOUR_JETTY_START, HARBOUR_JETTY_END)

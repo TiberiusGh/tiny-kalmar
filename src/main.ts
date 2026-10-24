@@ -29,6 +29,7 @@ import { placeDirection } from './kalmar/world/places'
 import { placementMapping } from './kalmar/world/globe'
 import { standingPositionOn } from './kalmar/world/standing'
 import { standUpSpot } from './kalmar/world/standUpSpot'
+import { spreadSpawnDirection } from './character/spawn'
 import { createLampHalos } from './render/lampHalos'
 import { createLampLights, findLampPositions } from './render/lampLights'
 import { waterUniforms } from './render/waterSurface'
@@ -41,6 +42,7 @@ import { createTitleScreen } from './gameplay/titleScreen'
 import { createActivities } from './gameplay/activities/activities'
 import { ringBell } from './gameplay/activities/bellSound'
 import { createTownsfolk } from './gameplay/townsfolk'
+import { routeClearance } from './gameplay/routeClearance'
 import { createCoasterRiders } from './gameplay/coasterRiders'
 import { createBirds } from './world/birds'
 import { createChimneySmoke } from './world/chimneySmoke'
@@ -67,7 +69,6 @@ const SHADOW_MAP_SIZE = isTouchDevice() ? 1024 : 2048
 const SHADOW_INTENSITY = 0.7
 const EMOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5']
 const GESTURE_KEYS = ['Digit6', 'Digit7', 'Digit8', 'Digit9']
-const SPAWN_SPREAD_UNITS = 1.6
 const PLANET_SILHOUETTE_MARGIN = 3
 
 function serverUrl() {
@@ -142,18 +143,6 @@ function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState, el
   waterUniforms.sunDirection.value.copy(sunDirection)
 }
 
-export function spreadSpawnDirection(direction: Vector3) {
-  const helper = Math.abs(direction.y) > 0.9 ? new Vector3(1, 0, 0) : new Vector3(0, 1, 0)
-  const east = new Vector3().crossVectors(helper, direction).normalize()
-  const north = new Vector3().crossVectors(direction, east)
-  const bearing = Math.random() * Math.PI * 2
-  const distance = Math.sqrt(Math.random()) * SPAWN_SPREAD_UNITS
-  const offset = east
-    .multiplyScalar(Math.cos(bearing))
-    .addScaledVector(north, Math.sin(bearing))
-    .multiplyScalar(distance / planet.radius)
-  return direction.clone().add(offset).normalize()
-}
 
 const GESTURE_ICONS = ['🤚', '⚖️', '🙌', '👉']
 
@@ -203,7 +192,7 @@ const groundedPlanet = { ...planet, surfacePosition: standingPosition }
 
 const controller = createCharacterController({
   collider,
-  spawnPosition: planet.surfacePosition(spreadSpawnDirection(planet.spawnDirection)),
+  spawnPosition: planet.surfacePosition(spreadSpawnDirection(planet.spawnDirection, planet.radius)),
   capsuleRadius: CAPSULE_RADIUS,
   capsuleHeight: CAPSULE_HEIGHT,
   waterSurfaceRadius: planet.waterRadius,
@@ -248,7 +237,13 @@ const gameplay = createGameplay({
 })
 
 const coasterRiders = createCoasterRiders({ scene, coaster: rides.coaster, createAvatar })
-const townsfolk = createTownsfolk({ scene, planet: groundedPlanet, routes: pathRoutes, pockets: Object.values<Pocket>(pockets), createAvatar })
+const townsfolk = createTownsfolk({
+  scene,
+  routes: pathRoutes,
+  pockets: Object.values<Pocket>(pockets),
+  clearance: routeClearance(collider, planet.surfacePosition),
+  createAvatar,
+})
 const birds = createBirds({ scene, flocks: kalmarFlocks() })
 const chimneySmoke = createChimneySmoke({ scene, chimneyTops: props.chimneyTops })
 const season = currentSeason()

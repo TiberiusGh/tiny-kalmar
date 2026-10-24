@@ -3,6 +3,7 @@ import { BANDSTAND_TERRACE_ROUTE } from './bandstandTerrace'
 import { BRIDGE_APPROACH, BRIDGE_FOOT, ENTRANCES, RING_LANE, STADSPARKEN_LANE_POINT } from './paths'
 
 export const QUEEN_SPOT: UnitPoint = [0.3, -0.85]
+const COURTYARD_NORTH_OF_WELL: UnitPoint = [0, 0.9]
 export const PLACES: Record<string, UnitPoint> = {
   'Kalmar slott': [QUEEN_SPOT[0] - 1, QUEEN_SPOT[1] + 3],
   Slottsön: [-10, 1.9],
@@ -29,7 +30,7 @@ function routeToStadsparken(entrance: UnitPoint): UnitPoint[] {
 
 export function walkRoutes(): UnitPoint[][] {
   const entranceRoutes = Object.values(ENTRANCES).flatMap((entrance) => [
-    routeToCastle(entrance, [0, 0]),
+    routeToCastle(entrance, COURTYARD_NORTH_OF_WELL),
     routeToCastle(entrance, PLACES['Kalmar slott']),
     [...ringBetween(entrance, BRIDGE_FOOT), PLACES.Slottsön],
     routeToStadsparken(entrance),

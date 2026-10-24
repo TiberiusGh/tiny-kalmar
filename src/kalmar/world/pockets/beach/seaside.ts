@@ -13,6 +13,8 @@ const LANE_HALF_WIDTH = 0.75
 export const PIER_START: UnitPoint = [2.2, 0]
 export const PIER_END: UnitPoint = [6.2, 0]
 const PAVILION_CENTRE: UnitPoint = [6.3, 0]
+const PAVILION_ROOF_RADIUS = 0.78
+export const PIER_WALKABLE_END: UnitPoint = [PAVILION_CENTRE[0] - PAVILION_ROOF_RADIUS, PAVILION_CENTRE[1]]
 const SANDCASTLE_CENTRE: UnitPoint = [1.7, -2.6]
 const REED_SEED = 9150
 const REED_SPOTS: UnitPoint[] = [[3, 3.6], [3.2, 4], [3, 4.4], [3.1, -4.2], [3, -4.7], [3.2, -5.1]]
@@ -29,7 +31,7 @@ const LANES: UnitPoint[][] = [
 ]
 
 function addPavilion(parts: PocketParts) {
-  lathe(parts.structure, PAVILION_CENTRE, [{ radius: 0.62, height: 0.04 }, { radius: 0.6, height: 0.7 }, { radius: 0.78, height: 0.74 }, { radius: 0.74, height: 0.8 }, { radius: 0, height: 1.35 }], 10, COLORS.pavilionRoof)
+  lathe(parts.structure, PAVILION_CENTRE, [{ radius: 0.62, height: 0.04 }, { radius: 0.6, height: 0.7 }, { radius: PAVILION_ROOF_RADIUS, height: 0.74 }, { radius: 0.74, height: 0.8 }, { radius: 0, height: 1.35 }], 10, COLORS.pavilionRoof)
   lathe(parts.structure, PAVILION_CENTRE, [{ radius: 0.62, height: 0.04 }, { radius: 0.6, height: 0.7 }], 10, COLORS.pavilionWall)
 }
 

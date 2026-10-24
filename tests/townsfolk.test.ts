@@ -1,7 +1,7 @@
 import { Vector3 } from 'three'
+import { clearedWalkGraph, worldClearance } from './support/walkGraph'
 import { describe, expect, test } from 'vitest'
 import { createTownsperson, type Townsperson } from '../src/gameplay/townsperson'
-import { buildWalkGraph } from '../src/gameplay/walkGraph'
 import { SEA_RADIUS } from '../src/kalmar/projection'
 import { pockets, type Pocket } from '../src/kalmar/world/layout'
 import { pathRoutes } from '../src/kalmar/world/pathRoutes'
@@ -22,7 +22,7 @@ const MAXIMUM_TURN_WHILE_STANDING = Math.PI * 2
 const MAXIMUM_DIRECTION_FLIPS = 20
 const VISIBLE_TURN_PER_TICK = 0.01
 
-const graph = buildWalkGraph(pathRoutes, Object.values<Pocket>(pockets))
+const graph = clearedWalkGraph()
 
 function arcDistance(from: Vector3, to: Vector3) {
   return from.angleTo(to) * SEA_RADIUS
@@ -47,6 +47,7 @@ function createPerson(index: number) {
     seed: index + 1,
     startRouteIndex: (index * 7) % graph.routes.length,
     startFraction: (index * 0.37) % 1,
+    floorNear: worldClearance().floorNear,
   })
 }
 
