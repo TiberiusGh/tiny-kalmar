@@ -6,7 +6,7 @@ import type { BenchSeat } from '../../kalmar/world/benchSeats'
 import type { InteractionPoint } from '../interactions'
 
 const SEAT_RADIUS = 1.1
-const STAND_UP_DISTANCE = 0.55
+const BENCH_TOP_LIFT = 0.6
 
 function isMoving(movement: MovementInput) {
   return movement.forward !== 0 || movement.right !== 0 || movement.jumpRequested
@@ -16,6 +16,7 @@ export function createBenchSitting(options: {
   seats: BenchSeat[]
   avatar: Avatar
   teleport: (target: Vector3) => void
+  standUpSpot: (seat: BenchSeat) => Vector3 | null
   announce: (activity: 'sit' | 'stand') => void
 }) {
   let seat: BenchSeat | undefined
@@ -28,8 +29,8 @@ export function createBenchSitting(options: {
 
   function standUp() {
     if (!seat) return
-    const up = seat.position.clone().normalize()
-    options.teleport(seat.position.clone().addScaledVector(seat.facing, STAND_UP_DISTANCE).addScaledVector(up, 0.1))
+    const onTheBench = seat.position.clone().addScaledVector(seat.position.clone().normalize(), BENCH_TOP_LIFT)
+    options.teleport(options.standUpSpot(seat) ?? onTheBench)
     options.avatar.setSeated(false)
     options.announce('stand')
     seat = undefined

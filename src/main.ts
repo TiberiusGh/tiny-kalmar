@@ -28,6 +28,7 @@ import { createKalmarWorld } from './kalmar/world/world'
 import { placeDirection } from './kalmar/world/places'
 import { placementMapping } from './kalmar/world/globe'
 import { standingPositionOn } from './kalmar/world/standing'
+import { standUpSpot } from './kalmar/world/standUpSpot'
 import { createLampHalos } from './render/lampHalos'
 import { createLampLights, findLampPositions } from './render/lampLights'
 import { waterUniforms } from './render/waterSurface'
@@ -221,6 +222,7 @@ const activities = createActivities({
   seats: props.benchSeats,
   coaster: rides.coaster,
   teleport: controller.teleport,
+  standUpSpot: (seat) => standUpSpot(collider, seat),
   addObstacle: controller.addObstacle,
   announce: multiplayer.announce,
 })

@@ -1,4 +1,4 @@
-import { Group, MathUtils, type BufferGeometry } from 'three'
+import { Group, MathUtils, Matrix4, Vector3, type BufferGeometry, type Mesh } from 'three'
 import { partMesh, type Triple } from './creatureParts'
 import type { WandererState } from './wanderer'
 
@@ -64,6 +64,20 @@ function createLegs(spec: QuadrupedSpec) {
   ]
 }
 
+function lowestPointBelow(root: Group, legs: Leg[]) {
+  root.updateMatrixWorld(true)
+  const rootInverse = new Matrix4().copy(root.matrixWorld).invert()
+  const vertex = new Vector3()
+  let lowest = Infinity
+  for (const leg of legs) {
+    const mesh = leg.pivot.children[0] as Mesh
+    const toRoot = new Matrix4().multiplyMatrices(rootInverse, mesh.matrixWorld)
+    const positions = mesh.geometry.getAttribute('position')
+    for (let index = 0; index < positions.count; index++) lowest = Math.min(lowest, vertex.fromBufferAttribute(positions, index).applyMatrix4(toRoot).y)
+  }
+  return lowest
+}
+
 export function createQuadrupedRig(spec: QuadrupedSpec): CreatureRig {
   const root = new Group()
   root.scale.setScalar(spec.modelScale)
@@ -89,6 +103,10 @@ export function createQuadrupedRig(spec: QuadrupedSpec): CreatureRig {
   function poseFrame() {
     frame.rotation.z = (spec.seat?.bodyPitch ?? 0) * seatBlend
     frame.position.y = -(spec.seat?.bodyDrop ?? 0) * seatBlend
+  }
+
+  function keepFeetOnGround() {
+    frame.position.y -= Math.min(0, lowestPointBelow(root, legs))
   }
 
   function poseLegs(phase: number) {
@@ -119,6 +137,7 @@ export function createQuadrupedRig(spec: QuadrupedSpec): CreatureRig {
       const phase = state.walkedDistance * spec.strideRadiansPerUnit
       poseFrame()
       poseLegs(phase)
+      keepFeetOnGround()
       poseNeck(state, phase, elapsedSeconds)
       poseTail(elapsedSeconds)
     },

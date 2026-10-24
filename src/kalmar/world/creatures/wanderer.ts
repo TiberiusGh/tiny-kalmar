@@ -63,6 +63,7 @@ const YAW_RETARGET_SECONDS = { minimum: 1, maximum: 2.4 }
 const YAW_RANGE_BY_ACTIVITY: Record<Activity, number> = { walking: 0, standing: 0, grazing: 0.25, looking: 0.9, sitting: 0.5 }
 const PACE_ACROSS_JITTER = 0.15
 const PACE_END_MARGIN = 0.1
+const TURN_IN_PLACE_ANGLE = 0.5
 
 function wrapAngle(angle: number) {
   return Math.atan2(Math.sin(angle), Math.cos(angle))
@@ -191,7 +192,10 @@ export function createWanderer(options: WandererOptions): Wanderer {
     const speedFraction = Math.max(MINIMUM_SPEED_FRACTION, Math.cos(wrapAngle(desiredHeading - state.heading)))
     const stepLength = Math.min(temperament.walkSpeed * speedFraction * deltaSeconds, remainingDistance)
     const candidate: UnitPoint = [state.point[0] + Math.cos(state.heading) * stepLength, state.point[1] + Math.sin(state.heading) * stepLength]
-    if (!isClear(candidate) || !isFreeOfNeighbours(candidate)) return startBlockedRest()
+    if (!isClear(candidate) || !isFreeOfNeighbours(candidate)) {
+      if (Math.abs(wrapAngle(desiredHeading - state.heading)) > TURN_IN_PLACE_ANGLE) return
+      return startBlockedRest()
+    }
     state.point = candidate
     state.speed = stepLength / deltaSeconds
     state.walkedDistance += stepLength

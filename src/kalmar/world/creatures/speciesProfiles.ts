@@ -42,7 +42,7 @@ export const speciesProfiles: Record<Species, SpeciesProfile> = {
     temperament: {
       walkSpeed: 0.45,
       turnRate: 1.2,
-      radius: 0.5,
+      radius: 0.64,
       route: 'roam',
       destinationDistance: { minimum: 0.4, maximum: 1 },
       rests: [
@@ -57,9 +57,9 @@ export const speciesProfiles: Record<Species, SpeciesProfile> = {
   },
   tiger: {
     temperament: {
-      walkSpeed: 0.9,
-      turnRate: 2.2,
-      radius: 0.45,
+      walkSpeed: 0.4,
+      turnRate: 1.6,
+      radius: 0.68,
       route: 'pace',
       destinationDistance: { minimum: 0.8, maximum: 1.6 },
       rests: [

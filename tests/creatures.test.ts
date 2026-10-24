@@ -10,11 +10,13 @@ import { placementAxes, placementMapping, unitsInFrame } from '../src/kalmar/wor
 import { shoreAt } from '../src/kalmar/world/water'
 import { terrainSampleAt } from '../src/kalmar/world/terrain'
 import { failureReport, testWorld } from './support/worldFixture'
+import { entitiesCutBy, entityShape, posedBody, type EntityShape } from './support/creatureBodies'
 import { loadCreatureModelsFromDisk } from './support/creatureModels'
 
 await loadCreatureModelsFromDisk()
 
 const TICK_SECONDS = 1 / 30
+const PACING_SHARE_OF_TIME = 0.25
 const SIMULATED_SECONDS = 120
 const CLEARANCE_TOLERANCE = 1e-6
 const OBSTACLE_CHECK_INTERVAL_TICKS = 15
@@ -28,6 +30,7 @@ interface Observation {
   worstDepthShortfall: number
   worstObstacleShortfall: number
   worstEntityShortfall: number
+  bodyCuts: Set<string>
   worstSeparationShortfall: number
   worstTurn: number
   worstStep: number
@@ -63,6 +66,22 @@ function entityPoints(resident: Resident) {
   return points
 }
 
+function isEntityNearPasture(resident: Resident, entity: { positions: number[] }) {
+  const built = testWorld().builtPockets.find((candidate) => candidate.id === resident.pocketId)!
+  const axes = placementAxes(built.pocket)
+  const { pasture } = resident.habitat
+  for (let index = 0; index < entity.positions.length; index += 3) {
+    const point = unitsInFrame(axes, new Vector3(entity.positions[index], entity.positions[index + 1], entity.positions[index + 2]))
+    if (Math.abs(point[0] - pasture.centre[0]) < pasture.halfEast + 1 && Math.abs(point[1] - pasture.centre[1]) < pasture.halfNorth + 1) return true
+  }
+  return false
+}
+
+function nearbyEntityShapes(resident: Resident) {
+  const built = testWorld().builtPockets.find((candidate) => candidate.id === resident.pocketId)!
+  return built.parts.entities.filter((entity) => isEntityNearPasture(resident, entity)).map(entityShape)
+}
+
 function wrappedDifference(angle: number) {
   return Math.atan2(Math.sin(angle), Math.cos(angle))
 }
@@ -71,11 +90,12 @@ function simulate() {
   const creatures = createCreatures({ solidsByPocket: solidsByPocket() })
   const { residents } = creatures
   const entities = new Map(residents.map((resident) => [resident, entityPoints(resident)]))
+  const entityShapes = new Map(residents.map((resident) => [resident, nearbyEntityShapes(resident)]))
   const observations = new Map<Resident, Observation>()
   const histories = new Map<Resident, { heading: number; rotation: number; point: UnitPoint }[]>()
   for (const resident of residents) {
     observations.set(resident, {
-      worstDepthShortfall: 0, worstObstacleShortfall: 0, worstEntityShortfall: 0, worstSeparationShortfall: 0, worstTurn: 0, worstStep: 0,
+      worstDepthShortfall: 0, worstObstacleShortfall: 0, worstEntityShortfall: 0, bodyCuts: new Set(), worstSeparationShortfall: 0, worstTurn: 0, worstStep: 0,
       activities: new Set(), maximumHeadLowering: 0, maximumHeadYaw: 0, walkedDistance: 0, spinWindows: 0, inWater: false, placementError: 0,
     })
     histories.set(resident, [])
@@ -84,12 +104,12 @@ function simulate() {
   for (let tick = 0; tick < tickCount; tick++) {
     const before = residents.map((resident) => ({ point: [...resident.wanderer.state.point] as UnitPoint, heading: resident.wanderer.state.heading }))
     creatures.update({ deltaSeconds: TICK_SECONDS, elapsedSeconds: tick * TICK_SECONDS })
-    residents.forEach((resident, index) => observe(resident, before[index], tick, observations.get(resident)!, histories.get(resident)!, entities.get(resident)!, residents))
+    residents.forEach((resident, index) => observe(resident, before[index], tick, observations.get(resident)!, histories.get(resident)!, entities.get(resident)!, entityShapes.get(resident)!, residents))
   }
   return { residents, observations }
 }
 
-function observe(resident: Resident, before: { point: UnitPoint; heading: number }, tick: number, observation: Observation, history: { heading: number; rotation: number; point: UnitPoint }[], entities: UnitPoint[], residents: Resident[]) {
+function observe(resident: Resident, before: { point: UnitPoint; heading: number }, tick: number, observation: Observation, history: { heading: number; rotation: number; point: UnitPoint }[], entities: UnitPoint[], entityShapes: EntityShape[], residents: Resident[]) {
   const { state } = resident.wanderer
   const { radius } = speciesProfiles[resident.species].temperament
   const turn = Math.abs(wrappedDifference(state.heading - before.heading))
@@ -107,6 +127,7 @@ function observe(resident: Resident, before: { point: UnitPoint; heading: number
   if (tick % OBSTACLE_CHECK_INTERVAL_TICKS !== 0) return
   const obstacles = [...resident.habitat.obstacles, ...solidFrames(resident)]
   for (const obstacle of obstacles) observation.worstObstacleShortfall = Math.max(observation.worstObstacleShortfall, radius - obstacle.distanceFrom(state.point))
+  for (const entity of entitiesCutBy(posedBody(resident.rig.root), entityShapes)) observation.bodyCuts.add(entity.kind)
   for (const point of entities) observation.worstEntityShortfall = Math.max(observation.worstEntityShortfall, radius - Math.hypot(point[0] - state.point[0], point[1] - state.point[1]))
   for (const other of residents) {
     if (other === resident || other.habitat !== resident.habitat) continue
@@ -138,6 +159,11 @@ describe('animated creatures', () => {
   const { residents, observations } = simulate()
   const speciesOf = (species: string) => residents.filter((resident) => resident.species === species)
   const describeResident = (resident: Resident, index: number) => `${resident.species}#${index}`
+
+  test('no animal body ever cuts into a fence, rock or other scene entity', () => {
+    const failures = residents.flatMap((resident, index) => [...observations.get(resident)!.bodyCuts].map((kind) => `${describeResident(resident, index)} cut into ${kind}`))
+    expect(failures, failureReport('animals whose posed body cut into scene entities', failures)).toEqual([])
+  })
 
   test('a flock of sheep and the djurpark residents exist', () => {
     expect(speciesOf('sheep').length).toBeGreaterThanOrEqual(5)
@@ -198,7 +224,8 @@ describe('animated creatures', () => {
   })
 
   test('the tiger paces its pen and the zebra and flamingos move about', () => {
-    expect(observations.get(speciesOf('tiger')[0])!.walkedDistance).toBeGreaterThan(20)
+    const tigerReach = speciesProfiles.tiger.temperament.walkSpeed * SIMULATED_SECONDS
+    expect(observations.get(speciesOf('tiger')[0])!.walkedDistance).toBeGreaterThan(tigerReach * PACING_SHARE_OF_TIME)
     expect(observations.get(speciesOf('zebra')[0])!.walkedDistance).toBeGreaterThan(3)
     for (const flamingo of speciesOf('flamingo')) {
       expect(observations.get(flamingo)!.walkedDistance).toBeGreaterThan(0.3)

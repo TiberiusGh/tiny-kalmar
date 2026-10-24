@@ -21,6 +21,7 @@ export function createActivities(options: {
   seats: BenchSeat[]
   coaster: RollerCoasterTrain
   teleport: (target: Vector3) => void
+  standUpSpot: (seat: BenchSeat) => Vector3 | null
   addObstacle: (obstacle: Obstacle) => void
   announce: (activity: ActivityName) => void
 }) {

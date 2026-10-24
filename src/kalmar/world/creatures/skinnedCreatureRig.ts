@@ -1,4 +1,4 @@
-import { AnimationMixer, Box3, Group, MathUtils, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type Bone, type Material, type Texture } from 'three'
+import { AnimationMixer, Box3, Group, MathUtils, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type AnimationClip, type Bone, type Material, type Texture } from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { toonMaterial } from '../../../render/toonMaterial'
 import { creatureModel, type CreatureModelName } from './creatureModels'
@@ -19,6 +19,7 @@ export interface SkinnedCreatureSpec {
   runSpeedThreshold: number
   neckBone: string
   headBone: string
+  footBones: string[]
   grazingNeckAngle: number
   grazingHeadAngle: number
 }
@@ -53,6 +54,37 @@ function heightScale(model: Group, height: number) {
   return height / new Box3().setFromObject(model).getSize(new Vector3()).y
 }
 
+const SWEEP_SAMPLES = 12
+
+function sweptBounds(model: Group, walkClip: AnimationClip) {
+  const sampler = new AnimationMixer(model)
+  sampler.clipAction(walkClip).play()
+  const bounds = new Box3()
+  for (let sample = 0; sample < SWEEP_SAMPLES; sample++) {
+    sampler.setTime((sample / SWEEP_SAMPLES) * walkClip.duration)
+    model.updateMatrixWorld(true)
+    bounds.union(new Box3().setFromObject(model, true))
+  }
+  sampler.stopAllAction()
+  return bounds
+}
+
+function centreOnSweptBody(model: Group, walkClip: AnimationClip) {
+  const centre = sweptBounds(model, walkClip).getCenter(new Vector3())
+  model.position.set(-centre.x, model.position.y, -centre.z)
+}
+
+function standOnGround(model: Group) {
+  model.updateMatrixWorld(true)
+  model.position.y = -new Box3().setFromObject(model, true).min.y
+}
+
+function lowestFootHeight(model: Group, feet: Bone[]) {
+  model.updateMatrixWorld(true)
+  const inverseParent = model.parent!.matrixWorld.clone().invert()
+  return Math.min(...feet.map((foot) => foot.getWorldPosition(new Vector3()).applyMatrix4(inverseParent).y))
+}
+
 function bendBone(bone: Bone, modelAxis: Vector3, angle: number, model: Group) {
   if (angle === 0) return
   const boneToModel = model.getWorldQuaternion(new Quaternion()).invert().multiply(bone.getWorldQuaternion(new Quaternion()))
@@ -65,17 +97,39 @@ export function createSkinnedCreatureRig(spec: SkinnedCreatureSpec): CreatureRig
   const model = toonedClone(scene, coatMaterial(spec.model, coat))
   model.scale.setScalar(heightScale(model, spec.height))
   model.rotation.y = FACING_FORWARD_ALONG_X
+  standOnGround(model)
   const root = new Group()
   root.add(model)
+  const feet = spec.footBones.map((name) => model.getObjectByName(name) as Bone)
+  const restFootHeight = lowestFootHeight(model, feet)
+  const restHeight = model.position.y
   const mixer = new AnimationMixer(model)
   const actionOf = (name: string | null): AnimationAction | null => (name ? mixer.clipAction(clips.get(name)!).play() : null)
   const idle = actionOf(spec.clips.idle)
   const walk = actionOf(spec.clips.walk)!
   const run = actionOf(spec.clips.run)
+  centreOnSweptBody(model, walk.getClip())
   const neck = model.getObjectByName(spec.neckBone) as Bone
   const head = model.getObjectByName(spec.headBone) as Bone
+  const animatedNeck = neck.quaternion.clone()
+  const animatedHead = head.quaternion.clone()
   let gaitBlend = 0
   let runBlend = 0
+
+  function restoreAnimatedPose() {
+    neck.quaternion.copy(animatedNeck)
+    head.quaternion.copy(animatedHead)
+  }
+
+  function rememberAnimatedPose() {
+    animatedNeck.copy(neck.quaternion)
+    animatedHead.copy(head.quaternion)
+  }
+
+  function keepLowestFootOnGround() {
+    model.position.y = restHeight
+    model.position.y = restHeight + restFootHeight - lowestFootHeight(model, feet)
+  }
 
   function blendGaits(state: WandererState, deltaSeconds: number) {
     const rate = Math.min(1, GAIT_BLEND_RATE * deltaSeconds)
@@ -102,8 +156,11 @@ export function createSkinnedCreatureRig(spec: SkinnedCreatureSpec): CreatureRig
     root,
     pose(state, _elapsedSeconds, deltaSeconds) {
       blendGaits(state, deltaSeconds)
+      restoreAnimatedPose()
       mixer.update(deltaSeconds)
+      rememberAnimatedPose()
       poseHead(state)
+      keepLowestFootOnGround()
     },
   }
 }
