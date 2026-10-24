@@ -1,6 +1,9 @@
 import { Box3, Mesh, Vector3 } from 'three'
 import { describe, expect, test } from 'vitest'
 import { speciesProfiles, type Species } from '../src/kalmar/world/creatures/speciesProfiles'
+import { loadCreatureModelsFromDisk } from './support/creatureModels'
+
+await loadCreatureModelsFromDisk()
 
 const MINIMUM_HEIGHT = 0.25
 const MAXIMUM_HEIGHT = 1.6

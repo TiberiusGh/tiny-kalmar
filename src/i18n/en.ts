@@ -10,6 +10,22 @@ export const en = {
     begin: 'Begin',
     continue: 'Continue',
   },
+  credits: {
+    open: 'Credits',
+    title: 'Credits',
+    close: 'Close',
+    intro: 'Tiny Kalmar is built with these free assets, data and libraries. Thank you!',
+    license: 'License',
+    usage: {
+      characters: 'Player and townsfolk characters',
+      animals: 'Zebra',
+      cars: 'Cars, vans, taxis and ambulances',
+      map: 'Coastline and street shapes',
+      font: 'Title font',
+      engine: '3D engine',
+      collisions: 'Collision detection',
+    },
+  },
   touch: {
     talk: 'Talk',
   },

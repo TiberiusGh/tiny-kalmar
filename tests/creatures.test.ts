@@ -10,6 +10,9 @@ import { placementAxes, placementMapping, unitsInFrame } from '../src/kalmar/wor
 import { shoreAt } from '../src/kalmar/world/water'
 import { terrainSampleAt } from '../src/kalmar/world/terrain'
 import { failureReport, testWorld } from './support/worldFixture'
+import { loadCreatureModelsFromDisk } from './support/creatureModels'
+
+await loadCreatureModelsFromDisk()
 
 const TICK_SECONDS = 1 / 30
 const SIMULATED_SECONDS = 120

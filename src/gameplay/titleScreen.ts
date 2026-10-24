@@ -1,4 +1,5 @@
 import { t } from '../i18n'
+import { createCreditsButton } from './credits'
 import { createElement } from './dom'
 
 const OUTLINE = '#2b2a33'
@@ -42,6 +43,7 @@ export function createTitleScreen(options: { isReturningPlayer: boolean; onBegin
   createElement('span', 'tp-title-big', name, 'Kalmar')
   createElement('p', 'tp-title-tagline', root, t('intro.tagline'))
   const beginButton = createElement('button', 'tp-title-begin', root, t(options.isReturningPlayer ? 'intro.continue' : 'intro.begin'))
+  const credits = createCreditsButton(root)
 
   let hasBegun = false
 
@@ -49,13 +51,19 @@ export function createTitleScreen(options: { isReturningPlayer: boolean; onBegin
     if (hasBegun) return
     hasBegun = true
     window.removeEventListener('keydown', handleKeyDown)
+    credits.remove()
     root.classList.add('leaving')
     window.setTimeout(() => root.remove(), FADE_MS)
     options.onBegin()
   }
 
+  function isAnotherButtonFocused(event: KeyboardEvent) {
+    return event.target instanceof HTMLButtonElement && event.target !== beginButton
+  }
+
   function handleKeyDown(event: KeyboardEvent) {
     if (event.code !== 'Enter' && event.code !== 'Space') return
+    if (credits.isOpen() || isAnotherButtonFocused(event)) return
     event.preventDefault()
     begin()
   }

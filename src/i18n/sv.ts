@@ -12,6 +12,22 @@ export const sv: Record<keyof typeof en, any> = {
     begin: 'Börja',
     continue: 'Fortsätt',
   },
+  credits: {
+    open: 'Tack till',
+    title: 'Tack till',
+    close: 'Stäng',
+    intro: 'Tiny Kalmar bygger på de här fria modellerna, kartdata och biblioteken. Tack!',
+    license: 'Licens',
+    usage: {
+      characters: 'Spelaren och invånarna',
+      animals: 'Zebran',
+      cars: 'Bilar, skåpbilar, taxi och ambulanser',
+      map: 'Kustlinje och gator',
+      font: 'Rubriktypsnitt',
+      engine: '3D-motor',
+      collisions: 'Kollisioner',
+    },
+  },
   touch: {
     talk: 'Prata',
   },

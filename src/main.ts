@@ -47,6 +47,7 @@ import { createFallingLeaves } from './world/fallingLeaves'
 import { applySeason, currentSeason, type Season } from './render/season'
 import { createSnowfall } from './render/snowfall'
 import { createCreatures } from './kalmar/world/creatures/creatures'
+import { loadCreatureModels } from './kalmar/world/creatures/creatureModels'
 import { createRides } from './kalmar/world/rides/rides'
 import { kalmarFlocks } from './kalmar/world/skyLife'
 import { pockets, type Pocket } from './kalmar/world/layout'
@@ -166,6 +167,7 @@ function emoteChoices() {
 }
 
 const avatarAssetsReady = loadAvatarAssets()
+const creatureModelsReady = loadCreatureModels()
 
 const container = document.getElementById('app')!
 const renderer = createRenderer(container)
@@ -181,6 +183,7 @@ const planet = createKalmarPlanet()
 scene.add(planet.group)
 const props = createKalmarWorld()
 scene.add(props.group)
+await creatureModelsReady
 const creatures = createCreatures({ solidsByPocket: props.solidsByPocket })
 scene.add(creatures.group)
 const rides = createRides()

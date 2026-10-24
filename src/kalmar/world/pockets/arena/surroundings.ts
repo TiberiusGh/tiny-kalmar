@@ -62,7 +62,9 @@ function carColor(index: number) {
 }
 
 function carStyle(carIndex: number) {
-  return carIndex % 5 === 0 ? 'estate' : 'hatchback'
+  if (carIndex % 5 === 0) return 'estate'
+  if (carIndex % 4 === 3) return 'van'
+  return 'hatchback'
 }
 
 function addParkingRow(parts: PocketParts, firstEast: number, carCount: number, north: number, colorOffset: number) {
