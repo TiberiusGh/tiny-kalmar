@@ -12,6 +12,7 @@ export interface Npc {
   position: Vector3
   positionAbove(height: number): Vector3
   update(deltaSeconds: number, attentionPoint: Vector3 | undefined): void
+  setTalking(isTalking: boolean): void
 }
 
 const WALK_SPEED = 0.7
@@ -101,7 +102,7 @@ function createNpc(options: {
   }
 
   applyTransform(0, 0)
-  return { definition, position, positionAbove, update }
+  return { definition, position, positionAbove, update, setTalking: avatar.setTalking }
 }
 
 export function npcHeadPosition(npc: Npc) {

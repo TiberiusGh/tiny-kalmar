@@ -201,7 +201,10 @@ export function createGameplay(options: {
 
     if (!dialogBox.isOpen()) talkingNpc = undefined
     const attendedNpc = talkingNpc ?? nearestNpcInRange()
-    for (const npc of npcs) npc.update(frame.deltaSeconds, npc === attendedNpc ? frame.playerPosition : undefined)
+    for (const npc of npcs) {
+      npc.setTalking(npc === talkingNpc)
+      npc.update(frame.deltaSeconds, npc === attendedNpc ? frame.playerPosition : undefined)
+    }
     dialogBox.update(frame.deltaSeconds)
 
     if (dialogBox.isOpen()) {

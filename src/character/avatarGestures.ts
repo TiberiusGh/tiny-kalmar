@@ -1,8 +1,8 @@
-import { LoopOnce, Vector3, type AnimationAction, type AnimationClip, type AnimationMixer, type Object3D } from 'three'
+import { LoopOnce, LoopRepeat, Vector3, type AnimationAction, type AnimationClip, type AnimationMixer, type Object3D } from 'three'
 import { applyArmAims, type ArmAim } from './avatarAimPose'
 import type { AvatarMotion } from './avatarAnimation'
 
-export const GESTURE_NAMES = ['wave', 'sixSeven', 'cheer', 'greet'] as const
+export const GESTURE_NAMES = ['wave', 'sixSeven', 'cheer', 'greet', 'dance'] as const
 export type GestureName = (typeof GESTURE_NAMES)[number]
 
 interface ArmAims {
@@ -13,6 +13,7 @@ interface ArmAims {
 interface ClipGestureDefinition {
   kind: 'clip'
   clip: AnimationClip
+  repetitions: number
 }
 
 interface AimGestureDefinition {
@@ -27,6 +28,7 @@ const FADE_IN_SECONDS = 0.25
 const FADE_OUT_SECONDS = 0.3
 const CANCEL_SECONDS = 0.15
 const CANCEL_SPEED = 0.5
+const DANCE_REPETITIONS = 4
 
 function sixSevenAims(seconds: number): ArmAims {
   const bob = Math.sin(seconds * Math.PI * 2 * 2)
@@ -46,15 +48,16 @@ function cheerAims(seconds: number): ArmAims {
 
 function gestureDefinitions(clips: Map<string, AnimationClip>): Record<GestureName, GestureDefinition> {
   return {
-    wave: { kind: 'clip', clip: clips.get('Wave')! },
-    greet: { kind: 'clip', clip: clips.get('Interact')! },
+    wave: { kind: 'clip', clip: clips.get('Wave')!, repetitions: 1 },
+    greet: { kind: 'clip', clip: clips.get('Interact')!, repetitions: 1 },
+    dance: { kind: 'clip', clip: clips.get('Dance')!, repetitions: DANCE_REPETITIONS },
     sixSeven: { kind: 'aim', durationSeconds: 2.2, aimsAt: sixSevenAims },
     cheer: { kind: 'aim', durationSeconds: 1.6, aimsAt: cheerAims },
   }
 }
 
 function gestureDuration(definition: GestureDefinition) {
-  if (definition.kind === 'clip') return definition.clip.duration
+  if (definition.kind === 'clip') return definition.clip.duration * definition.repetitions
   return definition.durationSeconds
 }
 
@@ -69,9 +72,9 @@ export function createGesturePlayer(mixer: AnimationMixer, clips: Map<string, An
   const definitions = gestureDefinitions(clips)
   let active: ActiveGesture | null = null
 
-  function actionFor(clip: AnimationClip) {
-    const action = mixer.clipAction(clip)
-    action.setLoop(LoopOnce, 1)
+  function actionFor(definition: ClipGestureDefinition) {
+    const action = mixer.clipAction(definition.clip)
+    action.setLoop(definition.repetitions === 1 ? LoopOnce : LoopRepeat, definition.repetitions)
     action.clampWhenFinished = true
     return action
   }
@@ -83,7 +86,7 @@ export function createGesturePlayer(mixer: AnimationMixer, clips: Map<string, An
   }
 
   function startClipGesture(definition: ClipGestureDefinition) {
-    const action = actionFor(definition.clip)
+    const action = actionFor(definition)
     action.reset().setEffectiveWeight(0).play()
     active = { definition, action, elapsedSeconds: 0, cancelledSeconds: 0 }
   }

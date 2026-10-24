@@ -21,6 +21,7 @@ export interface AvatarAssets {
 export type ReadAssetFile = (fileName: string) => Promise<ArrayBuffer>
 
 const AVATAR_URL_PREFIX = `${import.meta.env.BASE_URL}avatar/`
+const LIBRARY_ANIMATIONS_FILE = 'library-animations.json'
 let loadedAssets: AvatarAssets | null = null
 
 async function fetchAssetFile(fileName: string) {
@@ -61,10 +62,15 @@ async function loadPartMeshes(loader: GLTFLoader, readFile: ReadAssetFile, part:
   return skinnedMeshesOf(gltf.scene).map(partMeshOf)
 }
 
+async function loadLibraryClips(readFile: ReadAssetFile) {
+  const json = JSON.parse(new TextDecoder().decode(await readFile(LIBRARY_ANIMATIONS_FILE)))
+  return (json as Parameters<typeof AnimationClip.parse>[0][]).map((clipJson) => AnimationClip.parse(clipJson))
+}
+
 async function loadAnimationRig(loader: GLTFLoader, readFile: ReadAssetFile) {
-  const gltf = await loader.parseAsync(await readFile(manifest.animations), '')
+  const [gltf, libraryClips] = await Promise.all([loader.parseAsync(await readFile(manifest.animations), ''), loadLibraryClips(readFile)])
   const anchor = skinnedMeshesOf(gltf.scene)[0]
-  const clips = new Map(gltf.animations.map((clip) => [clip.name, clip]))
+  const clips = new Map([...gltf.animations, ...libraryClips].map((clip) => [clip.name, clip]))
   return { rigTemplate: gltf.scene, boneNames: anchor.skeleton.bones.map((bone) => bone.name), boneInverses: anchor.skeleton.boneInverses, clips }
 }
 

@@ -18,7 +18,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 await new Promise((r) => (socket.onopen = r))
 await send('Runtime.enable'); await send('Log.enable'); await send('Page.enable')
 if (url !== '-') { await send('Page.navigate', { url }); await wait(6000) }
-const keyInfo = { w: ['w', 'KeyW', 87], a: ['a', 'KeyA', 65], s: ['s', 'KeyS', 83], d: ['d', 'KeyD', 68], space: [' ', 'Space', 32], e: ['e', 'KeyE', 69], shift: ['Shift', 'ShiftLeft', 16], l: ['l', 'KeyL', 76], 1: ['1', 'Digit1', 49], 6: ['6', 'Digit6', 54], 7: ['7', 'Digit7', 55], 8: ['8', 'Digit8', 56], 9: ['9', 'Digit9', 57], esc: ['Escape', 'Escape', 27] }
+const keyInfo = { w: ['w', 'KeyW', 87], a: ['a', 'KeyA', 65], s: ['s', 'KeyS', 83], d: ['d', 'KeyD', 68], space: [' ', 'Space', 32], e: ['e', 'KeyE', 69], shift: ['Shift', 'ShiftLeft', 16], l: ['l', 'KeyL', 76], 1: ['1', 'Digit1', 49], 6: ['6', 'Digit6', 54], 7: ['7', 'Digit7', 55], 8: ['8', 'Digit8', 56], 9: ['9', 'Digit9', 57], 0: ['0', 'Digit0', 48], esc: ['Escape', 'Escape', 27] }
 let shotIndex = 0
 for (const step of steps) {
   const [kind, argument, duration] = step.split(':')

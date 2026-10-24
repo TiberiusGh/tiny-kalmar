@@ -34,6 +34,13 @@ describe('avatar parts', () => {
     PART_SLOTS.forEach((slot) => expect(partsFor(slot).length).toBeGreaterThanOrEqual(4))
   })
 
+  test('every animation library clip only moves bones the avatar skeleton has', () => {
+    const libraryClips = ['SitIdle', 'JumpAir', 'Dance', 'Talk'].map((name) => avatarAssets().clips.get(name))
+    expect(libraryClips.every(Boolean)).toBe(true)
+    const unknownBones = libraryClips.flatMap((clip) => clip!.tracks.map((track) => track.name.split('.')[0]).filter((bone) => !avatarAssets().boneNames.includes(bone)))
+    expect(unknownBones).toEqual([])
+  })
+
   test('the shared skeleton has the expected joints and clips', () => {
     expect(avatarAssets().boneNames).toContain('Head')
     ;['Idle', 'Idle_Neutral', 'Walk', 'Run', 'Wave', 'Interact'].forEach((name) => expect(avatarAssets().clips.has(name)).toBe(true))

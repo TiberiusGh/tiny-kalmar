@@ -68,7 +68,7 @@ const MAX_PIXEL_RATIO = isTouchDevice() ? 1.25 : 1.5
 const SHADOW_MAP_SIZE = isTouchDevice() ? 1024 : 2048
 const SHADOW_INTENSITY = 0.7
 const EMOTE_KEYS = ['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5']
-const GESTURE_KEYS = ['Digit6', 'Digit7', 'Digit8', 'Digit9']
+const GESTURE_KEYS = ['Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0']
 const PLANET_SILHOUETTE_MARGIN = 3
 
 function serverUrl() {
@@ -144,7 +144,7 @@ function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState, el
 }
 
 
-const GESTURE_ICONS = ['🤚', '⚖️', '🙌', '👉']
+const GESTURE_ICONS = ['🤚', '⚖️', '🙌', '👉', '💃']
 
 function emoteChoices() {
   const emojiChoices = EMOTE_EMOJIS.map((icon, index) => ({ icon, onChoose: () => multiplayer.emote(index) }))

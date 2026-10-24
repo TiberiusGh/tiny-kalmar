@@ -22,6 +22,14 @@ const CREDITS: Credit[] = [
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
   },
   {
+    usageKey: 'animations',
+    work: 'Universal Animation Library',
+    author: 'Quaternius',
+    url: 'https://quaternius.com/packs/universalanimationlibrary.html',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
     usageKey: 'animals',
     work: 'Farm Animals Pack',
     author: 'Quaternius',

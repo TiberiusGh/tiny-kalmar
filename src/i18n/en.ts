@@ -1,6 +1,6 @@
 export const en = {
   hud: {
-    controlsHint: 'WASD move · Shift sprint · Space jump · drag to look · E talk · Q quests · L outfit · 1–5 emojis · 6–9 gestures · click yourself',
+    controlsHint: 'WASD move · Shift sprint · Space jump · drag to look · E talk · Q quests · L outfit · 1–5 emojis · 6–0 gestures · click yourself',
     touchHint: 'Drag low to walk · drag high to look · pinch to zoom · tap yourself to emote',
     questsPill: '📜 Quests {completed}/{total}',
     questCount: '{completed}/{total}',
@@ -18,6 +18,7 @@ export const en = {
     license: 'License',
     usage: {
       characters: 'Player and townsfolk characters',
+      animations: 'Sitting, jumping, dancing and talking animations',
       animals: 'Zebra',
       tiger: 'Tiger (colours simplified to match the game)',
       cars: 'Cars, vans, taxis and ambulances',
@@ -38,6 +39,7 @@ export const en = {
     sixSeven: '6-7',
     cheer: 'Cheer',
     greet: 'Greet',
+    dance: 'Dance',
   },
   dialog: {
     prompt: 'E ▸',

@@ -2,7 +2,7 @@ import type { en } from './en'
 
 export const sv: Record<keyof typeof en, any> = {
   hud: {
-    controlsHint: 'WASD gå · Shift spring · Space hoppa · dra för att titta · E prata · Q uppdrag · L utstyrsel · 1–5 emojis · 6–9 gester · klicka på dig själv',
+    controlsHint: 'WASD gå · Shift spring · Space hoppa · dra för att titta · E prata · Q uppdrag · L utstyrsel · 1–5 emojis · 6–0 gester · klicka på dig själv',
     touchHint: 'Dra nedtill för att gå · dra upptill för att titta · nyp för zoom · tryck på dig själv för emojis',
     questsPill: '📜 Uppdrag {completed}/{total}',
     questCount: '{completed}/{total}',
@@ -20,6 +20,7 @@ export const sv: Record<keyof typeof en, any> = {
     license: 'Licens',
     usage: {
       characters: 'Spelaren och invånarna',
+      animations: 'Animationer för att sitta, hoppa, dansa och prata',
       animals: 'Zebran',
       tiger: 'Tigern (färgerna förenklade för spelets stil)',
       cars: 'Bilar, skåpbilar, taxi och ambulanser',
@@ -40,6 +41,7 @@ export const sv: Record<keyof typeof en, any> = {
     sixSeven: '6-7',
     cheer: 'Hurra',
     greet: 'Hälsa',
+    dance: 'Dansa',
   },
   dialog: {
     prompt: 'E ▸',
