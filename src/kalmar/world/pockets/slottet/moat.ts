@@ -29,7 +29,7 @@ export const moatWaterBody: WaterBodyDefinition = {
 }
 
 const BOATS: { point: UnitPoint; heading: number; length: number }[] = [
-  { point: [CASTLE_CENTRE[0], CASTLE_CENTRE[1] - MOAT_HALF_NORTH_SOUTH], heading: 0, length: 1.3 },
+  { point: [CASTLE_CENTRE[0] + 1.5, CASTLE_CENTRE[1] - MOAT_HALF_NORTH_SOUTH], heading: 0, length: 1.3 },
   { point: [CASTLE_CENTRE[0] + MOAT_HALF_EAST_WEST, CASTLE_CENTRE[1] - 1.5], heading: 90, length: 1.2 },
   { point: [CASTLE_CENTRE[0] + 2.5, CASTLE_CENTRE[1] + MOAT_HALF_NORTH_SOUTH - 0.2], heading: 0, length: 1.2 },
 ]
