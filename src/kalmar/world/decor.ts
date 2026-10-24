@@ -26,7 +26,7 @@ const DISC_RING_STEP = 1.1
 const DISC_SEGMENTS = 18
 const TREE_GROUND_LIFT = 0.04
 const GRASS_LIFT = 0.02
-const BENCH_SEAT_HEIGHT = 0.245
+export const BENCH_SEAT_HEIGHT = 0.245
 const BENCH_MODELS: PropModelName[] = ['benchClassic', 'benchCastIron', 'benchLog']
 const PICNIC_TABLE_MODELS: PropModelName[] = ['picnicTable', 'picnicTableWeathered']
 const PICNIC_TABLE_HEIGHT = 0.47
@@ -134,7 +134,7 @@ export function addBench(structure: TriangleSoup, centre: UnitPoint, headingDegr
     recordSolid('bench', frameAt(centre, halfLength, halfWidth, headingDegrees))
     const space = localSpace(centre, headingDegrees)
     addPropModel(structure, space, model, scale)
-    registerBenchSeat(structure, { position: space.position(0, 0.02, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize() })
+    registerBenchSeat(structure, { position: space.position(0, 0.02, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize(), seatHeight: BENCH_SEAT_HEIGHT })
   })
 }
 

@@ -10,6 +10,7 @@ import { registerBenchSeat } from './benchSeats'
 import { recordSolid } from './solidFootprints'
 
 const STALL_WOOD = new Color('#a37650')
+const SHELTER_SEAT_HEIGHT = 0.45
 const STALL_WOOD_LIGHT = new Color('#b8875c')
 const STALL_WOOD_DARK = new Color('#7a5536')
 const PRICE_BOARD = new Color('#2f3a40')
@@ -122,13 +123,13 @@ export function addMarketStall(structure: TriangleSoup, frame: OrientedFrame, aw
 
 function addShelterBench(structure: TriangleSoup, space: LocalSpace) {
   ;[-0.17, -0.1, -0.03].forEach((across, index) => {
-    box(structure, space, { along: 0, across, halfLength: 0.55, halfWidth: 0.03, bottom: 0.41, top: 0.45 }, index === 1 ? SHELTER_BENCH_LIGHT : SHELTER_BENCH)
+    box(structure, space, { along: 0, across, halfLength: 0.55, halfWidth: 0.03, bottom: 0.41, top: SHELTER_SEAT_HEIGHT }, index === 1 ? SHELTER_BENCH_LIGHT : SHELTER_BENCH)
   })
   for (const along of [-0.45, 0.45]) {
     box(structure, space, { along, across: -0.1, halfLength: 0.025, halfWidth: 0.1, bottom: 0.37, top: 0.41 }, SHELTER_FRAME)
     box(structure, space, { along, across: -0.16, halfLength: 0.025, halfWidth: 0.025, bottom: 0, top: 0.41 }, SHELTER_FRAME)
   }
-  registerBenchSeat(structure, { position: space.position(0, -0.05, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize() })
+  registerBenchSeat(structure, { position: space.position(0, -0.05, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize(), seatHeight: SHELTER_SEAT_HEIGHT })
 }
 
 function addBusSign(structure: TriangleSoup, space: LocalSpace) {

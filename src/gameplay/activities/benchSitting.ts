@@ -3,6 +3,7 @@ import type { Avatar } from '../../character/avatar'
 import { orientationFrom, type CharacterState } from '../../character/controller'
 import type { MovementInput } from '../../input/keyboard'
 import type { BenchSeat } from '../../kalmar/world/benchSeats'
+import { BENCH_SEAT_HEIGHT } from '../../kalmar/world/decor'
 import type { InteractionPoint } from '../interactions'
 
 const SEAT_RADIUS = 1.1
@@ -38,8 +39,9 @@ export function createBenchSitting(options: {
 
   function holdOnSeat(character: CharacterState, currentSeat: BenchSeat) {
     const up = currentSeat.position.clone().normalize()
-    options.teleport(currentSeat.position)
-    character.position.copy(currentSeat.position)
+    const seatedPosition = currentSeat.position.clone().addScaledVector(up, currentSeat.seatHeight - BENCH_SEAT_HEIGHT)
+    options.teleport(seatedPosition)
+    character.position.copy(seatedPosition)
     character.up.copy(up)
     character.quaternion.copy(orientationFrom(currentSeat.facing, up))
     character.horizontalSpeed = 0

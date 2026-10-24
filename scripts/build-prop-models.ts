@@ -12,7 +12,7 @@ const WELD_PRECISION = 10000
 const SIMPLIFY_ERROR = 0.01
 const COLORS_PER_MATERIAL = 3
 const KMEANS_ROUNDS = 12
-const SEAT_SEARCH_RANGE = { lowest: 0.25, highest: 0.7 }
+const SEAT_SEARCH_RANGE = { lowest: 0.25, highest: 1 }
 const SEAT_HEIGHT_BINS = 40
 const FLAT_FACING = 0.9
 

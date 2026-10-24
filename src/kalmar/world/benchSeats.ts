@@ -4,6 +4,7 @@ import type { TriangleSoup } from '../buildings/triangleSoup'
 export interface BenchSeat {
   position: Vector3
   facing: Vector3
+  seatHeight: number
 }
 
 const seatsByStructure = new WeakMap<TriangleSoup, BenchSeat[]>()
