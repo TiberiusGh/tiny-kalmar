@@ -15,7 +15,6 @@ import {
   pointAlongFrame,
 } from '../../../kalmar/world/pockets/dessiBerths'
 
-const MIDDLE_POINT_IN_BRIDGE_FRAME: UnitPoint = [3.7, -0.15]
 const LANDING_LIFT = 0.1
 const LANDING_DISTANCE_BEHIND_QUAY = 0.4
 const FACING_PROBE_UNITS = 0.5
@@ -25,7 +24,6 @@ const farjestadenMapping = placementMapping(pockets.farjestaden)
 
 const routeDirections = [
   ...MAINLAND_ROUTE_POINTS.map((point) => bridgeMapping.directionAt(point)),
-  bridgeMapping.directionAt(MIDDLE_POINT_IN_BRIDGE_FRAME),
   ...FARJESTADEN_ROUTE_POINTS.map((point) => farjestadenMapping.directionAt(point)),
 ]
 

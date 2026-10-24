@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import { surfaceDistance } from '../src/kalmar/world/globe'
 import { shoreAt } from '../src/kalmar/world/water'
-import { dessiDirectionAt, dessiRouteLength } from '../src/gameplay/activities/dessi/dessiRoute'
+import { dessiDirectionAt, dessiHeadingAt, dessiRouteLength } from '../src/gameplay/activities/dessi/dessiRoute'
 import { placementMapping } from '../src/kalmar/world/globe'
 import { pockets } from '../src/kalmar/world/layout'
 import { BRIDGE_HALF_LENGTH } from '../src/kalmar/world/pockets/olandsBridge/profile'
@@ -43,6 +43,8 @@ describe('rowing route across Kalmarsund', () => {
 const DESSI_WATER_MARGIN_UNITS = 1
 const MINIMUM_DISTANCE_TO_BRIDGE_UNITS = 1.5
 const DECK_LINE_SAMPLE_COUNT = 80
+const SHARPEST_DESSI_TURN_RADIANS_PER_UNIT = 1
+const TURN_SAMPLE_COUNT = 200
 
 function dessiSamples() {
   const count = Math.ceil(dessiRouteLength / SAMPLE_SPACING_UNITS)
@@ -65,6 +67,12 @@ describe('M/S Dessi route', () => {
       .filter(({ shore }) => !shore?.isWater || shore.shoreDistance < DESSI_WATER_MARGIN_UNITS)
       .map(({ index, shore }) => `sample ${index} water=${shore?.isWater} margin=${shore?.shoreDistance.toFixed(2)}`)
     expect(failures).toEqual([])
+  })
+
+  test('turns gently, with no kinks or S-bends tighter than a one unit radius', () => {
+    const stepLength = dessiRouteLength / TURN_SAMPLE_COUNT
+    const turns = Array.from({ length: TURN_SAMPLE_COUNT - 1 }, (_, index) => dessiHeadingAt(index / TURN_SAMPLE_COUNT).angleTo(dessiHeadingAt((index + 1) / TURN_SAMPLE_COUNT)) / stepLength)
+    expect(Math.max(...turns)).toBeLessThanOrEqual(SHARPEST_DESSI_TURN_RADIANS_PER_UNIT)
   })
 
   test('keeps clear of the bridge deck line', () => {
