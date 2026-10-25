@@ -5,10 +5,10 @@ import { branchToCluster, cluster, column, darker, lighter, mergedParts, skirt, 
 const OAK_TRUNK_COLOR = new Color('#6e5238')
 const BIRCH_TRUNK_COLOR = new Color('#ece8dc')
 const BIRCH_MARK_COLOR = new Color('#2b2b2e')
-const BIRCH_LEAF_COLOR = new Color('#a6d46a')
+export const BIRCH_LEAF_COLOR = new Color('#a6d46a')
 const PINE_TRUNK_COLOR = new Color('#b0673a')
-const PINE_NEEDLE_COLORS = [new Color('#3f6f4c'), new Color('#4a7b52'), new Color('#365f45')]
-const SPRUCE_COLORS = [new Color('#35704c'), new Color('#3b7752'), new Color('#316849')]
+export const PINE_NEEDLE_COLORS = [new Color('#3f6f4c'), new Color('#4a7b52'), new Color('#365f45')]
+export const SPRUCE_COLORS = [new Color('#35704c'), new Color('#3b7752'), new Color('#316849')]
 const SPRUCE_TRUNK_COLOR = new Color('#5c4330')
 const TRUNK_HEIGHT = 1.9
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5))

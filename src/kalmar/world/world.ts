@@ -1,4 +1,4 @@
-import { Box3, Color, DoubleSide, Group, MathUtils, Mesh, Sphere, Vector3, type BufferAttribute, type BufferGeometry } from 'three'
+import { Box3, Color, DoubleSide, Group, MathUtils, Mesh, Sphere, Vector3, type BufferAttribute, type BufferGeometry, type Texture } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { toonMaterial } from '../../render/toonMaterial'
 import { createGrass } from '../../world/grass'
@@ -48,6 +48,8 @@ const SPARKLE_TWINKLE_SECONDS = 1.6
 const SPARKLE_BRIGHT_COLOR = new Color('#ffffff')
 const SPARKLE_DIM_COLOR = new Color('#5fb3b0')
 
+export type LeafTextureFor = (name: string) => Texture | null
+
 export function builtParts(pocket: Pocket) {
   const parts = emptyPocketParts()
   withSurfaceMapping(placementMapping(pocket), () => {
@@ -83,18 +85,31 @@ function shadowCastingGeometries(parts: PocketParts) {
   return [...walls, ...parts.trees.map((tree) => tree.trunk)]
 }
 
-function foliageMesh(name: string, trees: PocketParts['trees']) {
-  const mesh = new Mesh(mergeGeometries(trees.flatMap((tree) => tree.crowns)), swayingFoliageMaterial())
-  mesh.name = name
-  mesh.castShadow = true
-  mesh.receiveShadow = true
-  mesh.userData.swaysInWind = true
-  return mesh
+function crownsByLeafTexture(trees: PocketParts['trees']) {
+  const groups = new Map<string | null, BufferGeometry[]>()
+  for (const crown of trees.flatMap((tree) => tree.crowns)) {
+    const texture: string | null = crown.userData.leafTexture ?? null
+    groups.set(texture, [...(groups.get(texture) ?? []), crown])
+  }
+  return groups
+}
+
+function foliageMeshes(name: string, trees: PocketParts['trees'], leafTextureFor: LeafTextureFor) {
+  return [...crownsByLeafTexture(trees)].map(([texture, crowns]) => {
+    const mesh = new Mesh(mergeGeometries(crowns), swayingFoliageMaterial(texture ? leafTextureFor(texture) : null))
+    mesh.name = texture ? `${name}-${texture}` : name
+    mesh.castShadow = true
+    mesh.receiveShadow = true
+    mesh.userData.swaysInWind = true
+    mesh.userData.excludeFromOutline = texture !== null
+    return mesh
+  })
 }
 
 function leafSourcesOf(trees: PocketParts['trees']): LeafSource[] {
   return trees.flatMap((tree) =>
     tree.crowns
+      .filter((crown) => !crown.userData.isWood)
       .map((crown) => {
         crown.computeBoundingSphere()
         const sphere = crown.boundingSphere!
@@ -117,17 +132,17 @@ function paintedMeshes(name: string, parts: PocketParts) {
   return [mergedMesh(`pocket-${name}-painted`, [parts.painted.toGeometry()], true)]
 }
 
-function chunkMeshes(name: string, parts: PocketParts) {
+function chunkMeshes(name: string, parts: PocketParts, leafTextureFor: LeafTextureFor) {
   const casting = shadowCastingGeometries(parts)
   const castingMeshes = casting.length > 0 ? [mergedMesh(`pocket-${name}`, casting, true, 'pocket')] : []
-  const foliageMeshes = parts.trees.length > 0 ? [foliageMesh(`pocket-${name}-foliage`, parts.trees)] : []
+  const foliage = parts.trees.length > 0 ? foliageMeshes(`pocket-${name}-foliage`, parts.trees, leafTextureFor) : []
   const groundSoups = [parts.details, parts.plants].filter((soup) => !soup.isEmpty())
   const groundMeshes = groundSoups.length === 0 ? [] : [mergedMesh(`pocket-${name}-ground`, groundSoups.map((soup) => soup.toGeometry()), false, 'pocket')]
-  return [...castingMeshes, ...foliageMeshes, ...flagMeshes(name, parts), ...paintedMeshes(name, parts), ...groundMeshes]
+  return [...castingMeshes, ...foliage, ...flagMeshes(name, parts), ...paintedMeshes(name, parts), ...groundMeshes]
 }
 
-function chunkOf(name: string, parts: PocketParts): PocketChunk {
-  const meshes = chunkMeshes(name, parts)
+function chunkOf(name: string, parts: PocketParts, leafTextureFor: LeafTextureFor): PocketChunk {
+  const meshes = chunkMeshes(name, parts, leafTextureFor)
   const sphere = boundingSphereOf(meshes)
   const radius = sphere.radius / SEA_RADIUS + CHUNK_MARGIN_RADIANS
   return { meshes, labels: signLabelGroup(parts.labels), direction: sphere.center.clone().normalize(), visibleAboveDot: Math.cos(Math.min(Math.PI, radius + VIEW_HORIZON_RADIANS)) }
@@ -189,9 +204,9 @@ function edgeCoverMesh(grounds: PocketGround[]) {
   return [mesh]
 }
 
-export function createKalmarWorld() {
+export function createKalmarWorld(leafTextureFor: LeafTextureFor) {
   const entries = Object.entries<Pocket>(pockets).map(([name, pocket]) => ({ name, pocket, parts: builtParts(pocket) }))
-  const chunks = entries.filter(({ parts }) => hasVisibleContent(parts)).map(({ name, parts }) => chunkOf(name, parts))
+  const chunks = entries.filter(({ parts }) => hasVisibleContent(parts)).map(({ name, parts }) => chunkOf(name, parts, leafTextureFor))
   const interiorRoofs = entries.flatMap(({ name, parts }) => interiorRoofMeshes(name, parts))
   const meadowTrees = meadowTreeGeometries()
   const grass = createGrass({ roots: greenGrassRoots(entries) })
@@ -204,7 +219,7 @@ export function createKalmarWorld() {
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.flatMap((chunk) => [...chunk.meshes, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-tree-trunks', meadowTrees.map((tree) => tree.trunk), true), foliageMesh('meadow-tree-foliage', meadowTrees), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('wild-rocks', wildRocks, true), mergedMesh('wild-plants', wildPlants, false), mergedMesh('shallows', shallowGeometries(), false), foam, waveBands, ...sparkles, grass.object, ...edgeCoverMesh(entries))
+  group.add(...chunks.flatMap((chunk) => [...chunk.meshes, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-tree-trunks', meadowTrees.map((tree) => tree.trunk), true), ...foliageMeshes('meadow-tree-foliage', meadowTrees, leafTextureFor), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('wild-rocks', wildRocks, true), mergedMesh('wild-plants', wildPlants, false), mergedMesh('shallows', shallowGeometries(), false), foam, waveBands, ...sparkles, grass.object, ...edgeCoverMesh(entries))
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2

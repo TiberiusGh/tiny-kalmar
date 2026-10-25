@@ -19,6 +19,7 @@ export const en = {
     usage: {
       characters: 'Player and townsfolk characters',
       animations: 'Sitting, jumping, dancing and talking animations',
+      nature: 'Trees and bushes',
       animals: 'Zebra',
       tiger: 'Tiger (colours simplified to match the game)',
       cars: 'Cars, vans, taxis and ambulances',

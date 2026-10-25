@@ -31,6 +31,7 @@ import { standingPositionOn } from './kalmar/world/standing'
 import { standUpSpot } from './kalmar/world/standUpSpot'
 import { spreadSpawnDirection } from './character/spawn'
 import { createLampHalos } from './render/lampHalos'
+import { browserLeafTexture } from './render/leafTextures'
 import { createLampLights, findLampPositions } from './render/lampLights'
 import { waterUniforms } from './render/waterSurface'
 import { createToonPipeline } from './render/toonPipeline'
@@ -171,7 +172,7 @@ const timeOfDay = createTimeOfDay({ sun, hemisphere, fog, sky })
 
 const planet = createKalmarPlanet()
 scene.add(planet.group)
-const props = createKalmarWorld()
+const props = createKalmarWorld(browserLeafTexture)
 scene.add(props.group)
 await creatureModelsReady
 const creatures = createCreatures({ solidsByPocket: props.solidsByPocket })

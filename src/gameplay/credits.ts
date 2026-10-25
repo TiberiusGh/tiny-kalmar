@@ -30,6 +30,14 @@ const CREDITS: Credit[] = [
     licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
   },
   {
+    usageKey: 'nature',
+    work: 'Stylized Nature MegaKit',
+    author: 'Quaternius',
+    url: 'https://quaternius.com/packs/stylizednaturemegakit.html',
+    license: 'CC0 1.0',
+    licenseUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  },
+  {
     usageKey: 'animals',
     work: 'Farm Animals Pack',
     author: 'Quaternius',

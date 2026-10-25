@@ -1,9 +1,10 @@
-import type { WebGLProgramParametersWithUniforms } from 'three'
+import { DoubleSide, type Texture, type WebGLProgramParametersWithUniforms } from 'three'
 import { LAND_TOP_RADIUS } from '../kalmar/projection'
 import { FOLIAGE_SEASON_FRAGMENT, FOLIAGE_SEASON_VERTEX, SEASON_DECLARATION, seasonUniforms } from './season'
 import { toonMaterial } from './toonMaterial'
 
 const foliageTime = { value: 0 }
+const LEAF_ALPHA_CUTOFF = 0.5
 
 export const FOLIAGE_SWAY_UNIFORMS = { uFoliageTime: foliageTime, uFoliageGroundRadius: { value: LAND_TOP_RADIUS } }
 
@@ -33,8 +34,12 @@ varying vec3 vFoliageWorldPosition;
 varying float vFoliageUpness;
 `
 
-export function swayingFoliageMaterial() {
-  const material = toonMaterial({ vertexColors: true, variation: 'none' })
+export function swayingFoliageMaterial(leafTexture: Texture | null = null) {
+  const material = toonMaterial({ map: leafTexture ?? undefined, vertexColors: true, variation: 'none' })
+  if (leafTexture) {
+    material.alphaTest = LEAF_ALPHA_CUTOFF
+    material.side = DoubleSide
+  }
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     Object.assign(shader.uniforms, FOLIAGE_SWAY_UNIFORMS, seasonUniforms)
     shader.vertexShader = shader.vertexShader

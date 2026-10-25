@@ -49,7 +49,7 @@ describe('cobble paving height', () => {
 
 describe('painted meshes', () => {
   test('are rendered without the cobble paving variation', () => {
-    const world = createKalmarWorld()
+    const world = createKalmarWorld(() => null)
     const paintedMeshes = world.group.children.filter((child): child is Mesh => child.name.endsWith('-painted'))
     expect(paintedMeshes.length).toBeGreaterThan(0)
     for (const mesh of paintedMeshes) expect((mesh.material as MeshToonMaterial).customProgramCacheKey()).not.toContain('pocket')

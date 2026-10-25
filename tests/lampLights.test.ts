@@ -21,7 +21,7 @@ describe('lamp lights', () => {
   })
 
   test('finds the street lamps of the world at lantern height', () => {
-    const lamps = findLampPositions(createKalmarWorld().group)
+    const lamps = findLampPositions(createKalmarWorld(() => null).group)
     const misplaced = lamps.filter((lamp) => {
       const height = lamp.length() - LAND_TOP_RADIUS
       return height < LOWEST_GLASS_HEIGHT || height > HIGHEST_GLASS_HEIGHT

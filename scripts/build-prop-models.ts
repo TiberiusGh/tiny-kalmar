@@ -63,7 +63,7 @@ async function decode(texture: Texture): Promise<DecodedImage> {
   return { pixels: data, width: info.width, height: info.height }
 }
 
-function colorTextureOf(material: Material) {
+export function colorTextureOf(material: Material) {
   const specularGlossiness = material.getExtension<PBRSpecularGlossiness>('KHR_materials_pbrSpecularGlossiness')
   return material.getBaseColorTexture() ?? specularGlossiness?.getDiffuseTexture() ?? null
 }
@@ -113,7 +113,7 @@ function clusterCentres(samples: Sample[]) {
   return centres
 }
 
-interface RawTriangle {
+export interface RawTriangle {
   corners: [Vector3, Vector3, Vector3]
   material: Material
   color: Color
@@ -139,7 +139,7 @@ async function primitiveTriangles(primitive: Primitive, worldMatrix: Matrix4, im
   return triangles
 }
 
-async function documentTriangles(document: Document, nodeNames?: string[]) {
+export async function documentTriangles(document: Document, nodeNames?: string[]) {
   const images = new Map<Texture, DecodedImage>()
   const triangles: RawTriangle[] = []
   for (const node of document.getRoot().listNodes()) {
@@ -151,7 +151,7 @@ async function documentTriangles(document: Document, nodeNames?: string[]) {
   return triangles
 }
 
-function area(corners: Vector3[]) {
+export function area(corners: Vector3[]) {
   return corners[1].clone().sub(corners[0]).cross(corners[2].clone().sub(corners[0])).length() / 2
 }
 
@@ -179,7 +179,7 @@ function seatHeightOf(triangles: RawTriangle[], height: number) {
   return ((fullest + 0.5) / SEAT_HEIGHT_BINS) * height
 }
 
-function quantisedColors(triangles: RawTriangle[]) {
+export function quantisedColors(triangles: RawTriangle[]) {
   const byMaterial = new Map<Material, RawTriangle[]>()
   triangles.forEach((triangle) => byMaterial.set(triangle.material, [...(byMaterial.get(triangle.material) ?? []), triangle]))
   const palette: string[] = []
@@ -196,7 +196,7 @@ function quantisedColors(triangles: RawTriangle[]) {
   return { palette, colorOf: (triangle: RawTriangle) => triangleColors.get(triangle)! }
 }
 
-function weldedVertices(triangles: RawTriangle[]) {
+export function weldedVertices(triangles: RawTriangle[]) {
   const vertexByKey = new Map<string, number>()
   const vertices: number[] = []
   const cornerIndices = triangles.map((triangle) =>
@@ -212,22 +212,22 @@ function weldedVertices(triangles: RawTriangle[]) {
   return { vertices: new Float32Array(vertices), cornerIndices }
 }
 
-function simplifiedIndices(cornerIndices: number[][], vertices: Float32Array, targetTriangles: number) {
+export function simplifiedIndices(cornerIndices: number[][], vertices: Float32Array, targetTriangles: number) {
   const indices = new Uint32Array(cornerIndices.flat())
   if (targetTriangles >= cornerIndices.length) return Array.from(indices)
   const [simplified] = MeshoptSimplifier.simplify(indices, vertices, 3, targetTriangles * 3, SIMPLIFY_ERROR)
   return Array.from(simplified)
 }
 
-function centroidOf(vertices: Float32Array, corners: number[]) {
+export function centroidOf(vertices: Float32Array, corners: number[]) {
   return corners.reduce((sum, corner) => sum.add(new Vector3(vertices[corner * 3], vertices[corner * 3 + 1], vertices[corner * 3 + 2])), new Vector3()).multiplyScalar(1 / 3)
 }
 
-function nearestOriginalColor(centroid: Vector3, originals: { centroid: Vector3; color: number }[]) {
+export function nearestOriginalColor(centroid: Vector3, originals: { centroid: Vector3; color: number }[]) {
   return originals.reduce((best, original) => (original.centroid.distanceToSquared(centroid) < best.centroid.distanceToSquared(centroid) ? original : best)).color
 }
 
-function rounded(value: number) {
+export function rounded(value: number) {
   return Math.round(value * POSITION_PRECISION) / POSITION_PRECISION
 }
 
@@ -261,4 +261,4 @@ async function buildPropModels() {
   writeFileSync(OUTPUT_FILE, JSON.stringify(models))
 }
 
-await buildPropModels()
+if (import.meta.main) await buildPropModels()

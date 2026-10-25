@@ -1,11 +1,22 @@
 import { Color, Matrix4, Quaternion, Vector3 } from 'three'
 import { pick, stableRandom } from '../meshParts'
-import { bushParts, birchTree, broadleafTree, pineTree, speciesFor, spruceTree } from './treeSpecies'
+import { natureCrowns, natureTrunk, type NatureModelName } from './natureModels'
+import { BIRCH_LEAF_COLOR, bushParts, PINE_NEEDLE_COLORS, speciesFor, SPRUCE_COLORS } from './treeSpecies'
 
 export const LEAF_COLORS = [new Color('#7fc864'), new Color('#93d36e'), new Color('#6dba5c')]
 export const BLOSSOM_COLOR = new Color('#e9a3b5')
 const AUTUMN_COLOR = new Color('#e0b24a')
 const BUSH_COLORS = [new Color('#5fae5a'), new Color('#6fbb5e'), new Color('#4f9b55')]
+const BROADLEAF_MODELS: NatureModelName[] = ['CommonTree_1', 'CommonTree_2', 'CommonTree_3', 'CommonTree_4', 'CommonTree_5']
+const SPRUCE_MODELS: NatureModelName[] = ['Pine_1', 'Pine_2', 'Pine_3', 'Pine_4', 'Pine_5']
+const PINE_MODELS: NatureModelName[] = ['TwistedTree_1', 'TwistedTree_2', 'TwistedTree_3']
+const BUSH_MODELS: NatureModelName[] = ['Bush_Common', 'Bush_Common', 'Bush_Common_Flowers']
+const BROADLEAF_HEIGHT = 3.1
+const SPRUCE_HEIGHT = 3.7
+const PINE_HEIGHT = 3.3
+const BIRCH_HEIGHT = 3.3
+const BIRCH_LEAF_SHARE = 0.55
+const BUSH_HEIGHT = 0.6
 const BLOSSOM_CHANCE = 0.06
 const AUTUMN_CHANCE = 0.05
 
@@ -24,13 +35,18 @@ function placementAt(up: Vector3, groundRadius: number, seed: number) {
   return new Matrix4().compose(position, lean.multiply(turn), new Vector3(scale, scale, scale))
 }
 
+function kitTree(models: NatureModelName[], seed: number, height: number, leafColor: Color) {
+  const model = pick(models, seed * 4.1)
+  return { trunk: natureTrunk(model, height), crowns: natureCrowns(model, height, leafColor) }
+}
+
 function treeShape(seed: number, crownColor: Color) {
-  if (!LEAF_COLORS.includes(crownColor)) return broadleafTree(seed, crownColor)
+  if (!LEAF_COLORS.includes(crownColor)) return kitTree(BROADLEAF_MODELS, seed, BROADLEAF_HEIGHT, crownColor)
   const species = speciesFor(seed)
-  if (species === 'birch') return birchTree(seed, crownColor)
-  if (species === 'spruce') return spruceTree(seed)
-  if (species === 'pine') return pineTree(seed)
-  return broadleafTree(seed, crownColor)
+  if (species === 'spruce') return kitTree(SPRUCE_MODELS, seed, SPRUCE_HEIGHT, pick(SPRUCE_COLORS, seed * 6.7))
+  if (species === 'pine') return kitTree(PINE_MODELS, seed, PINE_HEIGHT, pick(PINE_NEEDLE_COLORS, seed * 2.2))
+  if (species === 'birch') return kitTree(BROADLEAF_MODELS, seed, BIRCH_HEIGHT, crownColor.clone().lerp(BIRCH_LEAF_COLOR, BIRCH_LEAF_SHARE))
+  return kitTree(BROADLEAF_MODELS, seed, BROADLEAF_HEIGHT, crownColor)
 }
 
 export function treeGeometriesAtDirection(direction: Vector3, seed: number, groundRadius: number, crownColor = leafColor(seed)) {
@@ -41,6 +57,7 @@ export function treeGeometriesAtDirection(direction: Vector3, seed: number, grou
 
 export function bushGeometriesAtDirection(direction: Vector3, seed: number, groundRadius: number) {
   const placement = placementAt(direction, groundRadius, seed)
-  const { trunk, crowns } = bushParts(seed, pick(BUSH_COLORS, seed * 2.3))
+  const { trunk } = bushParts(seed, pick(BUSH_COLORS, seed * 2.3))
+  const crowns = natureCrowns(pick(BUSH_MODELS, seed * 3.9), BUSH_HEIGHT, pick(BUSH_COLORS, seed * 2.3))
   return { trunk: trunk.applyMatrix4(placement), crowns: crowns.map((crown) => crown.applyMatrix4(placement)) }
 }

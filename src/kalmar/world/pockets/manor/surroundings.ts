@@ -23,6 +23,6 @@ export function addEntranceFurniture(parts: PocketParts) {
 }
 
 export function addStreetTrees(parts: PocketParts) {
-  addTrees(parts, [[7.4, -3.8], [-3.2, -7.4], [-3.2, 7.6], [4.2, 8.2]], 8200)
+  addTrees(parts, [[7.4, -3.8], [-3.2, -7.4], [-3.2, 7.6], [5.2, 7.6]], 8200)
   addTree(parts, [-0.9, 7.6], 8300, new Color('#7fbf6a'))
 }
