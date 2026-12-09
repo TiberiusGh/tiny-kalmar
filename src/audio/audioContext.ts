@@ -37,20 +37,29 @@ function createMaster() {
   master.connect(audioContext.destination)
 }
 
-function createContextOnFirstGesture() {
-  window.removeEventListener('pointerdown', createContextOnFirstGesture)
-  window.removeEventListener('keydown', createContextOnFirstGesture)
+function startAudioOnGesture() {
+  if (audioContext) {
+    if (audioContext.state === 'suspended') void audioContext.resume()
+    return
+  }
   audioContext = new AudioContext()
   createMaster()
 }
 
+function silenceWhileHidden() {
+  if (!audioContext || !document.hidden) return
+  void audioContext.suspend()
+}
+
 if (typeof window !== 'undefined') {
-  window.addEventListener('pointerdown', createContextOnFirstGesture)
-  window.addEventListener('keydown', createContextOnFirstGesture)
+  window.addEventListener('pointerdown', startAudioOnGesture)
+  window.addEventListener('keydown', startAudioOnGesture)
+  document.addEventListener('visibilitychange', silenceWhileHidden)
 }
 
 export function sharedAudio(): { context: AudioContext | undefined; master: GainNode | undefined } {
-  if (audioContext && audioContext.state === 'suspended') void audioContext.resume()
+  if (!audioContext || document.hidden) return { context: undefined, master: undefined }
+  if (audioContext.state === 'suspended') void audioContext.resume()
   return { context: audioContext, master }
 }
 
