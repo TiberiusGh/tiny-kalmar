@@ -7,7 +7,7 @@ import { withSceneEntities } from './sceneEntities'
 import { withPavedAreas } from './pavedAreas'
 import { withSignsOfLife } from './signsOfLife'
 import { wavingFlagMaterial } from '../../render/flagWave'
-import { setFoliageTime, swayingFoliageMaterial } from '../../render/foliageSway'
+import { keepPlayerInSight, setFoliageTime, swayingFoliageMaterial } from '../../render/foliageSway'
 import type { LeafSource } from '../../world/fallingLeaves'
 import { isGreenGround, type PocketGround } from './groundCover'
 import { SEA_RADIUS } from '../projection'
@@ -262,6 +262,7 @@ export function createKalmarWorld(leafTextureFor: LeafTextureFor) {
     solidsByPocket: Object.fromEntries(entries.map(({ name, parts }) => [name, parts.solids])),
     update(frame: { elapsedSeconds: number; characterPosition: Vector3; characterSpeed: number }) {
       setFoliageTime(frame.elapsedSeconds)
+      keepPlayerInSight(frame.characterPosition)
       grass.update(frame)
       pulseFoam(frame.elapsedSeconds)
       animateWater(frame.elapsedSeconds)

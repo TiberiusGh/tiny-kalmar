@@ -1,5 +1,5 @@
 import { FLAG_WAVE_DECLARATIONS, FLAG_WAVE_OFFSET } from './flagWave'
-import { FOLIAGE_SWAY_DECLARATIONS, FOLIAGE_SWAY_OFFSET } from './foliageSway'
+import { FOLIAGE_SWAY_DECLARATIONS, FOLIAGE_SWAY_OFFSET, PLAYER_SIGHT_DECLARATIONS } from './foliageSway'
 
 export const normalIdVertexShader = /* glsl */ `
 #include <common>
@@ -12,6 +12,7 @@ ${FLAG_WAVE_DECLARATIONS}
 varying vec3 vViewNormal;
 varying vec3 vSurfaceColor;
 varying float vUpness;
+varying vec3 vWorldPosition;
 
 void main() {
   #ifdef USE_COLOR
@@ -38,17 +39,20 @@ void main() {
 
   vViewNormal = normalize(transformedNormal);
   vec3 worldNormal = normalize((modelMatrix * vec4(objectNormal, 0.0)).xyz);
-  vec3 worldUp = normalize((modelMatrix * vec4(transformed, 1.0)).xyz);
-  vUpness = dot(worldNormal, worldUp);
+  vWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;
+  vUpness = dot(worldNormal, normalize(vWorldPosition));
 }
 `
 
 export const normalIdFragmentShader = /* glsl */ `
 uniform float objectId;
+uniform float swayWeight;
+${PLAYER_SIGHT_DECLARATIONS}
 
 varying vec3 vViewNormal;
 varying vec3 vSurfaceColor;
 varying float vUpness;
+varying vec3 vWorldPosition;
 
 const float COLOR_LEVELS = 12.0;
 const float GROUND_FACING = 0.85;
@@ -59,6 +63,7 @@ float surfaceColorId(vec3 color) {
 }
 
 void main() {
+  if (swayWeight > 0.5 && hidesPlayerFromCamera(vWorldPosition)) discard;
   vec3 viewNormal = normalize(vViewNormal);
   if (!gl_FrontFacing) viewNormal = -viewNormal;
   float colorId = vUpness > GROUND_FACING ? 0.0 : surfaceColorId(vSurfaceColor);

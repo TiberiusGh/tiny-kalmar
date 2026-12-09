@@ -1,4 +1,4 @@
-import { FOLIAGE_SWAY_UNIFORMS } from './foliageSway'
+import { FOLIAGE_SWAY_UNIFORMS, PLAYER_SIGHT_UNIFORMS } from './foliageSway'
 import {
   Color,
   DepthTexture,
@@ -67,7 +67,7 @@ function createRenderTargets(width: number, height: number) {
 
 function createNormalIdMaterial() {
   return new ShaderMaterial({
-    uniforms: { objectId: { value: 0 }, swayWeight: { value: 0 }, ...FOLIAGE_SWAY_UNIFORMS },
+    uniforms: { objectId: { value: 0 }, swayWeight: { value: 0 }, ...FOLIAGE_SWAY_UNIFORMS, ...PLAYER_SIGHT_UNIFORMS },
     vertexShader: normalIdVertexShader,
     fragmentShader: normalIdFragmentShader,
     side: FrontSide,
