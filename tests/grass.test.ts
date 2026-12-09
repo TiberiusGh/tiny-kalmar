@@ -18,5 +18,5 @@ describe('grass', () => {
       return problem ? [`grass near ${placeName(direction)} grows ${problem}`] : []
     })
     expect(failureReport('Grass on the wrong ground', failures)).toBe('')
-  }, 120000)
+  })
 })
