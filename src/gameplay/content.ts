@@ -55,7 +55,7 @@ export interface QuestDefinition {
 export const npcDefinitions: NpcDefinition[] = [
   {
     id: 'sexton',
-    name: 'Sexton Sten',
+    name: 'Klockar-Sten',
     color: '#6d597a',
     voicePitch: 180,
     location: { place: 'Kalmar domkyrka', offset: [-3, 0] },
@@ -238,7 +238,7 @@ export const questDefinitions: QuestDefinition[] = [
     steps: [
       {
         npcId: 'sexton',
-        goal: { sv: 'Hämta det förseglade brevet av Sexton Sten i domkyrkan', en: 'Pick up the sealed letter from Sexton Sten at the cathedral' },
+        goal: { sv: 'Hämta det förseglade brevet hos Klockar-Sten i domkyrkan', en: 'Pick up the sealed letter from Klockar-Sten at the cathedral' },
         icon: '✉️',
         toast: { sv: 'Förseglat brev mottaget', en: 'Sealed letter received' },
         lines: [
