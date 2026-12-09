@@ -3,7 +3,7 @@ import { SEA_RADIUS } from '../kalmar/projection'
 import { placementMapping } from '../kalmar/world/globe'
 import type { Pocket } from '../kalmar/world/layout'
 import type { PathRoute } from '../kalmar/world/pathRoutes'
-import { clearedRoute, isStraightWalkClear, type RouteClearance, type RouteEnd } from './routeClearance'
+import { clearedRouteInSteps, isStraightWalkClear, type RouteClearance, type RouteEnd } from './routeClearance'
 
 export interface WalkRoute {
   directions: Vector3[]
@@ -37,6 +37,7 @@ const WORLD_LATERAL_FRACTION = 0.45
 const POCKET_LATERAL_LIMIT = 0.35
 const STOP_DISTANCE = 2
 const MINIMUM_ROUTE_DIRECTIONS = 2
+const SLICE_MILLISECONDS = 8
 
 function arcDistance(from: Vector3, to: Vector3) {
   return from.angleTo(to) * SEA_RADIUS
@@ -106,29 +107,58 @@ function junctionIndexFor(junctions: RouteEnd[][], end: RouteEnd, clearance: Rou
   return junctions.length - 1
 }
 
-export function buildWalkGraph(worldRoutes: PathRoute[], pockets: Pocket[], clearance: RouteClearance): WalkGraph {
-  const geometries = [...worldRoutes.map(worldGeometry), ...pockets.flatMap(pocketGeometries)]
-  const places = placeDirections(pockets)
-  const junctions: RouteEnd[][] = []
-  const routes = geometries.map(({ directions: authored, lateralLimit }): WalkRoute => {
-    const { directions, feetRadii, leftRoom, rightRoom } = clearedRoute(authored, lateralLimit, clearance)
-    const roomEverywhere = Math.min(lateralLimit, ...leftRoom, ...rightRoom)
-    const distances = cumulativeDistances(directions)
-    return {
-      directions,
-      distances,
-      totalDistance: distances[distances.length - 1],
-      lateralLimit: roomEverywhere,
-      feetRadii,
-      stopDistances: stopDistancesNear(directions, distances, places),
-      startNode: junctionIndexFor(junctions, { direction: directions[0], feetRadius: feetRadii[0] }, clearance),
-      endNode: junctionIndexFor(junctions, { direction: directions[directions.length - 1], feetRadius: feetRadii[feetRadii.length - 1] }, clearance),
-    }
-  })
-  const nodeDepartures: NodeDeparture[][] = junctions.map(() => [])
+function* walkRouteInSteps({ directions: authored, lateralLimit }: RouteGeometry, places: Vector3[], junctions: RouteEnd[][], clearance: RouteClearance): Generator<void, WalkRoute> {
+  const { directions, feetRadii, leftRoom, rightRoom } = yield* clearedRouteInSteps(authored, lateralLimit, clearance)
+  const roomEverywhere = Math.min(lateralLimit, ...leftRoom, ...rightRoom)
+  const distances = cumulativeDistances(directions)
+  return {
+    directions,
+    distances,
+    totalDistance: distances[distances.length - 1],
+    lateralLimit: roomEverywhere,
+    feetRadii,
+    stopDistances: stopDistancesNear(directions, distances, places),
+    startNode: junctionIndexFor(junctions, { direction: directions[0], feetRadius: feetRadii[0] }, clearance),
+    endNode: junctionIndexFor(junctions, { direction: directions[directions.length - 1], feetRadius: feetRadii[feetRadii.length - 1] }, clearance),
+  }
+}
+
+function departuresFrom(routes: WalkRoute[], junctionCount: number) {
+  const nodeDepartures: NodeDeparture[][] = Array.from({ length: junctionCount }, () => [])
   routes.forEach((route, routeIndex) => {
     nodeDepartures[route.startNode].push({ routeIndex, fromStart: true })
     nodeDepartures[route.endNode].push({ routeIndex, fromStart: false })
   })
-  return { routes, nodeDepartures }
+  return nodeDepartures
+}
+
+function* walkGraphInSteps(worldRoutes: PathRoute[], pockets: Pocket[], clearance: RouteClearance): Generator<void, WalkGraph> {
+  const geometries = [...worldRoutes.map(worldGeometry), ...pockets.flatMap(pocketGeometries)]
+  const places = placeDirections(pockets)
+  const junctions: RouteEnd[][] = []
+  const routes: WalkRoute[] = []
+  for (const geometry of geometries) routes.push(yield* walkRouteInSteps(geometry, places, junctions, clearance))
+  return { routes, nodeDepartures: departuresFrom(routes, junctions.length) }
+}
+
+export function buildWalkGraph(worldRoutes: PathRoute[], pockets: Pocket[], clearance: RouteClearance): WalkGraph {
+  const building = walkGraphInSteps(worldRoutes, pockets, clearance)
+  let step = building.next()
+  while (!step.done) step = building.next()
+  return step.value
+}
+
+function waitForNextTask() {
+  return new Promise<void>((resolve) => setTimeout(resolve, 0))
+}
+
+export async function buildWalkGraphBetweenFrames(worldRoutes: PathRoute[], pockets: Pocket[], clearance: RouteClearance): Promise<WalkGraph> {
+  const building = walkGraphInSteps(worldRoutes, pockets, clearance)
+  let step = building.next()
+  while (!step.done) {
+    const sliceEnd = performance.now() + SLICE_MILLISECONDS
+    while (!step.done && performance.now() < sliceEnd) step = building.next()
+    if (!step.done) await waitForNextTask()
+  }
+  return step.value
 }

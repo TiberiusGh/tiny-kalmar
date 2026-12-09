@@ -155,11 +155,15 @@ function smoothedShifts(rawShifts: number[]) {
   return held.map((_, index) => averageNearby(held, index))
 }
 
-export function clearedRoute(directions: Vector3[], lateralLimit: number, clearance: RouteClearance): ClearedRoute {
+export function* clearedRouteInSteps(directions: Vector3[], lateralLimit: number, clearance: RouteClearance): Generator<void, ClearedRoute> {
   const dense = densifiedForClearance(directions)
   const sides = dense.map((_, index) => rightOf(dense, index))
   const authoredFloors = continuousFloors(clearance, dense)
-  const rawShifts = dense.map((direction, index) => rawShift(clearance, direction, sides[index], authoredFloors[index]))
+  const rawShifts: number[] = []
+  for (let index = 0; index < dense.length; index++) {
+    rawShifts.push(rawShift(clearance, dense[index], sides[index], authoredFloors[index]))
+    yield
+  }
   const smoothed = smoothedShifts(rawShifts)
   const fitsWithShift = (index: number, shift: number) => bodyAtLevel(clearance, offsetDirection(dense[index], sides[index], shift), authoredFloors[index]).fits
   const shifts = smoothed.map((shift, index) => (fitsWithShift(index, shift) ? shift : rawShifts[index]))
@@ -168,10 +172,17 @@ export function clearedRoute(directions: Vector3[], lateralLimit: number, cleara
     return { direction: shiftedDirection, side: sides[index], feetRadius: clearance.floorNear(shiftedDirection, authoredFloors[index]) }
   })
   const kept = withRoomyEnds(samples, (sample) => bodyAtLevel(clearance, sample.direction, sample.feetRadius, PREFERRED_MARGIN).fits)
+  const leftRoom: number[] = []
+  const rightRoom: number[] = []
+  for (const sample of kept) {
+    leftRoom.push(freeReach(clearance, sample.direction, sample.side.clone().negate(), sample.feetRadius, lateralLimit))
+    rightRoom.push(freeReach(clearance, sample.direction, sample.side, sample.feetRadius, lateralLimit))
+    yield
+  }
   return {
     directions: kept.map((sample) => sample.direction),
     feetRadii: kept.map((sample) => sample.feetRadius),
-    leftRoom: kept.map((sample) => freeReach(clearance, sample.direction, sample.side.clone().negate(), sample.feetRadius, lateralLimit)),
-    rightRoom: kept.map((sample) => freeReach(clearance, sample.direction, sample.side, sample.feetRadius, lateralLimit)),
+    leftRoom,
+    rightRoom,
   }
 }

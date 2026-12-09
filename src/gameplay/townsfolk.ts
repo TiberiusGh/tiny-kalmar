@@ -5,7 +5,7 @@ import type { PathRoute } from '../kalmar/world/pathRoutes'
 import type { Pocket } from '../kalmar/world/layout'
 import { createTownsperson, type Townsperson } from './townsperson'
 import type { RouteClearance } from './routeClearance'
-import { buildWalkGraph, type WalkGraph } from './walkGraph'
+import { buildWalkGraphBetweenFrames, type WalkGraph } from './walkGraph'
 
 const WALKER_COUNT = 10
 const MINIMUM_START_ROUTE_DISTANCE = 12
@@ -60,11 +60,20 @@ export function createTownsfolk(options: {
   createAvatar: (outfit: Outfit) => Avatar
 }) {
   const { scene, routes, pockets, clearance, createAvatar } = options
-  const walkers = createWalkers(buildWalkGraph(routes, pockets, clearance), clearance, createAvatar)
-  const obstacles = walkers.map((walker) => walker.person.direction)
+  const walkers: Walker[] = []
   const playerDirection = new Vector3()
-  obstacles.push(playerDirection)
-  for (const walker of walkers) scene.add(walker.avatar.object)
+  const obstacles = [playerDirection]
+
+  async function sendWalkersOut() {
+    const graph = await buildWalkGraphBetweenFrames(routes, pockets, clearance)
+    for (const walker of createWalkers(graph, clearance, createAvatar)) {
+      walker.avatar.object.visible = false
+      scene.add(walker.avatar.object)
+      walkers.push(walker)
+      obstacles.push(walker.person.direction)
+    }
+  }
+  void sendWalkersOut()
 
   function updateWalker(walker: Walker, frame: Frame) {
     const { person, avatar } = walker
@@ -86,5 +95,5 @@ export function createTownsfolk(options: {
     for (const walker of walkers) updateWalker(walker, steppedFrame)
   }
 
-  return { update, people: walkers.map((walker) => walker.person) }
+  return { update }
 }

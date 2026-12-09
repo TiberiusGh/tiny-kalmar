@@ -2,6 +2,7 @@ import { Vector3 } from 'three'
 import { clearedWalkGraph, worldClearance } from './support/walkGraph'
 import { describe, expect, test } from 'vitest'
 import { createTownsperson, type Townsperson } from '../src/gameplay/townsperson'
+import { buildWalkGraph, buildWalkGraphBetweenFrames } from '../src/gameplay/walkGraph'
 import { SEA_RADIUS } from '../src/kalmar/projection'
 import { pockets, type Pocket } from '../src/kalmar/world/layout'
 import { pathRoutes } from '../src/kalmar/world/pathRoutes'
@@ -158,5 +159,21 @@ describe('townsfolk in a crowd', () => {
 
   test('do not jitter left and right', () => {
     for (const series of turns) expect(Math.max(...windows(series).map(directionFlips))).toBeLessThanOrEqual(MAXIMUM_DIRECTION_FLIPS)
+  })
+})
+
+describe('walk graph built between frames', () => {
+  const someRoutes = pathRoutes.slice(0, 12)
+  const somePockets = Object.values<Pocket>(pockets)
+    .filter((pocket) => (pocket.kit.walkRoutes ?? []).length > 0)
+    .slice(0, 2)
+
+  test('lets other work run while it builds the same graph as building in one go', async () => {
+    let otherTasks = 0
+    const otherWork = setInterval(() => otherTasks++, 0)
+    const betweenFrames = await buildWalkGraphBetweenFrames(someRoutes, somePockets, worldClearance())
+    clearInterval(otherWork)
+    expect(otherTasks).toBeGreaterThan(0)
+    expect(betweenFrames).toEqual(buildWalkGraph(someRoutes, somePockets, worldClearance()))
   })
 })
