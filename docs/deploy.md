@@ -8,13 +8,13 @@ One Node process serves the built game over HTTP and runs the multiplayer relay 
 docker compose up -d --build
 ```
 
-Open `http://localhost:3005`.
+Open `http://localhost:3005`. The port is published on `127.0.0.1` only, so it is reachable from the machine itself, or through a proxy, but not from the network.
 
 ## Docker without Compose
 
 ```bash
 docker build -t tiny-kalmar .
-docker run -d -p 3005:3005 --restart unless-stopped --name tiny-kalmar tiny-kalmar
+docker run -d -p 127.0.0.1:3005:3005 --restart unless-stopped --name tiny-kalmar tiny-kalmar
 ```
 
 ## Environment variables
@@ -36,6 +36,32 @@ example.com {
 
 Caddy passes WebSocket upgrades through on its own.
 
+### Caddy in its own container (for example behind a Cloudflare Tunnel)
+
+Put the game on Caddy's Docker network so Caddy reaches it by name. Find that network with `docker inspect <caddy-container> -f '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}} {{end}}'`. Then create `docker-compose.override.yml` next to `docker-compose.yml`. It is git-ignored, and Compose merges it automatically:
+
+```yaml
+services:
+  tiny-planet:
+    networks:
+      default:
+      caddy:
+        aliases:
+          - tiny-kalmar
+networks:
+  caddy:
+    name: <caddy-network>
+    external: true
+```
+
+```caddy
+http://kalmar.example.com {
+  reverse_proxy tiny-kalmar:3005
+}
+```
+
+Caddy forwards Cloudflare's `CF-Connecting-IP` header unchanged, so `CLIENT_ADDRESS_HEADER=cf-connecting-ip` keeps working. Reloading Caddy closes open WebSockets. The game reconnects within a second, so players only see a short blip.
+
 ### Nginx
 
 ```nginx
@@ -53,7 +79,7 @@ location / {
 
 ### Port exposure
 
-`ports: - '3005:3005'` publishes the port on every network interface. Docker writes its own firewall rules, so `ufw` does not block it. If the proxy or tunnel runs on the same machine and outside Docker, publish it on loopback only: `'127.0.0.1:3005:3005'`.
+Docker writes its own firewall rules, so `ufw` does not block published ports. That is why `docker-compose.yml` publishes the port on `127.0.0.1` only. Change it to `'3005:3005'` only if something on another machine has to reach the game directly.
 
 ## Logs
 

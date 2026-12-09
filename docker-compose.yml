@@ -3,7 +3,7 @@ services:
     build: .
     pull_policy: build
     ports:
-      - '3005:3005'
+      - '127.0.0.1:3005:3005'
     environment:
       - NODE_ENV=production
       - PORT=3005

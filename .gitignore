@@ -5,3 +5,5 @@ assets/characters/
 .DS_Store
 assets/ai-models/
 assets/packs/
+.claude/worktrees/
+docker-compose.override.yml
