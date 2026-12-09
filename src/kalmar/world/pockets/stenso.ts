@@ -1,5 +1,5 @@
 import { Color } from 'three'
-import { addPlacedGeometry, addRock, boulderRings, GRANITE, pebbleRings, PINK_GRANITE } from '../../ground/rocks'
+import { addBoulder, addPebble, addPlacedGeometry, GRANITE, PINK_GRANITE } from '../../ground/rocks'
 import { lilyPads, reedClump } from '../../ground/wildPlants'
 import { SEA_LEVEL_HEIGHT } from '../propShapes'
 import type { UnitPoint } from '../../sphericalGeometry'
@@ -27,13 +27,13 @@ const SMALL_STONE_ANGLES_DEGREES = [0, 30, 60, 90, 120]
 const SMALL_STONE_DISTANCE = 0.85
 const OAKS: UnitPoint[] = [[-5.6, -0.8], [-3, 4.9], [3.2, -2.4], [5.3, 3], [-1.2, -3], [1.5, 5.6], [-5.4, 4.2]]
 
-function addBoulder(parts: PocketParts) {
-  addRock(parts.structure, BOULDER_CENTRE, boulderRings(0.66, 1.12), 9, BOULDER_SEED, PINK_GRANITE)
-  addRock(parts.structure, [BOULDER_CENTRE[0] - 0.75, BOULDER_CENTRE[1] - 0.6], boulderRings(0.3, 0.42), 6, BOULDER_SEED + 1, GRANITE)
+function addGlacialBoulder(parts: PocketParts) {
+  addBoulder(parts.structure, BOULDER_CENTRE, 0.66, 1.12, BOULDER_SEED, PINK_GRANITE)
+  addBoulder(parts.structure, [BOULDER_CENTRE[0] - 0.75, BOULDER_CENTRE[1] - 0.6], 0.3, 0.42, BOULDER_SEED + 1, GRANITE)
   SMALL_STONE_ANGLES_DEGREES.forEach((angleDegrees, index) => {
     const angle = (angleDegrees * Math.PI) / 180
     const stoneCentre: UnitPoint = [BOULDER_CENTRE[0] + Math.cos(angle) * SMALL_STONE_DISTANCE, BOULDER_CENTRE[1] + Math.sin(angle) * SMALL_STONE_DISTANCE]
-    addRock(parts.structure, stoneCentre, pebbleRings(0.15, 0.2), 5, BOULDER_SEED + 2 + index, GRANITE)
+    addPebble(parts.structure, stoneCentre, 0.15, 0.2, BOULDER_SEED + 2 + index, GRANITE)
   })
 }
 
@@ -50,7 +50,7 @@ function addFarmstead(parts: PocketParts) {
 function build(parts: PocketParts) {
   LANES.forEach((points) => addLane(parts.details, points, 0.7, 'gravel'))
   addDiscPad(parts.details, CENTRE, 1.6, PLAZA_LIFT, GRAVEL_COLOR)
-  addBoulder(parts)
+  addGlacialBoulder(parts)
   addCanalPlants(parts)
   addFarmstead(parts)
   addTrees(parts, OAKS, 8400)

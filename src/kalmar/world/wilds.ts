@@ -1,8 +1,9 @@
 import { Vector3, type BufferGeometry } from 'three'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { fractalNoise } from '../../planet/noise'
-import { boulderRings, craggyRock, pebbleRings, GRANITE, groundPlacement, LIMESTONE, PINK_GRANITE, type RockPalette } from '../ground/rocks'
-import { berryShrub, fern, mushroomCluster, reedClump, wildflowerClump } from '../ground/wildPlants'
+import { boulderRock, GRANITE, pebbleRock, groundPlacement, LIMESTONE, PINK_GRANITE, type RockPalette } from '../ground/rocks'
+import { kitFern, kitMushrooms, kitShrub, kitWildflowers } from '../ground/kitPlants'
+import { reedClump } from '../ground/wildPlants'
 import { stableRandom } from '../meshParts'
 import { SEA_RADIUS } from '../projection'
 import { createSeededRandom } from '../../world/seededRandom'
@@ -19,7 +20,7 @@ export interface WildFeature {
   kind: WildKind
   direction: Vector3
   reach: number
-  geometry: BufferGeometry
+  geometries: BufferGeometry[]
 }
 
 interface Scatter {
@@ -87,10 +88,11 @@ function scattered({ seed, candidates, limit, spacing, accepts }: Scatter) {
   return chosen
 }
 
-function placedFeature(kind: WildKind, direction: Vector3, geometry: BufferGeometry, seed: number, reach: number, sink = 0): WildFeature {
+function placedFeature(kind: WildKind, direction: Vector3, geometries: BufferGeometry[], seed: number, reach: number, sink = 0): WildFeature {
   const up = direction.clone().normalize()
   const groundPoint = up.clone().multiplyScalar(terrainRadiusAt(up) - sink)
-  return { kind, direction: up, reach, geometry: geometry.applyMatrix4(groundPlacement(groundPoint, up, seed)) }
+  const placement = groundPlacement(groundPoint, up, seed)
+  return { kind, direction: up, reach, geometries: geometries.map((geometry) => geometry.applyMatrix4(placement)) }
 }
 
 function isClearOfTrees(direction: Vector3, trees: Vector3[], clearance: number) {
@@ -108,8 +110,7 @@ function boulderWidth(seed: number) {
 
 function boulder(direction: Vector3, width: number, seed: number, kind: WildKind = 'boulder', palette = boulderPalette(seed)) {
   const height = width * (0.65 + stableRandom(seed * 3.9) * 0.35)
-  const segmentCount = width > 0.5 ? 8 : 6
-  return placedFeature(kind, direction, craggyRock(boulderRings(width, height), segmentCount, seed, palette), seed, width * 1.25)
+  return placedFeature(kind, direction, [boulderRock(width, height, seed, palette)], seed, width * 1.25)
 }
 
 function satelliteStones(centre: Vector3, width: number, seed: number) {
@@ -166,7 +167,7 @@ function pebbleCluster(seed: number) {
     const width = 0.05 + stableRandom(seed + index * 2.3) * 0.07
     const angle = (index / count) * Math.PI * 2 + stableRandom(seed + index) * 0.7
     const distance = index === 0 ? 0 : 0.12 + stableRandom(seed + index * 4.1) * 0.12
-    const rock = craggyRock(pebbleRings(width, width * 0.6), 5, seed + index * 9.1, boulderPalette(seed + index))
+    const rock = pebbleRock(width, width * 0.6, seed + index * 9.1, boulderPalette(seed + index))
     return rock.translate(Math.cos(angle) * distance, 0, Math.sin(angle) * distance)
   })
   return mergeGeometries(pebbles)
@@ -186,7 +187,7 @@ function shorePebbles() {
     spacing: 0.8,
     accepts: (direction) => isInPatch(direction, 523, -0.1) && isSandyShore(direction) && distanceOutsidePockets(direction) > 0.4 && distanceOutsidePaths(direction) > 0.5,
   })
-  return directions.map((direction, index) => placedFeature('pebbles', direction, pebbleCluster(5800 + index), 5800 + index, 0.3))
+  return directions.map((direction, index) => placedFeature('pebbles', direction, [pebbleCluster(5800 + index)], 5800 + index, 0.3))
 }
 
 function isShallowReedWater(direction: Vector3) {
@@ -203,7 +204,7 @@ function reedBeds() {
     spacing: 0.32,
     accepts: (direction) => isInPatch(direction, 533, 0.08) && isShallowReedWater(direction) && distanceOutsidePockets(direction) > 0.3 && distanceOutsidePaths(direction) > 0.6,
   })
-  return directions.map((direction, index) => placedFeature('reeds', direction, reedClump(6100 + index), 6100 + index, 0.3))
+  return directions.map((direction, index) => placedFeature('reeds', direction, [reedClump(6100 + index)], 6100 + index, 0.3))
 }
 
 function meadowFlowers() {
@@ -214,14 +215,14 @@ function meadowFlowers() {
     spacing: 0.55,
     accepts: (direction) => isInPatch(direction, 543, 0.05) && isDryMeadow(direction, 0.8, 0.5, 1) && isLevelGround(direction),
   })
-  return directions.map((direction, index) => placedFeature('flowers', direction, wildflowerClump(6500 + index), 6500 + index, 0.15))
+  return directions.map((direction, index) => placedFeature('flowers', direction, kitWildflowers(6500 + index), 6500 + index, 0.15))
 }
 
 function undergrowthPiece(direction: Vector3, seed: number): WildFeature {
   const roll = stableRandom(seed * 2.9)
-  if (roll < 0.45) return placedFeature('fern', direction, fern(seed), seed, 0.45)
-  if (roll < 0.7) return placedFeature('mushrooms', direction, mushroomCluster(seed), seed, 0.15)
-  return placedFeature('shrub', direction, berryShrub(seed), seed, 0.3)
+  if (roll < 0.45) return placedFeature('fern', direction, kitFern(seed), seed, 0.45)
+  if (roll < 0.7) return placedFeature('mushrooms', direction, kitMushrooms(), seed, 0.15)
+  return placedFeature('shrub', direction, kitShrub(seed), seed, 0.3)
 }
 
 function groveUndergrowth(trees: Vector3[]) {

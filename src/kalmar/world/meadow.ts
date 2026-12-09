@@ -4,7 +4,7 @@ import { createSeededRandom } from '../../world/seededRandom'
 import { bushGeometriesAtDirection, treeGeometriesAtDirection } from '../ground/trees'
 import { globeDirection, placementAxes, surfaceDistance, unitsInFrame } from './globe'
 import { stableRandom } from '../meshParts'
-import { boulderRings, craggyRock, LIMESTONE, slabRings } from '../ground/rocks'
+import { boulderRock, craggyRock, LIMESTONE, slabRings } from '../ground/rocks'
 import { juniper, wildflowerClump } from '../ground/wildPlants'
 import { ISLAND_STRAIGHT_HALF_LENGTH, STRAIT_CENTRE_OFFSET, STRAIT_HALF_WIDTH } from './pockets/kalmarsund'
 import { pockets, type Pocket } from './layout'
@@ -97,7 +97,7 @@ function placedOnGround(direction: Vector3, seed: number) {
 function alvarShape(seed: number) {
   const roll = stableRandom(seed * 3.1)
   if (roll < SLAB_CHANCE) return craggyRock(slabRings(0.45 + stableRandom(seed * 1.9) * 0.3, 0.12), 7, seed, LIMESTONE)
-  if (roll < STONE_CHANCE) return craggyRock(boulderRings(0.28, 0.24), 6, seed, LIMESTONE)
+  if (roll < STONE_CHANCE) return boulderRock(0.28, 0.24, seed, LIMESTONE)
   if (roll < STONE_CHANCE + FLOWER_CHANCE) return wildflowerClump(seed)
   return juniper(seed)
 }

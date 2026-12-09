@@ -31,6 +31,8 @@ const WHITENED_LEAF_LEVEL = 225
 interface NatureSource {
   name: string
   solidTriangleBudget: number
+  cardTriangleBudget?: number
+  simplifyError?: number
 }
 
 interface CardSet {
@@ -46,12 +48,30 @@ interface NatureModel {
 }
 
 const TREE_BARK_BUDGET = 350
+const ROCK_BUDGET = 140
+const PEBBLE_BUDGET = 24
+const ROCK_SIMPLIFY_ERROR = 0.08
+const MUSHROOM_BUDGET = 260
+const SMALL_PLANT_CARD_BUDGET = 160
+const FLOWER_CARD_BUDGET = 90
+const GRASS_CLUMP_BUDGET = 60
+const TRIANGLES_PER_CARD = 2
 const sources: NatureSource[] = [
   ...[1, 2, 3, 4, 5].map((index) => ({ name: `CommonTree_${index}`, solidTriangleBudget: TREE_BARK_BUDGET })),
   ...[1, 2, 3, 4, 5].map((index) => ({ name: `Pine_${index}`, solidTriangleBudget: TREE_BARK_BUDGET })),
   ...[1, 2, 3].map((index) => ({ name: `TwistedTree_${index}`, solidTriangleBudget: TREE_BARK_BUDGET })),
   { name: 'Bush_Common', solidTriangleBudget: 0 },
   { name: 'Bush_Common_Flowers', solidTriangleBudget: 0 },
+  ...[1, 2, 3].map((index) => ({ name: `Rock_Medium_${index}`, solidTriangleBudget: ROCK_BUDGET, simplifyError: ROCK_SIMPLIFY_ERROR })),
+  ...[1, 2, 3, 4, 5].map((index) => ({ name: `Pebble_Round_${index}`, solidTriangleBudget: PEBBLE_BUDGET, simplifyError: ROCK_SIMPLIFY_ERROR })),
+  { name: 'Mushroom_Common', solidTriangleBudget: MUSHROOM_BUDGET },
+  { name: 'Fern_1', solidTriangleBudget: 0, cardTriangleBudget: SMALL_PLANT_CARD_BUDGET },
+  { name: 'Plant_1', solidTriangleBudget: 0 },
+  { name: 'Plant_7', solidTriangleBudget: 0 },
+  { name: 'Clover_1', solidTriangleBudget: 0, cardTriangleBudget: FLOWER_CARD_BUDGET },
+  { name: 'Flower_3_Group', solidTriangleBudget: 0, cardTriangleBudget: FLOWER_CARD_BUDGET },
+  { name: 'Flower_4_Group', solidTriangleBudget: 0, cardTriangleBudget: FLOWER_CARD_BUDGET },
+  { name: 'Grass_Common_Short', solidTriangleBudget: 0, cardTriangleBudget: GRASS_CLUMP_BUDGET },
 ]
 
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
@@ -146,15 +166,26 @@ function normalisingTransform(points: Vector3[], groundedPoints: Vector3[]) {
   return (point: Vector3) => point.clone().sub(offset).multiplyScalar(scale)
 }
 
-function solidPart(triangles: RawTriangle[], budget: number): NatureModel['solid'] {
+function solidPart(triangles: RawTriangle[], budget: number, simplifyError: number | undefined): NatureModel['solid'] {
   if (triangles.length === 0 || budget === 0) return null
   const { palette, colorOf } = quantisedColors(triangles)
   const { vertices, cornerIndices } = weldedVertices(triangles)
   const originals = cornerIndices.map((corners, triangle) => ({ centroid: centroidOf(vertices, corners), color: colorOf(triangles[triangle]) }))
-  const indices = simplifiedIndices(cornerIndices, vertices, budget)
+  const indices = simplifiedIndices(cornerIndices, vertices, budget, simplifyError)
   const triangleColors: number[] = []
   for (let corner = 0; corner < indices.length; corner += 3) triangleColors.push(nearestOriginalColor(centroidOf(vertices, indices.slice(corner, corner + 3)), originals))
   return { vertices: Array.from(vertices, rounded), indices, triangleColors, palette }
+}
+
+function thinnedCardIndices(indices: number[], keepShare: number) {
+  if (keepShare >= 1) return indices
+  const kept: number[] = []
+  const cardCount = indices.length / 3 / TRIANGLES_PER_CARD
+  for (let card = 0; card < cardCount; card++) {
+    if (Math.floor((card + 1) * keepShare) === Math.floor(card * keepShare)) continue
+    kept.push(...indices.slice(card * 3 * TRIANGLES_PER_CARD, (card + 1) * 3 * TRIANGLES_PER_CARD))
+  }
+  return kept
 }
 
 async function natureModel(source: NatureSource): Promise<NatureModel> {
@@ -167,13 +198,15 @@ async function natureModel(source: NatureSource): Promise<NatureModel> {
     solidTriangles.flatMap((triangle) => triangle.corners),
   )
   solidTriangles.forEach((triangle) => triangle.corners.forEach((corner, index) => (triangle.corners[index] = normalise(corner))))
+  const cardTriangles = [...cardSets.values()].reduce((sum, set) => sum + set.indices.length / 3, 0)
+  const keepShare = source.cardTriangleBudget === undefined ? 1 : source.cardTriangleBudget / cardTriangles
   const cards = [...cardSets].map(([texture, set]) => ({
     texture,
     vertices: set.positions.flatMap((position) => normalise(position).toArray().map(rounded)),
     uvs: set.uvs.map((value) => Math.round(value * UV_PRECISION) / UV_PRECISION),
-    indices: set.indices,
+    indices: thinnedCardIndices(set.indices, keepShare),
   }))
-  return { solid: solidPart(solidTriangles, source.solidTriangleBudget), cards }
+  return { solid: solidPart(solidTriangles, source.solidTriangleBudget, source.simplifyError), cards }
 }
 
 async function buildNatureModels() {

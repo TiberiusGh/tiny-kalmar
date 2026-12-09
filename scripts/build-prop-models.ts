@@ -212,10 +212,10 @@ export function weldedVertices(triangles: RawTriangle[]) {
   return { vertices: new Float32Array(vertices), cornerIndices }
 }
 
-export function simplifiedIndices(cornerIndices: number[][], vertices: Float32Array, targetTriangles: number) {
+export function simplifiedIndices(cornerIndices: number[][], vertices: Float32Array, targetTriangles: number, maximumError = SIMPLIFY_ERROR) {
   const indices = new Uint32Array(cornerIndices.flat())
   if (targetTriangles >= cornerIndices.length) return Array.from(indices)
-  const [simplified] = MeshoptSimplifier.simplify(indices, vertices, 3, targetTriangles * 3, SIMPLIFY_ERROR)
+  const [simplified] = MeshoptSimplifier.simplify(indices, vertices, 3, targetTriangles * 3, maximumError)
   return Array.from(simplified)
 }
 

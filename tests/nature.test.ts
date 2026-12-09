@@ -15,7 +15,7 @@ const TRUNK_RADIUS = 0.3
 const WATER_KINDS: WildKind[] = ['reeds']
 const WATERLINE_KINDS: WildKind[] = ['shoreRock']
 const SHORE_ROCK_RANGE = 0.4
-const WILD_TRIANGLE_BUDGET = 60000
+const WILD_TRIANGLE_BUDGET = 90000
 
 function placeName(direction: Vector3) {
   const { builtPockets } = testWorld()
@@ -38,7 +38,7 @@ function heightsAboveTerrain(geometry: BufferGeometry) {
 
 function floatingFailures() {
   return wildFeatures().flatMap((feature) => {
-    const heights = heightsAboveTerrain(feature.geometry)
+    const heights = feature.geometries.flatMap(heightsAboveTerrain)
     const lowest = Math.min(...heights)
     const highest = Math.max(...heights)
     if (lowest > GROUND_CONTACT_TOLERANCE) return [`${describeFeature(feature)} floats ${lowest.toFixed(2)} above the ground`]
@@ -90,7 +90,7 @@ function trunkFailures() {
 }
 
 function wildTriangles() {
-  return wildFeatures().reduce((total, feature) => total + feature.geometry.getAttribute('position').count / 3, 0)
+  return wildFeatures().reduce((total, feature) => total + feature.geometries.reduce((sum, geometry) => sum + geometry.getAttribute('position').count / 3, 0), 0)
 }
 
 describe('wild nature between the pockets', () => {

@@ -3,7 +3,6 @@ import {
   BufferGeometry,
   Color,
   DoubleSide,
-  Float32BufferAttribute,
   Group,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
@@ -14,6 +13,7 @@ import {
   type WebGLProgramParametersWithUniforms,
 } from 'three'
 import { toonMaterial } from '../render/toonMaterial'
+import { natureGrassClump } from '../kalmar/ground/natureModels'
 import { createSeededRandom, type SeededRandom } from './seededRandom'
 
 export interface GrassRoot {
@@ -34,11 +34,8 @@ interface GrassPatch {
 
 const GRASS_SEED = 7771
 const PATCH_CELL_SIZE = 8
-const BLADE_WIDTH = 0.07
 const BLADE_HEIGHT = 0.3
-const BLADE_SEGMENTS = 4
-const BLADE_CURVE = 0.09
-const BLADES_PER_ROOT = 3
+const BLADES_PER_ROOT = 1
 const BLADE_SPREAD = 0.07
 const VISIBLE_DISTANCE = 22
 const SPRINT_SPEED = 4.5
@@ -89,32 +86,6 @@ function boundingSphereOf(blades: GrassBlade[]) {
   center.divideScalar(blades.length)
   const farthestRootDistance = Math.max(...blades.map((blade) => blade.root.distanceTo(center)))
   return new Sphere(center, farthestRootDistance + BLADE_HEIGHT * 1.5)
-}
-
-function bladeRowWidth(heightShare: number) {
-  return BLADE_WIDTH * (1 - heightShare) ** 0.8
-}
-
-function taperedBladeGeometry() {
-  const positions: number[] = []
-  const uvs: number[] = []
-  const indices: number[] = []
-  for (let row = 0; row <= BLADE_SEGMENTS; row++) {
-    const heightShare = row / BLADE_SEGMENTS
-    const halfWidth = bladeRowWidth(heightShare) / 2
-    const forwardBend = BLADE_CURVE * heightShare * heightShare
-    positions.push(-halfWidth, heightShare * BLADE_HEIGHT, forwardBend, halfWidth, heightShare * BLADE_HEIGHT, forwardBend)
-    uvs.push(0, heightShare, 1, heightShare)
-    if (row === BLADE_SEGMENTS) continue
-    const left = row * 2
-    indices.push(left, left + 1, left + 2, left + 1, left + 3, left + 2)
-  }
-  const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
-  geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
-  geometry.setIndex(indices)
-  geometry.computeVertexNormals()
-  return geometry
 }
 
 function patchGeometry(blades: GrassBlade[], quad: BufferGeometry) {
@@ -238,7 +209,7 @@ export function createGrass(options: { roots: GrassRoot[] }) {
   const random = createSeededRandom(GRASS_SEED)
   const blades = bladesFromRoots(options.roots, random)
   const { material, uniforms } = grassMaterial()
-  const quad = taperedBladeGeometry()
+  const quad = natureGrassClump(BLADE_HEIGHT)
   const patches = groupBladesIntoPatches(blades).map((patchBlades) => createPatch(patchBlades, quad, material))
 
   const object = new Group()

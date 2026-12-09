@@ -4,6 +4,7 @@ import { surfacePoint } from '../buildings/primitives'
 import type { TriangleSoup } from '../buildings/triangleSoup'
 import { stableRandom } from '../meshParts'
 import type { UnitPoint } from '../sphericalGeometry'
+import { natureHalfWidth, natureSolidCorners, type NatureModelName } from './natureModels'
 
 export interface RockRing {
   radius: number
@@ -31,6 +32,10 @@ const HEIGHT_JITTER = 0.12
 const SHADE_JITTER = 0.08
 const LICHEN_UPNESS = 0.45
 const BAND_DARKNESS = 0.9
+const KIT_ROCK_SINK_SHARE = 0.2
+const KIT_ROCK_BANDS = 4
+const BOULDER_MODELS: NatureModelName[] = ['Rock_Medium_1', 'Rock_Medium_2', 'Rock_Medium_3']
+const PEBBLE_MODELS: NatureModelName[] = ['Pebble_Round_1', 'Pebble_Round_2', 'Pebble_Round_3', 'Pebble_Round_4', 'Pebble_Round_5']
 
 function ringPoints(ring: RockRing, segmentCount: number, seed: number) {
   const twist = stableRandom(seed * 2.3) * Math.PI * 2
@@ -86,6 +91,35 @@ export function craggyRock(rings: RockRing[], segmentCount: number, seed: number
   geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
   geometry.computeVertexNormals()
   return geometry
+}
+
+function kitRock(models: NatureModelName[], width: number, height: number, seed: number, palette: RockPalette) {
+  const model = models[Math.floor(stableRandom(seed * 8.3) * models.length)]
+  const scale = new Vector3(width / natureHalfWidth(model), height * (1 + KIT_ROCK_SINK_SHARE), width / natureHalfWidth(model))
+  const corners = natureSolidCorners(model).map((corner) => corner.multiply(scale).setY(corner.y - height * KIT_ROCK_SINK_SHARE))
+  const positions: number[] = []
+  const colors: number[] = []
+  for (let corner = 0; corner < corners.length; corner += 3) {
+    const [a, b, c] = corners.slice(corner, corner + 3)
+    const color = faceColor(palette, faceNormal(a, b, c), Math.floor((a.y / height) * KIT_ROCK_BANDS), seed + corner * 7.7)
+    for (const point of [a, b, c]) {
+      positions.push(point.x, point.y, point.z)
+      colors.push(color.r, color.g, color.b)
+    }
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('color', new Float32BufferAttribute(colors, 3))
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+export function boulderRock(width: number, height: number, seed: number, palette: RockPalette) {
+  return kitRock(BOULDER_MODELS, width, height, seed, palette)
+}
+
+export function pebbleRock(width: number, height: number, seed: number, palette: RockPalette) {
+  return kitRock(PEBBLE_MODELS, width, height, seed, palette)
 }
 
 export function boulderRings(width: number, height: number): RockRing[] {
@@ -157,4 +191,12 @@ export function addPlacedGeometry(soup: TriangleSoup, point: UnitPoint, geometry
 
 export function addRock(soup: TriangleSoup, point: UnitPoint, rings: RockRing[], segmentCount: number, seed: number, palette: RockPalette) {
   asEntity('rock', () => addPlacedGeometry(soup, point, craggyRock(rings, segmentCount, seed, palette), seed))
+}
+
+export function addBoulder(soup: TriangleSoup, point: UnitPoint, width: number, height: number, seed: number, palette: RockPalette) {
+  asEntity('rock', () => addPlacedGeometry(soup, point, boulderRock(width, height, seed, palette), seed))
+}
+
+export function addPebble(soup: TriangleSoup, point: UnitPoint, width: number, height: number, seed: number, palette: RockPalette) {
+  asEntity('rock', () => addPlacedGeometry(soup, point, pebbleRock(width, height, seed, palette), seed))
 }

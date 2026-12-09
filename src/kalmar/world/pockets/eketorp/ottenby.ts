@@ -3,7 +3,7 @@ import { buildingFootprints } from '../../../buildings/footprints'
 import { rectangleRing } from '../../../buildings/orientedFrame'
 import { addHouse } from '../../../buildings/houses'
 import { PLINTH_DARKNESS } from '../../../buildings/palette'
-import { addRock, boulderRings, LIMESTONE } from '../../../ground/rocks'
+import { addBoulder, LIMESTONE } from '../../../ground/rocks'
 import { levelsToHeight } from '../../../projection'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { frameAt } from '../../decor'
@@ -16,7 +16,6 @@ const SHORE_ROCKS: { point: UnitPoint; radius: number; height: number }[] = [
   { point: [-2.2, -4.0], radius: 0.14, height: 0.1 },
   { point: [3.95, -3.0], radius: 0.16, height: 0.13 },
 ]
-const ROCK_SEGMENTS = 7
 const ROCK_SEED = 9300
 const OBSERVATORY_WALL = new Color('#f4efe0')
 const OBSERVATORY_CENTRE: UnitPoint = [-3.55, -0.63]
@@ -31,7 +30,7 @@ function addObservatory(parts: PocketParts) {
 }
 
 function addShoreRock(parts: PocketParts, point: UnitPoint, radius: number, height: number, seed: number) {
-  addRock(parts.structure, point, boulderRings(radius, height), ROCK_SEGMENTS, seed, LIMESTONE)
+  addBoulder(parts.structure, point, radius, height, seed, LIMESTONE)
 }
 
 export function addOttenby(parts: PocketParts) {

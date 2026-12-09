@@ -24,7 +24,6 @@ interface NatureModel {
 }
 
 const models = natureData.models as Record<NatureModelName, NatureModel>
-const textureColors = natureData.textureColors as Record<string, string>
 const KEEPS_OWN_COLORS = ['Flowers']
 const LIGHT_CARD_AMOUNT = 0.18
 const DARK_CARD_FACTOR = 0.82
@@ -113,4 +112,34 @@ export function natureCrowns(name: NatureModelName, height: number, leafColor: C
   return [...natureBranches(name, height), ...models[name].cards.map((cards) => cardGeometry(cards, height, leafColor))]
 }
 
-export const LEAF_TEXTURE_NAMES = Object.keys(textureColors)
+export function natureGrassClump(height: number) {
+  const cards = models.Grass_Common_Short.cards[0]
+  const positions: number[] = []
+  const uvs: number[] = []
+  for (const vertex of cards.indices) {
+    const point = new Vector3().fromArray(cards.vertices, vertex * 3)
+    positions.push(...point.clone().multiplyScalar(height).toArray())
+    uvs.push(0.5, point.y)
+  }
+  const geometry = new BufferGeometry()
+  geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('uv', new Float32BufferAttribute(uvs, 2))
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+export function natureSolid(name: NatureModelName, height: number) {
+  return solidGeometry(solidOf(name), height, () => true)
+}
+
+export function natureSolidCorners(name: NatureModelName) {
+  const solid = solidOf(name)
+  return solid.indices.map((vertex) => new Vector3().fromArray(solid.vertices, vertex * 3))
+}
+
+export function natureHalfWidth(name: NatureModelName) {
+  const solid = solidOf(name)
+  let halfWidth = 0
+  for (let index = 0; index < solid.vertices.length; index += 3) halfWidth = Math.max(halfWidth, Math.hypot(solid.vertices[index], solid.vertices[index + 2]))
+  return halfWidth
+}

@@ -1,7 +1,7 @@
 import { asEntity } from '../../sceneEntities'
 import { Color } from 'three'
 import { prism } from '../../../buildings/primitives'
-import { addRock, pebbleRings, raukRings, RAUK_STONE } from '../../../ground/rocks'
+import { addPebble, addRock, raukRings, RAUK_STONE } from '../../../ground/rocks'
 import type { UnitPoint } from '../../../sphericalGeometry'
 import { frameAt } from '../../decor'
 import type { PocketParts } from '../../pocketKit'
@@ -24,7 +24,6 @@ const ARCH_HEIGHT = 1.2
 const ARCH_RADIUS = 0.34
 const LINTEL_COLOR = new Color('#857c6e')
 const STACK_SEGMENTS = 8
-const RUBBLE_SEGMENTS = 5
 const SEED = 6200
 
 function addStack(parts: PocketParts, point: UnitPoint, height: number, radius: number, lean: number, seed: number) {
@@ -42,7 +41,7 @@ function addArchShapes(parts: PocketParts) {
 }
 
 function addRubble(parts: PocketParts) {
-  RUBBLE.forEach((stone, index) => addRock(parts.structure, stone.point, pebbleRings(stone.width, stone.width * 0.7), RUBBLE_SEGMENTS, SEED + 80 + index, RAUK_STONE))
+  RUBBLE.forEach((stone, index) => addPebble(parts.structure, stone.point, stone.width, stone.width * 0.7, SEED + 80 + index, RAUK_STONE))
 }
 
 export function addRaukar(parts: PocketParts) {
