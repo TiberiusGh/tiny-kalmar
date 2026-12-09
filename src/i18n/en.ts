@@ -10,6 +10,13 @@ export const en = {
     begin: 'Begin',
     continue: 'Continue',
   },
+  loading: {
+    planet: 'Shaping the planet…',
+    town: 'Building Kalmar and Öland…',
+    animals: 'Letting the animals out…',
+    townsfolk: 'Waking up the townsfolk…',
+    finishing: 'Almost there…',
+  },
   credits: {
     open: 'Credits',
     title: 'Credits',

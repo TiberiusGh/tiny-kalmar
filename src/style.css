@@ -20,3 +20,128 @@ body {
   width: 100%;
   height: 100%;
 }
+
+.loading {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  box-sizing: border-box;
+  text-align: center;
+  color: #2b2a33;
+  background: #8fd3c8;
+  font: 700 15px/1.4 'Trebuchet MS', 'Avenir Next', system-ui, sans-serif;
+  transition: opacity 500ms ease;
+}
+
+.loading.loading-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.loading-planet {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  margin: 28px 0;
+  border: 3px solid #2b2a33;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #c9ecb0 0 22%, #7cc47a 23% 58%, #3f9a8f 59%);
+  box-shadow: 0 5px 0 #2b2a33;
+}
+
+.loading-moon {
+  position: absolute;
+  top: -26px;
+  left: 26px;
+  width: 14px;
+  height: 14px;
+  border: 3px solid #2b2a33;
+  border-radius: 50%;
+  background: #ffd23f;
+  transform-origin: 10px 62px;
+  animation: loading-orbit 1.4s linear infinite;
+  will-change: transform;
+}
+
+@keyframes loading-orbit {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-title {
+  margin: 0;
+  color: #fffaf0;
+  font: 400 clamp(36px, 9vw, 56px) 'Lilita One', 'Trebuchet MS', system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  text-shadow: 3px 3px 0 #2b2a33, -3px 3px 0 #2b2a33, 3px -3px 0 #2b2a33, -3px -3px 0 #2b2a33, 0 6px 0 #2b2a33;
+}
+
+.loading-bar {
+  width: min(240px, 60vw);
+  height: 16px;
+  box-sizing: border-box;
+  overflow: hidden;
+  border: 3px solid #2b2a33;
+  border-radius: 999px;
+  background: #fffaf0;
+}
+
+.loading-bar-fill {
+  height: 100%;
+  background: #ffd23f;
+  transform: scaleX(0.04);
+  transform-origin: left;
+  transition: transform 400ms ease-out;
+}
+
+.loading-stage {
+  min-height: 1.4em;
+  margin: 0;
+}
+
+.loading-failure {
+  display: none;
+  max-width: 420px;
+}
+
+.loading-failure p {
+  margin: 0 0 10px;
+}
+
+.loading-reload {
+  margin-top: 6px;
+  padding: 6px 18px 7px;
+  font: inherit;
+  color: #2b2a33;
+  background: #ffd23f;
+  border: 3px solid #2b2a33;
+  border-radius: 999px;
+  box-shadow: 0 3px 0 #2b2a33;
+  cursor: pointer;
+}
+
+.loading-failed .loading-failure {
+  display: block;
+}
+
+.loading-failed .loading-bar,
+.loading-failed .loading-stage {
+  display: none;
+}
+
+.loading-failed .loading-moon {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-moon {
+    animation-duration: 4s;
+  }
+}

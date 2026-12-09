@@ -9,6 +9,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from 'three'
+import '@fontsource/lilita-one'
 import { createCollider } from './physics/collider'
 import { createCharacterController, type CharacterState } from './character/controller'
 import { createAvatar } from './character/avatar'
@@ -40,6 +41,7 @@ import { createTimeOfDay } from './render/timeOfDay'
 import { createMultiplayer, EMOTE_EMOJIS } from './network/multiplayer'
 import { createGameplay } from './gameplay/gameplay'
 import { createTitleScreen } from './gameplay/titleScreen'
+import { createLoadingScreen } from './gameplay/loadingScreen'
 import { createActivities } from './gameplay/activities/activities'
 import { ringBell } from './gameplay/activities/bellSound'
 import { createTownsfolk } from './gameplay/townsfolk'
@@ -157,6 +159,7 @@ function emoteChoices() {
   return [...emojiChoices, ...gestureChoices]
 }
 
+const loadingScreen = createLoadingScreen()
 const avatarAssetsReady = loadAvatarAssets()
 const creatureModelsReady = loadCreatureModels()
 
@@ -170,10 +173,13 @@ const { sun, hemisphere } = createSun(scene)
 const sky = createSky(scene)
 const timeOfDay = createTimeOfDay({ sun, hemisphere, fog, sky })
 
+await loadingScreen.showStage('planet')
 const planet = createKalmarPlanet()
 scene.add(planet.group)
+await loadingScreen.showStage('town')
 const props = createKalmarWorld(browserLeafTexture)
 scene.add(props.group)
+await loadingScreen.showStage('animals')
 await creatureModelsReady
 const creatures = createCreatures({ solidsByPocket: props.solidsByPocket })
 scene.add(creatures.group)
@@ -238,6 +244,7 @@ const gameplay = createGameplay({
 })
 
 const coasterRiders = createCoasterRiders({ scene, coaster: rides.coaster, createAvatar })
+await loadingScreen.showStage('townsfolk')
 const townsfolk = createTownsfolk({
   scene,
   routes: pathRoutes,
@@ -261,6 +268,7 @@ const touchControls = createTouchControls({
   onZoom: followCamera.zoom,
   onTalk: gameplay.interact,
 })
+await loadingScreen.showStage('finishing')
 const pipeline = createToonPipeline({ renderer, scene, camera })
 
 const introCamera = createIntroCamera({ planetRadius: planet.radius + PLANET_SILHOUETTE_MARGIN, fog })
@@ -354,3 +362,4 @@ function frame(timestamp: number) {
 }
 
 requestAnimationFrame(frame)
+requestAnimationFrame(() => loadingScreen.finish())

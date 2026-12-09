@@ -12,6 +12,13 @@ export const sv: Record<keyof typeof en, any> = {
     begin: 'Börja',
     continue: 'Fortsätt',
   },
+  loading: {
+    planet: 'Formar planeten…',
+    town: 'Bygger Kalmar och Öland…',
+    animals: 'Släpper ut djuren…',
+    townsfolk: 'Väcker invånarna…',
+    finishing: 'Nästan klart…',
+  },
   credits: {
     open: 'Tack till',
     title: 'Tack till',
