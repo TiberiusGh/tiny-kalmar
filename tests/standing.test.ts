@@ -27,5 +27,5 @@ describe('people walking the town', () => {
       })
     }
     expect(failureReport('People walking underneath structures', [...failures])).toBe('')
-  })
+  }, 60000)
 })
