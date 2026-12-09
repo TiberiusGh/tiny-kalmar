@@ -30,5 +30,6 @@ export function hullPart(outline: [number, number][], bottom: number, top: numbe
   const geometry: BufferGeometry = new ExtrudeGeometry(shape, { depth: top - bottom, bevelEnabled: false })
   geometry.rotateX(-Math.PI / 2)
   geometry.translate(0, bottom, zOffset)
-  return paintedGeometry(geometry.toNonIndexed(), color)
+  const flat = geometry.index ? geometry.toNonIndexed() : geometry
+  return paintedGeometry(flat, color)
 }
