@@ -1,41 +1,40 @@
 # Deployment Guide
 
-## Docker Build & Run
+One Node process serves the built game over HTTP and runs the multiplayer relay on the same port (`/ws`).
 
-### Using Docker directly
-
-```bash
-docker build -t tiny-planet-kalmar .
-docker run -d -p 3005:3005 --name tiny-planet-kalmar tiny-planet-kalmar
-```
-
-Access the game at `http://localhost:3005`
-
-### Using Docker Compose
+## Docker Compose
 
 ```bash
 docker compose up -d --build
 ```
 
-## Environment Variables
+Open `http://localhost:3005`.
 
-- `PORT` (default: 3005) – WebSocket and HTTP server port
-- `HOST` (default: 0.0.0.0) – Bind address
-- `STATIC_DIRECTORY` (default: dist) – Path to built static files (relative to project root)
-- `NODE_ENV` (default: production in container) – Node environment
+## Docker without Compose
 
-## Reverse Proxy Configuration
+```bash
+docker build -t tiny-kalmar .
+docker run -d -p 3005:3005 --restart unless-stopped --name tiny-kalmar tiny-kalmar
+```
+
+## Environment variables
+
+- `PORT` (default `3005`): HTTP and WebSocket port.
+- `HOST` (default `0.0.0.0`): bind address.
+- `STATIC_DIRECTORY` (default `dist` next to the `server` folder): the built game.
+- `CLIENT_ADDRESS_HEADER` (default unset): a header your proxy sets to the visitor's IP, such as `cf-connecting-ip` behind Cloudflare or `x-real-ip` behind the nginx example below. When it is set, the relay allows at most 30 connections per visitor address. When it is unset, only the global limit of 600 connections applies. Only set it when every request passes through a proxy that overwrites the header, because a client can send any header it likes.
+
+## Reverse proxy
 
 ### Caddy
 
 ```caddy
 example.com {
-  reverse_proxy localhost:3005 {
-    header_up Upgrade websocket
-    header_up Connection upgrade
-  }
+  reverse_proxy localhost:3005
 }
 ```
+
+Caddy passes WebSocket upgrades through on its own.
 
 ### Nginx
 
@@ -52,20 +51,45 @@ location / {
 }
 ```
 
-## Updating
+### Port exposure
 
-Pull the latest code and rebuild:
+`ports: - '3005:3005'` publishes the port on every network interface. Docker writes its own firewall rules, so `ufw` does not block it. If the proxy or tunnel runs on the same machine and outside Docker, publish it on loopback only: `'127.0.0.1:3005:3005'`.
+
+## Logs
 
 ```bash
-git pull origin kalmar
-docker-compose up --build -d
+docker compose logs -t --since 24h
 ```
 
-Or manually:
+Each line starts with a UTC timestamp. Sample lines:
+
+```text
+2026-12-09T19:34:17.478Z relay listening on 0.0.0.0:3005
+2026-12-09T19:36:45.230Z + zyfs joined tiny-planet-1 (1/15)
+2026-12-09T19:39:12.006Z - zyfs left tiny-planet-1 (0/15) after 2m27s, closed the page
+2026-12-09T19:40:02.511Z ! refused a connection: server full
+```
+
+- `+ joined`: a player pressed Begin.
+- `- left`: the session length and the reason. The reasons are:
+  - `closed the page`: the visitor closed or left the page.
+  - `left the tab in the background`: the tab was hidden for 2 minutes.
+  - `lost the connection`: the network dropped.
+  - `stopped responding`: the relay's 30-second heartbeat got no answer.
+- A returning tab reconnects with a new random id, so one visitor can appear several times.
+- `relay listening` is a process start. If it appears more than once in the same container's log, the container was restarted, for example after a reboot. A rebuild starts a new container with a fresh log.
+
+The relay never logs IP addresses. `docker-compose.yml` rotates the log at 10 MB and keeps 3 files.
+
+## Updating
 
 ```bash
-docker stop tiny-planet-kalmar
-docker rm tiny-planet-kalmar
-docker build -t tiny-planet-kalmar .
-docker run -d -p 3005:3005 --name tiny-planet-kalmar tiny-planet-kalmar
+git pull
+docker compose up -d --build
+```
+
+Recreating the container clears its old log. Save it first if you want it:
+
+```bash
+docker compose logs -t > tiny-kalmar-$(date +%F).log
 ```

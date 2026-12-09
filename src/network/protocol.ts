@@ -7,6 +7,7 @@ export const MEDIUM_AIR = 1
 export const ROOM_PREFIX = 'tiny-planet'
 export const ROOM_CAPACITY = 15
 export const PEER_ID_LENGTH = 4
+export const HIDDEN_TAB_CLOSE_CODE = 4000
 export const EMOTE_COUNT = 5
 export const GESTURE_COUNT = 5
 export const ACTIVITY_NAMES = ['sit', 'stand', 'bell', 'rowing', 'stopRowing', 'dessiToOland', 'dessiToKalmar'] as const

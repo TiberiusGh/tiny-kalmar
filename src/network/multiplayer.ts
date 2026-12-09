@@ -6,6 +6,7 @@ import type { CharacterState } from '../character/controller'
 import { t } from '../i18n'
 import {
   EMOTE_COUNT,
+  HIDDEN_TAB_CLOSE_CODE,
   activityEmoteId,
   activityOfEmoteId,
   MEDIUM_AIR,
@@ -436,7 +437,7 @@ export function createMultiplayer(options: {
     reconnectTimer = null
     const closingSocket = socket
     socket = null
-    closingSocket?.close()
+    closingSocket?.close(HIDDEN_TAB_CLOSE_CODE, 'tab hidden')
     handleDisconnected()
   }
 

@@ -1,14 +1,26 @@
-import { spawn, type ChildProcess } from 'node:child_process'
-import { createServer } from 'node:net'
+import type { ChildProcess } from 'node:child_process'
 import { afterAll, afterEach, beforeAll, describe, expect, test } from 'vitest'
 import { WebSocket } from 'ws'
-import { decodeState, EMOTE_COUNT, encodeState, MAX_FRAME_BYTES, ROOM_CAPACITY, ROOM_PREFIX, splitPeerId, type PeerState } from '../src/network/protocol'
+import {
+  decodeState,
+  EMOTE_COUNT,
+  encodeState,
+  HIDDEN_TAB_CLOSE_CODE,
+  MAX_FRAME_BYTES,
+  ROOM_CAPACITY,
+  ROOM_PREFIX,
+  splitPeerId,
+  type PeerState,
+} from '../src/network/protocol'
+import { freePort, startRelay } from './support/relayProcess'
 
-const STARTUP_TIMEOUT_MS = 10000
 const MESSAGE_TIMEOUT_MS = 2000
 const QUIET_PERIOD_MS = 300
 const FLOOD_MESSAGE_COUNT = 200
 const MAXIMUM_RELAYED_PER_SECOND = 80
+const CLIENT_ADDRESS_HEADER = 'x-client-address'
+const MAX_CONNECTIONS_PER_ADDRESS = 30
+const TRY_AGAIN_LATER_CLOSE_CODE = 1013
 
 const POSITION: PeerState = { position: [1, 2, 3], rotation: [0, 0, 0, 1], medium: 0, outfitJson: '{"top":"top-tank"}' }
 
@@ -27,30 +39,7 @@ interface TestClient {
 let relay: ChildProcess
 let relayUrl = ''
 const openClients: WebSocket[] = []
-
-function freePort() {
-  return new Promise<number>((resolve) => {
-    const server = createServer()
-    server.listen(0, '127.0.0.1', () => {
-      const address = server.address()
-      const port = typeof address === 'object' && address ? address.port : 0
-      server.close(() => resolve(port))
-    })
-  })
-}
-
-function startRelay(port: number) {
-  return new Promise<ChildProcess>((resolve, reject) => {
-    const child = spawn(process.execPath, ['server/relay.ts'], { env: { ...process.env, PORT: String(port), HOST: '127.0.0.1' }, stdio: ['ignore', 'pipe', 'pipe'] })
-    const timer = setTimeout(() => reject(new Error('relay did not start')), STARTUP_TIMEOUT_MS)
-    child.stdout!.on('data', (chunk: Buffer) => {
-      if (!chunk.toString().includes('relay listening')) return
-      clearTimeout(timer)
-      resolve(child)
-    })
-    child.on('exit', (code) => reject(new Error(`relay exited with ${code}`)))
-  })
-}
+const relayLog: string[] = []
 
 function waitFor<Value>(check: () => Value | undefined, description: string) {
   return new Promise<Value>((resolve, reject) => {
@@ -69,8 +58,8 @@ function quietPeriod() {
   return new Promise((resolve) => setTimeout(resolve, QUIET_PERIOD_MS))
 }
 
-function connect() {
-  const socket = new WebSocket(relayUrl)
+function connect(headers: Record<string, string> = {}) {
+  const socket = new WebSocket(relayUrl, { headers })
   openClients.push(socket)
   const received: Received = { text: [], frames: [] }
   socket.on('message', (data, isBinary) => {
@@ -98,9 +87,18 @@ function framesFrom(client: TestClient, sender: TestClient) {
   return client.received.frames.filter((frame) => frame.peerId === sender.id)
 }
 
+function closeCodeOf(socket: WebSocket) {
+  return new Promise<number>((resolve) => socket.once('close', (code) => resolve(code)))
+}
+
+function logLineAbout(peerId: string) {
+  return relayLog.find((line) => line.includes(` ${peerId} left `))
+}
+
 beforeAll(async () => {
   const port = await freePort()
-  relay = await startRelay(port)
+  relay = await startRelay(port, { CLIENT_ADDRESS_HEADER })
+  relay.stdout!.on('data', (chunk: Buffer) => relayLog.push(...chunk.toString().split('\n')))
   relayUrl = `ws://127.0.0.1:${port}/ws`
 })
 
@@ -162,6 +160,24 @@ describe('relay', () => {
     socket.send(encodeState(POSITION))
     await quietPeriod()
     expect(listener.received.frames).toEqual([])
+  })
+
+  test('logs how long a player stayed and why they left', async () => {
+    const client = await joinedClient()
+    client.socket.close(HIDDEN_TAB_CLOSE_CODE, 'tab hidden')
+    const line = await waitFor(() => logLineAbout(client.id), 'a leave log line')
+    expect(line).toMatch(/^\d{4}-\d{2}-\d{2}T\S+Z - \w{4} left /)
+    expect(line).toMatch(/after 0m0\ds, left the tab in the background$/)
+  })
+
+  test('refuses connections beyond the per-address limit but still accepts other addresses', async () => {
+    const sameAddress = { [CLIENT_ADDRESS_HEADER]: '203.0.113.7' }
+    const accepted = Array.from({ length: MAX_CONNECTIONS_PER_ADDRESS }, () => connect(sameAddress))
+    await Promise.all(accepted.map(({ received }) => waitFor(() => textField(received, 'id'), 'an id')))
+    const refused = connect(sameAddress)
+    expect(await closeCodeOf(refused.socket)).toBe(TRY_AGAIN_LATER_CLOSE_CODE)
+    const otherAddress = connect({ [CLIENT_ADDRESS_HEADER]: '198.51.100.4' })
+    await waitFor(() => textField(otherAddress.received, 'id'), 'an id for another address')
   })
 
   test('answers pings', async () => {

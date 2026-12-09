@@ -8,4 +8,10 @@ services:
       - NODE_ENV=production
       - PORT=3005
       - HOST=0.0.0.0
+      - CLIENT_ADDRESS_HEADER=cf-connecting-ip
+    logging:
+      driver: local
+      options:
+        max-size: 10m
+        max-file: '3'
     restart: unless-stopped

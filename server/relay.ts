@@ -1,10 +1,11 @@
 import { WebSocketServer, WebSocket } from 'ws'
-import { createServer } from 'node:http'
-import { readFileSync } from 'node:fs'
+import { createServer, type IncomingMessage } from 'node:http'
 import { join, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { createStaticFileHandler } from './staticFiles.ts'
 import {
   EMOTE_ID_LIMIT,
+  HIDDEN_TAB_CLOSE_CODE,
   MAX_FRAME_BYTES,
   PEER_ID_LENGTH,
   ROOM_CAPACITY,
@@ -19,60 +20,58 @@ import {
 const PORT = Number(process.env.PORT ?? 3005)
 const HOST = process.env.HOST ?? '0.0.0.0'
 const STATIC_DIRECTORY = process.env.STATIC_DIRECTORY ?? join(dirname(fileURLToPath(import.meta.url)), '../dist')
+const CLIENT_ADDRESS_HEADER = process.env.CLIENT_ADDRESS_HEADER?.toLowerCase() ?? null
 
-const MIME_TYPES: Record<string, string> = {
-  '.html': 'text/html',
-  '.js': 'application/javascript',
-  '.css': 'text/css',
-  '.json': 'application/json',
-  '.png': 'image/png',
-  '.svg': 'image/svg+xml',
-  '.wasm': 'application/wasm',
-  '.woff2': 'font/woff2',
-}
-
-function getMimeType(filePath: string): string {
-  const extension = filePath.match(/\.[^.]+$/)?.[0] ?? ''
-  return MIME_TYPES[extension] ?? 'application/octet-stream'
-}
-
-function serveStaticFile(filePath: string, response: any) {
-  if (filePath.includes('..')) {
-    response.writeHead(400, { 'Content-Type': 'text/plain' })
-    response.end('Bad request')
-    return
-  }
-
-  try {
-    const content = readFileSync(filePath)
-    const contentType = getMimeType(filePath)
-    const isAsset = filePath.includes('/assets/')
-    const cacheControl = isAsset ? 'public, max-age=31536000, immutable' : 'no-cache'
-    response.writeHead(200, { 'Content-Type': contentType, 'Cache-Control': cacheControl })
-    response.end(content)
-  } catch {
-    response.writeHead(404, { 'Content-Type': 'text/plain' })
-    response.end('Not found')
-  }
-}
 const MIN_EMOTE_INTERVAL_MILLISECONDS = 350
 const RATE_WINDOW_MILLISECONDS = 1000
 const MAX_MESSAGES_PER_WINDOW = 80
 const MAX_TEXT_MESSAGE_BYTES = 256
+const MAX_CONNECTIONS = 600
+const MAX_CONNECTIONS_PER_ADDRESS = 30
+const HEARTBEAT_INTERVAL_MILLISECONDS = 30_000
+const TRY_AGAIN_LATER_CLOSE_CODE = 1013
 const PEER_ID_ALPHABET = 'abcdefghijklmnopqrstuvwxyz0123456789'
+
+const CLOSE_REASONS: Record<number, string> = {
+  1000: 'closed the connection',
+  1001: 'closed the page',
+  1005: 'closed the connection',
+  1006: 'lost the connection',
+  [HIDDEN_TAB_CLOSE_CODE]: 'left the tab in the background',
+}
 
 interface Client {
   id: string
   socket: WebSocket
+  address: string | null
+  connectedMilliseconds: number
   roomName: string | null
   state: PeerState
   lastEmoteMilliseconds: number
   windowStartMilliseconds: number
   messagesInWindow: number
+  awaitingPong: boolean
+  closeReason: string | null
 }
 
 const clients = new Map<string, Client>()
 const rooms = new Map<string, Set<Client>>()
+const connectionsByAddress = new Map<string, number>()
+
+function log(message: string) {
+  console.log(`${new Date().toISOString()} ${message}`)
+}
+
+function formatDuration(milliseconds: number) {
+  const totalSeconds = Math.round(milliseconds / 1000)
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = String(totalSeconds % 60).padStart(2, '0')
+  return `${minutes}m${seconds}s`
+}
+
+function closeReasonOf(code: number) {
+  return CLOSE_REASONS[code] ?? `closed with code ${code}`
+}
 
 function randomPeerId() {
   let peerId = ''
@@ -86,6 +85,35 @@ function uniquePeerId() {
   let peerId = randomPeerId()
   while (clients.has(peerId)) peerId = randomPeerId()
   return peerId
+}
+
+function clientAddress(request: IncomingMessage) {
+  if (CLIENT_ADDRESS_HEADER === null) return null
+  const header = request.headers[CLIENT_ADDRESS_HEADER]
+  if (typeof header !== 'string' || header === '') return null
+  return header
+}
+
+function connectionCountFrom(address: string) {
+  return connectionsByAddress.get(address) ?? 0
+}
+
+function refusalReason(address: string | null) {
+  if (clients.size >= MAX_CONNECTIONS) return 'server full'
+  if (address !== null && connectionCountFrom(address) >= MAX_CONNECTIONS_PER_ADDRESS) return 'too many connections from one address'
+  return null
+}
+
+function countConnectionFrom(address: string | null) {
+  if (address === null) return
+  connectionsByAddress.set(address, connectionCountFrom(address) + 1)
+}
+
+function forgetConnectionFrom(address: string | null) {
+  if (address === null) return
+  const remaining = connectionCountFrom(address) - 1
+  if (remaining > 0) connectionsByAddress.set(address, remaining)
+  else connectionsByAddress.delete(address)
 }
 
 function sendJson(socket: WebSocket, payload: object) {
@@ -128,16 +156,17 @@ function joinRoom(client: Client) {
     sendBinary(client.socket, withPeerId(member.id, encodeState(member.state)))
   }
   room.add(client)
-  console.log(`+ ${client.id} joined ${roomName} (${room.size}/${ROOM_CAPACITY})`)
+  log(`+ ${client.id} joined ${roomName} (${room.size}/${ROOM_CAPACITY})`)
 }
 
-function leaveRoom(client: Client) {
+function leaveRoom(client: Client, reason: string) {
   if (client.roomName === null) return
   const room = rooms.get(client.roomName)
   if (!room) return
   room.delete(client)
   for (const member of room) sendJson(member.socket, { leave: client.id })
-  console.log(`- ${client.id} left ${client.roomName} (${room.size}/${ROOM_CAPACITY})`)
+  const sessionLength = formatDuration(Date.now() - client.connectedMilliseconds)
+  log(`- ${client.id} left ${client.roomName} (${room.size}/${ROOM_CAPACITY}) after ${sessionLength}, ${reason}`)
   if (room.size === 0) rooms.delete(client.roomName)
 }
 
@@ -210,17 +239,31 @@ function toBytes(data: Buffer | ArrayBuffer | Buffer[]) {
   return new Uint8Array(data)
 }
 
-function acceptConnection(socket: WebSocket) {
+function acceptConnection(socket: WebSocket, request: IncomingMessage) {
+  const address = clientAddress(request)
+  const refusal = refusalReason(address)
+  if (refusal !== null) {
+    log(`! refused a connection: ${refusal}`)
+    socket.close(TRY_AGAIN_LATER_CLOSE_CODE, refusal)
+    return
+  }
+
+  const now = Date.now()
   const client: Client = {
     id: uniquePeerId(),
     socket,
+    address,
+    connectedMilliseconds: now,
     roomName: null,
     state: {},
     lastEmoteMilliseconds: 0,
-    windowStartMilliseconds: Date.now(),
+    windowStartMilliseconds: now,
     messagesInWindow: 0,
+    awaitingPong: false,
+    closeReason: null,
   }
   clients.set(client.id, client)
+  countConnectionFrom(address)
   sendJson(socket, { id: client.id })
 
   socket.on('message', (data, isBinary) => {
@@ -232,30 +275,36 @@ function acceptConnection(socket: WebSocket) {
     handleTextMessage(client, data.toString())
   })
 
-  socket.on('close', () => {
-    leaveRoom(client)
+  socket.on('pong', () => {
+    client.awaitingPong = false
+  })
+
+  socket.on('close', (code) => {
+    leaveRoom(client, client.closeReason ?? closeReasonOf(code))
     clients.delete(client.id)
+    forgetConnectionFrom(address)
   })
 
   socket.on('error', () => socket.terminate())
 }
 
-const httpServer = createServer((request, response) => {
-  const url = new URL(request.url ?? '/', `http://${request.headers.host}`)
-  let filePath = join(STATIC_DIRECTORY, url.pathname)
-
-  if (url.pathname === '/' || url.pathname === '') {
-    filePath = join(STATIC_DIRECTORY, 'index.html')
-  } else if (!url.pathname.includes('.')) {
-    filePath = join(STATIC_DIRECTORY, 'index.html')
+function dropUnresponsiveClients() {
+  for (const client of clients.values()) {
+    if (client.awaitingPong) {
+      client.closeReason = 'stopped responding'
+      client.socket.terminate()
+      continue
+    }
+    client.awaitingPong = true
+    client.socket.ping()
   }
+}
 
-  serveStaticFile(filePath, response)
-})
-
+const httpServer = createServer(createStaticFileHandler(STATIC_DIRECTORY))
 const wss = new WebSocketServer({ server: httpServer, path: '/ws', maxPayload: MAX_FRAME_BYTES })
 wss.on('connection', acceptConnection)
+setInterval(dropUnresponsiveClients, HEARTBEAT_INTERVAL_MILLISECONDS)
 
 httpServer.listen(PORT, HOST, () => {
-  console.log(`relay listening on ${HOST}:${PORT}`)
+  log(`relay listening on ${HOST}:${PORT}`)
 })
