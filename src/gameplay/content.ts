@@ -190,12 +190,12 @@ export const npcDefinitions: NpcDefinition[] = [
     location: { place: 'Psykiatrin', offset: [0, 0] },
     facingYaw: 0,
     story: [
-      { text: { sv: 'Hej, jag heter Tiberius! Jag byggde den här lilla Kalmar-planeten. Jag är sjuksköterska på BUP-akuten här och läser webbprogrammering på Linnéuniversitetet.', en: "Hi, I'm Tiberius! I made this tiny Kalmar planet. I'm a nurse in child and adolescent emergency psychiatry here and I study web programming at Linnaeus University." }, links: [] },
+      { text: { sv: 'Hej, jag heter Tiberius! Jag byggde den här lilla Kalmar-planeten. Jag är blivande mjukvaruutvecklare med sjukhuserfarenhet som legitimerad sjuksköterska, och jag läser webbprogrammering på Linnéuniversitetet.', en: "Hi, I'm Tiberius! I made this tiny Kalmar planet. I'm an aspiring software engineer with hospital experience as a registered nurse, and I study web programming at Linnaeus University." }, links: [] },
       { text: { sv: 'Screams mäter hur högljudd vår nyfödda är i rummet med en ESP32. Inget rått ljud sparas. Byggt med C, MQTT, InfluxDB och Grafana.', en: 'Screams measures how loud our newborn makes the room, using an ESP32. No raw audio is stored. Built with C, MQTT, InfluxDB and Grafana.' }, links: [
         { label: { sv: 'Webbsida', en: 'Website' }, url: 'https://screams.tiberiusgh.com' },
         { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/TiberiusGh/1dv027-iot' },
       ] },
-      { text: { sv: 'Medistat är min egen läkemedelslista, berikad med Sveriges nationella receptstatistik. Byggt med TypeScript, NestJS och React.', en: "Medistat is my personal medication tracker, enriched with Sweden's national prescription statistics. Built with TypeScript, NestJS and React." }, links: [
+      { text: { sv: 'Medistat håller koll på läkemedelsuttag och berikar dem med Sveriges nationella receptstatistik. Byggt med TypeScript, NestJS och React.', en: "Medistat is a medication dispensing tracker, enriched with Sweden's national prescription statistics. Built with TypeScript, NestJS and React." }, links: [
         { label: { sv: 'Webbsida', en: 'Website' }, url: 'https://medistat.tiberiusgh.com' },
         { label: { sv: 'GitHub', en: 'GitHub' }, url: 'https://github.com/Medistat-Tiberiusgh' },
       ] },
@@ -221,7 +221,7 @@ export const npcDefinitions: NpcDefinition[] = [
     ],
     outfit: { gender: 'men', head: 'head-short', hairColor: '#2b1d14', skinColor: '#f7d7bd', top: 'top-tee', topColor: '#b9d8ee', bottom: 'bottom-jeans', bottomColor: '#b9d8ee', shoes: 'shoes-sneakers', shoesColor: '#f2f2f2', accessories: ['glasses', 'beard', 'sideHair'], hidesScalpHair: true },
     idleLines: [
-      { sv: 'Hej! Jag är sjuksköterska på barn- och ungdomspsykiatrins akutvård här. Och ja, jag byggde hela den här planeten.', en: "Hi! I'm a nurse in child and adolescent emergency psychiatry here. And yes, I built this whole planet." },
+      { sv: 'Hej! Blivande mjukvaruutvecklare, legitimerad sjuksköterska i grunden. Och ja, jag byggde hela den här planeten.', en: "Hi! Aspiring software engineer, registered nurse by background. And yes, I built this whole planet." },
       { sv: 'På dagarna sjukvård, på kvällarna datavetenskap. Jag pluggar till 2027.', en: 'Healthcare by day, computer science by night. I study until 2027.' },
       { sv: 'Jag byggde en ljudmätare med en ESP32. Den mäter ljudnivån men sparar aldrig något ljud.', en: 'I built a noise meter with an ESP32. It measures the volume but never stores any sound.' },
       { sv: 'Hemma tänder jag lampan genom att vinka åt den. Godkänd av min partner, vilket är det svåraste testet.', en: 'At home I turn the lamp on by waving at it. Approved by my partner, which is the hardest test there is.' },
