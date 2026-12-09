@@ -99,7 +99,7 @@ All under `src/kalmar/`. Read their signatures, and copy patterns from the exist
 1. `npx tsc --noEmit`. Errors in files you don't own may come from other agents mid-edit; mention them but don't fix them.
 2. A Vite dev server should already be running on http://localhost:5199. If `curl -s localhost:5199` fails, start one with `npx vite --port 5199 --strictPort &`.
 3. Start your own headless Chrome on **your assigned port**: `scripts/launch-test-browser.sh <port> &`.
-4. Drive it with `node scripts/drive-browser.mjs <port> <url|-> <outputPrefix> <steps...>`. See `docs/browser-testing.md`, and write the screenshots into the scratchpad `/private/tmp/claude-501/-Users-tiberius-Developer-Playground-rea/79c37ee4-1110-4e22-a08d-1add01f12b6b/scratchpad/<your-name>/`.
+4. Drive it with `node scripts/drive-browser.mjs <port> <url|-> <outputPrefix> <steps...>`. See `docs/browser-testing.md`, and write the screenshots into a folder named after you in the session's scratchpad directory.
 5. Teleport into your pocket with an `eval:` step. URL-encode it with `node -e "console.log(encodeURIComponent(process.argv[1]))" '<js>'`:
    ```js
    (async()=>{const g=await import('/src/kalmar/world/globe.ts');const L=await import('/src/kalmar/world/layout.ts');const t=window.tinyPlanet;const d=g.placementMapping(L.pockets['POCKET_ID']).directionAt([EAST,NORTH]);t.controller.teleport(t.planet.surfacePosition(d).addScaledVector(d,0.3));return 'ok'})()
