@@ -34,7 +34,7 @@ function requestPathname(requestUrl: string | undefined) {
 }
 
 function filePathFor(root: string, pathname: string) {
-  if (extname(pathname) === '') return join(root, 'index.html')
+  if (pathname === '/') return join(root, 'index.html')
   const filePath = resolve(root, `.${pathname}`)
   if (!filePath.startsWith(root + sep)) return null
   return filePath

@@ -61,11 +61,19 @@ describe('relay web server', () => {
     expect((await fetch(`${baseUrl}/`)).status).toBe(200)
   })
 
-  test('serves the page for app routes and asks the browser to revalidate it', async () => {
-    const response = await fetch(`${baseUrl}/some/route`)
+  test('serves the page at the root and asks the browser to revalidate it', async () => {
+    const response = await fetch(`${baseUrl}/?lang=en`)
     expect(await response.text()).toBe(PAGE)
     expect(response.headers.get('cache-control')).toBe('no-cache')
     expect(response.headers.get('etag')).toBeTruthy()
+  })
+
+  test('answers paths that are not files with 404 instead of the page', async () => {
+    for (const path of ['/grafana', '/wp-admin', '/some/route', '/avatar', '/ws']) {
+      const response = await fetch(`${baseUrl}${path}`)
+      expect({ path, status: response.status }).toEqual({ path, status: 404 })
+      expect(await response.text()).not.toBe(PAGE)
+    }
   })
 
   test('answers an unchanged model with 304 so repeat visits skip the download', async () => {
