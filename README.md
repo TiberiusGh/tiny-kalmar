@@ -2,8 +2,6 @@
 
 Walk around a tiny-planet version of Kalmar and Öland in your browser, with friends.
 
-**Play it: [kalmar.tiberiusgh.com](https://kalmar.tiberiusgh.com)**
-
 ![Tiny Kalmar: a toon planet with Kalmar castle, the old town and the Öland bridge](public/social-card.png)
 
 ## What's in it
