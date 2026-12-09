@@ -6,7 +6,7 @@ Tiny Kalmar is built on the work of many people: free 3D models, open map data, 
 |---|---|---|---|
 | Player and townsfolk characters | [Ultimate Modular Men & Women](https://quaternius.com) | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Sitting, jumping, dancing and talking animations | [Universal Animation Library](https://quaternius.com/packs/universalanimationlibrary.html) | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
-| Trees and bushes | [Stylized Nature MegaKit](https://quaternius.com/packs/stylizednaturemegakit.html) | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
+| Trees, bushes, rocks, plants and grass | [Stylized Nature MegaKit](https://quaternius.com/packs/stylizednaturemegakit.html) | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Zebra | [Farm Animals Pack](https://opengameart.org/content/lowpoly-animated-farm-animal-pack) | Quaternius | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
 | Tiger (colours simplified to match the game) | [Running Tiger](https://sketchfab.com/3d-models/running-tiger-fc2c7fd74dd04e39935803b884c77258) | Amil (francescolima74) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | Cars, vans, taxis and ambulances | [Car Kit](https://kenney.nl/assets/car-kit) | Kenney | [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) |
