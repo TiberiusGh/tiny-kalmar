@@ -11,6 +11,7 @@ const MIME_TYPES: Record<string, string> = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.svg': 'image/svg+xml',
+  '.txt': 'text/plain; charset=utf-8',
   '.glb': 'model/gltf-binary',
   '.wasm': 'application/wasm',
   '.woff': 'font/woff',

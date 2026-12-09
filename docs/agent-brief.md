@@ -22,7 +22,7 @@
 Read `docs/world-v3-plan.md` first. Then work as follows.
 
 **Setup**
-- Repo: `/Users/tiberius/Developer/Playground/rea/game`, branch `world-v3`.
+- Repo: this repository, branch `world-v3`.
 - Stack: Vite + TypeScript + three.js tiny-planet game.
 - **Do not commit, switch branches or run git commands that change state.** Several agents edit this tree at the same time.
 - **Only edit the files your task says you own.** If you need a change in a shared file (`layout.ts`, `pocketKit.ts`, `world.ts`, `terrain.ts`, `furniture.ts`, `decor.ts`, `buildings/houses.ts`, `buildings/primitives.ts`), don't make it. Describe it in your final report.

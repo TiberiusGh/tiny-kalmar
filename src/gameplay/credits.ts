@@ -2,6 +2,8 @@ import { t } from '../i18n'
 import { createElement } from './dom'
 
 const OUTLINE = '#2b2a33'
+const INSPIRATION_URL = 'https://messenger.abeto.co'
+const LICENSES_URL = '/licenses.txt'
 
 interface Credit {
   usageKey: string
@@ -86,6 +88,14 @@ const CREDITS: Credit[] = [
     licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
   },
   {
+    usageKey: 'benches',
+    work: 'Park Bench',
+    author: 'RBG_illustrations',
+    url: 'https://sketchfab.com/3d-models/park-bench-2ee2bc87756d4bf0932d83ab860ddb8f',
+    license: 'CC BY 4.0',
+    licenseUrl: 'https://creativecommons.org/licenses/by/4.0/',
+  },
+  {
     usageKey: 'boats',
     work: 'Boat',
     author: 'DJMaesen',
@@ -157,6 +167,70 @@ const CREDITS: Credit[] = [
     license: 'MIT',
     licenseUrl: 'https://github.com/gkjohnson/three-mesh-bvh/blob/main/LICENSE',
   },
+  {
+    usageKey: 'server',
+    work: 'ws',
+    author: 'ws contributors',
+    url: 'https://github.com/websockets/ws',
+    license: 'MIT',
+    licenseUrl: 'https://opensource.org/license/mit',
+  },
+  {
+    usageKey: 'meshCompression',
+    work: 'meshoptimizer',
+    author: 'Arseny Kapoulkine',
+    url: 'https://github.com/zeux/meshoptimizer',
+    license: 'MIT',
+    licenseUrl: 'https://opensource.org/license/mit',
+  },
+  {
+    usageKey: 'modelTools',
+    work: 'glTF-Transform',
+    author: 'Don McCurdy',
+    url: 'https://gltf-transform.dev',
+    license: 'MIT',
+    licenseUrl: 'https://opensource.org/license/mit',
+  },
+  {
+    usageKey: 'textureTools',
+    work: 'sharp',
+    author: 'Lovell Fuller',
+    url: 'https://sharp.pixelplumbing.com',
+    license: 'Apache 2.0',
+    licenseUrl: 'https://www.apache.org/licenses/LICENSE-2.0',
+  },
+  {
+    usageKey: 'mapTools',
+    work: 'polygon-clipping',
+    author: 'Mike Fogel',
+    url: 'https://github.com/mfogel/polygon-clipping',
+    license: 'MIT',
+    licenseUrl: 'https://opensource.org/license/mit',
+  },
+  {
+    usageKey: 'buildTools',
+    work: 'Vite',
+    author: 'Vite contributors',
+    url: 'https://vite.dev',
+    license: 'MIT',
+    licenseUrl: 'https://opensource.org/license/mit',
+  },
+  {
+    usageKey: 'buildTools',
+    work: 'TypeScript',
+    author: 'Microsoft',
+    url: 'https://www.typescriptlang.org',
+    license: 'Apache 2.0',
+    licenseUrl: 'https://www.apache.org/licenses/LICENSE-2.0',
+  },
+  {
+    usageKey: 'buildTools',
+    work: 'Vitest',
+    author: 'Vitest contributors',
+    url: 'https://vitest.dev',
+    license: 'MIT',
+    licenseUrl: 'https://opensource.org/license/mit',
+  },
 ]
 
 const CREDITS_STYLES = `
@@ -178,7 +252,8 @@ const CREDITS_STYLES = `
 .tp-credits-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
 .tp-credits-item { padding: 10px 12px; background: #ffffff; border: 2px solid ${OUTLINE}; border-radius: 12px; }
 .tp-credits-usage { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.7; }
-.tp-credits-item a { color: #0d9488; font-weight: 700; }
+.tp-credits-panel a { color: #0d9488; font-weight: 700; }
+.tp-credits-footer { margin: 14px 0 0; }
 `
 
 function injectCreditsStyles() {
@@ -192,6 +267,19 @@ function link(parent: HTMLElement, text: string, url: string) {
   anchor.href = url
   anchor.target = '_blank'
   anchor.rel = 'noopener noreferrer'
+}
+
+function addInspiration(panel: HTMLElement) {
+  const paragraph = createElement('p', 'tp-credits-intro', panel)
+  const [before, after] = t('credits.inspiration').split('{game}')
+  paragraph.append(before)
+  link(paragraph, 'Messenger', INSPIRATION_URL)
+  paragraph.append(after)
+}
+
+function addLicensesLink(panel: HTMLElement) {
+  const paragraph = createElement('p', 'tp-credits-footer', panel)
+  link(paragraph, t('credits.licenses'), LICENSES_URL)
 }
 
 function addCreditItem(list: HTMLElement, credit: Credit) {
@@ -214,8 +302,10 @@ function createCreditsDialog() {
   const closeButton = createElement('button', 'tp-credits-close', header, '×')
   closeButton.setAttribute('aria-label', t('credits.close'))
   createElement('p', 'tp-credits-intro', panel, t('credits.intro'))
+  addInspiration(panel)
   const list = createElement('ul', 'tp-credits-list', panel)
   CREDITS.forEach((credit) => addCreditItem(list, credit))
+  addLicensesLink(panel)
   return { overlay, closeButton }
 }
 

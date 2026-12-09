@@ -51,7 +51,7 @@ Stortorget is not tagged as a square. We derive it from the open area by the cat
 - The game never calls Overpass at runtime, so every multiplayer client gets the same world.
 
 **6. Performance at the bigger size.**
-- Buildings are grouped into chunks (merged meshes), with distance and back-of-planet culling, the same chunk idea Messenger uses.
+- Buildings are grouped into chunks (merged meshes), with distance and back-of-planet culling.
 - Grass only grows in parks and gardens, not everywhere.
 - The shadow camera stays tight around the player.
 
