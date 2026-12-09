@@ -16,8 +16,8 @@ html.intro .outfit-toggle, html.intro .outfit-panel, html.intro .tp-online-pill,
 .tp-title-name { margin: 0; line-height: 0.9; font-weight: 400; letter-spacing: 0.02em;
   text-shadow: 3px 3px 0 ${OUTLINE}, -3px 3px 0 ${OUTLINE}, 3px -3px 0 ${OUTLINE}, -3px -3px 0 ${OUTLINE}, 0 3px 0 ${OUTLINE}, 0 -3px 0 ${OUTLINE},
     3px 0 0 ${OUTLINE}, -3px 0 0 ${OUTLINE}, 0 9px 0 ${OUTLINE}; }
-.tp-title-small { display: block; font-size: clamp(34px, 8vw, 64px); }
-.tp-title-big { display: block; font-size: clamp(64px, 17vw, 150px); }
+.tp-title-small { display: block; font-size: clamp(34px, min(8vw, 12svh), 64px); }
+.tp-title-big { display: block; font-size: clamp(64px, min(17vw, 26svh), 150px); }
 .tp-title-tagline { margin: 0; padding: 6px 16px; font: 700 clamp(14px, 3.6vw, 18px) 'Trebuchet MS', 'Avenir Next', system-ui, sans-serif;
   color: ${OUTLINE}; background: #fffaf0; border: 3px solid ${OUTLINE}; border-radius: 999px; box-shadow: 0 3px 0 ${OUTLINE}; }
 .tp-title-begin { margin-top: 8px; padding: 10px 40px 12px; font: 400 clamp(24px, 6vw, 32px) 'Lilita One', 'Trebuchet MS', system-ui, sans-serif;
