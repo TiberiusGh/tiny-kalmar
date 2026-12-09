@@ -37,6 +37,13 @@ export function initLanguage(): void {
     // localStorage may be unavailable
   }
 
-  currentLang = 'sv'
-  document.documentElement.lang = 'sv'
+  const preferred = browserLanguage()
+  currentLang = preferred
+  document.documentElement.lang = preferred
+}
+
+function browserLanguage(): Language {
+  const languages = navigator.languages?.length ? navigator.languages : [navigator.language ?? '']
+  const prefersSwedish = languages.some((language) => language.toLowerCase().startsWith('sv'))
+  return prefersSwedish ? 'sv' : 'en'
 }
