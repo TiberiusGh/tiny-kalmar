@@ -23,7 +23,7 @@ Walk around a tiny-planet version of Kalmar and Öland in your browser, with fri
 
 ## Run it locally
 
-You need Node.js 26 (the version the Dockerfile uses).
+You need Node.js 26 (the version the Dockerfile uses). It is pinned in `.nvmrc`, so `nvm use` picks it up.
 
 ```bash
 npm install
