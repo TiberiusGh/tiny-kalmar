@@ -6,7 +6,7 @@ const OUTLINE = '#2b2a33'
 const FADE_MS = 600
 
 const TITLE_STYLES = `
-html.intro .tp-gameplay > :not(.tp-breadcrumb):not(.tp-dialog),
+html.intro .tp-gameplay > :not(.tp-author-links):not(.tp-dialog),
 html.intro .outfit-toggle, html.intro .outfit-panel, html.intro .tp-online-pill, html.intro .tp-touch { visibility: hidden; }
 
 .tp-title { position: fixed; inset: 0; z-index: 9; display: flex; flex-direction: column; align-items: center; justify-content: center;

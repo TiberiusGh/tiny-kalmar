@@ -7,6 +7,8 @@ export const sv: Record<keyof typeof en, any> = {
     touchHint: 'Dra nedtill för att gå · dra upptill för att titta · nyp för att zooma · tryck på dig själv för emojis',
     questsPill: '📜 Uppdrag {completed}/{total}',
     questCount: '{completed}/{total}',
+    githubLink: 'Källkoden till Tiny Kalmar på GitHub',
+    linkedinLink: 'Tiberius Gherac på LinkedIn',
   },
   intro: {
     tagline: 'Kalmar och Öland på en liten planet',

@@ -7,8 +7,9 @@ export const gameplayStyles = `
 
 .tp-checklist { position: absolute; top: calc(52px + env(safe-area-inset-top)); right: calc(12px + env(safe-area-inset-right)); width: 250px;
   display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
-.tp-breadcrumb { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left));
-  display: inline-flex; align-items: center; gap: 3px; pointer-events: auto; text-decoration: none;
+.tp-author-links { position: absolute; top: calc(16px + env(safe-area-inset-top)); left: calc(16px + env(safe-area-inset-left));
+  display: flex; align-items: center; gap: 10px; }
+.tp-breadcrumb { display: inline-flex; align-items: center; gap: 3px; pointer-events: auto; text-decoration: none;
   font: 400 18px/1 'Lilita One', 'Trebuchet MS', system-ui, sans-serif; letter-spacing: 0.02em; color: #0d9488;
   text-shadow: 2px 0 0 #fffaf0, -2px 0 0 #fffaf0, 0 2px 0 #fffaf0, 0 -2px 0 #fffaf0, 1.5px 1.5px 0 #fffaf0, -1.5px 1.5px 0 #fffaf0, 1.5px -1.5px 0 #fffaf0, -1.5px -1.5px 0 #fffaf0;
   filter: drop-shadow(0 2px 0 ${OUTLINE});
@@ -18,6 +19,14 @@ export const gameplayStyles = `
 .tp-breadcrumb svg path + path { stroke: currentColor; stroke-width: 4.5; }
 .tp-breadcrumb:hover { color: #0f766e; transform: translateX(-2px); }
 .tp-breadcrumb:active { transform: translateY(1px); filter: drop-shadow(0 1px 0 ${OUTLINE}); }
+.tp-social-links { display: flex; gap: 2px; }
+.tp-social-link { width: 36px; height: 36px; display: grid; place-items: center; pointer-events: auto; color: #0d9488;
+  filter: drop-shadow(0 2px 0 ${OUTLINE}); -webkit-tap-highlight-color: transparent; transition: transform 0.12s ease; }
+.tp-social-link svg { width: 22px; height: 22px; overflow: visible; }
+.tp-social-link svg path { fill: currentColor; stroke: #fffaf0; stroke-width: 4; stroke-linejoin: round; paint-order: stroke; }
+.tp-social-link:hover { color: #0f766e; transform: translateY(-2px); }
+.tp-social-link:active { transform: translateY(1px); filter: drop-shadow(0 1px 0 ${OUTLINE}); }
+html.touch .tp-social-link { width: 44px; height: 44px; }
 .tp-quests-pill { font: inherit; font-size: 13px; color: ${OUTLINE}; padding: 5px 13px; border-radius: 999px; box-shadow: 0 3px 0 ${OUTLINE};
   white-space: nowrap; cursor: pointer; pointer-events: auto;
   -webkit-tap-highlight-color: transparent; }
@@ -111,6 +120,8 @@ html.touch .tp-hint { pointer-events: none; white-space: normal; text-align: cen
 @keyframes tp-pill-pulse { 50% { transform: scale(1.12); background: #fff0b8; } }
 
 @media (max-width: 600px) {
+  .tp-author-links { flex-direction: column; align-items: flex-start; gap: 4px; }
+  .tp-social-links { margin-left: -6px; }
   .tp-checklist { top: calc(46px + env(safe-area-inset-top)); }
   .tp-quests-pill { font-size: 11px; padding: 4px 9px; }
 }

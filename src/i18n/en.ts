@@ -4,6 +4,8 @@ export const en = {
     touchHint: 'Drag low to walk · drag high to look · pinch to zoom · tap yourself to emote',
     questsPill: '📜 Quests {completed}/{total}',
     questCount: '{completed}/{total}',
+    githubLink: 'Tiny Kalmar source code on GitHub',
+    linkedinLink: 'Tiberius Gherac on LinkedIn',
   },
   intro: {
     tagline: 'Kalmar and Öland on a tiny planet',
