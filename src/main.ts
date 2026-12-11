@@ -50,6 +50,7 @@ import { pockets, type Pocket } from './kalmar/world/layout'
 import { pathRoutes } from './kalmar/world/pathRoutes'
 import { createMuteButton, createSoundscape } from './audio/soundscape'
 import { ambienceAmountsAt, footstepSurfaceAt } from './kalmar/world/surfaceSound'
+import { logConsoleGreeting } from './consoleGreeting'
 
 const SUN_DISTANCE = 30
 const SHADOW_REACH_ABOVE = 18
@@ -150,6 +151,7 @@ function emoteChoices() {
   return [...emojiChoices, ...gestureChoices]
 }
 
+logConsoleGreeting()
 const loadingScreen = createLoadingScreen()
 const avatarAssetsReady = loadAvatarAssets()
 const creatureModelsReady = loadCreatureModels()
