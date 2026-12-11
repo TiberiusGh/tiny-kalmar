@@ -50,7 +50,9 @@ export function routeClearance(collider: Collider, groundAt: (direction: Vector3
     },
     gapAt(direction, feetRadius) {
       const up = direction.clone().normalize()
-      const nearest = Math.min(...WALKER_BODY_HEIGHTS.map((height) => collider.bvh.closestPointToPoint(up.clone().multiplyScalar(feetRadius + height))!.distance))
+      const nearest = Math.min(
+        ...WALKER_BODY_HEIGHTS.map((height) => collider.bvh.closestPointToPoint(up.clone().multiplyScalar(feetRadius + height))!.distance),
+      )
       return nearest - WALKER_BODY_RADIUS
     },
   }
@@ -61,7 +63,13 @@ function densifiedForClearance(directions: Vector3[]) {
   directions.slice(0, -1).forEach((from, index) => {
     const to = directions[index + 1]
     const steps = Math.max(1, Math.ceil((from.angleTo(to) * SEA_RADIUS) / CLEARANCE_SPACING))
-    for (let step = 0; step < steps; step++) dense.push(from.clone().lerp(to, step / steps).normalize())
+    for (let step = 0; step < steps; step++)
+      dense.push(
+        from
+          .clone()
+          .lerp(to, step / steps)
+          .normalize(),
+      )
   })
   return [...dense, directions[directions.length - 1].clone()]
 }
@@ -76,7 +84,10 @@ function rightOf(directions: Vector3[], index: number) {
 }
 
 function offsetDirection(direction: Vector3, right: Vector3, offset: number) {
-  return direction.clone().addScaledVector(right, offset / SEA_RADIUS).normalize()
+  return direction
+    .clone()
+    .addScaledVector(right, offset / SEA_RADIUS)
+    .normalize()
 }
 
 function continuousFloors(clearance: RouteClearance, directions: Vector3[]) {
@@ -131,7 +142,10 @@ export function isStraightWalkClear(clearance: RouteClearance, from: RouteEnd, t
   const steps = Math.max(1, Math.ceil((from.direction.angleTo(to.direction) * SEA_RADIUS) / CLEARANCE_SPACING))
   let level = from.feetRadius
   for (let step = 1; step <= steps; step++) {
-    const direction = from.direction.clone().lerp(to.direction, step / steps).normalize()
+    const direction = from.direction
+      .clone()
+      .lerp(to.direction, step / steps)
+      .normalize()
     const floor = clearance.floorNear(direction, level)
     if (Math.abs(floor - level) > STEP_UP_HEIGHT) return false
     if (clearance.gapAt(direction, floor) < 0) return false

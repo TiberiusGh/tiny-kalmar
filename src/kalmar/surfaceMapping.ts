@@ -23,7 +23,11 @@ export function tangentFrameMapping(axes: TangentAxes): SurfaceMapping {
       if (distance < 1e-9) return axes.up.clone()
       const polarAngle = distance / SEA_RADIUS
       const horizontal = Math.sin(polarAngle) / distance
-      return axes.up.clone().multiplyScalar(Math.cos(polarAngle)).addScaledVector(axes.east, east * horizontal).addScaledVector(axes.north, north * horizontal)
+      return axes.up
+        .clone()
+        .multiplyScalar(Math.cos(polarAngle))
+        .addScaledVector(axes.east, east * horizontal)
+        .addScaledVector(axes.north, north * horizontal)
     },
   }
 }

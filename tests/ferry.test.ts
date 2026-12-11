@@ -53,7 +53,9 @@ function dessiSamples() {
 
 function bridgeDeckLine() {
   const mapping = placementMapping(pockets.olandsbron)
-  return Array.from({ length: DECK_LINE_SAMPLE_COUNT + 1 }, (_, index) => mapping.directionAt([0, -BRIDGE_HALF_LENGTH + (index / DECK_LINE_SAMPLE_COUNT) * BRIDGE_HALF_LENGTH * 2]))
+  return Array.from({ length: DECK_LINE_SAMPLE_COUNT + 1 }, (_, index) =>
+    mapping.directionAt([0, -BRIDGE_HALF_LENGTH + (index / DECK_LINE_SAMPLE_COUNT) * BRIDGE_HALF_LENGTH * 2]),
+  )
 }
 
 describe('M/S Dessi route', () => {
@@ -71,7 +73,10 @@ describe('M/S Dessi route', () => {
 
   test('turns gently, with no kinks or S-bends tighter than a one unit radius', () => {
     const stepLength = dessiRouteLength / TURN_SAMPLE_COUNT
-    const turns = Array.from({ length: TURN_SAMPLE_COUNT - 1 }, (_, index) => dessiHeadingAt(index / TURN_SAMPLE_COUNT).angleTo(dessiHeadingAt((index + 1) / TURN_SAMPLE_COUNT)) / stepLength)
+    const turns = Array.from(
+      { length: TURN_SAMPLE_COUNT - 1 },
+      (_, index) => dessiHeadingAt(index / TURN_SAMPLE_COUNT).angleTo(dessiHeadingAt((index + 1) / TURN_SAMPLE_COUNT)) / stepLength,
+    )
     expect(Math.max(...turns)).toBeLessThanOrEqual(SHARPEST_DESSI_TURN_RADIANS_PER_UNIT)
   })
 

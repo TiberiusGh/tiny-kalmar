@@ -20,10 +20,34 @@ export interface RockPalette {
   isBanded: boolean
 }
 
-export const GRANITE: RockPalette = { light: new Color('#a7a49c'), dark: new Color('#6f6d6a'), lichens: [new Color('#c3c088'), new Color('#c99f6e'), new Color('#9fae7c')], lichenChance: 0.28, isBanded: false }
-export const PINK_GRANITE: RockPalette = { light: new Color('#b89a8e'), dark: new Color('#7d6863'), lichens: [new Color('#c3c088'), new Color('#9fae7c')], lichenChance: 0.3, isBanded: false }
-export const LIMESTONE: RockPalette = { light: new Color('#cfc9b8'), dark: new Color('#9c968a'), lichens: [new Color('#d6b47a'), new Color('#b7b98a')], lichenChance: 0.25, isBanded: true }
-export const RAUK_STONE: RockPalette = { light: new Color('#a59e90'), dark: new Color('#6b645b'), lichens: [new Color('#c9a172'), new Color('#b5b07c')], lichenChance: 0.3, isBanded: true }
+export const GRANITE: RockPalette = {
+  light: new Color('#a7a49c'),
+  dark: new Color('#6f6d6a'),
+  lichens: [new Color('#c3c088'), new Color('#c99f6e'), new Color('#9fae7c')],
+  lichenChance: 0.28,
+  isBanded: false,
+}
+export const PINK_GRANITE: RockPalette = {
+  light: new Color('#b89a8e'),
+  dark: new Color('#7d6863'),
+  lichens: [new Color('#c3c088'), new Color('#9fae7c')],
+  lichenChance: 0.3,
+  isBanded: false,
+}
+export const LIMESTONE: RockPalette = {
+  light: new Color('#cfc9b8'),
+  dark: new Color('#9c968a'),
+  lichens: [new Color('#d6b47a'), new Color('#b7b98a')],
+  lichenChance: 0.25,
+  isBanded: true,
+}
+export const RAUK_STONE: RockPalette = {
+  light: new Color('#a59e90'),
+  dark: new Color('#6b645b'),
+  lichens: [new Color('#c9a172'), new Color('#b5b07c')],
+  lichenChance: 0.3,
+  isBanded: true,
+}
 
 const UP = new Vector3(0, 1, 0)
 const RADIUS_JITTER = 0.22
@@ -54,7 +78,8 @@ function faceNormal(a: Vector3, b: Vector3, c: Vector3) {
 
 function faceColor(palette: RockPalette, normal: Vector3, level: number, seed: number) {
   const upness = normal.dot(UP)
-  if (upness > LICHEN_UPNESS && stableRandom(seed * 3.3) < palette.lichenChance) return palette.lichens[Math.floor(stableRandom(seed * 4.1) * palette.lichens.length)]
+  if (upness > LICHEN_UPNESS && stableRandom(seed * 3.3) < palette.lichenChance)
+    return palette.lichens[Math.floor(stableRandom(seed * 4.1) * palette.lichens.length)]
   const shade = (upness + 1) / 2 + (stableRandom(seed * 5.7) - 0.5) * 2 * SHADE_JITTER
   const color = palette.dark.clone().lerp(palette.light, Math.min(1, Math.max(0, shade)))
   if (palette.isBanded && level % 2 === 1) color.multiplyScalar(BAND_DARKNESS)

@@ -18,7 +18,14 @@ function bikeParts(acrossCentre: number, alongPosition: number, deckTop: number,
   const pedals = at(0, hubHeight + 0.01)
   const saddle = at(-0.09, hubHeight + 0.24)
   const head = at(0.14, hubHeight + 0.26)
-  const bars = [[rear, pedals], [pedals, saddle], [rear, saddle], [saddle, head], [pedals, head], [head, front]]
+  const bars = [
+    [rear, pedals],
+    [pedals, saddle],
+    [rear, saddle],
+    [saddle, head],
+    [pedals, head],
+    [head, front],
+  ]
   return [
     wheelPart([alongPosition, hubHeight, acrossCentre - WHEEL_BASE_HALF], WHEEL_RADIUS, TYRE),
     wheelPart([alongPosition, hubHeight, acrossCentre + WHEEL_BASE_HALF], WHEEL_RADIUS, TYRE),
@@ -30,8 +37,17 @@ function bikeParts(acrossCentre: number, alongPosition: number, deckTop: number,
 
 export function bikeRackParts(deckTop: number, acrossSign: number, alongStart: number, bikeCount: number): BufferGeometry[] {
   const acrossCentre = acrossSign * 0.68
-  const rail = (acrossOffset: number) => boxPart([alongStart + (bikeCount * BIKE_BAY_SPACING) / 2 - 0.15, deckTop + RACK_RAIL_HEIGHT / 2, acrossCentre + acrossOffset], [bikeCount * BIKE_BAY_SPACING, RACK_RAIL_HEIGHT, 0.04], RACK)
-  const dividers = Array.from({ length: bikeCount + 1 }, (_, index) => boxPart([alongStart - 0.15 + index * BIKE_BAY_SPACING, deckTop + RACK_DIVIDER_HEIGHT / 2, acrossCentre], [0.025, RACK_DIVIDER_HEIGHT, 0.5], RACK))
-  const bikes = Array.from({ length: bikeCount }, (_, index) => bikeParts(acrossCentre, alongStart + index * BIKE_BAY_SPACING, deckTop, BIKE_COLORS[(index + (acrossSign > 0 ? 2 : 0)) % BIKE_COLORS.length])).flat()
+  const rail = (acrossOffset: number) =>
+    boxPart(
+      [alongStart + (bikeCount * BIKE_BAY_SPACING) / 2 - 0.15, deckTop + RACK_RAIL_HEIGHT / 2, acrossCentre + acrossOffset],
+      [bikeCount * BIKE_BAY_SPACING, RACK_RAIL_HEIGHT, 0.04],
+      RACK,
+    )
+  const dividers = Array.from({ length: bikeCount + 1 }, (_, index) =>
+    boxPart([alongStart - 0.15 + index * BIKE_BAY_SPACING, deckTop + RACK_DIVIDER_HEIGHT / 2, acrossCentre], [0.025, RACK_DIVIDER_HEIGHT, 0.5], RACK),
+  )
+  const bikes = Array.from({ length: bikeCount }, (_, index) =>
+    bikeParts(acrossCentre, alongStart + index * BIKE_BAY_SPACING, deckTop, BIKE_COLORS[(index + (acrossSign > 0 ? 2 : 0)) % BIKE_COLORS.length]),
+  ).flat()
   return [rail(-0.2), rail(0.2), ...dividers, ...bikes]
 }

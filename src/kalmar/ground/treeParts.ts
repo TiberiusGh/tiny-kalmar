@@ -61,9 +61,19 @@ export function skirt(radius: number, bottom: number, top: number, points: numbe
     const angle = Math.atan2(positions.getZ(index), positions.getX(index))
     const notch = Math.round(((angle + Math.PI) / (Math.PI * 2)) * points * 2) % 2 === 1
     if (!notch) continue
-    positions.setXYZ(index, positions.getX(index) * SKIRT_NOTCH_DEPTH, positions.getY(index) + (top - bottom) * SKIRT_NOTCH_LIFT, positions.getZ(index) * SKIRT_NOTCH_DEPTH)
+    positions.setXYZ(
+      index,
+      positions.getX(index) * SKIRT_NOTCH_DEPTH,
+      positions.getY(index) + (top - bottom) * SKIRT_NOTCH_LIFT,
+      positions.getZ(index) * SKIRT_NOTCH_DEPTH,
+    )
   }
-  return paintedGeometry(flatShaded(geometry).rotateY(spin).translate(0, (bottom + top) / 2, 0), color)
+  return paintedGeometry(
+    flatShaded(geometry)
+      .rotateY(spin)
+      .translate(0, (bottom + top) / 2, 0),
+    color,
+  )
 }
 
 export function branchToCluster(start: Vector3, target: Cluster, startRadius: number, endRadius: number, color: Color) {

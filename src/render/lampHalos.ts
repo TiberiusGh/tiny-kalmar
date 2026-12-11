@@ -25,7 +25,13 @@ function radialGlowTexture() {
 
 export function createLampHalos(lampPositions: Vector3[]) {
   const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new Float32BufferAttribute(lampPositions.flatMap((position) => position.toArray()), 3))
+  geometry.setAttribute(
+    'position',
+    new Float32BufferAttribute(
+      lampPositions.flatMap((position) => position.toArray()),
+      3,
+    ),
+  )
   const material = new PointsMaterial({
     color: HALO_COLOR,
     map: radialGlowTexture(),

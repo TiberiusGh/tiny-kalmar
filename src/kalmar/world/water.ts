@@ -115,7 +115,10 @@ export function shoreAt(direction: Vector3): Shore | null {
 }
 
 function offsetDirection(centre: Vector3, offset: Vector3) {
-  return centre.clone().addScaledVector(offset, 1 / SEA_RADIUS).normalize()
+  return centre
+    .clone()
+    .addScaledVector(offset, 1 / SEA_RADIUS)
+    .normalize()
 }
 
 function sideAndForward(chain: WaterChain, index: number) {
@@ -132,7 +135,10 @@ function capPoints(centre: Vector3, side: Vector3, forward: Vector3, radius: num
   const sign = isEnd ? 1 : -1
   return Array.from({ length: CAP_SEGMENTS - 1 }, (_, step) => {
     const angle = ((step + 1) / CAP_SEGMENTS) * Math.PI
-    const offset = side.clone().multiplyScalar(Math.cos(angle) * sign).addScaledVector(forward, Math.sin(angle) * sign)
+    const offset = side
+      .clone()
+      .multiplyScalar(Math.cos(angle) * sign)
+      .addScaledVector(forward, Math.sin(angle) * sign)
     return offsetDirection(centre, offset.multiplyScalar(radius))
   })
 }

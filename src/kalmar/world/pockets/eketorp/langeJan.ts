@@ -48,14 +48,27 @@ function towerRadiusAt(height: number) {
 }
 
 function addTowerSection(parts: PocketParts, bottom: number, top: number, color: Color) {
-  const profile = [{ radius: towerRadiusAt(bottom), height: bottom }, { radius: towerRadiusAt(top), height: top }]
+  const profile = [
+    { radius: towerRadiusAt(bottom), height: bottom },
+    { radius: towerRadiusAt(top), height: top },
+  ]
   lathe(parts.structure, LANGE_JAN_BASE, profile, SEGMENTS, color)
 }
 
 function addFoot(parts: PocketParts) {
-  const plinth: LatheStep[] = [{ radius: 0.62, height: -0.05 }, { radius: 0.62, height: PLINTH_HEIGHT }, { radius: FOOT_RADIUS, height: PLINTH_HEIGHT }]
+  const plinth: LatheStep[] = [
+    { radius: 0.62, height: -0.05 },
+    { radius: 0.62, height: PLINTH_HEIGHT },
+    { radius: FOOT_RADIUS, height: PLINTH_HEIGHT },
+  ]
   lathe(parts.structure, LANGE_JAN_BASE, plinth, SEGMENTS, COLORS.plinth)
-  const foot: LatheStep[] = [{ radius: FOOT_RADIUS, height: PLINTH_HEIGHT }, { radius: FOOT_RADIUS, height: FOOT_TOP }, { radius: FOOT_RADIUS + 0.03, height: FOOT_TOP }, { radius: FOOT_RADIUS + 0.03, height: FOOT_TOP + 0.05 }, { radius: towerRadiusAt(FOOT_TOP), height: FOOT_TOP + 0.05 }]
+  const foot: LatheStep[] = [
+    { radius: FOOT_RADIUS, height: PLINTH_HEIGHT },
+    { radius: FOOT_RADIUS, height: FOOT_TOP },
+    { radius: FOOT_RADIUS + 0.03, height: FOOT_TOP },
+    { radius: FOOT_RADIUS + 0.03, height: FOOT_TOP + 0.05 },
+    { radius: towerRadiusAt(FOOT_TOP), height: FOOT_TOP + 0.05 },
+  ]
   lathe(parts.structure, LANGE_JAN_BASE, foot, SEGMENTS, COLORS.foot)
 }
 
@@ -67,26 +80,56 @@ function wallPointAt(height: number, facing: UnitPoint): UnitPoint {
 function addOpenings(parts: PocketParts) {
   for (const facing of [SOUTH, NORTH]) {
     for (const height of WINDOW_HEIGHTS) {
-      addArchedWindow(parts.details, { centre: wallPointAt(height, facing), facing, bottom: height, width: 0.1, height: 0.2, surround: 0.025 }, { pane: COLORS.window, surround: COLORS.trim })
+      addArchedWindow(
+        parts.details,
+        { centre: wallPointAt(height, facing), facing, bottom: height, width: 0.1, height: 0.2, surround: 0.025 },
+        { pane: COLORS.window, surround: COLORS.trim },
+      )
     }
   }
   const doorCentre: UnitPoint = [LANGE_JAN_BASE[0], LANGE_JAN_BASE[1] - FOOT_RADIUS * Math.cos(Math.PI / SEGMENTS)]
-  addArchedWindow(parts.details, { centre: doorCentre, facing: SOUTH, bottom: PLINTH_HEIGHT + 0.02, width: 0.2, height: 0.42, surround: 0.04 }, { pane: COLORS.door, surround: COLORS.trim })
+  addArchedWindow(
+    parts.details,
+    { centre: doorCentre, facing: SOUTH, bottom: PLINTH_HEIGHT + 0.02, width: 0.2, height: 0.42, surround: 0.04 },
+    { pane: COLORS.door, surround: COLORS.trim },
+  )
 }
 
 function addGallery(parts: PocketParts) {
-  const corbel: LatheStep[] = [{ radius: TOP_RADIUS, height: TOWER_HEIGHT - 0.16 }, { radius: GALLERY_RADIUS, height: GALLERY_DECK - 0.04 }, { radius: GALLERY_RADIUS, height: GALLERY_DECK }, { radius: LANTERN_RADIUS + 0.04, height: GALLERY_DECK }]
+  const corbel: LatheStep[] = [
+    { radius: TOP_RADIUS, height: TOWER_HEIGHT - 0.16 },
+    { radius: GALLERY_RADIUS, height: GALLERY_DECK - 0.04 },
+    { radius: GALLERY_RADIUS, height: GALLERY_DECK },
+    { radius: LANTERN_RADIUS + 0.04, height: GALLERY_DECK },
+  ]
   lathe(parts.structure, LANGE_JAN_BASE, corbel, SEGMENTS, COLORS.white)
   const postCentres = circleRing(LANGE_JAN_BASE, GALLERY_RADIUS - 0.03, RAILING_POST_COUNT, 0)
-  postCentres.forEach((centre) => prism(parts.structure, frameAt(centre, 0.012, 0.012), GALLERY_DECK, GALLERY_DECK + RAILING_HEIGHT, COLORS.railing, COLORS.railing))
-  const rail = [{ radius: GALLERY_RADIUS - 0.01, height: GALLERY_DECK + RAILING_HEIGHT - 0.03 }, { radius: GALLERY_RADIUS - 0.01, height: GALLERY_DECK + RAILING_HEIGHT }]
+  postCentres.forEach((centre) =>
+    prism(parts.structure, frameAt(centre, 0.012, 0.012), GALLERY_DECK, GALLERY_DECK + RAILING_HEIGHT, COLORS.railing, COLORS.railing),
+  )
+  const rail = [
+    { radius: GALLERY_RADIUS - 0.01, height: GALLERY_DECK + RAILING_HEIGHT - 0.03 },
+    { radius: GALLERY_RADIUS - 0.01, height: GALLERY_DECK + RAILING_HEIGHT },
+  ]
   lathe(parts.structure, LANGE_JAN_BASE, rail, SEGMENTS, COLORS.railing)
 }
 
 function addLantern(parts: PocketParts) {
-  const base = [{ radius: LANTERN_RADIUS + 0.03, height: GALLERY_DECK }, { radius: LANTERN_RADIUS + 0.03, height: LANTERN_BOTTOM }]
+  const base = [
+    { radius: LANTERN_RADIUS + 0.03, height: GALLERY_DECK },
+    { radius: LANTERN_RADIUS + 0.03, height: LANTERN_BOTTOM },
+  ]
   lathe(parts.structure, LANGE_JAN_BASE, base, LANTERN_SEGMENTS, COLORS.lanternFrame)
-  lathe(parts.structure, LANGE_JAN_BASE, [{ radius: LANTERN_RADIUS, height: LANTERN_BOTTOM }, { radius: LANTERN_RADIUS, height: LANTERN_TOP }], LANTERN_SEGMENTS, COLORS.glass)
+  lathe(
+    parts.structure,
+    LANGE_JAN_BASE,
+    [
+      { radius: LANTERN_RADIUS, height: LANTERN_BOTTOM },
+      { radius: LANTERN_RADIUS, height: LANTERN_TOP },
+    ],
+    LANTERN_SEGMENTS,
+    COLORS.glass,
+  )
   circleRing(LANGE_JAN_BASE, LANTERN_RADIUS + 0.005, LANTERN_SEGMENTS, 0).forEach((centre) => {
     prism(parts.structure, frameAt(centre, 0.014, 0.014), LANTERN_BOTTOM, LANTERN_TOP, COLORS.lanternFrame, COLORS.lanternFrame)
   })
@@ -98,7 +141,12 @@ function addLantern(parts: PocketParts) {
     { radius: 0.05, height: LANTERN_TOP + 0.34 },
   ]
   lathe(parts.structure, LANGE_JAN_BASE, dome, LANTERN_SEGMENTS, COLORS.dome)
-  const ventilator = [{ radius: 0.05, height: LANTERN_TOP + 0.34 }, { radius: 0.07, height: LANTERN_TOP + 0.39 }, { radius: 0.04, height: LANTERN_TOP + 0.45 }, { radius: 0, height: LANTERN_TOP + 0.62 }]
+  const ventilator = [
+    { radius: 0.05, height: LANTERN_TOP + 0.34 },
+    { radius: 0.07, height: LANTERN_TOP + 0.39 },
+    { radius: 0.04, height: LANTERN_TOP + 0.45 },
+    { radius: 0, height: LANTERN_TOP + 0.62 },
+  ]
   lathe(parts.structure, LANGE_JAN_BASE, ventilator, 6, COLORS.lanternFrame)
 }
 

@@ -9,12 +9,42 @@ export const COPPER = new Color('#a9cebd')
 const COPPER_SHADE = new Color('#8bb4b5')
 const LANTERN_SHADOW = new Color('#2f3b3a')
 const GILT = new Color('#e8c25a')
-const BELL_STEPS: [number, number][] = [[1.0, 0], [0.92, 0.1], [0.94, 0.3], [0.86, 0.62], [0.62, 0.98], [0.34, 1.24], [0.26, 1.34]]
-const LANTERN_FLOOR_STEPS: [number, number][] = [[0.3, 1.34], [0.3, 1.4], [0.18, 1.4]]
-const LANTERN_CORE_STEPS: [number, number][] = [[0.18, 1.4], [0.18, 1.84]]
-const LANTERN_CAP_STEPS: [number, number][] = [[0.34, 1.84], [0.34, 1.9], [0.28, 1.98], [0.18, 2.14], [0.08, 2.26], [0.05, 2.3]]
-const FINIAL_BALL_STEPS: [number, number][] = [[0.04, 2.3], [0.08, 2.35], [0.08, 2.42], [0.04, 2.47]]
-const SPIRE_STEPS: [number, number][] = [[0.04, 2.47], [0, 3.05]]
+const BELL_STEPS: [number, number][] = [
+  [1.0, 0],
+  [0.92, 0.1],
+  [0.94, 0.3],
+  [0.86, 0.62],
+  [0.62, 0.98],
+  [0.34, 1.24],
+  [0.26, 1.34],
+]
+const LANTERN_FLOOR_STEPS: [number, number][] = [
+  [0.3, 1.34],
+  [0.3, 1.4],
+  [0.18, 1.4],
+]
+const LANTERN_CORE_STEPS: [number, number][] = [
+  [0.18, 1.4],
+  [0.18, 1.84],
+]
+const LANTERN_CAP_STEPS: [number, number][] = [
+  [0.34, 1.84],
+  [0.34, 1.9],
+  [0.28, 1.98],
+  [0.18, 2.14],
+  [0.08, 2.26],
+  [0.05, 2.3],
+]
+const FINIAL_BALL_STEPS: [number, number][] = [
+  [0.04, 2.3],
+  [0.08, 2.35],
+  [0.08, 2.42],
+  [0.04, 2.47],
+]
+const SPIRE_STEPS: [number, number][] = [
+  [0.04, 2.47],
+  [0, 3.05],
+]
 const LANTERN_POST_RADIUS = 0.26
 const LANTERN_POST_HALF_SIZE = 0.035
 const LANTERN_SEGMENTS = 8

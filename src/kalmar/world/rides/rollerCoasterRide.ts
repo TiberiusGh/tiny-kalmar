@@ -104,7 +104,9 @@ export function createRollerCoasterTrain(mapping: SurfaceMapping) {
   function stationPoints() {
     const boardingPosition = stationPlatformPoint(STATION_STOP_DISTANCE - BOARDING_CAR * CAR_SPACING)
     const exitPosition = stationPlatformPoint(STATION_STOP_DISTANCE - EXIT_DISTANCE_BEHIND_STOP)
-    const exitFacing = stationPlatformPoint(STATION_STOP_DISTANCE - EXIT_DISTANCE_BEHIND_STOP, 1.5).sub(exitPosition).normalize()
+    const exitFacing = stationPlatformPoint(STATION_STOP_DISTANCE - EXIT_DISTANCE_BEHIND_STOP, 1.5)
+      .sub(exitPosition)
+      .normalize()
     return { boardingPosition, exitPosition: exitPosition.addScaledVector(exitPosition.clone().normalize(), EXIT_LIFT), exitFacing }
   }
 

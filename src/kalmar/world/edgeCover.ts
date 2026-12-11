@@ -79,7 +79,10 @@ function addCone(soup: TriangleSoup, base: Vector3, up: Vector3, lean: Vector3, 
   const apex = base.clone().addScaledVector(up, height).add(lean)
   const ring = [0, 1, 2].map((corner) => {
     const angle = (corner / 3) * Math.PI * 2
-    return base.clone().addScaledVector(firstSide, Math.cos(angle) * radius).addScaledVector(secondSide, Math.sin(angle) * radius)
+    return base
+      .clone()
+      .addScaledVector(firstSide, Math.cos(angle) * radius)
+      .addScaledVector(secondSide, Math.sin(angle) * radius)
   })
   ring.forEach((corner, index) => soup.addFacingTriangle(corner, ring[(index + 1) % ring.length], apex, corner.clone().sub(base).add(up), color))
 }
@@ -91,8 +94,14 @@ function addGrassTuft(soup: TriangleSoup, point: UnitPoint, random: SeededRandom
   const bladeCount = random.integer(3, 4)
   for (let blade = 0; blade < bladeCount; blade++) {
     const angle = (blade / bladeCount) * Math.PI * 2 + random.range(0, 1)
-    const bladeBase = base.clone().addScaledVector(firstSide, Math.cos(angle) * 0.05).addScaledVector(secondSide, Math.sin(angle) * 0.05)
-    const lean = firstSide.clone().multiplyScalar(Math.cos(angle) * 0.05).addScaledVector(secondSide, Math.sin(angle) * 0.05)
+    const bladeBase = base
+      .clone()
+      .addScaledVector(firstSide, Math.cos(angle) * 0.05)
+      .addScaledVector(secondSide, Math.sin(angle) * 0.05)
+    const lean = firstSide
+      .clone()
+      .multiplyScalar(Math.cos(angle) * 0.05)
+      .addScaledVector(secondSide, Math.sin(angle) * 0.05)
     addCone(soup, bladeBase, up, lean, 0.05, random.range(0.09, 0.15), blade === 0 ? WEED_COLOR : color)
   }
 }

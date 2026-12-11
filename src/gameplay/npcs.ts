@@ -41,13 +41,7 @@ function orientationFrom(facing: Vector3, up: Vector3) {
   return new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(right, up, back))
 }
 
-function createNpc(options: {
-  definition: NpcDefinition
-  startDirection: Vector3
-  walkLoop: WalkLoop | undefined
-  planet: Planet
-  avatar: Avatar
-}): Npc {
+function createNpc(options: { definition: NpcDefinition; startDirection: Vector3; walkLoop: WalkLoop | undefined; planet: Planet; avatar: Avatar }): Npc {
   const { definition, startDirection, walkLoop, planet, avatar } = options
   const position = planet.surfacePosition(startDirection)
   const up = position.clone().normalize()
@@ -109,12 +103,7 @@ export function npcHeadPosition(npc: Npc) {
   return npc.positionAbove(HEAD_HEIGHT)
 }
 
-export function createNpcs(options: {
-  scene: Scene
-  planet: Planet
-  footprints: Footprint[]
-  createAvatar: (outfit: Outfit) => Avatar
-}) {
+export function createNpcs(options: { scene: Scene; planet: Planet; footprints: Footprint[]; createAvatar: (outfit: Outfit) => Avatar }) {
   const { scene, planet, footprints, createAvatar } = options
   const claimedPositions: Vector3[] = []
 

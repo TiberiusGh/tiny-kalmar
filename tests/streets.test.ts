@@ -40,7 +40,8 @@ function createPavingProbe(built: BuiltPocket) {
   const paving = pavingGeometry(built.details)
   if (paving.getAttribute('position').count === 0) return () => false
   const bvh = new MeshBVH(paving)
-  return (direction: Vector3) => bvh.raycastFirst(new Ray(direction.clone().multiplyScalar(LAND_TOP_RADIUS + PROBE_HEIGHT), direction.clone().negate()), DoubleSide) !== null
+  return (direction: Vector3) =>
+    bvh.raycastFirst(new Ray(direction.clone().multiplyScalar(LAND_TOP_RADIUS + PROBE_HEIGHT), direction.clone().negate()), DoubleSide) !== null
 }
 
 function offsetDirection(centre: Vector3, bearing: number, distance: number) {
@@ -48,7 +49,10 @@ function offsetDirection(centre: Vector3, bearing: number, distance: number) {
   const east = new Vector3().crossVectors(helper, centre).normalize()
   const north = new Vector3().crossVectors(centre, east)
   const tangent = east.multiplyScalar(Math.cos(bearing)).addScaledVector(north, Math.sin(bearing))
-  return centre.clone().addScaledVector(tangent, distance / LAND_TOP_RADIUS).normalize()
+  return centre
+    .clone()
+    .addScaledVector(tangent, distance / LAND_TOP_RADIUS)
+    .normalize()
 }
 
 function bearings() {

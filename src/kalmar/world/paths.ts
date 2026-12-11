@@ -24,7 +24,10 @@ function ribbonGeometry(directions: Vector3[], halfWidth: number, lift: number, 
   const edges = directions.map((direction, index) => {
     const side = new Vector3().crossVectors(direction, forwardAt(directions, index))
     const offset = (sign: number) => {
-      const edgeDirection = direction.clone().addScaledVector(side, (sign * halfWidth) / SEA_RADIUS).normalize()
+      const edgeDirection = direction
+        .clone()
+        .addScaledVector(side, (sign * halfWidth) / SEA_RADIUS)
+        .normalize()
       return edgeDirection.multiplyScalar(groundRadiusAt(edgeDirection) + lift)
     }
     return { left: offset(1), right: offset(-1) }

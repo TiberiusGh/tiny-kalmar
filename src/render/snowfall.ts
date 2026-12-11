@@ -20,12 +20,17 @@ function sidewaysOf(up: Vector3) {
 
 export function createSnowfall() {
   const random = createSeededRandom(SNOWFALL_SEED)
-  const offsets = Array.from({ length: FLAKE_COUNT }, () => new Vector3(random.range(-0.5, 0.5), random.range(-0.5, 0.5), random.range(-0.5, 0.5)).multiplyScalar(VOLUME_SIZE))
+  const offsets = Array.from({ length: FLAKE_COUNT }, () =>
+    new Vector3(random.range(-0.5, 0.5), random.range(-0.5, 0.5), random.range(-0.5, 0.5)).multiplyScalar(VOLUME_SIZE),
+  )
   const driftPhases = offsets.map(() => random.range(0, Math.PI * 2))
   const positions = new Float32BufferAttribute(new Float32Array(FLAKE_COUNT * 3), 3)
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', positions)
-  const flakes = new Points(geometry, new PointsMaterial({ color: '#f4f8ff', size: FLAKE_SIZE, sizeAttenuation: true, transparent: true, opacity: 0.9, depthWrite: false }))
+  const flakes = new Points(
+    geometry,
+    new PointsMaterial({ color: '#f4f8ff', size: FLAKE_SIZE, sizeAttenuation: true, transparent: true, opacity: 0.9, depthWrite: false }),
+  )
   flakes.name = 'snowfall'
   flakes.frustumCulled = false
 

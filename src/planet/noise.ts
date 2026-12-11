@@ -21,19 +21,10 @@ export function valueNoise(x: number, y: number, z: number, seed: number) {
   const fractionY = smoothstep(y - cellY)
   const fractionZ = smoothstep(z - cellZ)
 
-  const corner = (offsetX: number, offsetY: number, offsetZ: number) =>
-    hash(cellX + offsetX, cellY + offsetY, cellZ + offsetZ, seed)
+  const corner = (offsetX: number, offsetY: number, offsetZ: number) => hash(cellX + offsetX, cellY + offsetY, cellZ + offsetZ, seed)
 
-  const bottom = lerp(
-    lerp(corner(0, 0, 0), corner(1, 0, 0), fractionX),
-    lerp(corner(0, 1, 0), corner(1, 1, 0), fractionX),
-    fractionY,
-  )
-  const top = lerp(
-    lerp(corner(0, 0, 1), corner(1, 0, 1), fractionX),
-    lerp(corner(0, 1, 1), corner(1, 1, 1), fractionX),
-    fractionY,
-  )
+  const bottom = lerp(lerp(corner(0, 0, 0), corner(1, 0, 0), fractionX), lerp(corner(0, 1, 0), corner(1, 1, 0), fractionX), fractionY)
+  const top = lerp(lerp(corner(0, 0, 1), corner(1, 0, 1), fractionX), lerp(corner(0, 1, 1), corner(1, 1, 1), fractionX), fractionY)
   return lerp(bottom, top, fractionZ) * 2 - 1
 }
 

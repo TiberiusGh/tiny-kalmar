@@ -29,11 +29,12 @@ socket.onmessage = (event) => {
     pending.delete(message.id)
   }
 }
-const send = (method, params = {}) => new Promise((resolve) => {
-  const id = nextId++
-  pending.set(id, resolve)
-  socket.send(JSON.stringify({ id, method, params }))
-})
+const send = (method, params = {}) =>
+  new Promise((resolve) => {
+    const id = nextId++
+    pending.set(id, resolve)
+    socket.send(JSON.stringify({ id, method, params }))
+  })
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds))
 const evaluate = async (expression) => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result
 
@@ -50,7 +51,9 @@ await evaluate(`document.querySelectorAll('body > *:not(#app)').forEach((element
 
 const shots = []
 for (const [pocketId, east, north] of spots) {
-  const result = await evaluate(`(() => { try { window.tinyPlanet.teleportToPocket('${pocketId}', ${east}, ${north}); return 'ok' } catch (error) { return String(error) } })()`)
+  const result = await evaluate(
+    `(() => { try { window.tinyPlanet.teleportToPocket('${pocketId}', ${east}, ${north}); return 'ok' } catch (error) { return String(error) } })()`,
+  )
   if (result?.result?.value !== 'ok') console.log(`spot ${pocketId} ${east},${north}: ${JSON.stringify(result?.result?.value)}`)
   await wait(1800)
   shots.push((await send('Page.captureScreenshot', { format: 'png' })).result.data)

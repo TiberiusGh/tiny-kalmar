@@ -56,7 +56,10 @@ function shrunkCrown(crown: BufferGeometry) {
   crown.computeBoundingSphere()
   const centre = crown.boundingSphere!.center
   const scale = 1 - CROWN_SOFT_EDGE_SHARE
-  const aboutCentre = new Matrix4().makeTranslation(centre.x, centre.y, centre.z).multiply(new Matrix4().makeScale(scale, scale, scale)).multiply(new Matrix4().makeTranslation(-centre.x, -centre.y, -centre.z))
+  const aboutCentre = new Matrix4()
+    .makeTranslation(centre.x, centre.y, centre.z)
+    .multiply(new Matrix4().makeScale(scale, scale, scale))
+    .multiply(new Matrix4().makeTranslation(-centre.x, -centre.y, -centre.z))
   return crown.clone().applyMatrix4(aboutCentre)
 }
 
@@ -134,7 +137,10 @@ function hedgePavementFailures() {
           const vertex = new Vector3(hedge.positions[index], hedge.positions[index + 1], hedge.positions[index + 2])
           if (vertex.length() - LAND_TOP_RADIUS > HEDGE_BASE_HEIGHT) continue
           const paved = pavedPocketAt(vertex.clone().normalize())
-          if (paved) return [`${built.id} hedge at ${JSON.stringify(localPoint(built.pocket, vertex.clone().normalize()))} grows on pavement, rails or a lane in ${paved.id}`]
+          if (paved)
+            return [
+              `${built.id} hedge at ${JSON.stringify(localPoint(built.pocket, vertex.clone().normalize()))} grows on pavement, rails or a lane in ${paved.id}`,
+            ]
         }
         return []
       }),

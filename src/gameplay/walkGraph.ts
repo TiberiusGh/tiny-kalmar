@@ -53,7 +53,12 @@ function cumulativeDistances(directions: Vector3[]) {
 
 function densifiedSegment(from: Vector3, to: Vector3) {
   const steps = Math.max(1, Math.ceil(arcDistance(from, to) / SAMPLE_SPACING))
-  return Array.from({ length: steps }, (_, step) => from.clone().lerp(to, step / steps).normalize())
+  return Array.from({ length: steps }, (_, step) =>
+    from
+      .clone()
+      .lerp(to, step / steps)
+      .normalize(),
+  )
 }
 
 function densified(directions: Vector3[]) {
@@ -107,7 +112,12 @@ function junctionIndexFor(junctions: RouteEnd[][], end: RouteEnd, clearance: Rou
   return junctions.length - 1
 }
 
-function* walkRouteInSteps({ directions: authored, lateralLimit }: RouteGeometry, places: Vector3[], junctions: RouteEnd[][], clearance: RouteClearance): Generator<void, WalkRoute> {
+function* walkRouteInSteps(
+  { directions: authored, lateralLimit }: RouteGeometry,
+  places: Vector3[],
+  junctions: RouteEnd[][],
+  clearance: RouteClearance,
+): Generator<void, WalkRoute> {
   const { directions, feetRadii, leftRoom, rightRoom } = yield* clearedRouteInSteps(authored, lateralLimit, clearance)
   const roomEverywhere = Math.min(lateralLimit, ...leftRoom, ...rightRoom)
   const distances = cumulativeDistances(directions)

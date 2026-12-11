@@ -9,8 +9,14 @@ import { addLamps } from './olandsBridge/lamps'
 import { addMainlandDessiQuay } from './dessiQuays'
 
 const GRAVEL_COLOR = new Color('#ecdcb4')
-const ISLAND_END_LANE: UnitPoint[] = [[0, -6.4], [0, -3]]
-const MAINLAND_TREES: UnitPoint[] = [[-3, 5.6], [-5.2, 4.2]]
+const ISLAND_END_LANE: UnitPoint[] = [
+  [0, -6.4],
+  [0, -3],
+]
+const MAINLAND_TREES: UnitPoint[] = [
+  [-3, 5.6],
+  [-5.2, 4.2],
+]
 
 function build(parts: PocketParts) {
   asEntity('bridge', () => {
@@ -33,12 +39,35 @@ export const olandsBridge: PocketKit = {
   build,
   flatRadius: 7,
   waterBodies: [
-    { points: [[-4.5, 0.6], [-1.8, 1], [1.8, 1], [4.5, 0.6]], radii: [2.4, 4, 4, 2.4] },
-    { points: [[1.8, 1.8], [4, 2.2], [5.5, 1.6]], radii: [1.6, 2.4, 1.6] },
+    {
+      points: [
+        [-4.5, 0.6],
+        [-1.8, 1],
+        [1.8, 1],
+        [4.5, 0.6],
+      ],
+      radii: [2.4, 4, 4, 2.4],
+    },
+    {
+      points: [
+        [1.8, 1.8],
+        [4, 2.2],
+        [5.5, 1.6],
+      ],
+      radii: [1.6, 2.4, 1.6],
+    },
   ],
   places: {},
   walkRoutes: [
-    [[0, -6.4], [0, 0], [0, 6.4]],
-    [[0, 6.4], [0, 0], [0, -6.4]],
+    [
+      [0, -6.4],
+      [0, 0],
+      [0, 6.4],
+    ],
+    [
+      [0, 6.4],
+      [0, 0],
+      [0, -6.4],
+    ],
   ],
 }

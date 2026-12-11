@@ -13,5 +13,11 @@ const FLOCK_SPOTS: { pocket: PocketId; kind: FlockDefinition['kind']; count: num
 ]
 
 export function kalmarFlocks(): FlockDefinition[] {
-  return FLOCK_SPOTS.map((spot) => ({ centre: globeDirection(pockets[spot.pocket]), radius: spot.radius, height: spot.height, count: spot.count, kind: spot.kind }))
+  return FLOCK_SPOTS.map((spot) => ({
+    centre: globeDirection(pockets[spot.pocket]),
+    radius: spot.radius,
+    height: spot.height,
+    count: spot.count,
+    kind: spot.kind,
+  }))
 }

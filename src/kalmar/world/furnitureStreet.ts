@@ -52,12 +52,67 @@ function addBinRibs(structure: TriangleSoup, point: UnitPoint) {
 export function addBin(structure: TriangleSoup, point: UnitPoint) {
   asEntity('bin', () => {
     recordSolid('bin', frameAt(point, 0.15, 0.15))
-    lathe(structure, point, [{ radius: 0.13, height: 0 }, { radius: 0.13, height: 0.05 }, { radius: 0.12, height: 0.06 }, { radius: 0.15, height: 0.4 }], BIN_SIDES, BIN_BODY)
-    lathe(structure, point, [{ radius: 0.125, height: 0.15 }, { radius: 0.13, height: 0.19 }], BIN_SIDES, BIN_LID)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.13, height: 0 },
+        { radius: 0.13, height: 0.05 },
+        { radius: 0.12, height: 0.06 },
+        { radius: 0.15, height: 0.4 },
+      ],
+      BIN_SIDES,
+      BIN_BODY,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.125, height: 0.15 },
+        { radius: 0.13, height: 0.19 },
+      ],
+      BIN_SIDES,
+      BIN_LID,
+    )
     addBinRibs(structure, point)
-    lathe(structure, point, [{ radius: 0.16, height: 0.38 }, { radius: 0.16, height: 0.42 }, { radius: 0.14, height: 0.42 }, { radius: 0.14, height: 0.44 }], BIN_SIDES, BIN_LID)
-    lathe(structure, point, [{ radius: 0.14, height: 0.44 }, { radius: 0.145, height: 0.46 }, { radius: 0.13, height: 0.46 }, { radius: 0.13, height: 0.44 }], BIN_SIDES, BIN_LINER)
-    lathe(structure, point, [{ radius: 0.135, height: 0.44 }, { radius: 0.11, height: 0.5 }, { radius: 0.05, height: 0.535 }, { radius: 0.03, height: 0.535 }, { radius: 0.03, height: 0.56 }, { radius: 0, height: 0.565 }], BIN_SIDES, BIN_LID_TOP)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.16, height: 0.38 },
+        { radius: 0.16, height: 0.42 },
+        { radius: 0.14, height: 0.42 },
+        { radius: 0.14, height: 0.44 },
+      ],
+      BIN_SIDES,
+      BIN_LID,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.14, height: 0.44 },
+        { radius: 0.145, height: 0.46 },
+        { radius: 0.13, height: 0.46 },
+        { radius: 0.13, height: 0.44 },
+      ],
+      BIN_SIDES,
+      BIN_LINER,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.135, height: 0.44 },
+        { radius: 0.11, height: 0.5 },
+        { radius: 0.05, height: 0.535 },
+        { radius: 0.03, height: 0.535 },
+        { radius: 0.03, height: 0.56 },
+        { radius: 0, height: 0.565 },
+      ],
+      BIN_SIDES,
+      BIN_LID_TOP,
+    )
     const space = localSpace(point, 0)
     box(structure, space, { along: 0.145, across: 0, halfLength: 0.008, halfWidth: 0.045, bottom: 0.25, top: 0.32 }, BIN_LABEL)
   })
@@ -66,9 +121,44 @@ export function addBin(structure: TriangleSoup, point: UnitPoint) {
 export function addBollard(structure: TriangleSoup, point: UnitPoint) {
   asEntity('bollard', () => {
     recordSolid('bollard', frameAt(point, 0.07, 0.07))
-    lathe(structure, point, [{ radius: 0.075, height: 0 }, { radius: 0.075, height: 0.03 }, { radius: 0.06, height: 0.06 }, { radius: 0.055, height: 0.3 }], BOLLARD_SIDES, BOLLARD_BODY)
-    lathe(structure, point, [{ radius: 0.058, height: 0.3 }, { radius: 0.058, height: 0.35 }], BOLLARD_SIDES, BOLLARD_BAND)
-    lathe(structure, point, [{ radius: 0.055, height: 0.35 }, { radius: 0.055, height: 0.37 }, { radius: 0.068, height: 0.385 }, { radius: 0.068, height: 0.4 }, { radius: 0.05, height: 0.44 }, { radius: 0.025, height: 0.46 }, { radius: 0.025, height: 0.48 }, { radius: 0, height: 0.49 }], BOLLARD_SIDES, BOLLARD_BODY)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.075, height: 0 },
+        { radius: 0.075, height: 0.03 },
+        { radius: 0.06, height: 0.06 },
+        { radius: 0.055, height: 0.3 },
+      ],
+      BOLLARD_SIDES,
+      BOLLARD_BODY,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.058, height: 0.3 },
+        { radius: 0.058, height: 0.35 },
+      ],
+      BOLLARD_SIDES,
+      BOLLARD_BAND,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.055, height: 0.35 },
+        { radius: 0.055, height: 0.37 },
+        { radius: 0.068, height: 0.385 },
+        { radius: 0.068, height: 0.4 },
+        { radius: 0.05, height: 0.44 },
+        { radius: 0.025, height: 0.46 },
+        { radius: 0.025, height: 0.48 },
+        { radius: 0, height: 0.49 },
+      ],
+      BOLLARD_SIDES,
+      BOLLARD_BODY,
+    )
   })
 }
 
@@ -91,15 +181,47 @@ function addCrossArm(structure: TriangleSoup, space: LocalSpace, height: number,
   box(structure, space, { along: 0, across: 0.07, halfLength, halfWidth: 0.03, bottom: height - 0.06, top: height }, POLE_WOOD_DARK)
   for (const side of [-1, 1]) {
     rod(structure, space.position(0, 0.065, height - 0.35), space.position(side * halfLength * 0.7, 0.065, height - 0.06), 0.012, WIRE_COLOR, 3)
-    lathe(structure, space.point(side * (halfLength - 0.04), 0.07), [{ radius: 0.02, height }, { radius: 0.03, height: height + 0.03 }, { radius: 0.02, height: height + 0.05 }, { radius: 0.028, height: height + 0.07 }, { radius: 0.012, height: height + 0.09 }], 5, INSULATOR)
+    lathe(
+      structure,
+      space.point(side * (halfLength - 0.04), 0.07),
+      [
+        { radius: 0.02, height },
+        { radius: 0.03, height: height + 0.03 },
+        { radius: 0.02, height: height + 0.05 },
+        { radius: 0.028, height: height + 0.07 },
+        { radius: 0.012, height: height + 0.09 },
+      ],
+      5,
+      INSULATOR,
+    )
   }
 }
 
 function addUtilityPole(structure: TriangleSoup, point: UnitPoint) {
   asEntity('utilityPole', () => {
     recordSolid('utilityPole', frameAt(point, 0.08, 0.08))
-    lathe(structure, point, [{ radius: 0.07, height: 0 }, { radius: 0.06, height: 1.2 }, { radius: 0.05, height: POLE_WIRE_HEIGHT + 0.12 }, { radius: 0.035, height: POLE_WIRE_HEIGHT + 0.16 }], 7, POLE_WOOD)
-    lathe(structure, point, [{ radius: 0.075, height: 0 }, { radius: 0.073, height: 0.25 }], 7, POLE_WOOD_DARK)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.07, height: 0 },
+        { radius: 0.06, height: 1.2 },
+        { radius: 0.05, height: POLE_WIRE_HEIGHT + 0.12 },
+        { radius: 0.035, height: POLE_WIRE_HEIGHT + 0.16 },
+      ],
+      7,
+      POLE_WOOD,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.075, height: 0 },
+        { radius: 0.073, height: 0.25 },
+      ],
+      7,
+      POLE_WOOD_DARK,
+    )
     const space = localSpace(point, 0)
     addCrossArm(structure, space, POLE_WIRE_HEIGHT, 0.24)
     addCrossArm(structure, space, POLE_WIRE_HEIGHT - WIRE_LOWER_OFFSET, 0.18)
@@ -115,9 +237,22 @@ function addUtilityPole(structure: TriangleSoup, point: UnitPoint) {
 function addStreetLuminaire(structure: TriangleSoup, space: LocalSpace) {
   const armPoints = [space.position(0, 0, 2.0), space.position(0.06, 0, 2.15), space.position(0.16, 0, 2.21), space.position(0.3, 0, 2.22)]
   rodPath(structure, armPoints, 0.022, LAMP_ARM, 5)
-  const outline: [number, number][] = [[0.24, -0.06], [0.42, -0.05], [0.46, 0], [0.42, 0.05], [0.24, 0.06]]
+  const outline: [number, number][] = [
+    [0.24, -0.06],
+    [0.42, -0.05],
+    [0.46, 0],
+    [0.42, 0.05],
+    [0.24, 0.06],
+  ]
   polygonBoard(structure, space, outline, 2.14, 2.2, LAMP_ARM)
-  polygonBoard(structure, space, scaledOutline(outline, 0.97, 0.75).map(([along, across]) => [along + 0.01, across]), 2.12, 2.14, LAMP_GLASS)
+  polygonBoard(
+    structure,
+    space,
+    scaledOutline(outline, 0.97, 0.75).map(([along, across]) => [along + 0.01, across]),
+    2.12,
+    2.14,
+    LAMP_GLASS,
+  )
   loft(structure, space, { outline, height: 2.2 }, { outline: scaledOutline(outline, 0.92, 0.6), height: 2.24 }, LAMP_ARM)
 }
 
@@ -125,8 +260,30 @@ export function addPoleWithLamp(structure: TriangleSoup, point: UnitPoint, headi
   asEntity('lampPost', () => {
     recordSolid('lampPost', frameAt(point, 0.08, 0.08, headingDegrees))
     const space = localSpace(point, headingDegrees)
-    lathe(structure, point, [{ radius: 0.075, height: 0 }, { radius: 0.075, height: 0.04 }, { radius: 0.055, height: 0.08 }, { radius: 0.05, height: 0.5 }, { radius: 0.035, height: 2.02 }], 7, LAMP_ARM)
-    lathe(structure, point, [{ radius: 0.058, height: 0.35 }, { radius: 0.058, height: 0.5 }, { radius: 0.05, height: 0.52 }], 7, LAMP_DOOR)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.075, height: 0 },
+        { radius: 0.075, height: 0.04 },
+        { radius: 0.055, height: 0.08 },
+        { radius: 0.05, height: 0.5 },
+        { radius: 0.035, height: 2.02 },
+      ],
+      7,
+      LAMP_ARM,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.058, height: 0.35 },
+        { radius: 0.058, height: 0.5 },
+        { radius: 0.05, height: 0.52 },
+      ],
+      7,
+      LAMP_DOOR,
+    )
     addStreetLuminaire(structure, space)
   })
 }

@@ -52,13 +52,11 @@ function isCanvasTouch(event: PointerEvent) {
 }
 
 function isInPortraitJoystickZone(clientX: number, clientY: number): boolean {
-  return clientY > window.innerHeight * (1 - JOYSTICK_ZONE_HEIGHT_SHARE_PORTRAIT)
-    && clientX < window.innerWidth * JOYSTICK_ZONE_WIDTH_SHARE_PORTRAIT
+  return clientY > window.innerHeight * (1 - JOYSTICK_ZONE_HEIGHT_SHARE_PORTRAIT) && clientX < window.innerWidth * JOYSTICK_ZONE_WIDTH_SHARE_PORTRAIT
 }
 
 function isInLandscapeJoystickZone(clientX: number, clientY: number): boolean {
-  return clientY > window.innerHeight * JOYSTICK_ZONE_HEIGHT_SHARE_LANDSCAPE
-    && clientX < window.innerWidth * JOYSTICK_ZONE_WIDTH_SHARE_LANDSCAPE
+  return clientY > window.innerHeight * JOYSTICK_ZONE_HEIGHT_SHARE_LANDSCAPE && clientX < window.innerWidth * JOYSTICK_ZONE_WIDTH_SHARE_LANDSCAPE
 }
 
 function startsJoystick(clientX: number, clientY: number): boolean {
@@ -96,11 +94,7 @@ function createTouchButton(className: string, label: string, parent: HTMLElement
   return button
 }
 
-export function createTouchControls(options: {
-  onOrbit: (deltaX: number, deltaY: number) => void
-  onZoom: (radiusDelta: number) => void
-  onTalk: () => void
-}) {
+export function createTouchControls(options: { onOrbit: (deltaX: number, deltaY: number) => void; onZoom: (radiusDelta: number) => void; onTalk: () => void }) {
   injectTouchStyles()
   const root = createElement('div', 'tp-touch', document.body)
   const joystick = createElement('div', 'tp-joystick', root)

@@ -96,14 +96,22 @@ async function fbxDocument(file: string, keptClips: string[]) {
 }
 
 async function toonTexture(image: Uint8Array) {
-  const smoothed = await sharp(Buffer.from(image)).removeAlpha().median(FUR_SMOOTHING_WINDOW).modulate({ saturation: 1.35, brightness: 1.3 }).resize(TOON_TEXTURE_SIZE).toBuffer()
+  const smoothed = await sharp(Buffer.from(image))
+    .removeAlpha()
+    .median(FUR_SMOOTHING_WINDOW)
+    .modulate({ saturation: 1.35, brightness: 1.3 })
+    .resize(TOON_TEXTURE_SIZE)
+    .toBuffer()
   return new Uint8Array(await sharp(smoothed).png({ palette: true, colours: TOON_TEXTURE_COLORS, dither: 0 }).toBuffer())
 }
 
 function removeUnusedTextureCoordinates(document: Document) {
   for (const mesh of document.getRoot().listMeshes()) {
     for (const primitive of mesh.listPrimitives()) {
-      primitive.listSemantics().filter((semantic) => semantic.startsWith('TEXCOORD_') && semantic !== 'TEXCOORD_0').forEach((semantic) => primitive.setAttribute(semantic, null))
+      primitive
+        .listSemantics()
+        .filter((semantic) => semantic.startsWith('TEXCOORD_') && semantic !== 'TEXCOORD_0')
+        .forEach((semantic) => primitive.setAttribute(semantic, null))
     }
   }
 }
@@ -132,7 +140,14 @@ async function buildCreatureModels() {
     const document = await compressed(await source.read())
     const output = `${OUTPUT_DIRECTORY}/${source.name}.glb`
     writeFileSync(output, await io.writeBinary(document))
-    console.log(output, document.getRoot().listAnimations().map((animation) => animation.getName()).join(', '))
+    console.log(
+      output,
+      document
+        .getRoot()
+        .listAnimations()
+        .map((animation) => animation.getName())
+        .join(', '),
+    )
   }
 }
 

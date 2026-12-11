@@ -27,6 +27,6 @@ export const hospital: PocketKit = {
   build,
   flatRadius: 8.5,
   waterBodies: [],
-  places: { 'Länssjukhuset': MAIN_SQUARE, Psykiatrin: PSYCHIATRY_SPOT },
+  places: { Länssjukhuset: MAIN_SQUARE, Psykiatrin: PSYCHIATRY_SPOT },
   walkRoutes: WALK_ROUTES,
 }

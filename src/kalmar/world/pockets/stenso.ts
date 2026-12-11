@@ -15,17 +15,42 @@ const LANES: UnitPoint[][] = [
   [ARENA_ENTRANCE, [3, 0.1], CENTRE],
   [ANGO_ENTRANCE, [-2.6, -1.4], CENTRE],
 ]
-const CANAL: WaterBodyDefinition = { points: [[-2, -5], [0, -5.4], [2.3, -4.9], [4.2, -3.4]], radii: [0.7, 0.7, 0.7, 0.7] }
+const CANAL: WaterBodyDefinition = {
+  points: [
+    [-2, -5],
+    [0, -5.4],
+    [2.3, -4.9],
+    [4.2, -3.4],
+  ],
+  radii: [0.7, 0.7, 0.7, 0.7],
+}
 const BOULDER_CENTRE: UnitPoint = [0.9, 0.9]
 const BOULDER_SEED = 8500
-const LILY_PAD_SPOTS: UnitPoint[] = [[-1, -5.0], [1.2, -5.25], [3.3, -4.3]]
-const REED_SPOTS: UnitPoint[] = [[0.2, -4.85], [-1.7, -4.55], [-0.4, -5.9], [2.4, -5.5]]
+const LILY_PAD_SPOTS: UnitPoint[] = [
+  [-1, -5.0],
+  [1.2, -5.25],
+  [3.3, -4.3],
+]
+const REED_SPOTS: UnitPoint[] = [
+  [0.2, -4.85],
+  [-1.7, -4.55],
+  [-0.4, -5.9],
+  [2.4, -5.5],
+]
 const LILY_PAD_LIFT = 0.012
 const REED_SINK = 0.1
 const GRAVEL_COLOR = new Color('#cbb98e')
 const SMALL_STONE_ANGLES_DEGREES = [0, 30, 60, 90, 120]
 const SMALL_STONE_DISTANCE = 0.85
-const OAKS: UnitPoint[] = [[-5.6, -0.8], [-3, 4.9], [3.2, -2.4], [5.3, 3], [-1.2, -3], [1.5, 5.6], [-5.4, 4.2]]
+const OAKS: UnitPoint[] = [
+  [-5.6, -0.8],
+  [-3, 4.9],
+  [3.2, -2.4],
+  [5.3, 3],
+  [-1.2, -3],
+  [1.5, 5.6],
+  [-5.4, 4.2],
+]
 
 function addGlacialBoulder(parts: PocketParts) {
   addBoulder(parts.structure, BOULDER_CENTRE, 0.66, 1.12, BOULDER_SEED, PINK_GRANITE)
@@ -38,8 +63,12 @@ function addGlacialBoulder(parts: PocketParts) {
 }
 
 function addCanalPlants(parts: PocketParts) {
-  LILY_PAD_SPOTS.forEach((spot, index) => addPlacedGeometry(parts.plants, spot, lilyPads(BOULDER_SEED + 20 + index), BOULDER_SEED + 20 + index, SEA_LEVEL_HEIGHT + LILY_PAD_LIFT))
-  REED_SPOTS.forEach((spot, index) => addPlacedGeometry(parts.plants, spot, reedClump(BOULDER_SEED + 30 + index), BOULDER_SEED + 30 + index, SEA_LEVEL_HEIGHT - REED_SINK))
+  LILY_PAD_SPOTS.forEach((spot, index) =>
+    addPlacedGeometry(parts.plants, spot, lilyPads(BOULDER_SEED + 20 + index), BOULDER_SEED + 20 + index, SEA_LEVEL_HEIGHT + LILY_PAD_LIFT),
+  )
+  REED_SPOTS.forEach((spot, index) =>
+    addPlacedGeometry(parts.plants, spot, reedClump(BOULDER_SEED + 30 + index), BOULDER_SEED + 30 + index, SEA_LEVEL_HEIGHT - REED_SINK),
+  )
 }
 
 function addFarmstead(parts: PocketParts) {

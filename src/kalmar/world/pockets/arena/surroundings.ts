@@ -36,16 +36,14 @@ const SLOTTET_CONNECTOR: UnitPoint[] = [[-2.9, 8.9], [-3.2, 6.9], ringPoint(120)
 const MALMEN_CONNECTOR: UnitPoint[] = [[8.9, 2.8], [8, 1.6], ringPoint(0)]
 const STENSO_CONNECTOR: UnitPoint[] = [[-8.1, -4.7], [-7.3, -3.6], ringPoint(210)]
 const HOSPITAL_CONNECTOR: UnitPoint[] = [[3, -8.9], [3.2, -7.4], ringPoint(-60)]
-const PITCH_APPROACH: UnitPoint[] = [[PITCH_EDGE_EAST, 0], [2.9, 1], [0, 1], [0, 0]]
-
-const ROAD_LANES: UnitPoint[][] = [
-  [...ringArc(0, 360), ringPoint(0)],
-  GATE_LANE,
-  SLOTTET_CONNECTOR,
-  MALMEN_CONNECTOR,
-  STENSO_CONNECTOR,
-  HOSPITAL_CONNECTOR,
+const PITCH_APPROACH: UnitPoint[] = [
+  [PITCH_EDGE_EAST, 0],
+  [2.9, 1],
+  [0, 1],
+  [0, 0],
 ]
+
+const ROAD_LANES: UnitPoint[][] = [[...ringArc(0, 360), ringPoint(0)], GATE_LANE, SLOTTET_CONNECTOR, MALMEN_CONNECTOR, STENSO_CONNECTOR, HOSPITAL_CONNECTOR]
 
 export const ARENA_WALK_ROUTES: UnitPoint[][] = [
   [...MALMEN_CONNECTOR, ...PITCH_APPROACH],
@@ -54,8 +52,18 @@ export const ARENA_WALK_ROUTES: UnitPoint[][] = [
   [...HOSPITAL_CONNECTOR, ...ringArc(300, 360).slice(1), ...PITCH_APPROACH],
 ]
 
-const FLAG_SPOTS: UnitPoint[] = [[6.2, 2.3], [6.2, -2.3]]
-const LAMP_SPOTS: UnitPoint[] = [[-5.5, 7.4], [4.5, 7.2], [-6.8, 0], [8.9, -2], [-3, -7.4], [2.1, -7.2]]
+const FLAG_SPOTS: UnitPoint[] = [
+  [6.2, 2.3],
+  [6.2, -2.3],
+]
+const LAMP_SPOTS: UnitPoint[] = [
+  [-5.5, 7.4],
+  [4.5, 7.2],
+  [-6.8, 0],
+  [8.9, -2],
+  [-3, -7.4],
+  [2.1, -7.2],
+]
 
 function carColor(index: number) {
   return new Color(COLORS.carPalette[index % COLORS.carPalette.length])
@@ -86,6 +94,14 @@ export function addArenaSurroundings(parts: PocketParts) {
   addParkingLots(parts)
   FLAG_SPOTS.forEach((spot, index) => addFlag(parts, spot, index % 2 === 0 ? COLORS.red : COLORS.white))
   LAMP_SPOTS.forEach((spot) => addLampPost(parts.structure, spot))
-  addTrees(parts, [[-9.4, 5.4], [-5.2, -9.4], [9.8, -1.6]], 6100)
+  addTrees(
+    parts,
+    [
+      [-9.4, 5.4],
+      [-5.2, -9.4],
+      [9.8, -1.6],
+    ],
+    6100,
+  )
   addMeadowGrass(parts, frameAt([-8.4, 6], 1.5, 1.5), 40, 6201)
 }

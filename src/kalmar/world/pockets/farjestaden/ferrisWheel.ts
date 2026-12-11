@@ -33,7 +33,10 @@ function rimPoint(hub: UnitPoint, angleDegrees: number): WheelPoint {
 
 function addBeam(soup: TriangleSoup, east: number, from: WheelPoint, to: WheelPoint, halfWidth: number, color: Color) {
   const northSpan = to.point[1] - from.point[1]
-  const heightAt = (offset: number) => ([, north]: UnitPoint) => from.height + ((north - from.point[1]) / northSpan) * (to.height - from.height) + offset
+  const heightAt =
+    (offset: number) =>
+    ([, north]: UnitPoint) =>
+      from.height + ((north - from.point[1]) / northSpan) * (to.height - from.height) + offset
   addSlantedBox(soup, {
     start: [east, from.point[1]],
     end: [east, to.point[1]],

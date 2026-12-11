@@ -48,7 +48,9 @@ describe('ferris wheel', () => {
 
 describe('roller coaster', () => {
   const rides = createRides()
-  const trackPoints = withSurfaceMapping(placementMapping(pockets.farjestaden), () => trackPosesEvery(0.04).map(({ pose }) => surfacePoint(pose.point, pose.height)))
+  const trackPoints = withSurfaceMapping(placementMapping(pockets.farjestaden), () =>
+    trackPosesEvery(0.04).map(({ pose }) => surfacePoint(pose.point, pose.height)),
+  )
   let worstDistanceFromRails = 0
   let dwellTicks = 0
 

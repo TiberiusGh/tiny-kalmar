@@ -70,22 +70,14 @@ export function createMuteButton(): HTMLButtonElement {
   return button
 }
 
-export function createSoundscape(options: {
-  footstepSurfaceAt(position: Vector3): FootstepSurface
-  ambienceAmountsAt(position: Vector3): AmbienceAmounts
-}) {
+export function createSoundscape(options: { footstepSurfaceAt(position: Vector3): FootstepSurface; ambienceAmountsAt(position: Vector3): AmbienceAmounts }) {
   const footsteps = createFootsteps()
   const ambience = createAmbience()
   const music = createMusic()
   let ambienceTimer = 0
   let ambienceAmounts: AmbienceAmounts = { windStrength: 0, gullAmount: 0, birdAmount: 0 }
 
-  function update(frame: {
-    deltaSeconds: number
-    position: Vector3
-    horizontalSpeed: number
-    inAir: boolean
-  }) {
+  function update(frame: { deltaSeconds: number; position: Vector3; horizontalSpeed: number; inAir: boolean }) {
     footsteps.update({
       deltaSeconds: frame.deltaSeconds,
       horizontalSpeed: frame.horizontalSpeed,

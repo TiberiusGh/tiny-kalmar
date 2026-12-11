@@ -35,15 +35,92 @@ export function addRecessedOpening(soup: TriangleSoup, wall: WallSurface, openin
   const up = wallUp(wall, centreFraction)
   const along = wall.alongDirection
 
-  wallFacet(soup, wall, [[outerLeft, outerBottom, FRAME_OUTER_OUTSET], [innerLeft, innerBottom, depth], [innerLeft, innerTop, depth], [outerLeft, outerTop, FRAME_OUTER_OUTSET]], outward, colors.frame)
-  wallFacet(soup, wall, [[outerRight, outerBottom, FRAME_OUTER_OUTSET], [outerRight, outerTop, FRAME_OUTER_OUTSET], [innerRight, innerTop, depth], [innerRight, innerBottom, depth]], outward, colors.frame)
-  wallFacet(soup, wall, [[outerLeft, outerTop, FRAME_OUTER_OUTSET], [outerRight, outerTop, FRAME_OUTER_OUTSET], [innerRight, innerTop, depth], [innerLeft, innerTop, depth]], outward, colors.frame)
+  wallFacet(
+    soup,
+    wall,
+    [
+      [outerLeft, outerBottom, FRAME_OUTER_OUTSET],
+      [innerLeft, innerBottom, depth],
+      [innerLeft, innerTop, depth],
+      [outerLeft, outerTop, FRAME_OUTER_OUTSET],
+    ],
+    outward,
+    colors.frame,
+  )
+  wallFacet(
+    soup,
+    wall,
+    [
+      [outerRight, outerBottom, FRAME_OUTER_OUTSET],
+      [outerRight, outerTop, FRAME_OUTER_OUTSET],
+      [innerRight, innerTop, depth],
+      [innerRight, innerBottom, depth],
+    ],
+    outward,
+    colors.frame,
+  )
+  wallFacet(
+    soup,
+    wall,
+    [
+      [outerLeft, outerTop, FRAME_OUTER_OUTSET],
+      [outerRight, outerTop, FRAME_OUTER_OUTSET],
+      [innerRight, innerTop, depth],
+      [innerLeft, innerTop, depth],
+    ],
+    outward,
+    colors.frame,
+  )
   if (opening.hasBottomFrame) {
-    wallFacet(soup, wall, [[outerLeft, outerBottom, FRAME_OUTER_OUTSET], [innerLeft, innerBottom, depth], [innerRight, innerBottom, depth], [outerRight, outerBottom, FRAME_OUTER_OUTSET]], outward, colors.frame)
+    wallFacet(
+      soup,
+      wall,
+      [
+        [outerLeft, outerBottom, FRAME_OUTER_OUTSET],
+        [innerLeft, innerBottom, depth],
+        [innerRight, innerBottom, depth],
+        [outerRight, outerBottom, FRAME_OUTER_OUTSET],
+      ],
+      outward,
+      colors.frame,
+    )
   }
 
-  wallFacet(soup, wall, [[innerLeft, innerBottom, 0], [innerLeft, innerBottom, depth], [innerLeft, innerTop, depth], [innerLeft, innerTop, 0]], along, colors.reveal)
-  wallFacet(soup, wall, [[innerRight, innerBottom, 0], [innerRight, innerTop, 0], [innerRight, innerTop, depth], [innerRight, innerBottom, depth]], along.clone().negate(), colors.reveal)
-  wallFacet(soup, wall, [[innerLeft, innerTop, 0], [innerRight, innerTop, 0], [innerRight, innerTop, depth], [innerLeft, innerTop, depth]], up.clone().negate(), colors.reveal)
+  wallFacet(
+    soup,
+    wall,
+    [
+      [innerLeft, innerBottom, 0],
+      [innerLeft, innerBottom, depth],
+      [innerLeft, innerTop, depth],
+      [innerLeft, innerTop, 0],
+    ],
+    along,
+    colors.reveal,
+  )
+  wallFacet(
+    soup,
+    wall,
+    [
+      [innerRight, innerBottom, 0],
+      [innerRight, innerTop, 0],
+      [innerRight, innerTop, depth],
+      [innerRight, innerBottom, depth],
+    ],
+    along.clone().negate(),
+    colors.reveal,
+  )
+  wallFacet(
+    soup,
+    wall,
+    [
+      [innerLeft, innerTop, 0],
+      [innerRight, innerTop, 0],
+      [innerRight, innerTop, depth],
+      [innerLeft, innerTop, depth],
+    ],
+    up.clone().negate(),
+    colors.reveal,
+  )
   wallPanel(soup, wall, centreFraction, opening.width, innerBottom, opening.height, INFILL_OUTSET, colors.infill)
 }

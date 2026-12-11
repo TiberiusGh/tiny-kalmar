@@ -85,7 +85,10 @@ function pierAlongPositions() {
 }
 
 function addTaperedColumn(soup: TriangleSoup, centre: UnitPoint, topHalfSize: number, girderBottom: number) {
-  const profile = [{ radius: (topHalfSize + PIER_TAPER) * Math.SQRT2, height: PIER_BOTTOM_HEIGHT }, { radius: topHalfSize * Math.SQRT2, height: girderBottom }]
+  const profile = [
+    { radius: (topHalfSize + PIER_TAPER) * Math.SQRT2, height: PIER_BOTTOM_HEIGHT },
+    { radius: topHalfSize * Math.SQRT2, height: girderBottom },
+  ]
   lathe(soup, centre, profile, 4, COLORS.concrete, Math.PI / 4)
 }
 

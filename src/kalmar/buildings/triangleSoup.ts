@@ -23,7 +23,11 @@ export class TriangleSoup {
 
   private addSplitTriangle(longest: { from: Vector3; to: Vector3; opposite: Vector3 }, color: Color) {
     const { from, to, opposite } = longest
-    const middle = from.clone().add(to).multiplyScalar(0.5).setLength((from.length() + to.length()) / 2)
+    const middle = from
+      .clone()
+      .add(to)
+      .multiplyScalar(0.5)
+      .setLength((from.length() + to.length()) / 2)
     this.addTriangle(from, middle, opposite, color)
     this.addTriangle(middle, to, opposite, color)
   }

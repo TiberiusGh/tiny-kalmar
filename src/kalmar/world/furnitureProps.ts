@@ -59,7 +59,8 @@ const SWEDISH_ROWS = [0, 0.4, 0.6, 1]
 
 function addPlanterBox(structure: TriangleSoup, space: LocalSpace) {
   box(structure, space, { along: 0, across: 0, halfLength: 0.335, halfWidth: 0.145, bottom: 0.02, top: 0.27 }, PLANTER_WOOD, PLANTER_SOIL)
-  for (const bottom of [0.1, 0.18]) box(structure, space, { along: 0, across: 0, halfLength: 0.34, halfWidth: 0.15, bottom, top: bottom + 0.012 }, PLANTER_GROOVE)
+  for (const bottom of [0.1, 0.18])
+    box(structure, space, { along: 0, across: 0, halfLength: 0.34, halfWidth: 0.15, bottom, top: bottom + 0.012 }, PLANTER_GROOVE)
   for (const along of [-0.325, 0.325]) {
     for (const across of [-0.135, 0.135]) box(structure, space, { along, across, halfLength: 0.035, halfWidth: 0.035, bottom: 0, top: 0.3 }, PLANTER_GROOVE)
   }
@@ -119,7 +120,13 @@ function addArcBand(structure: TriangleSoup, space: LocalSpace, arc: WheelArc, c
     const angle = arc.startAngle + (step / segmentCount) * arc.sweep
     const at = (radius: number, across: number) => wheelPoint(space, arc.centreAlong, radius, angle, across)
     const [outer, inner] = [arc.radius + arc.thickness / 2, arc.radius - arc.thickness / 2]
-    return { outerNear: at(outer, -arc.halfDepth), outerFar: at(outer, arc.halfDepth), innerNear: at(inner, -arc.halfDepth), innerFar: at(inner, arc.halfDepth), hub: at(0, 0) }
+    return {
+      outerNear: at(outer, -arc.halfDepth),
+      outerFar: at(outer, arc.halfDepth),
+      innerNear: at(inner, -arc.halfDepth),
+      innerFar: at(inner, arc.halfDepth),
+      hub: at(0, 0),
+    }
   }
   const across = space.position(0, 1, 0).sub(space.position(0, 0, 0))
   for (let step = 0; step < segmentCount; step++) {
@@ -144,7 +151,14 @@ function addWheel(structure: TriangleSoup, space: LocalSpace, centreAlong: numbe
   addArcBand(structure, space, { ...fullCircle, radius: WHEEL_RADIUS - 0.04, halfDepth: 0.012, thickness: 0.016 }, RIM)
   for (let spoke = 0; spoke < SPOKE_COUNT; spoke++) {
     const angle = (spoke / SPOKE_COUNT) * Math.PI * 2
-    rod(structure, wheelPoint(space, centreAlong, 0.015, angle, spoke % 2 === 0 ? 0.015 : -0.015), wheelPoint(space, centreAlong, WHEEL_RADIUS - 0.045, angle + 0.3), 0.0035, RIM, 3)
+    rod(
+      structure,
+      wheelPoint(space, centreAlong, 0.015, angle, spoke % 2 === 0 ? 0.015 : -0.015),
+      wheelPoint(space, centreAlong, WHEEL_RADIUS - 0.045, angle + 0.3),
+      0.0035,
+      RIM,
+      3,
+    )
   }
   rod(structure, wheelPoint(space, centreAlong, 0, 0, -0.03), wheelPoint(space, centreAlong, 0, 0, 0.03), 0.018, RIM, 5)
 }
@@ -181,7 +195,21 @@ function addDrivetrain(structure: TriangleSoup, space: LocalSpace) {
 function addSaddleAndBars(structure: TriangleSoup, space: LocalSpace, headTop: Vector3) {
   const at = (along: number, height: number, across = 0) => space.position(along, across, height)
   rod(structure, at(-0.1, 0.46), at(-0.115, 0.52), 0.011, RIM, 4)
-  polygonBoard(structure, space, [[-0.2, -0.055], [-0.1, -0.05], [-0.02, -0.02], [-0.02, 0.02], [-0.1, 0.05], [-0.2, 0.055]], 0.52, 0.56, SADDLE)
+  polygonBoard(
+    structure,
+    space,
+    [
+      [-0.2, -0.055],
+      [-0.1, -0.05],
+      [-0.02, -0.02],
+      [-0.02, 0.02],
+      [-0.1, 0.05],
+      [-0.2, 0.055],
+    ],
+    0.52,
+    0.56,
+    SADDLE,
+  )
   rod(structure, headTop, at(0.21, 0.6), 0.013, RIM, 4)
   for (const side of [-1, 1]) {
     rodPath(structure, [at(0.21, 0.6), at(0.19, 0.6, side * 0.12), at(0.12, 0.59, side * 0.16)], 0.011, RIM, 4)
@@ -195,8 +223,10 @@ function addBasket(structure: TriangleSoup, space: LocalSpace) {
     box(structure, space, { along: 0.37, across: side * 0.088, halfLength: 0.065, halfWidth: 0.006, bottom: 0.43, top: 0.53 }, BASKET)
     box(structure, space, { along: 0.37 + side * 0.063, across: 0, halfLength: 0.006, halfWidth: 0.09, bottom: 0.43, top: 0.53 }, BASKET)
   }
-  for (const side of [-1, 1]) box(structure, space, { along: 0.37, across: side * 0.09, halfLength: 0.07, halfWidth: 0.008, bottom: 0.53, top: 0.55 }, BASKET_RIM)
-  for (const side of [-1, 1]) box(structure, space, { along: 0.37 + side * 0.066, across: 0, halfLength: 0.008, halfWidth: 0.095, bottom: 0.53, top: 0.55 }, BASKET_RIM)
+  for (const side of [-1, 1])
+    box(structure, space, { along: 0.37, across: side * 0.09, halfLength: 0.07, halfWidth: 0.008, bottom: 0.53, top: 0.55 }, BASKET_RIM)
+  for (const side of [-1, 1])
+    box(structure, space, { along: 0.37 + side * 0.066, across: 0, halfLength: 0.008, halfWidth: 0.095, bottom: 0.53, top: 0.55 }, BASKET_RIM)
 }
 
 function addRearRack(structure: TriangleSoup, space: LocalSpace, color: Color) {
@@ -235,7 +265,13 @@ export interface SignpostOptions {
 }
 
 function signBoardOutline(margin = 0): [number, number][] {
-  return [[-0.05 - margin, -BOARD_HALF_THICKNESS], [BOARD_LENGTH, -BOARD_HALF_THICKNESS], [BOARD_LENGTH + 0.09 + margin * 1.4, 0], [BOARD_LENGTH, BOARD_HALF_THICKNESS], [-0.05 - margin, BOARD_HALF_THICKNESS]]
+  return [
+    [-0.05 - margin, -BOARD_HALF_THICKNESS],
+    [BOARD_LENGTH, -BOARD_HALF_THICKNESS],
+    [BOARD_LENGTH + 0.09 + margin * 1.4, 0],
+    [BOARD_LENGTH, BOARD_HALF_THICKNESS],
+    [-0.05 - margin, BOARD_HALF_THICKNESS],
+  ]
 }
 
 function signBorderOutline(): [number, number][] {
@@ -244,7 +280,16 @@ function signBorderOutline(): [number, number][] {
 
 function addBoardLabels(labels: SignLabel[], boardSpace: LocalSpace, text: string, bottom: number) {
   for (const side of [1, -1]) {
-    addFaceLabel(labels, boardSpace, { text, along: BOARD_LENGTH / 2, across: side * BOARD_HALF_THICKNESS, height: bottom + BOARD_HEIGHT / 2, faceAlong: 0, faceAcross: side, width: BOARD_LENGTH - 0.1, style: 'board' })
+    addFaceLabel(labels, boardSpace, {
+      text,
+      along: BOARD_LENGTH / 2,
+      across: side * BOARD_HALF_THICKNESS,
+      height: bottom + BOARD_HEIGHT / 2,
+      faceAlong: 0,
+      faceAcross: side,
+      width: BOARD_LENGTH - 0.1,
+      style: 'board',
+    })
   }
 }
 
@@ -256,8 +301,32 @@ function addSignBoard(structure: TriangleSoup, boardSpace: LocalSpace, bottom: n
 export function addSignpost(structure: TriangleSoup, point: UnitPoint, headingDegrees = 0, options?: SignpostOptions) {
   asEntity('signpost', () => {
     recordSolid('signpost', frameAt(point, 0.1, 0.1, headingDegrees))
-    lathe(structure, point, [{ radius: 0.1, height: 0 }, { radius: 0.1, height: 0.06 }, { radius: 0.08, height: 0.12 }], 6, SIGN_STONE, Math.PI / 6)
-    lathe(structure, point, [{ radius: 0.045, height: 0.1 }, { radius: 0.04, height: 1.7 }, { radius: 0.055, height: 1.72 }, { radius: 0.055, height: 1.75 }, { radius: 0, height: 1.84 }], 4, SIGN_WOOD, Math.PI / 4)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.1, height: 0 },
+        { radius: 0.1, height: 0.06 },
+        { radius: 0.08, height: 0.12 },
+      ],
+      6,
+      SIGN_STONE,
+      Math.PI / 6,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.045, height: 0.1 },
+        { radius: 0.04, height: 1.7 },
+        { radius: 0.055, height: 1.72 },
+        { radius: 0.055, height: 1.75 },
+        { radius: 0, height: 1.84 },
+      ],
+      4,
+      SIGN_WOOD,
+      Math.PI / 4,
+    )
     const boardCount = options ? options.texts.length : BOARD_HEADING_OFFSETS.length
     for (let index = 0; index < boardCount; index++) {
       const bottom = FIRST_BOARD_BOTTOM - index * BOARD_STEP
@@ -278,18 +347,61 @@ export function addFlagPole(structure: TriangleSoup, point: UnitPoint) {
   asEntity('flagPole', () => {
     recordSolid('flagPole', frameAt(point, 0.08, 0.08))
     const space = localSpace(point, 0)
-    lathe(structure, point, [{ radius: 0.08, height: 0 }, { radius: 0.08, height: 0.08 }, { radius: 0.06, height: 0.1 }], 4, PLINTH_STONE, Math.PI / 4)
-    lathe(structure, point, [{ radius: 0.05, height: 0.1 }, { radius: 0.03, height: 3.2 }, { radius: 0.04, height: 3.22 }, { radius: 0.04, height: 3.25 }], 7, POLE_WHITE)
-    lathe(structure, point, [{ radius: 0.02, height: 3.25 }, { radius: 0.055, height: 3.28 }, { radius: 0.065, height: 3.33 }, { radius: 0.05, height: 3.38 }, { radius: 0, height: 3.41 }], 7, POLE_GOLD)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.08, height: 0 },
+        { radius: 0.08, height: 0.08 },
+        { radius: 0.06, height: 0.1 },
+      ],
+      4,
+      PLINTH_STONE,
+      Math.PI / 4,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.05, height: 0.1 },
+        { radius: 0.03, height: 3.2 },
+        { radius: 0.04, height: 3.22 },
+        { radius: 0.04, height: 3.25 },
+      ],
+      7,
+      POLE_WHITE,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.02, height: 3.25 },
+        { radius: 0.055, height: 3.28 },
+        { radius: 0.065, height: 3.33 },
+        { radius: 0.05, height: 3.38 },
+        { radius: 0, height: 3.41 },
+      ],
+      7,
+      POLE_GOLD,
+    )
     const flagTop = 3.05
     const flagHeight = 0.5
     rod(structure, space.position(0.035, 0, 3.24), space.position(0.035, 0, 1.05), 0.006, HALYARD, 3)
     box(structure, space, { along: 0.045, across: 0, halfLength: 0.012, halfWidth: 0.03, bottom: 1.0, top: 1.06 }, HALYARD)
-    const up = space.position(0, 0, 1).sub(space.position(0, 0, 0)).normalize()
+    const up = space
+      .position(0, 0, 1)
+      .sub(space.position(0, 0, 0))
+      .normalize()
     const cloth = {
       hoist: space.position(0.04, 0, flagTop - flagHeight),
-      outward: space.position(1, 0, 0).sub(space.position(0, 0, 0)).normalize(),
-      sideways: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize(),
+      outward: space
+        .position(1, 0, 0)
+        .sub(space.position(0, 0, 0))
+        .normalize(),
+      sideways: space
+        .position(0, 1, 0)
+        .sub(space.position(0, 0, 0))
+        .normalize(),
       up,
       width: 0.8,
       height: flagHeight,
@@ -301,22 +413,40 @@ export function addFlagPole(structure: TriangleSoup, point: UnitPoint) {
 function addCrateSlats(structure: TriangleSoup, crateSpace: LocalSpace, bottom: number) {
   for (const slatBottom of [0.03, 0.13, 0.23]) {
     for (const side of [-1, 1]) {
-      box(structure, crateSpace, { along: 0, across: side * 0.168, halfLength: 0.18, halfWidth: 0.006, bottom: bottom + slatBottom, top: bottom + slatBottom + 0.075 }, CRATE_SLAT)
-      box(structure, crateSpace, { along: side * 0.198, across: 0, halfLength: 0.006, halfWidth: 0.15, bottom: bottom + slatBottom, top: bottom + slatBottom + 0.075 }, CRATE_SLAT)
+      box(
+        structure,
+        crateSpace,
+        { along: 0, across: side * 0.168, halfLength: 0.18, halfWidth: 0.006, bottom: bottom + slatBottom, top: bottom + slatBottom + 0.075 },
+        CRATE_SLAT,
+      )
+      box(
+        structure,
+        crateSpace,
+        { along: side * 0.198, across: 0, halfLength: 0.006, halfWidth: 0.15, bottom: bottom + slatBottom, top: bottom + slatBottom + 0.075 },
+        CRATE_SLAT,
+      )
     }
   }
   for (const along of [-0.18, 0.18]) {
-    for (const across of [-0.15, 0.15]) box(structure, crateSpace, { along, across, halfLength: 0.022, halfWidth: 0.022, bottom, top: bottom + 0.34 }, CRATE_WOOD)
+    for (const across of [-0.15, 0.15])
+      box(structure, crateSpace, { along, across, halfLength: 0.022, halfWidth: 0.022, bottom, top: bottom + 0.34 }, CRATE_WOOD)
   }
 }
 
 function addFruitHeap(structure: TriangleSoup, crateSpace: LocalSpace, top: number, seed: number) {
   for (let row = 0; row < 3; row++) {
     for (let column = 0; column < 4; column++) {
-      const isRaised = (row === 1 && (column === 1 || column === 2))
+      const isRaised = row === 1 && (column === 1 || column === 2)
       const along = -0.13 + column * 0.087
       const across = -0.09 + row * 0.09
-      dome(structure, crateSpace.point(along, across), 0.05, top - 0.04 + (isRaised ? 0.03 : 0), FRUIT_COLORS[(seed + row * 4 + column) % FRUIT_COLORS.length], 6)
+      dome(
+        structure,
+        crateSpace.point(along, across),
+        0.05,
+        top - 0.04 + (isRaised ? 0.03 : 0),
+        FRUIT_COLORS[(seed + row * 4 + column) % FRUIT_COLORS.length],
+        6,
+      )
     }
   }
 }
@@ -351,11 +481,44 @@ export function addBarrel(structure: TriangleSoup, point: UnitPoint) {
   asEntity('barrel', () => {
     recordSolid('barrel', frameAt(point, 0.16, 0.16))
     const staveHeights = [0, 0.06, 0.13, 0.2, 0.26, 0.32, 0.39, 0.46, BARREL_HEIGHT]
-    lathe(structure, point, staveHeights.map((height) => ({ radius: barrelRadiusAt(height), height })), BARREL_SIDES, BARREL_WOOD)
+    lathe(
+      structure,
+      point,
+      staveHeights.map((height) => ({ radius: barrelRadiusAt(height), height })),
+      BARREL_SIDES,
+      BARREL_WOOD,
+    )
     const rimRadius = barrelRadiusAt(BARREL_HEIGHT)
-    lathe(structure, point, [{ radius: rimRadius, height: BARREL_HEIGHT }, { radius: rimRadius - 0.02, height: BARREL_HEIGHT }, { radius: rimRadius - 0.02, height: BARREL_HEIGHT - 0.025 }, { radius: 0, height: BARREL_HEIGHT - 0.025 }], BARREL_SIDES, BARREL_LID)
-    for (const [bottom, top] of [[0.03, 0.06], [0.12, 0.16], [0.36, 0.4], [0.46, 0.49]]) lathe(structure, point, barrelProfile(bottom, top, 0.01), BARREL_SIDES, BARREL_HOOP)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: rimRadius, height: BARREL_HEIGHT },
+        { radius: rimRadius - 0.02, height: BARREL_HEIGHT },
+        { radius: rimRadius - 0.02, height: BARREL_HEIGHT - 0.025 },
+        { radius: 0, height: BARREL_HEIGHT - 0.025 },
+      ],
+      BARREL_SIDES,
+      BARREL_LID,
+    )
+    for (const [bottom, top] of [
+      [0.03, 0.06],
+      [0.12, 0.16],
+      [0.36, 0.4],
+      [0.46, 0.49],
+    ])
+      lathe(structure, point, barrelProfile(bottom, top, 0.01), BARREL_SIDES, BARREL_HOOP)
     const space = localSpace(point, 0)
-    lathe(structure, space.point(0.06, 0.03), [{ radius: 0.022, height: BARREL_HEIGHT - 0.025 }, { radius: 0.022, height: BARREL_HEIGHT }, { radius: 0, height: BARREL_HEIGHT + 0.005 }], 5, BARREL_HOOP)
+    lathe(
+      structure,
+      space.point(0.06, 0.03),
+      [
+        { radius: 0.022, height: BARREL_HEIGHT - 0.025 },
+        { radius: 0.022, height: BARREL_HEIGHT },
+        { radius: 0, height: BARREL_HEIGHT + 0.005 },
+      ],
+      5,
+      BARREL_HOOP,
+    )
   })
 }

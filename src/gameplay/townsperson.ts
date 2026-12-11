@@ -63,12 +63,18 @@ function centreAt(route: WalkRoute, distance: number) {
   const index = segmentIndexAt(route, distance)
   const span = route.distances[index + 1] - route.distances[index]
   const fraction = span < 1e-6 ? 0 : MathUtils.clamp((distance - route.distances[index]) / span, 0, 1)
-  return route.directions[index].clone().lerp(route.directions[index + 1], fraction).normalize()
+  return route.directions[index]
+    .clone()
+    .lerp(route.directions[index + 1], fraction)
+    .normalize()
 }
 
 function routeTangentAt(route: WalkRoute, distance: number, forwards: boolean, up: Vector3) {
   const index = segmentIndexAt(route, distance)
-  const step = route.directions[index + 1].clone().sub(route.directions[index]).multiplyScalar(forwards ? 1 : -1)
+  const step = route.directions[index + 1]
+    .clone()
+    .sub(route.directions[index])
+    .multiplyScalar(forwards ? 1 : -1)
   return tangentTowards(up, step).normalize()
 }
 

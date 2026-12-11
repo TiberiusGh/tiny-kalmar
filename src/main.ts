@@ -1,14 +1,4 @@
-import {
-  DirectionalLight,
-  Fog,
-  HemisphereLight,
-  PCFShadowMap,
-  PerspectiveCamera,
-  Scene,
-  Timer,
-  Vector3,
-  WebGLRenderer,
-} from 'three'
+import { DirectionalLight, Fog, HemisphereLight, PCFShadowMap, PerspectiveCamera, Scene, Timer, Vector3, WebGLRenderer } from 'three'
 import '@fontsource/lilita-one'
 import { createCollider } from './physics/collider'
 import { createCharacterController, type CharacterState } from './character/controller'
@@ -148,7 +138,6 @@ function keepSunAbovePlayer(sun: DirectionalLight, character: CharacterState, el
   waterUniforms.sunDirection.value.copy(sunDirection)
 }
 
-
 const GESTURE_ICONS = ['🤚', '⚖️', '🙌', '👉', '💃']
 
 function emoteChoices() {
@@ -212,7 +201,14 @@ let outfit = loadOutfit()
 const avatar = createAvatar(outfit)
 scene.add(avatar.object)
 
-const multiplayer = createMultiplayer({ scene, createAvatar, serverUrl: serverUrl(), localAvatar: avatar, onRemoteBell: ringBell, onRemoteDessi: (towardsOland) => activities.startRemoteDessi(towardsOland) })
+const multiplayer = createMultiplayer({
+  scene,
+  createAvatar,
+  serverUrl: serverUrl(),
+  localAvatar: avatar,
+  onRemoteBell: ringBell,
+  onRemoteDessi: (towardsOland) => activities.startRemoteDessi(towardsOland),
+})
 const activities = createActivities({
   scene,
   planet,
@@ -258,7 +254,12 @@ const birds = createBirds({ scene, flocks: kalmarFlocks() })
 const chimneySmoke = createChimneySmoke({ scene, chimneyTops: props.chimneyTops })
 const season = currentSeason()
 applySeason(season)
-const fallingLeaves = createFallingLeaves({ scene, sources: season === 'winter' ? [] : props.leafSources, leafColor: leafColorIn(season), groundRadiusAt: (direction) => planet.terrainRadiusAt(direction) })
+const fallingLeaves = createFallingLeaves({
+  scene,
+  sources: season === 'winter' ? [] : props.leafSources,
+  leafColor: leafColorIn(season),
+  groundRadiusAt: (direction) => planet.terrainRadiusAt(direction),
+})
 const snowfall = season === 'winter' ? createSnowfall() : null
 if (snowfall) scene.add(snowfall.object)
 const soundscape = createSoundscape({ footstepSurfaceAt, ambienceAmountsAt })
@@ -299,7 +300,10 @@ function teleportToPocket(pocketId: keyof typeof pockets, east: number, north: n
   controller.teleport(planet.surfacePosition(direction).addScaledVector(direction, 0.3))
 }
 
-if (import.meta.env.DEV) Object.assign(window, { tinyPlanet: { townsfolk, activities, scene, camera, avatar, controller, planet, placeDirection, collider, teleportToPocket, followCamera } })
+if (import.meta.env.DEV)
+  Object.assign(window, {
+    tinyPlanet: { townsfolk, activities, scene, camera, avatar, controller, planet, placeDirection, collider, teleportToPocket, followCamera },
+  })
 
 window.addEventListener('resize', () => {
   camera.aspect = window.innerWidth / window.innerHeight

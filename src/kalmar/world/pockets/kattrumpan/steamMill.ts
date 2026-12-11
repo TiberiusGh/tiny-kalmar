@@ -26,7 +26,10 @@ function addMillBody(parts: PocketParts) {
   prism(parts.details, frameAt(CENTRE, 2.23, 1.33), WALL_HEIGHT - 0.12, WALL_HEIGHT, SANDSTONE, SANDSTONE)
   for (const bandHeight of [1.0, 2.0]) prism(parts.details, frameAt(CENTRE, 2.22, 1.32), bandHeight, bandHeight + 0.07, SANDSTONE, SANDSTONE)
   const [southWest, southEast, northEast, northWest] = ring
-  for (const [start, end] of [[southWest, southEast], [northEast, northWest]]) {
+  for (const [start, end] of [
+    [southWest, southEast],
+    [northEast, northWest],
+  ]) {
     for (const windows of STOREY_WINDOWS) addWindowRow(parts.details, start, end, windows)
   }
   addDoor(parts.details, southWest, southEast, 0.5, 0.6, 1, DOOR)

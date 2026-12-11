@@ -2,7 +2,18 @@ import { beforeEach, describe, expect, test } from 'vitest'
 import { npcDefinitions } from '../src/gameplay/content'
 import { townsfolkOutfit } from '../src/gameplay/townsfolk'
 import { findPart, PART_SLOTS } from '../src/character/avatarCatalog'
-import { DEFAULT_OUTFIT, GENDERS, loadOutfit, parseOutfitJson, randomOutfit, sanitizeOutfit, saveOutfit, seededOutfit, switchGender, type Outfit } from '../src/character/outfit'
+import {
+  DEFAULT_OUTFIT,
+  GENDERS,
+  loadOutfit,
+  parseOutfitJson,
+  randomOutfit,
+  sanitizeOutfit,
+  saveOutfit,
+  seededOutfit,
+  switchGender,
+  type Outfit,
+} from '../src/character/outfit'
 
 const TOWNSFOLK_SAMPLE = 10
 const MINIMUM_GENDER_SHARE = 0.3

@@ -35,7 +35,11 @@ body {
   text-align: center;
   color: #2b2a33;
   background: #8fd3c8;
-  font: 700 15px/1.4 'Trebuchet MS', 'Avenir Next', system-ui, sans-serif;
+  font:
+    700 15px/1.4 'Trebuchet MS',
+    'Avenir Next',
+    system-ui,
+    sans-serif;
   transition: opacity 500ms ease;
 }
 
@@ -78,9 +82,18 @@ body {
 .loading-title {
   margin: 0;
   color: #fffaf0;
-  font: 400 clamp(36px, 9vw, 56px) 'Lilita One', 'Trebuchet MS', system-ui, sans-serif;
+  font:
+    400 clamp(36px, 9vw, 56px) 'Lilita One',
+    'Trebuchet MS',
+    system-ui,
+    sans-serif;
   letter-spacing: 0.02em;
-  text-shadow: 3px 3px 0 #2b2a33, -3px 3px 0 #2b2a33, 3px -3px 0 #2b2a33, -3px -3px 0 #2b2a33, 0 6px 0 #2b2a33;
+  text-shadow:
+    3px 3px 0 #2b2a33,
+    -3px 3px 0 #2b2a33,
+    3px -3px 0 #2b2a33,
+    -3px -3px 0 #2b2a33,
+    0 6px 0 #2b2a33;
 }
 
 .loading-bar {

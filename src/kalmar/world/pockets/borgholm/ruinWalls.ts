@@ -12,7 +12,10 @@ export interface WallBay {
 }
 
 const WALL_THICKNESS = 0.46
-const WINDOW_ROWS: [number, number][] = [[0.4, 0.8], [1.05, 1.4]]
+const WINDOW_ROWS: [number, number][] = [
+  [0.4, 0.8],
+  [1.05, 1.4],
+]
 const STONE_COLORS = [new Color('#ad9e83'), new Color('#a1937a'), new Color('#b6a88d')]
 const PLINTH_COLOR = new Color('#958870')
 const COURSE_COLOR = new Color('#c1b397')
@@ -72,7 +75,17 @@ export function addTowerStub(soup: TriangleSoup, centre: UnitPoint, floor: numbe
     const rim = STONE_COLORS[2]
     const innerRadius = outerRadius - WALL_THICKNESS
     const count = topHeights.length
-    lathe(soup, centre, [{ radius: outerRadius + PLINTH_OUTSET * 1.5, height: floor - 0.05 }, { radius: outerRadius + PLINTH_OUTSET, height: floor + PLINTH_HEIGHT + 0.1 }, { radius: outerRadius, height: floor + PLINTH_HEIGHT + 0.1 }], count * 2, PLINTH_COLOR)
+    lathe(
+      soup,
+      centre,
+      [
+        { radius: outerRadius + PLINTH_OUTSET * 1.5, height: floor - 0.05 },
+        { radius: outerRadius + PLINTH_OUTSET, height: floor + PLINTH_HEIGHT + 0.1 },
+        { radius: outerRadius, height: floor + PLINTH_HEIGHT + 0.1 },
+      ],
+      count * 2,
+      PLINTH_COLOR,
+    )
     const ringPoint = (radius: number, index: number, height: number) => {
       const angle = (index / count) * Math.PI * 2
       return surfacePoint([centre[0] + Math.cos(angle) * radius, centre[1] + Math.sin(angle) * radius], height)
@@ -81,9 +94,27 @@ export function addTowerStub(soup: TriangleSoup, centre: UnitPoint, floor: numbe
       const next = index + 1
       const top = floor + topHeight
       const bottom = floor - 0.05
-      soup.addQuad(ringPoint(outerRadius, index, bottom), ringPoint(outerRadius, next, bottom), ringPoint(outerRadius, next, top), ringPoint(outerRadius, index, top), stone)
-      soup.addQuad(ringPoint(innerRadius, next, bottom), ringPoint(innerRadius, index, bottom), ringPoint(innerRadius, index, top), ringPoint(innerRadius, next, top), stone)
-      soup.addQuad(ringPoint(innerRadius, index, top), ringPoint(innerRadius, next, top), ringPoint(outerRadius, next, top), ringPoint(outerRadius, index, top), rim)
+      soup.addQuad(
+        ringPoint(outerRadius, index, bottom),
+        ringPoint(outerRadius, next, bottom),
+        ringPoint(outerRadius, next, top),
+        ringPoint(outerRadius, index, top),
+        stone,
+      )
+      soup.addQuad(
+        ringPoint(innerRadius, next, bottom),
+        ringPoint(innerRadius, index, bottom),
+        ringPoint(innerRadius, index, top),
+        ringPoint(innerRadius, next, top),
+        stone,
+      )
+      soup.addQuad(
+        ringPoint(innerRadius, index, top),
+        ringPoint(innerRadius, next, top),
+        ringPoint(outerRadius, next, top),
+        ringPoint(outerRadius, index, top),
+        rim,
+      )
     })
   })
 }

@@ -44,7 +44,10 @@ function addAwningValance(structure: TriangleSoup, space: LocalSpace, halfLength
   const outward = space.position(0, 1, 0).sub(space.position(0, 0, 0))
   for (let scallop = 0; scallop < scallopCount; scallop++) {
     const start = -halfLength - 0.1 + scallop * scallopLength
-    const [left, right] = [space.position(start, frontAcross, AWNING_FRONT.bottom + lift), space.position(start + scallopLength, frontAcross, AWNING_FRONT.bottom + lift)]
+    const [left, right] = [
+      space.position(start, frontAcross, AWNING_FRONT.bottom + lift),
+      space.position(start + scallopLength, frontAcross, AWNING_FRONT.bottom + lift),
+    ]
     const tip = space.position(start + scallopLength / 2, frontAcross + 0.005, AWNING_FRONT.bottom + lift - 0.09)
     const color = scallop % 2 === 0 ? stripeColor : AWNING_WHITE
     structure.addFacingTriangle(left, right, tip, outward, color)
@@ -58,10 +61,14 @@ export function addAwning(structure: TriangleSoup, space: LocalSpace, halfLength
     const [start, end] = [-halfLength - 0.1 + stripe * stripeLength, -halfLength - 0.1 + (stripe + 1) * stripeLength]
     const edge = (along: number, across: number, height: number) => space.position(along, across, height)
     const corners = [
-      edge(start, -halfWidth, AWNING_BACK.bottom + lift), edge(end, -halfWidth, AWNING_BACK.bottom + lift),
-      edge(end, -halfWidth, AWNING_BACK.top + lift), edge(start, -halfWidth, AWNING_BACK.top + lift),
-      edge(start, halfWidth + AWNING_OVERHANG, AWNING_FRONT.bottom + lift), edge(end, halfWidth + AWNING_OVERHANG, AWNING_FRONT.bottom + lift),
-      edge(end, halfWidth + AWNING_OVERHANG, AWNING_FRONT.top + lift), edge(start, halfWidth + AWNING_OVERHANG, AWNING_FRONT.top + lift),
+      edge(start, -halfWidth, AWNING_BACK.bottom + lift),
+      edge(end, -halfWidth, AWNING_BACK.bottom + lift),
+      edge(end, -halfWidth, AWNING_BACK.top + lift),
+      edge(start, -halfWidth, AWNING_BACK.top + lift),
+      edge(start, halfWidth + AWNING_OVERHANG, AWNING_FRONT.bottom + lift),
+      edge(end, halfWidth + AWNING_OVERHANG, AWNING_FRONT.bottom + lift),
+      edge(end, halfWidth + AWNING_OVERHANG, AWNING_FRONT.top + lift),
+      edge(start, halfWidth + AWNING_OVERHANG, AWNING_FRONT.top + lift),
     ]
     cuboid(structure, corners, stripe % 2 === 0 ? stripeColor : AWNING_WHITE)
   }
@@ -123,20 +130,55 @@ export function addMarketStall(structure: TriangleSoup, frame: OrientedFrame, aw
 
 function addShelterBench(structure: TriangleSoup, space: LocalSpace) {
   ;[-0.17, -0.1, -0.03].forEach((across, index) => {
-    box(structure, space, { along: 0, across, halfLength: 0.55, halfWidth: 0.03, bottom: 0.41, top: SHELTER_SEAT_HEIGHT }, index === 1 ? SHELTER_BENCH_LIGHT : SHELTER_BENCH)
+    box(
+      structure,
+      space,
+      { along: 0, across, halfLength: 0.55, halfWidth: 0.03, bottom: 0.41, top: SHELTER_SEAT_HEIGHT },
+      index === 1 ? SHELTER_BENCH_LIGHT : SHELTER_BENCH,
+    )
   })
   for (const along of [-0.45, 0.45]) {
     box(structure, space, { along, across: -0.1, halfLength: 0.025, halfWidth: 0.1, bottom: 0.37, top: 0.41 }, SHELTER_FRAME)
     box(structure, space, { along, across: -0.16, halfLength: 0.025, halfWidth: 0.025, bottom: 0, top: 0.41 }, SHELTER_FRAME)
   }
-  registerBenchSeat(structure, { position: space.position(0, -0.05, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize(), seatHeight: SHELTER_SEAT_HEIGHT })
+  registerBenchSeat(structure, {
+    position: space.position(0, -0.05, 0),
+    facing: space
+      .position(0, 1, 0)
+      .sub(space.position(0, 0, 0))
+      .normalize(),
+    seatHeight: SHELTER_SEAT_HEIGHT,
+  })
 }
 
 function addBusSign(structure: TriangleSoup, space: LocalSpace) {
   const signPoint = space.point(1.1, 0.1)
-  lathe(structure, signPoint, [{ radius: 0.05, height: 0 }, { radius: 0.035, height: 0.05 }, { radius: 0.03, height: 2.42 }], 6, SHELTER_FRAME)
+  lathe(
+    structure,
+    signPoint,
+    [
+      { radius: 0.05, height: 0 },
+      { radius: 0.035, height: 0.05 },
+      { radius: 0.03, height: 2.42 },
+    ],
+    6,
+    SHELTER_FRAME,
+  )
   const signSpace = localSpace(signPoint, space.headingDegrees)
-  polygonBoard(structure, signSpace, [[-0.17, -0.02], [0.17, -0.02], [0.17, 0.02], [-0.17, 0.02]], 2.0, 2.4, SIGN_BLUE, SIGN_BLUE)
+  polygonBoard(
+    structure,
+    signSpace,
+    [
+      [-0.17, -0.02],
+      [0.17, -0.02],
+      [0.17, 0.02],
+      [-0.17, 0.02],
+    ],
+    2.0,
+    2.4,
+    SIGN_BLUE,
+    SIGN_BLUE,
+  )
   for (const side of [-1, 1]) {
     box(structure, signSpace, { along: 0, across: side * 0.03, halfLength: 0.13, halfWidth: 0.012, bottom: 2.08, top: 2.32 }, SIGN_WHITE)
     box(structure, signSpace, { along: 0, across: side * 0.04, halfLength: 0.06, halfWidth: 0.006, bottom: 2.14, top: 2.24 }, SIGN_BLUE)
@@ -150,7 +192,10 @@ function addShelterWalls(structure: TriangleSoup, space: LocalSpace) {
   box(structure, space, { along: -0.8, across: 0, halfLength: 0.012, halfWidth: 0.3, bottom: 0.12, top: 1.66 }, SHELTER_GLASS)
   for (const along of [-0.8, 0, 0.8]) box(structure, space, { along, across: -0.3, halfLength: 0.035, halfWidth: 0.035, bottom: 0, top: 1.72 }, SHELTER_FRAME)
   box(structure, space, { along: -0.8, across: 0.28, halfLength: 0.035, halfWidth: 0.035, bottom: 0, top: 1.72 }, SHELTER_FRAME)
-  for (const [bottom, top] of [[0.08, 0.13], [1.66, 1.72]]) {
+  for (const [bottom, top] of [
+    [0.08, 0.13],
+    [1.66, 1.72],
+  ]) {
     box(structure, space, { along: 0, across: -0.3, halfLength: 0.8, halfWidth: 0.025, bottom, top }, SHELTER_FRAME)
     box(structure, space, { along: -0.8, across: 0, halfLength: 0.025, halfWidth: 0.3, bottom, top }, SHELTER_FRAME)
   }

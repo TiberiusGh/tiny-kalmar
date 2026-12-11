@@ -34,8 +34,25 @@ function addSail(parts: PocketParts, boatPoint: UnitPoint) {
 function addSailboat(parts: PocketParts) {
   asEntity('boat', () => {
     addBoat(parts.structure, SAILBOAT.point, SAILBOAT.heading, SAILBOAT.length)
-    lathe(parts.structure, SAILBOAT.point, [{ radius: 0.06, height: SEA_LEVEL_HEIGHT }, { radius: 0.04, height: SEA_LEVEL_HEIGHT + 3 }, { radius: 0, height: SEA_LEVEL_HEIGHT + 3.1 }], MAST_SEGMENTS, MAST_COLOR)
-    prism(parts.structure, frameAt([SAILBOAT.point[0] - 0.4, SAILBOAT.point[1]], 0.6, 0.04), SEA_LEVEL_HEIGHT + 0.45, SEA_LEVEL_HEIGHT + 0.52, MAST_COLOR, MAST_COLOR)
+    lathe(
+      parts.structure,
+      SAILBOAT.point,
+      [
+        { radius: 0.06, height: SEA_LEVEL_HEIGHT },
+        { radius: 0.04, height: SEA_LEVEL_HEIGHT + 3 },
+        { radius: 0, height: SEA_LEVEL_HEIGHT + 3.1 },
+      ],
+      MAST_SEGMENTS,
+      MAST_COLOR,
+    )
+    prism(
+      parts.structure,
+      frameAt([SAILBOAT.point[0] - 0.4, SAILBOAT.point[1]], 0.6, 0.04),
+      SEA_LEVEL_HEIGHT + 0.45,
+      SEA_LEVEL_HEIGHT + 0.52,
+      MAST_COLOR,
+      MAST_COLOR,
+    )
     addSail(parts, SAILBOAT.point)
   })
 }

@@ -86,11 +86,7 @@ function beardPoint(column: number, row: number) {
   const top = 0.03 + 0.055 * sideness + edgeJitter(column)
   const height = MathUtils.lerp(bottom, top, row / BEARD_ROWS)
   const radii = headRadiiAt(height)
-  return new Vector3(
-    (radii.sideways + BEARD_OFFSET) * Math.sin(angle),
-    height,
-    (radii.forward + BEARD_OFFSET) * Math.cos(angle),
-  )
+  return new Vector3((radii.sideways + BEARD_OFFSET) * Math.sin(angle), height, (radii.forward + BEARD_OFFSET) * Math.cos(angle))
 }
 
 export function beardObject() {
@@ -104,11 +100,7 @@ function sideHairPoint(column: number, row: number) {
   const top = 0.155 - 0.02 * sideness + edgeJitter(column)
   const height = MathUtils.lerp(bottom, top, row / SIDE_HAIR_ROWS)
   const radii = headRadiiAt(height)
-  return new Vector3(
-    -(radii.sideways + SIDE_HAIR_OFFSET) * Math.sin(angle),
-    height,
-    -(radii.backward + SIDE_HAIR_OFFSET) * Math.cos(angle),
-  )
+  return new Vector3(-(radii.sideways + SIDE_HAIR_OFFSET) * Math.sin(angle), height, -(radii.backward + SIDE_HAIR_OFFSET) * Math.cos(angle))
 }
 
 export function sideHairObject() {

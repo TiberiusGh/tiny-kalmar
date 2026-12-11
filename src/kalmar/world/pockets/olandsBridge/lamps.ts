@@ -17,8 +17,22 @@ function addBridgeLamp(soup: TriangleSoup, side: number, along: number) {
   const base = deckHeightAt([0, along])
   const point: UnitPoint = [side * (DECK_HALF_WIDTH - 0.2), along]
   const top = base + RAIL_HEIGHT + LAMP_POLE_HEIGHT
-  const glassProfile = [{ radius: 0.03, height: top }, { radius: 0.1, height: top + 0.06 }, { radius: 0.1, height: top + 0.16 }, { radius: 0, height: top + 0.24 }]
-  lathe(soup, point, [{ radius: 0.05, height: base }, { radius: 0.03, height: top }], 6, COLORS.lampPole)
+  const glassProfile = [
+    { radius: 0.03, height: top },
+    { radius: 0.1, height: top + 0.06 },
+    { radius: 0.1, height: top + 0.16 },
+    { radius: 0, height: top + 0.24 },
+  ]
+  lathe(
+    soup,
+    point,
+    [
+      { radius: 0.05, height: base },
+      { radius: 0.03, height: top },
+    ],
+    6,
+    COLORS.lampPole,
+  )
   lathe(soup, point, glassProfile, 6, COLORS.lampGlass)
 }
 

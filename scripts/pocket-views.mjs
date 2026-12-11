@@ -18,11 +18,12 @@ socket.onmessage = (event) => {
     pending.delete(message.id)
   }
 }
-const send = (method, params = {}) => new Promise((resolve) => {
-  const id = nextId++
-  pending.set(id, resolve)
-  socket.send(JSON.stringify({ id, method, params }))
-})
+const send = (method, params = {}) =>
+  new Promise((resolve) => {
+    const id = nextId++
+    pending.set(id, resolve)
+    socket.send(JSON.stringify({ id, method, params }))
+  })
 const wait = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds))
 await new Promise((resolve) => (socket.onopen = resolve))
 await send('Runtime.enable')

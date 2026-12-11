@@ -23,7 +23,15 @@ export function speciesFor(seed: number): TreeSpecies {
   return 'pine'
 }
 
-function domeClusters(options: { seed: number; count: number; centreHeight: number; spread: number; height: number; radii: [number, number]; color: Color }): Cluster[] {
+function domeClusters(options: {
+  seed: number
+  count: number
+  centreHeight: number
+  spread: number
+  height: number
+  radii: [number, number]
+  color: Color
+}): Cluster[] {
   return Array.from({ length: options.count }, (_, index) => {
     const share = (index + 0.5) / options.count
     const angle = index * GOLDEN_ANGLE + stableRandom(options.seed * 1.7) * Math.PI * 2
@@ -68,13 +76,21 @@ export function birchTree(seed: number, crownColor: Color) {
     const height = 1.85 + (index / 7) * 1.35
     const distance = 0.2 + Math.sin((index / 7) * Math.PI) * 0.26
     const shade = index % 3 === 0 ? lighter(leafColor, 0.2) : darker(leafColor, 0.9 + stableRandom(seed + index) * 0.08)
-    return { centre: new Vector3(Math.cos(angle) * distance, height, Math.sin(angle) * distance), radius: 0.24 + stableRandom(seed + index * 2.9) * 0.08, squash: 1.05, spin: angle, color: shade }
+    return {
+      centre: new Vector3(Math.cos(angle) * distance, height, Math.sin(angle) * distance),
+      radius: 0.24 + stableRandom(seed + index * 2.9) * 0.08,
+      squash: 1.05,
+      spin: angle,
+      color: shade,
+    }
   })
   return {
     trunk: mergedParts([column(radiusAt(0), radiusAt(TRUNK_HEIGHT), 0, TRUNK_HEIGHT, 6, BIRCH_TRUNK_COLOR), ...birchMarks(radiusAt, seed)]),
     crowns: [
       column(radiusAt(TRUNK_HEIGHT - 0.1), 0.02, TRUNK_HEIGHT - 0.1, fullHeight, 5, BIRCH_TRUNK_COLOR),
-      ...clusters.filter((_, index) => index % 2 === 0).map((target) => branchToCluster(new Vector3(0, target.centre.y - 0.3, 0), target, 0.03, 0.018, BIRCH_TRUNK_COLOR)),
+      ...clusters
+        .filter((_, index) => index % 2 === 0)
+        .map((target) => branchToCluster(new Vector3(0, target.centre.y - 0.3, 0), target, 0.03, 0.018, BIRCH_TRUNK_COLOR)),
       ...clusters.map(cluster),
     ],
   }
@@ -106,7 +122,13 @@ export function pineTree(seed: number) {
     const distance = index === 0 ? 0 : 0.42 + stableRandom(seed + index * 2.3) * 0.22
     const height = crownCentre.y + (index === 0 ? 0.3 : (stableRandom(seed + index * 4.1) - 0.5) * 0.5)
     const color = PINE_NEEDLE_COLORS[(index + Math.floor(stableRandom(seed) * 3)) % PINE_NEEDLE_COLORS.length]
-    return { centre: new Vector3(crownCentre.x + Math.cos(angle) * distance, height, crownCentre.z + Math.sin(angle) * distance), radius: 0.36 + stableRandom(seed + index * 7.7) * 0.12, squash: 0.45, spin: angle, color: index === 0 ? lighter(color, 0.15) : color }
+    return {
+      centre: new Vector3(crownCentre.x + Math.cos(angle) * distance, height, crownCentre.z + Math.sin(angle) * distance),
+      radius: 0.36 + stableRandom(seed + index * 7.7) * 0.12,
+      squash: 0.45,
+      spin: angle,
+      color: index === 0 ? lighter(color, 0.15) : color,
+    }
   })
   const upperTrunkTop = crownCentre.clone().setY(3.05)
   return {
@@ -114,7 +136,13 @@ export function pineTree(seed: number) {
     crowns: [
       branchToCluster(new Vector3(0, TRUNK_HEIGHT - 0.1, 0), { centre: upperTrunkTop, radius: 0, color: PINE_TRUNK_COLOR }, 0.1, 0.06, PINE_TRUNK_COLOR),
       ...limbsTowards(clusters.slice(1), upperTrunkTop.clone().setY(2.75), 0.05, 0.03, PINE_TRUNK_COLOR),
-      branchToCluster(new Vector3(0, 1.5, 0), { centre: new Vector3(Math.cos(leanAngle + 2) * 0.45, 1.75, Math.sin(leanAngle + 2) * 0.45), radius: 0, color: PINE_TRUNK_COLOR }, 0.035, 0.015, PINE_TRUNK_COLOR),
+      branchToCluster(
+        new Vector3(0, 1.5, 0),
+        { centre: new Vector3(Math.cos(leanAngle + 2) * 0.45, 1.75, Math.sin(leanAngle + 2) * 0.45), radius: 0, color: PINE_TRUNK_COLOR },
+        0.035,
+        0.015,
+        PINE_TRUNK_COLOR,
+      ),
       ...clusters.map(cluster),
     ],
   }

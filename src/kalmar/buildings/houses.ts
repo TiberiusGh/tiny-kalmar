@@ -3,7 +3,23 @@ import { Color, ShapeUtils, Vector2 } from 'three'
 import type { UnitPoint } from '../sphericalGeometry'
 import { stableRandom } from '../meshParts'
 import { addDoor, addDoorSurround, addWindowRow, slotCount, type WindowDressing } from './facade'
-import { addBalcony, addBoardBattens, addCornerBoards, addCornerQuoins, addCornice, addDrainpipe, addEaveFrieze, addEaveShadow, addFascia, addGutter, addPlinthBand, addStringCourse, type Doorway, type HeightAlongWall, type WallOpening } from './houseTrim'
+import {
+  addBalcony,
+  addBoardBattens,
+  addCornerBoards,
+  addCornerQuoins,
+  addCornice,
+  addDrainpipe,
+  addEaveFrieze,
+  addEaveShadow,
+  addFascia,
+  addGutter,
+  addPlinthBand,
+  addStringCourse,
+  type Doorway,
+  type HeightAlongWall,
+  type WallOpening,
+} from './houseTrim'
 import { orientedFrame, outsetRing, pointFromFrame, pointInFrame, subFrame, withoutNearDuplicates, type OrientedFrame } from './orientedFrame'
 import { constantHeight, flatCap, lathe, parapetedRoof, prism, pyramidRoof, surfacePoint, wallBand, type HeightAt } from './primitives'
 import { houseTrimColor, isTimber, type BuildingStyle } from './palette'
@@ -195,7 +211,17 @@ function addPottedChimney(soup: TriangleSoup, frame: OrientedFrame, style: Build
   prism(soup, band, ridgeHeight + 0.2, ridgeHeight + 0.26, CHIMNEY_BAND_COLOR, CHIMNEY_BAND_COLOR)
   for (const side of [-1, 1]) {
     const potCentre = pointFromFrame(frame, alongOffset + side * CHIMNEY_HALF_SIZE * 0.6, 0)
-    lathe(soup, potCentre, [{ radius: 0.04, height: ridgeHeight + 0.26 }, { radius: 0.04, height: ridgeHeight + 0.38 }, { radius: 0.05, height: ridgeHeight + 0.42 }], 6, CHIMNEY_POT_COLOR)
+    lathe(
+      soup,
+      potCentre,
+      [
+        { radius: 0.04, height: ridgeHeight + 0.26 },
+        { radius: 0.04, height: ridgeHeight + 0.38 },
+        { radius: 0.05, height: ridgeHeight + 0.42 },
+      ],
+      6,
+      CHIMNEY_POT_COLOR,
+    )
   }
 }
 
@@ -332,7 +358,9 @@ function doorOpening(centreFraction: number): WallOpening {
 }
 
 function slotOpenings(centreFraction: number, levels: number, dressing: WindowDressing, isDoorSlot: boolean) {
-  return Array.from({ length: levels }, (_, level) => (isDoorSlot && level === 0 ? doorOpening(centreFraction) : windowOpening(centreFraction, level, dressing)))
+  return Array.from({ length: levels }, (_, level) =>
+    isDoorSlot && level === 0 ? doorOpening(centreFraction) : windowOpening(centreFraction, level, dressing),
+  )
 }
 
 function facadeOpenings(start: UnitPoint, end: UnitPoint, spacing: number, house: HouseFacades, doorSlot: number): WallOpening[] {
@@ -348,7 +376,8 @@ function addCladding(soup: TriangleSoup, house: HouseFacades, start: UnitPoint, 
     addBoardBattens(soup, start, end, PLINTH_HEIGHT, topAt, openings, style.facade.clone().multiplyScalar(BATTEN_DARKNESS))
     return
   }
-  if (house.hasQuoins) addCornerQuoins(soup, start, end, PLINTH_HEIGHT, style.wallHeight - CORNICE_CLEARANCE * 2, style.facade.clone().lerp(house.trim, QUOIN_LIGHTENING))
+  if (house.hasQuoins)
+    addCornerQuoins(soup, start, end, PLINTH_HEIGHT, style.wallHeight - CORNICE_CLEARANCE * 2, style.facade.clone().lerp(house.trim, QUOIN_LIGHTENING))
 }
 
 function addFacadeBands(soup: TriangleSoup, house: HouseFacades, start: UnitPoint, end: UnitPoint, doorway?: Doorway) {

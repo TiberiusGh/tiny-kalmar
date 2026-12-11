@@ -71,7 +71,14 @@ export function builtParts(pocket: Pocket) {
 }
 
 function hasVisibleContent(parts: PocketParts) {
-  return !parts.structure.isEmpty() || !parts.painted.isEmpty() || !parts.details.isEmpty() || !parts.plants.isEmpty() || !parts.signsOfLife.flags.isEmpty() || parts.trees.length > 0
+  return (
+    !parts.structure.isEmpty() ||
+    !parts.painted.isEmpty() ||
+    !parts.details.isEmpty() ||
+    !parts.plants.isEmpty() ||
+    !parts.signsOfLife.flags.isEmpty() ||
+    parts.trees.length > 0
+  )
 }
 
 function boundingSphereOf(meshes: Mesh[]) {
@@ -117,7 +124,11 @@ function leafSourcesOf(trees: PocketParts['trees']): LeafSource[] {
       .map((crown) => {
         crown.computeBoundingSphere()
         const sphere = crown.boundingSphere!
-        return { centre: sphere.center.clone(), radius: sphere.radius, color: new Color().fromBufferAttribute(crown.getAttribute('color') as BufferAttribute, 0) }
+        return {
+          centre: sphere.center.clone(),
+          radius: sphere.radius,
+          color: new Color().fromBufferAttribute(crown.getAttribute('color') as BufferAttribute, 0),
+        }
       })
       .filter((source) => source.radius >= LEAF_CLUSTER_MINIMUM_RADIUS),
   )
@@ -139,9 +150,23 @@ function paintedMeshes(name: string, parts: PocketParts) {
 function chunkMeshes(name: string, parts: PocketParts, leafTextureFor: LeafTextureFor) {
   const casting = shadowCastingGeometries(parts)
   const castingMeshes = casting.length > 0 ? [mergedMesh(`pocket-${name}`, casting, true, 'pocket')] : []
-  const foliage = foliageMeshes(`pocket-${name}-foliage`, parts.trees.flatMap((tree) => tree.crowns), leafTextureFor)
+  const foliage = foliageMeshes(
+    `pocket-${name}-foliage`,
+    parts.trees.flatMap((tree) => tree.crowns),
+    leafTextureFor,
+  )
   const groundSoups = [parts.details, parts.plants].filter((soup) => !soup.isEmpty())
-  const groundMeshes = groundSoups.length === 0 ? [] : [mergedMesh(`pocket-${name}-ground`, groundSoups.map((soup) => soup.toGeometry()), false, 'pocket')]
+  const groundMeshes =
+    groundSoups.length === 0
+      ? []
+      : [
+          mergedMesh(
+            `pocket-${name}-ground`,
+            groundSoups.map((soup) => soup.toGeometry()),
+            false,
+            'pocket',
+          ),
+        ]
   return [...castingMeshes, ...foliage, ...flagMeshes(name, parts), ...paintedMeshes(name, parts), ...groundMeshes]
 }
 
@@ -149,7 +174,12 @@ function chunkOf(name: string, parts: PocketParts, leafTextureFor: LeafTextureFo
   const meshes = chunkMeshes(name, parts, leafTextureFor)
   const sphere = boundingSphereOf(meshes)
   const radius = sphere.radius / SEA_RADIUS + CHUNK_MARGIN_RADIANS
-  return { meshes, labels: signLabelGroup(parts.labels), direction: sphere.center.clone().normalize(), visibleAboveDot: Math.cos(Math.min(Math.PI, radius + VIEW_HORIZON_RADIANS)) }
+  return {
+    meshes,
+    labels: signLabelGroup(parts.labels),
+    direction: sphere.center.clone().normalize(),
+    visibleAboveDot: Math.cos(Math.min(Math.PI, radius + VIEW_HORIZON_RADIANS)),
+  }
 }
 
 function doubleSided(mesh: Mesh) {
@@ -214,8 +244,12 @@ export function createKalmarWorld(leafTextureFor: LeafTextureFor) {
   const interiorRoofs = entries.flatMap(({ name, parts }) => interiorRoofMeshes(name, parts))
   const meadowTrees = meadowTreeGeometries()
   const grass = createGrass({ roots: greenGrassRoots(entries) })
-  const wildRocks = wildFeatures().filter(isSolidWildFeature).flatMap((feature) => feature.geometries)
-  const wildPlantPieces = wildFeatures().filter((feature) => !isSolidWildFeature(feature)).flatMap((feature) => feature.geometries)
+  const wildRocks = wildFeatures()
+    .filter(isSolidWildFeature)
+    .flatMap((feature) => feature.geometries)
+  const wildPlantPieces = wildFeatures()
+    .filter((feature) => !isSolidWildFeature(feature))
+    .flatMap((feature) => feature.geometries)
   const wildPlants = wildPlantPieces.filter((geometry) => !isLeafCard(geometry))
   const wildPlantCards = wildPlantPieces.filter(isLeafCard)
   const foam = foamMesh()
@@ -225,7 +259,31 @@ export function createKalmarWorld(leafTextureFor: LeafTextureFor) {
 
   const group = new Group()
   group.name = 'kalmar-world'
-  group.add(...chunks.flatMap((chunk) => [...chunk.meshes, chunk.labels]), ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh), mergedMesh('paths', pathGeometries(), false, 'gravel'), mergedMesh('meadow-tree-trunks', meadowTrees.map((tree) => tree.trunk), true), ...foliageMeshes('meadow-tree-foliage', meadowTrees.flatMap((tree) => tree.crowns), leafTextureFor), mergedMesh('alvar', alvarGeometries(), true), mergedMesh('wild-rocks', wildRocks, true), mergedMesh('wild-plants', wildPlants, false), ...foliageMeshes('wild-plant-cards', wildPlantCards, leafTextureFor, false), mergedMesh('shallows', shallowGeometries(), false), foam, waveBands, ...sparkles, grass.object, ...edgeCoverMesh(entries))
+  group.add(
+    ...chunks.flatMap((chunk) => [...chunk.meshes, chunk.labels]),
+    ...interiorRoofs.map((interiorRoof) => interiorRoof.mesh),
+    mergedMesh('paths', pathGeometries(), false, 'gravel'),
+    mergedMesh(
+      'meadow-tree-trunks',
+      meadowTrees.map((tree) => tree.trunk),
+      true,
+    ),
+    ...foliageMeshes(
+      'meadow-tree-foliage',
+      meadowTrees.flatMap((tree) => tree.crowns),
+      leafTextureFor,
+    ),
+    mergedMesh('alvar', alvarGeometries(), true),
+    mergedMesh('wild-rocks', wildRocks, true),
+    mergedMesh('wild-plants', wildPlants, false),
+    ...foliageMeshes('wild-plant-cards', wildPlantCards, leafTextureFor, false),
+    mergedMesh('shallows', shallowGeometries(), false),
+    foam,
+    waveBands,
+    ...sparkles,
+    grass.object,
+    ...edgeCoverMesh(entries),
+  )
 
   function pulseFoam(elapsedSeconds: number) {
     const pulse = (Math.sin((elapsedSeconds / FOAM_PULSE_SECONDS) * Math.PI * 2) + 1) / 2
@@ -235,7 +293,9 @@ export function createKalmarWorld(leafTextureFor: LeafTextureFor) {
   function animateWater(elapsedSeconds: number) {
     waterUniforms.waterTime.value = elapsedSeconds
     pulseBetween(waveBands, WAVE_DIM_COLOR, WAVE_BRIGHT_COLOR, elapsedSeconds / WAVE_PULSE_SECONDS)
-    sparkles.forEach((sparkle, index) => pulseBetween(sparkle, SPARKLE_DIM_COLOR, SPARKLE_BRIGHT_COLOR, elapsedSeconds / SPARKLE_TWINKLE_SECONDS + index / SPARKLE_GROUP_COUNT))
+    sparkles.forEach((sparkle, index) =>
+      pulseBetween(sparkle, SPARKLE_DIM_COLOR, SPARKLE_BRIGHT_COLOR, elapsedSeconds / SPARKLE_TWINKLE_SECONDS + index / SPARKLE_GROUP_COUNT),
+    )
   }
 
   function cullChunks(characterPosition: Vector3) {
@@ -254,7 +314,12 @@ export function createKalmarWorld(leafTextureFor: LeafTextureFor) {
 
   return {
     group,
-    collisionGeometries: [...entries.flatMap(({ parts }) => collisionOf(parts)), ...withoutColors(pathGeometries()), ...withoutColors(meadowTrees.map((tree) => tree.trunk)), ...withoutColors(wildRocks)],
+    collisionGeometries: [
+      ...entries.flatMap(({ parts }) => collisionOf(parts)),
+      ...withoutColors(pathGeometries()),
+      ...withoutColors(meadowTrees.map((tree) => tree.trunk)),
+      ...withoutColors(wildRocks),
+    ],
     footprints: entries.flatMap(({ parts }) => parts.footprints),
     benchSeats: entries.flatMap(({ parts }) => parts.seats),
     chimneyTops: entries.flatMap(({ parts }) => parts.signsOfLife.chimneyTops),

@@ -40,13 +40,23 @@ export const MONKEY_ISLAND = {
   topRadius: 0.43,
   topHeight: 0.3,
   deadTree: [-4.12, -3.77] as UnitPoint,
-  starts: [[-3.7, -4.0], [-3.85, -3.6]] as UnitPoint[],
+  starts: [
+    [-3.7, -4.0],
+    [-3.85, -3.6],
+  ] as UnitPoint[],
 }
-export const FLAMINGO_WADING_SPOTS: UnitPoint[] = [[-2.9, -3.85], [-3.3, -3.17], [-3.3, -4.53]]
+export const FLAMINGO_WADING_SPOTS: UnitPoint[] = [
+  [-2.9, -3.85],
+  [-3.3, -3.17],
+  [-3.3, -4.53],
+]
 
 export function penOutline({ centre, halfEast, halfNorth }: PenShape): UnitPoint[] {
   return [
-    [centre[0] - halfEast, centre[1] - halfNorth], [centre[0] + halfEast, centre[1] - halfNorth],
-    [centre[0] + halfEast, centre[1] + halfNorth], [centre[0] - halfEast, centre[1] + halfNorth], [centre[0] - halfEast, centre[1] - halfNorth],
+    [centre[0] - halfEast, centre[1] - halfNorth],
+    [centre[0] + halfEast, centre[1] - halfNorth],
+    [centre[0] + halfEast, centre[1] + halfNorth],
+    [centre[0] - halfEast, centre[1] + halfNorth],
+    [centre[0] - halfEast, centre[1] - halfNorth],
   ]
 }

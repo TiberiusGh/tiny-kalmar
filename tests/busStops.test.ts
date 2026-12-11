@@ -34,7 +34,9 @@ function benchFailures(built: BuiltPocket, stop: SolidFootprint) {
   const mapping = placementMapping(built.pocket)
   const stopDirection = mapping.directionAt(stop.frame.centre)
   const roadDirection = mapping.directionAt(nearestLanePoint(built, stop.frame.centre))
-  const benches = built.parts.seats.filter((seat) => seat.position.distanceTo(stopDirection.clone().multiplyScalar(seat.position.length())) < SEAT_SEARCH_RADIUS)
+  const benches = built.parts.seats.filter(
+    (seat) => seat.position.distanceTo(stopDirection.clone().multiplyScalar(seat.position.length())) < SEAT_SEARCH_RADIUS,
+  )
   if (benches.length === 0) return [`${built.id} bus stop@${JSON.stringify(stop.frame.centre)} has no bench to sit on`]
   const towardRoad = roadDirection.clone().sub(stopDirection).normalize()
   return benches
@@ -46,11 +48,21 @@ describe.each(pocketsUnderTest().map((built) => [built.id, built] as const))('bu
   const stops = built.parts.solids.filter((solid) => solid.kind === 'busStop')
 
   test('open side faces the nearest lane', () => {
-    expect(failureReport('Bus stops facing away from the road', stops.flatMap((stop) => openSideFailure(built, stop)))).toBe('')
+    expect(
+      failureReport(
+        'Bus stops facing away from the road',
+        stops.flatMap((stop) => openSideFailure(built, stop)),
+      ),
+    ).toBe('')
   })
 
   test('bench faces the nearest lane', () => {
-    expect(failureReport('Bus stop benches facing away from the road', stops.flatMap((stop) => benchFailures(built, stop)))).toBe('')
+    expect(
+      failureReport(
+        'Bus stop benches facing away from the road',
+        stops.flatMap((stop) => benchFailures(built, stop)),
+      ),
+    ).toBe('')
   })
 })
 

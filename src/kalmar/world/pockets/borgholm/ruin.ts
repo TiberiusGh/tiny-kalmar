@@ -46,7 +46,17 @@ function windowRun(windowCount: number, top: number): WallBay[] {
   return run
 }
 
-const SOUTH_BAYS: WallBay[] = [{ width: 0.5, top: 1.77 }, { width: 0.3, top: 1.7, hasWindow: true }, { width: 0.5, top: 1.84 }, { width: 0.3, top: 1.7, hasWindow: true }, { width: 0.15, top: 1.56 }, { width: 1.4, top: 0 }, { width: 0.45, top: 1.77 }, { width: 0.3, top: 1.63, hasWindow: true }, { width: 0.1, top: 1.43 }]
+const SOUTH_BAYS: WallBay[] = [
+  { width: 0.5, top: 1.77 },
+  { width: 0.3, top: 1.7, hasWindow: true },
+  { width: 0.5, top: 1.84 },
+  { width: 0.3, top: 1.7, hasWindow: true },
+  { width: 0.15, top: 1.56 },
+  { width: 1.4, top: 0 },
+  { width: 0.45, top: 1.77 },
+  { width: 0.3, top: 1.63, hasWindow: true },
+  { width: 0.1, top: 1.43 },
+]
 const EAST_BAYS: WallBay[] = [...windowRun(2, 1.7), { width: 0.8, top: 0.68 }]
 const NORTH_BAYS: WallBay[] = [...windowRun(4, 1.7), { width: 0.3, top: 0.88 }]
 const WEST_BAYS: WallBay[] = [{ width: 0.8, top: 0.75 }, ...windowRun(2, 1.65)]
@@ -61,10 +71,27 @@ function offsetFromCentre(east: number, north: number): UnitPoint {
 }
 
 function addPlateau(parts: PocketParts) {
-  const profileLower = [{ radius: 3.55, height: -0.3 }, { radius: 3.42, height: 0.3 }, { radius: 3.42, height: 0.35 }, { radius: 3.4, height: 0.35 }]
-  const profileUpper = [{ radius: 3.4, height: 0.35 }, { radius: PLATEAU_TOP_RADIUS, height: PLATEAU_HEIGHT }]
+  const profileLower = [
+    { radius: 3.55, height: -0.3 },
+    { radius: 3.42, height: 0.3 },
+    { radius: 3.42, height: 0.35 },
+    { radius: 3.4, height: 0.35 },
+  ]
+  const profileUpper = [
+    { radius: 3.4, height: 0.35 },
+    { radius: PLATEAU_TOP_RADIUS, height: PLATEAU_HEIGHT },
+  ]
   lathe(parts.structure, PLATEAU_CENTRE, profileLower, PLATEAU_SEGMENTS, COLORS.cliffLower)
-  lathe(parts.structure, PLATEAU_CENTRE, [{ radius: 3.47, height: 0.28 }, { radius: 3.47, height: 0.33 }], PLATEAU_SEGMENTS, COLORS.ledge)
+  lathe(
+    parts.structure,
+    PLATEAU_CENTRE,
+    [
+      { radius: 3.47, height: 0.28 },
+      { radius: 3.47, height: 0.33 },
+    ],
+    PLATEAU_SEGMENTS,
+    COLORS.ledge,
+  )
   lathe(parts.structure, PLATEAU_CENTRE, profileUpper, PLATEAU_SEGMENTS, COLORS.cliff)
   flatCap(parts.structure, circleRing(PLATEAU_CENTRE, PLATEAU_TOP_RADIUS, PLATEAU_SEGMENTS, 0), PLATEAU_HEIGHT, COLORS.plateauTop)
 }
@@ -95,12 +122,20 @@ function addWalls(parts: PocketParts) {
 function addTowers(parts: PocketParts) {
   const bigCentre = offsetFromCentre(WALL_HALF_LENGTH, WALL_HALF_WIDTH)
   addTowerStub(parts.structure, bigCentre, PLATEAU_HEIGHT, BIG_TOWER_RADIUS, BIG_TOWER_TOPS)
-  const smallCorners: UnitPoint[] = [[WALL_HALF_LENGTH, -WALL_HALF_WIDTH], [-WALL_HALF_LENGTH, -WALL_HALF_WIDTH], [-WALL_HALF_LENGTH, WALL_HALF_WIDTH]]
+  const smallCorners: UnitPoint[] = [
+    [WALL_HALF_LENGTH, -WALL_HALF_WIDTH],
+    [-WALL_HALF_LENGTH, -WALL_HALF_WIDTH],
+    [-WALL_HALF_LENGTH, WALL_HALF_WIDTH],
+  ]
   for (const [east, north] of smallCorners) addTowerStub(parts.structure, offsetFromCentre(east, north), PLATEAU_HEIGHT, SMALL_TOWER_RADIUS, SMALL_TOWER_TOPS)
   for (const opening of BIG_TOWER_OPENINGS) {
     const facing: UnitPoint = [Math.cos(opening.angle), Math.sin(opening.angle)]
     const centre: UnitPoint = [bigCentre[0] + facing[0] * BIG_TOWER_RADIUS * 0.96, bigCentre[1] + facing[1] * BIG_TOWER_RADIUS * 0.96]
-    addArchedWindow(parts.details, { centre, facing, bottom: PLATEAU_HEIGHT + opening.bottom, width: opening.width, height: opening.height, surround: 0.05 }, { pane: COLORS.slit, surround: COLORS.dressing })
+    addArchedWindow(
+      parts.details,
+      { centre, facing, bottom: PLATEAU_HEIGHT + opening.bottom, width: opening.width, height: opening.height, surround: 0.05 },
+      { pane: COLORS.slit, surround: COLORS.dressing },
+    )
   }
 }
 

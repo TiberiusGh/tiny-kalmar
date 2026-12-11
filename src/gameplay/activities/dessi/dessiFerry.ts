@@ -53,7 +53,12 @@ function otherBerth(berth: Berth): Berth {
   return berth === 'mainland' ? 'farjestaden' : 'mainland'
 }
 
-export function createDessiFerry(options: { scene: Scene; teleport: (target: Vector3) => void; addObstacle: (obstacle: Obstacle) => void; announce: (activity: ActivityName) => void }) {
+export function createDessiFerry(options: {
+  scene: Scene
+  teleport: (target: Vector3) => void
+  addObstacle: (obstacle: Obstacle) => void
+  announce: (activity: ActivityName) => void
+}) {
   const vessel = new Group()
   const bobbing = new Group()
   bobbing.add(createDessiModel())
@@ -134,8 +139,18 @@ export function createDessiFerry(options: { scene: Scene; teleport: (target: Vec
   }
 
   const interactionPoints: InteractionPoint[] = [
-    { position: mainlandLanding.position, radius: INTERACTION_RADIUS, label: { sv: 'Ta Dessi till Öland', en: 'Take Dessi to Öland' }, onActivate: () => board('mainland') },
-    { position: farjestadenLanding.position, radius: INTERACTION_RADIUS, label: { sv: 'Ta Dessi till Kalmar', en: 'Take Dessi to Kalmar' }, onActivate: () => board('farjestaden') },
+    {
+      position: mainlandLanding.position,
+      radius: INTERACTION_RADIUS,
+      label: { sv: 'Ta Dessi till Öland', en: 'Take Dessi to Öland' },
+      onActivate: () => board('mainland'),
+    },
+    {
+      position: farjestadenLanding.position,
+      radius: INTERACTION_RADIUS,
+      label: { sv: 'Ta Dessi till Kalmar', en: 'Take Dessi to Kalmar' },
+      onActivate: () => board('farjestaden'),
+    },
   ]
 
   options.addObstacle(orientedBoxObstacle({ ...DESSI_HULL_BOX, matrixWorld: () => vessel.matrixWorld, isSolid: () => crossing?.carriesPlayer !== true }))

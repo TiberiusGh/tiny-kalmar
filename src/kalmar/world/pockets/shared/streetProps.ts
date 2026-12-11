@@ -45,7 +45,18 @@ function addServiceWindow(structure: TriangleSoup, space: LocalSpace, awningColo
   box(structure, space, { along: 0, across: -0.565, halfLength: 0.38, halfWidth: 0.012, bottom: 1.02, top: 1.06 }, KIOSK_TRIM)
   for (const along of [-0.38, 0.38]) box(structure, space, { along, across: -0.565, halfLength: 0.03, halfWidth: 0.012, bottom: 0.6, top: 1.06 }, KIOSK_TRIM)
   ICE_CREAM_COLORS.forEach((color, index) => {
-    lathe(structure, space.point(-0.18 + index * 0.18, -0.5), [{ radius: 0.05, height: 0.62 }, { radius: 0.06, height: 0.7 }, { radius: 0.03, height: 0.75 }, { radius: 0, height: 0.76 }], 6, color)
+    lathe(
+      structure,
+      space.point(-0.18 + index * 0.18, -0.5),
+      [
+        { radius: 0.05, height: 0.62 },
+        { radius: 0.06, height: 0.7 },
+        { radius: 0.03, height: 0.75 },
+        { radius: 0, height: 0.76 },
+      ],
+      6,
+      color,
+    )
   })
   const awningBack = (along: number) => space.position(along, -0.56, 1.12)
   const awningFront = (along: number) => space.position(along, -0.82, 0.96)
@@ -60,7 +71,8 @@ function addServiceWindow(structure: TriangleSoup, space: LocalSpace, awningColo
 function addMenuBoard(structure: TriangleSoup, space: LocalSpace) {
   for (const along of [0.45, 0.65]) rod(structure, space.position(along, -0.6, 0), space.position(along, -0.62, 0.48), 0.01, KIOSK_TRIM, 3)
   box(structure, space, { along: 0.55, across: -0.62, halfLength: 0.1, halfWidth: 0.01, bottom: 0.2, top: 0.46 }, MENU_BOARD)
-  for (const height of [0.27, 0.33, 0.39]) box(structure, space, { along: 0.55, across: -0.632, halfLength: 0.06, halfWidth: 0.003, bottom: height, top: height + 0.015 }, MENU_CHALK)
+  for (const height of [0.27, 0.33, 0.39])
+    box(structure, space, { along: 0.55, across: -0.632, halfLength: 0.06, halfWidth: 0.003, bottom: height, top: height + 0.015 }, MENU_CHALK)
 }
 
 export function addKiosk(parts: PocketParts, centre: UnitPoint, headingDegrees: number, wallColor: Color, awningColor: Color) {
@@ -71,7 +83,17 @@ export function addKiosk(parts: PocketParts, centre: UnitPoint, headingDegrees: 
     addKioskWalls(parts.structure, space, wallColor)
     prism(parts.structure, frameAt(centre, 0.86, 0.61, headingDegrees), 1.2, 1.26, KIOSK_TRIM, KIOSK_TRIM)
     pyramidRoof(parts.structure, rectangleRing(frame), 1.26, 0.45, 0.12, awningColor)
-    lathe(parts.structure, centre, [{ radius: 0.05, height: 1.68 }, { radius: 0.06, height: 1.74 }, { radius: 0, height: 1.84 }], 6, KIOSK_TRIM)
+    lathe(
+      parts.structure,
+      centre,
+      [
+        { radius: 0.05, height: 1.68 },
+        { radius: 0.06, height: 1.74 },
+        { radius: 0, height: 1.84 },
+      ],
+      6,
+      KIOSK_TRIM,
+    )
     const counter = frameAt(pointFromFrame(frame, 0, -0.62), 0.7, 0.07, headingDegrees)
     prism(parts.structure, counter, 0.55, 0.62, WARM_WHITE, WARM_WHITE)
     for (const along of [-0.6, 0.6]) rod(parts.structure, space.position(along, -0.56, 0.4), space.position(along, -0.66, 0.55), 0.012, KIOSK_DARK, 3)
@@ -93,7 +115,8 @@ export function addBikeRack(parts: PocketParts, start: UnitPoint, headingDegrees
   const rackSpace = localSpace(rack.centre, headingDegrees)
   const bikeSlots = Array.from({ length: bikeCount }, (_, bike) => -length / 2 + (bike + 0.5) * BIKE_SPACING)
   asEntity('bikeRack', () => {
-    for (const across of [-0.16, 0.16]) box(parts.structure, rackSpace, { along: 0, across, halfLength: length / 2, halfWidth: 0.025, bottom: 0, top: 0.04 }, RACK_COLOR)
+    for (const across of [-0.16, 0.16])
+      box(parts.structure, rackSpace, { along: 0, across, halfLength: length / 2, halfWidth: 0.025, bottom: 0, top: 0.04 }, RACK_COLOR)
     prism(parts.structure, rack, 0, 0.03, RACK_COLOR, RACK_COLOR)
     for (const along of bikeSlots) addRackHoops(parts.structure, rackSpace, along)
   })
@@ -125,25 +148,94 @@ function addCanopyPanels(structure: TriangleSoup, space: LocalSpace, color: Colo
 
 export function addParasol(parts: PocketParts, point: UnitPoint, color: Color) {
   const space = localSpace(point, 0)
-  lathe(parts.structure, point, [{ radius: 0.18, height: 0 }, { radius: 0.18, height: 0.04 }, { radius: 0.06, height: 0.08 }, { radius: 0, height: 0.09 }], 8, RACK_COLOR)
-  lathe(parts.structure, point, [{ radius: 0.03, height: 0.08 }, { radius: 0.025, height: 1.62 }], 6, POLE_COLOR)
-  lathe(parts.structure, point, [{ radius: 0.035, height: 0.75 }, { radius: 0.035, height: 0.82 }], 6, RACK_COLOR)
+  lathe(
+    parts.structure,
+    point,
+    [
+      { radius: 0.18, height: 0 },
+      { radius: 0.18, height: 0.04 },
+      { radius: 0.06, height: 0.08 },
+      { radius: 0, height: 0.09 },
+    ],
+    8,
+    RACK_COLOR,
+  )
+  lathe(
+    parts.structure,
+    point,
+    [
+      { radius: 0.03, height: 0.08 },
+      { radius: 0.025, height: 1.62 },
+    ],
+    6,
+    POLE_COLOR,
+  )
+  lathe(
+    parts.structure,
+    point,
+    [
+      { radius: 0.035, height: 0.75 },
+      { radius: 0.035, height: 0.82 },
+    ],
+    6,
+    RACK_COLOR,
+  )
   addCanopyPanels(parts.structure, space, color)
-  lathe(parts.structure, point, [{ radius: 0.03, height: 1.6 }, { radius: 0.04, height: 1.65 }, { radius: 0, height: 1.7 }], 6, POLE_COLOR)
+  lathe(
+    parts.structure,
+    point,
+    [
+      { radius: 0.03, height: 1.6 },
+      { radius: 0.04, height: 1.65 },
+      { radius: 0, height: 1.7 },
+    ],
+    6,
+    POLE_COLOR,
+  )
 }
 
 export function addFlag(parts: PocketParts, point: UnitPoint, color: Color) {
   asEntity('flagPole', () => {
     recordSolid('flagPole', frameAt(point, 0.06, 0.06))
     const space = localSpace(point, 0)
-    lathe(parts.structure, point, [{ radius: 0.06, height: 0 }, { radius: 0.06, height: 0.06 }, { radius: 0.04, height: 0.08 }, { radius: 0.03, height: 2.6 }], 6, POLE_COLOR)
-    lathe(parts.structure, point, [{ radius: 0.02, height: 2.6 }, { radius: 0.045, height: 2.64 }, { radius: 0, height: 2.69 }], 6, RACK_COLOR)
-    const outward = space.position(1, 0, 0).sub(space.position(0, 0, 0)).normalize()
+    lathe(
+      parts.structure,
+      point,
+      [
+        { radius: 0.06, height: 0 },
+        { radius: 0.06, height: 0.06 },
+        { radius: 0.04, height: 0.08 },
+        { radius: 0.03, height: 2.6 },
+      ],
+      6,
+      POLE_COLOR,
+    )
+    lathe(
+      parts.structure,
+      point,
+      [
+        { radius: 0.02, height: 2.6 },
+        { radius: 0.045, height: 2.64 },
+        { radius: 0, height: 2.69 },
+      ],
+      6,
+      RACK_COLOR,
+    )
+    const outward = space
+      .position(1, 0, 0)
+      .sub(space.position(0, 0, 0))
+      .normalize()
     const cloth = {
       hoist: space.position(0.03, 0, 1.9),
       outward,
-      sideways: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize(),
-      up: space.position(0, 0, 1).sub(space.position(0, 0, 0)).normalize(),
+      sideways: space
+        .position(0, 1, 0)
+        .sub(space.position(0, 0, 0))
+        .normalize(),
+      up: space
+        .position(0, 0, 1)
+        .sub(space.position(0, 0, 0))
+        .normalize(),
       width: 0.6,
       height: 0.65,
     }
@@ -158,12 +250,34 @@ function addBistroChair(structure: TriangleSoup, point: UnitPoint, facingDegrees
   for (const along of [-0.09, 0.09]) {
     for (const across of [-0.09, 0.09]) rod(structure, space.position(along * 1.25, across * 1.25, 0), space.position(along, across, 0.3), 0.01, CAFE_IRON, 3)
   }
-  lathe(structure, point, [{ radius: 0.13, height: 0.29 }, { radius: 0.14, height: 0.32 }, { radius: 0, height: 0.32 }], 8, seatColor)
+  lathe(
+    structure,
+    point,
+    [
+      { radius: 0.13, height: 0.29 },
+      { radius: 0.14, height: 0.32 },
+      { radius: 0, height: 0.32 },
+    ],
+    8,
+    seatColor,
+  )
   const backAt = (angle: number, height: number) => space.position(-Math.cos(angle) * 0.13, Math.sin(angle) * 0.13, height)
   const backAngles = [-1.1, -0.55, 0, 0.55, 1.1]
-  rodPath(structure, backAngles.map((angle) => backAt(angle, 0.58)), 0.014, CAFE_IRON, 4)
+  rodPath(
+    structure,
+    backAngles.map((angle) => backAt(angle, 0.58)),
+    0.014,
+    CAFE_IRON,
+    4,
+  )
   for (const angle of [-1.1, 0, 1.1]) rod(structure, backAt(angle, 0.32), backAt(angle, 0.58), 0.01, CAFE_IRON, 3)
-  rodPath(structure, backAngles.map((angle) => backAt(angle, 0.45)), 0.008, CAFE_IRON, 3)
+  rodPath(
+    structure,
+    backAngles.map((angle) => backAt(angle, 0.45)),
+    0.008,
+    CAFE_IRON,
+    3,
+  )
 }
 
 export function addCafeTable(parts: PocketParts, point: UnitPoint, tableColor: Color) {
@@ -174,9 +288,42 @@ export function addCafeTable(parts: PocketParts, point: UnitPoint, tableColor: C
       const angle = (foot / 3) * Math.PI * 2 + Math.PI / 6
       rod(parts.structure, space.position(0, 0, 0.12), space.position(Math.cos(angle) * 0.2, Math.sin(angle) * 0.2, 0.01), 0.014, CAFE_IRON, 4)
     }
-    lathe(parts.structure, point, [{ radius: 0.04, height: 0.08 }, { radius: 0.03, height: 0.14 }, { radius: 0.025, height: 0.5 }, { radius: 0.08, height: 0.55 }], 6, CAFE_IRON)
-    lathe(parts.structure, point, [{ radius: 0.38, height: 0.55 }, { radius: 0.4, height: 0.58 }, { radius: 0.4, height: 0.61 }, { radius: 0.38, height: 0.62 }, { radius: 0, height: 0.62 }], 12, tableColor)
+    lathe(
+      parts.structure,
+      point,
+      [
+        { radius: 0.04, height: 0.08 },
+        { radius: 0.03, height: 0.14 },
+        { radius: 0.025, height: 0.5 },
+        { radius: 0.08, height: 0.55 },
+      ],
+      6,
+      CAFE_IRON,
+    )
+    lathe(
+      parts.structure,
+      point,
+      [
+        { radius: 0.38, height: 0.55 },
+        { radius: 0.4, height: 0.58 },
+        { radius: 0.4, height: 0.61 },
+        { radius: 0.38, height: 0.62 },
+        { radius: 0, height: 0.62 },
+      ],
+      12,
+      tableColor,
+    )
     for (const side of [-1, 1]) addBistroChair(parts.structure, [point[0] + side * 0.53, point[1]], side > 0 ? 180 : 0, tableColor)
-    lathe(parts.structure, space.point(0.05, 0.08), [{ radius: 0.03, height: 0.62 }, { radius: 0.035, height: 0.7 }, { radius: 0.02, height: 0.72 }], 6, WARM_WHITE)
+    lathe(
+      parts.structure,
+      space.point(0.05, 0.08),
+      [
+        { radius: 0.03, height: 0.62 },
+        { radius: 0.035, height: 0.7 },
+        { radius: 0.02, height: 0.72 },
+      ],
+      6,
+      WARM_WHITE,
+    )
   })
 }

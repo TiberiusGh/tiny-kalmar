@@ -68,7 +68,15 @@ function merlonRow(structure: TriangleSoup, frame: OrientedFrame, across: number
     const along = -frame.halfLength + (index + 0.5) * MERLON_SPACING + (frame.halfLength * 2 - count * MERLON_SPACING) / 2
     const isSkipped = skippedRanges.some((range) => along + MERLON_LENGTH / 2 > range[0] && along - MERLON_LENGTH / 2 < range[1])
     if (isSkipped) continue
-    block(structure, frame, [along - MERLON_LENGTH / 2, along + MERLON_LENGTH / 2], [across - MERLON_THICKNESS / 2, across + MERLON_THICKNESS / 2], [RAMPART_HEIGHT, RAMPART_HEIGHT + MERLON_HEIGHT], MERLON_COLOR, WALKWAY_COLOR)
+    block(
+      structure,
+      frame,
+      [along - MERLON_LENGTH / 2, along + MERLON_LENGTH / 2],
+      [across - MERLON_THICKNESS / 2, across + MERLON_THICKNESS / 2],
+      [RAMPART_HEIGHT, RAMPART_HEIGHT + MERLON_HEIGHT],
+      MERLON_COLOR,
+      WALKWAY_COLOR,
+    )
   }
 }
 
@@ -76,7 +84,10 @@ function segmentsAroundGate(wing: CastleWing, gateMargin: number): Range[] {
   const { halfLength } = wing.frame
   if (!wing.hasGate) return [[-halfLength, halfLength]]
   const edge = GATE_HALF_WIDTH + gateMargin
-  return [[-halfLength, -edge], [edge, halfLength]]
+  return [
+    [-halfLength, -edge],
+    [edge, halfLength],
+  ]
 }
 
 function faceSegments(wing: CastleWing): Range[] {

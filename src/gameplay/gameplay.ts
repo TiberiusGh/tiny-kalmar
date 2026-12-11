@@ -98,7 +98,12 @@ export function createGameplay(options: {
     if (!story) return
     talkingNpc = npc
     hud.collapse()
-    dialogBox.open(npc.definition, story.map((line) => localized(line.text)), () => heardStoryIds.add(npc.definition.id), story.map((line) => line.links))
+    dialogBox.open(
+      npc.definition,
+      story.map((line) => localized(line.text)),
+      () => heardStoryIds.add(npc.definition.id),
+      story.map((line) => line.links),
+    )
   }
 
   function hasConversation(npc: Npc) {

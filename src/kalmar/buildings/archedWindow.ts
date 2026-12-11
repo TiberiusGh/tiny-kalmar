@@ -39,11 +39,22 @@ function facingQuad(soup: TriangleSoup, corners: Vector3[], facing: Vector3, col
 
 function addPane(soup: TriangleSoup, wall: WallSurface, window: ArchedWindow, springHeight: number, color: Color) {
   const halfWidth = window.width / 2
-  const corners = [[-halfWidth, window.bottom], [halfWidth, window.bottom], [halfWidth, springHeight], [-halfWidth, springHeight]].map(([offset, height]) => pointOnWall(wall, offset, height, PANE_OUTSET))
+  const corners = [
+    [-halfWidth, window.bottom],
+    [halfWidth, window.bottom],
+    [halfWidth, springHeight],
+    [-halfWidth, springHeight],
+  ].map(([offset, height]) => pointOnWall(wall, offset, height, PANE_OUTSET))
   facingQuad(soup, corners, wall.outwardDirection, color)
   const hub = pointOnWall(wall, 0, springHeight, PANE_OUTSET)
   for (let step = 0; step < ARCH_SEGMENTS; step++) {
-    soup.addFacingTriangle(hub, archPoint(wall, halfWidth, springHeight, step, PANE_OUTSET), archPoint(wall, halfWidth, springHeight, step + 1, PANE_OUTSET), wall.outwardDirection, color)
+    soup.addFacingTriangle(
+      hub,
+      archPoint(wall, halfWidth, springHeight, step, PANE_OUTSET),
+      archPoint(wall, halfWidth, springHeight, step + 1, PANE_OUTSET),
+      wall.outwardDirection,
+      color,
+    )
   }
 }
 
@@ -51,16 +62,36 @@ function addSurround(soup: TriangleSoup, wall: WallSurface, window: ArchedWindow
   const inner = window.width / 2
   const outer = inner + window.surround
   for (const side of [-1, 1]) {
-    const corners = [[side * inner, window.bottom], [side * outer, window.bottom], [side * outer, springHeight], [side * inner, springHeight]].map(([offset, height]) => pointOnWall(wall, offset, height, SURROUND_OUTSET))
+    const corners = [
+      [side * inner, window.bottom],
+      [side * outer, window.bottom],
+      [side * outer, springHeight],
+      [side * inner, springHeight],
+    ].map(([offset, height]) => pointOnWall(wall, offset, height, SURROUND_OUTSET))
     facingQuad(soup, corners, wall.outwardDirection, color)
   }
   for (let step = 0; step < ARCH_SEGMENTS; step++) {
-    const corners = [archPoint(wall, inner, springHeight, step, SURROUND_OUTSET), archPoint(wall, outer, springHeight, step, SURROUND_OUTSET), archPoint(wall, outer, springHeight, step + 1, SURROUND_OUTSET), archPoint(wall, inner, springHeight, step + 1, SURROUND_OUTSET)]
+    const corners = [
+      archPoint(wall, inner, springHeight, step, SURROUND_OUTSET),
+      archPoint(wall, outer, springHeight, step, SURROUND_OUTSET),
+      archPoint(wall, outer, springHeight, step + 1, SURROUND_OUTSET),
+      archPoint(wall, inner, springHeight, step + 1, SURROUND_OUTSET),
+    ]
     facingQuad(soup, corners, wall.outwardDirection, color)
   }
-  const sillFront = [[-outer, window.bottom - window.surround], [outer, window.bottom - window.surround], [outer, window.bottom], [-outer, window.bottom]].map(([offset, height]) => pointOnWall(wall, offset, height, SILL_DEPTH))
+  const sillFront = [
+    [-outer, window.bottom - window.surround],
+    [outer, window.bottom - window.surround],
+    [outer, window.bottom],
+    [-outer, window.bottom],
+  ].map(([offset, height]) => pointOnWall(wall, offset, height, SILL_DEPTH))
   facingQuad(soup, sillFront, wall.outwardDirection, color)
-  const sillTop = [pointOnWall(wall, -outer, window.bottom, 0), pointOnWall(wall, outer, window.bottom, 0), pointOnWall(wall, outer, window.bottom, SILL_DEPTH), pointOnWall(wall, -outer, window.bottom, SILL_DEPTH)]
+  const sillTop = [
+    pointOnWall(wall, -outer, window.bottom, 0),
+    pointOnWall(wall, outer, window.bottom, 0),
+    pointOnWall(wall, outer, window.bottom, SILL_DEPTH),
+    pointOnWall(wall, -outer, window.bottom, SILL_DEPTH),
+  ]
   facingQuad(soup, sillTop, wall.pointAt(0.5, 1, 0).sub(wall.pointAt(0.5, 0, 0)), color)
 }
 

@@ -19,7 +19,10 @@ export interface Outfit {
 export type ColorKey = 'skinColor' | 'hairColor' | 'topColor' | 'bottomColor' | 'shoesColor'
 
 export const SKIN_COLORS = ['#f7d7bd', '#ecbc8f', '#d79c6a', '#bd8152', '#a26c45', '#8a5a3a']
-const EARLIER_SKIN_COLORS = [['#ffdcb8', '#f1c27d', '#d9a066', '#b9794b', '#8d5524', '#5c3a21'], ['#f7d7bd', '#ecbc8f', '#d49a67', '#b57a4c', '#93603d', '#764a30']]
+const EARLIER_SKIN_COLORS = [
+  ['#ffdcb8', '#f1c27d', '#d9a066', '#b9794b', '#8d5524', '#5c3a21'],
+  ['#f7d7bd', '#ecbc8f', '#d49a67', '#b57a4c', '#93603d', '#764a30'],
+]
 export const HAIR_COLORS = ['#2b1d14', '#5a3825', '#a0522d', '#e0b050', '#d9d9d9', '#c0392b', '#3a7bd5', '#e76fa8']
 export const TOP_COLORS = ['#e8524a', '#f4a742', '#f2d64b', '#5cb85c', '#3fb8af', '#4a90e2', '#8e6bd8', '#f2f2f2', '#33333d']
 export const BOTTOM_COLORS = ['#2f4a7a', '#33333d', '#6b4f3a', '#7a8a5a', '#c9b79c', '#8a3b5e']

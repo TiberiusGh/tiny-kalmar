@@ -57,10 +57,18 @@ export function addPad(soup: TriangleSoup, frame: OrientedFrame, lift: number, c
   const columns = Math.max(1, Math.ceil((frame.halfLength * 2) / PAD_MAXIMUM_CELL))
   const rows = Math.max(1, Math.ceil((frame.halfWidth * 2) / PAD_MAXIMUM_CELL))
   const cornerAt = (column: number, row: number) =>
-    surfacePoint(pointFromFrame(frame, -frame.halfLength + (column / columns) * frame.halfLength * 2, -frame.halfWidth + (row / rows) * frame.halfWidth * 2), lift)
+    surfacePoint(
+      pointFromFrame(frame, -frame.halfLength + (column / columns) * frame.halfLength * 2, -frame.halfWidth + (row / rows) * frame.halfWidth * 2),
+      lift,
+    )
   for (let column = 0; column < columns; column++) {
     for (let row = 0; row < rows; row++) {
-      const [southWest, southEast, northEast, northWest] = [cornerAt(column, row), cornerAt(column + 1, row), cornerAt(column + 1, row + 1), cornerAt(column, row + 1)]
+      const [southWest, southEast, northEast, northWest] = [
+        cornerAt(column, row),
+        cornerAt(column + 1, row),
+        cornerAt(column + 1, row + 1),
+        cornerAt(column, row + 1),
+      ]
       soup.addOutwardTriangle(southWest, southEast, northEast, color)
       soup.addOutwardTriangle(southWest, northEast, northWest, color)
     }
@@ -79,7 +87,12 @@ export function addDiscPad(soup: TriangleSoup, centre: UnitPoint, radius: number
   for (let segment = 0; segment < DISC_SEGMENTS; segment++) {
     soup.addOutwardTriangle(middle, pointAt(1, segment), pointAt(1, segment + 1), color)
     for (let ring = 1; ring < ringCount; ring++) {
-      const [innerStart, innerEnd, outerStart, outerEnd] = [pointAt(ring, segment), pointAt(ring, segment + 1), pointAt(ring + 1, segment), pointAt(ring + 1, segment + 1)]
+      const [innerStart, innerEnd, outerStart, outerEnd] = [
+        pointAt(ring, segment),
+        pointAt(ring, segment + 1),
+        pointAt(ring + 1, segment),
+        pointAt(ring + 1, segment + 1),
+      ]
       soup.addOutwardTriangle(innerStart, outerStart, outerEnd, color)
       soup.addOutwardTriangle(innerStart, outerEnd, innerEnd, color)
     }
@@ -134,7 +147,14 @@ export function addBench(structure: TriangleSoup, centre: UnitPoint, headingDegr
     recordSolid('bench', frameAt(centre, halfLength, halfWidth, headingDegrees))
     const space = localSpace(centre, headingDegrees)
     addPropModel(structure, space, model, scale)
-    registerBenchSeat(structure, { position: space.position(0, 0.02, 0), facing: space.position(0, 1, 0).sub(space.position(0, 0, 0)).normalize(), seatHeight: BENCH_SEAT_HEIGHT })
+    registerBenchSeat(structure, {
+      position: space.position(0, 0.02, 0),
+      facing: space
+        .position(0, 1, 0)
+        .sub(space.position(0, 0, 0))
+        .normalize(),
+      seatHeight: BENCH_SEAT_HEIGHT,
+    })
   })
 }
 
@@ -149,24 +169,135 @@ function addLanternFrame(structure: TriangleSoup, space: LocalSpace) {
 
 function addLampCrossbar(structure: TriangleSoup, point: UnitPoint, space: LocalSpace) {
   rod(structure, space.position(-0.15, 0, 1.43), space.position(0.15, 0, 1.43), 0.014, LAMP_POLE_COLOR, 4)
-  for (const along of [-0.16, 0.16]) lathe(structure, space.point(along, 0), [{ radius: 0.012, height: 1.405 }, { radius: 0.026, height: 1.43 }, { radius: 0.012, height: 1.455 }, { radius: 0, height: 1.465 }], 5, LAMP_BASE_COLOR)
-  lathe(structure, point, [{ radius: 0.04, height: 1.38 }, { radius: 0.055, height: 1.4 }, { radius: 0.055, height: 1.46 }, { radius: 0.04, height: 1.48 }], 8, LAMP_POLE_COLOR)
+  for (const along of [-0.16, 0.16])
+    lathe(
+      structure,
+      space.point(along, 0),
+      [
+        { radius: 0.012, height: 1.405 },
+        { radius: 0.026, height: 1.43 },
+        { radius: 0.012, height: 1.455 },
+        { radius: 0, height: 1.465 },
+      ],
+      5,
+      LAMP_BASE_COLOR,
+    )
+  lathe(
+    structure,
+    point,
+    [
+      { radius: 0.04, height: 1.38 },
+      { radius: 0.055, height: 1.4 },
+      { radius: 0.055, height: 1.46 },
+      { radius: 0.04, height: 1.48 },
+    ],
+    8,
+    LAMP_POLE_COLOR,
+  )
 }
 
 export function addLampPost(structure: TriangleSoup, point: UnitPoint) {
   asEntity('lampPost', () => {
     recordSolid('lampPost', frameAt(point, 0.15, 0.15))
     const space = localSpace(point, 0)
-    lathe(structure, point, [{ radius: 0.13, height: 0 }, { radius: 0.13, height: 0.05 }, { radius: 0.1, height: 0.09 }, { radius: 0.1, height: 0.24 }, { radius: 0.115, height: 0.27 }, { radius: 0.07, height: 0.33 }, { radius: 0.045, height: 0.4 }], 8, LAMP_POLE_COLOR)
-    lathe(structure, point, [{ radius: 0.105, height: 0.12 }, { radius: 0.105, height: 0.15 }], 8, LAMP_BASE_COLOR)
-    lathe(structure, point, [{ radius: 0.042, height: 0.4 }, { radius: 0.032, height: 1.38 }], 8, LAMP_POLE_COLOR)
-    lathe(structure, point, [{ radius: 0.032, height: 0.86 }, { radius: 0.05, height: 0.9 }, { radius: 0.05, height: 0.94 }, { radius: 0.032, height: 0.98 }], 8, LAMP_BASE_COLOR)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.13, height: 0 },
+        { radius: 0.13, height: 0.05 },
+        { radius: 0.1, height: 0.09 },
+        { radius: 0.1, height: 0.24 },
+        { radius: 0.115, height: 0.27 },
+        { radius: 0.07, height: 0.33 },
+        { radius: 0.045, height: 0.4 },
+      ],
+      8,
+      LAMP_POLE_COLOR,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.105, height: 0.12 },
+        { radius: 0.105, height: 0.15 },
+      ],
+      8,
+      LAMP_BASE_COLOR,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.042, height: 0.4 },
+        { radius: 0.032, height: 1.38 },
+      ],
+      8,
+      LAMP_POLE_COLOR,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.032, height: 0.86 },
+        { radius: 0.05, height: 0.9 },
+        { radius: 0.05, height: 0.94 },
+        { radius: 0.032, height: 0.98 },
+      ],
+      8,
+      LAMP_BASE_COLOR,
+    )
     addLampCrossbar(structure, point, space)
-    lathe(structure, point, [{ radius: 0.04, height: 1.48 }, { radius: 0.07, height: 1.54 }, { radius: 0.125, height: 1.59 }, { radius: 0.125, height: 1.62 }, { radius: 0.11, height: 1.62 }], LANTERN_SIDES, LAMP_POLE_COLOR)
-    lathe(structure, point, [{ radius: 0.11, height: 1.62 }, { radius: 0.16, height: 1.85 }], LANTERN_SIDES, LAMP_GLASS_COLOR)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.04, height: 1.48 },
+        { radius: 0.07, height: 1.54 },
+        { radius: 0.125, height: 1.59 },
+        { radius: 0.125, height: 1.62 },
+        { radius: 0.11, height: 1.62 },
+      ],
+      LANTERN_SIDES,
+      LAMP_POLE_COLOR,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.11, height: 1.62 },
+        { radius: 0.16, height: 1.85 },
+      ],
+      LANTERN_SIDES,
+      LAMP_GLASS_COLOR,
+    )
     addLanternFrame(structure, space)
-    lathe(structure, point, [{ radius: 0.16, height: 1.85 }, { radius: 0.205, height: 1.87 }, { radius: 0.205, height: 1.9 }, { radius: 0.12, height: 1.98 }, { radius: 0.06, height: 2.02 }, { radius: 0, height: 2.02 }], LANTERN_SIDES, LAMP_POLE_COLOR)
-    lathe(structure, point, [{ radius: 0.025, height: 2.02 }, { radius: 0.035, height: 2.05 }, { radius: 0.02, height: 2.08 }, { radius: 0, height: 2.15 }], 5, LAMP_POLE_COLOR)
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.16, height: 1.85 },
+        { radius: 0.205, height: 1.87 },
+        { radius: 0.205, height: 1.9 },
+        { radius: 0.12, height: 1.98 },
+        { radius: 0.06, height: 2.02 },
+        { radius: 0, height: 2.02 },
+      ],
+      LANTERN_SIDES,
+      LAMP_POLE_COLOR,
+    )
+    lathe(
+      structure,
+      point,
+      [
+        { radius: 0.025, height: 2.02 },
+        { radius: 0.035, height: 2.05 },
+        { radius: 0.02, height: 2.08 },
+        { radius: 0, height: 2.15 },
+      ],
+      5,
+      LAMP_POLE_COLOR,
+    )
   })
 }
 
@@ -178,7 +309,13 @@ function hedgeSegmentFrame(frame: OrientedFrame, segmentCount: number, segment: 
 
 function lengthwiseFrame(frame: OrientedFrame): OrientedFrame {
   if (frame.halfLength >= frame.halfWidth) return frame
-  return { centre: frame.centre, alongAxis: frame.acrossAxis, acrossAxis: [-frame.acrossAxis[1], frame.acrossAxis[0]], halfLength: frame.halfWidth, halfWidth: frame.halfLength }
+  return {
+    centre: frame.centre,
+    alongAxis: frame.acrossAxis,
+    acrossAxis: [-frame.acrossAxis[1], frame.acrossAxis[0]],
+    halfLength: frame.halfWidth,
+    halfWidth: frame.halfLength,
+  }
 }
 
 function shrubProfile(radius: number, height: number) {
@@ -213,8 +350,32 @@ function registerFlowerBedVolume(frame: OrientedFrame) {
 function addFlowerBedEdging(details: TriangleSoup, frame: OrientedFrame) {
   const space = localSpace(frame.centre, (Math.atan2(frame.alongAxis[1], frame.alongAxis[0]) * 180) / Math.PI)
   for (const side of [-1, 1]) {
-    box(details, space, { along: 0, across: side * (frame.halfWidth - EDGING_HALF_WIDTH), halfLength: frame.halfLength, halfWidth: EDGING_HALF_WIDTH, bottom: 0, top: EDGING_HEIGHT }, EDGING_COLOR)
-    box(details, space, { along: side * (frame.halfLength - EDGING_HALF_WIDTH), across: 0, halfLength: EDGING_HALF_WIDTH, halfWidth: frame.halfWidth - EDGING_HALF_WIDTH * 2, bottom: 0, top: EDGING_HEIGHT }, EDGING_COLOR)
+    box(
+      details,
+      space,
+      {
+        along: 0,
+        across: side * (frame.halfWidth - EDGING_HALF_WIDTH),
+        halfLength: frame.halfLength,
+        halfWidth: EDGING_HALF_WIDTH,
+        bottom: 0,
+        top: EDGING_HEIGHT,
+      },
+      EDGING_COLOR,
+    )
+    box(
+      details,
+      space,
+      {
+        along: side * (frame.halfLength - EDGING_HALF_WIDTH),
+        across: 0,
+        halfLength: EDGING_HALF_WIDTH,
+        halfWidth: frame.halfWidth - EDGING_HALF_WIDTH * 2,
+        bottom: 0,
+        top: EDGING_HEIGHT,
+      },
+      EDGING_COLOR,
+    )
   }
 }
 

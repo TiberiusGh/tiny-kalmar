@@ -70,7 +70,9 @@ function worldPoint(pose: TrackPose) {
 
 export function trackFrameAt(distance: number): TrackFrame {
   const centre = worldPoint(trackPoseAt(distance))
-  const forward = worldPoint(trackPoseAt(distance + 0.05)).sub(worldPoint(trackPoseAt(distance - 0.05))).normalize()
+  const forward = worldPoint(trackPoseAt(distance + 0.05))
+    .sub(worldPoint(trackPoseAt(distance - 0.05)))
+    .normalize()
   const side = new Vector3().crossVectors(forward, centre.clone().normalize()).normalize()
   const up = new Vector3().crossVectors(side, forward).normalize()
   return { centre, forward, up, side }
@@ -83,7 +85,10 @@ function offsetPoint(frame: TrackFrame, sideways: number, upwards: number) {
 function ringAround(centre: Vector3, frame: TrackFrame, radius: number) {
   return Array.from({ length: TUBE_SIDES }, (_, index) => {
     const angle = (index / TUBE_SIDES) * Math.PI * 2
-    return centre.clone().addScaledVector(frame.side, Math.cos(angle) * radius).addScaledVector(frame.up, Math.sin(angle) * radius)
+    return centre
+      .clone()
+      .addScaledVector(frame.side, Math.cos(angle) * radius)
+      .addScaledVector(frame.up, Math.sin(angle) * radius)
   })
 }
 
@@ -94,7 +99,10 @@ function addClosedTube(soup: TriangleSoup, sideways: number, upwards: number, ra
   const rings = frames.map((frame, index) => ringAround(centres[index], frame, radius))
   rings.forEach((ring, index) => {
     const nextRing = rings[(index + 1) % rings.length]
-    const middle = centres[index].clone().add(centres[(index + 1) % centres.length]).multiplyScalar(0.5)
+    const middle = centres[index]
+      .clone()
+      .add(centres[(index + 1) % centres.length])
+      .multiplyScalar(0.5)
     ring.forEach((corner, side) => {
       const nextSide = (side + 1) % TUBE_SIDES
       const facing = corner.clone().add(nextRing[nextSide]).multiplyScalar(0.5).sub(middle)
@@ -105,10 +113,23 @@ function addClosedTube(soup: TriangleSoup, sideways: number, upwards: number, ra
 }
 
 function addOrientedBox(soup: TriangleSoup, centre: Vector3, axes: [Vector3, Vector3, Vector3], color: Color) {
-  const corner = (signs: [number, number, number]) => centre.clone().addScaledVector(axes[0], signs[0]).addScaledVector(axes[1], signs[1]).addScaledVector(axes[2], signs[2])
-  for (const [axisIndex, sign] of [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]] as const) {
+  const corner = (signs: [number, number, number]) =>
+    centre.clone().addScaledVector(axes[0], signs[0]).addScaledVector(axes[1], signs[1]).addScaledVector(axes[2], signs[2])
+  for (const [axisIndex, sign] of [
+    [0, 1],
+    [0, -1],
+    [1, 1],
+    [1, -1],
+    [2, 1],
+    [2, -1],
+  ] as const) {
     const otherAxes = [0, 1, 2].filter((index) => index !== axisIndex)
-    const cornerSigns = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([first, second]) => {
+    const cornerSigns = [
+      [-1, -1],
+      [1, -1],
+      [1, 1],
+      [-1, 1],
+    ].map(([first, second]) => {
       const signs: [number, number, number] = [0, 0, 0]
       signs[axisIndex] = sign
       signs[otherAxes[0]] = first
@@ -125,7 +146,12 @@ function addTies(soup: TriangleSoup) {
   for (let distance = 0; distance < TRACK_LENGTH; distance += TIE_SPACING) {
     const frame = trackFrameAt(distance)
     const centre = offsetPoint(frame, 0, -SPINE_DROP / 2)
-    addOrientedBox(soup, centre, [frame.forward.clone().multiplyScalar(0.018), frame.up.clone().multiplyScalar(SPINE_DROP / 2 + 0.01), frame.side.clone().multiplyScalar(RAIL_HALF_GAUGE)], COLORS.tie)
+    addOrientedBox(
+      soup,
+      centre,
+      [frame.forward.clone().multiplyScalar(0.018), frame.up.clone().multiplyScalar(SPINE_DROP / 2 + 0.01), frame.side.clone().multiplyScalar(RAIL_HALF_GAUGE)],
+      COLORS.tie,
+    )
   }
 }
 
@@ -166,17 +192,28 @@ function addApple(parts: PocketParts) {
   lathe(parts.structure, pose.point, profile, APPLE_SIDES, COLORS.apple)
   prism(parts.structure, frameAt(pose.point, 0.04, 0.04, 20), 1.1 * APPLE_SCALE, 1.38 * APPLE_SCALE, COLORS.stem, COLORS.stem)
   const leafTip: UnitPoint = [pose.point[0] + ALONG[0] * 0.3, pose.point[1] + ALONG[1] * 0.3]
-  parts.structure.addTriangle(surfacePoint(pose.point, 1.3 * APPLE_SCALE), surfacePoint(leafTip, 1.42 * APPLE_SCALE), surfacePoint([pose.point[0] + OUTWARD[0] * 0.12, pose.point[1] + OUTWARD[1] * 0.12], 1.36 * APPLE_SCALE), COLORS.leaf)
+  parts.structure.addTriangle(
+    surfacePoint(pose.point, 1.3 * APPLE_SCALE),
+    surfacePoint(leafTip, 1.42 * APPLE_SCALE),
+    surfacePoint([pose.point[0] + OUTWARD[0] * 0.12, pose.point[1] + OUTWARD[1] * 0.12], 1.36 * APPLE_SCALE),
+    COLORS.leaf,
+  )
   for (const direction of [-1, 1]) addTunnelMouth(parts.details, direction)
 }
 
 function addTunnelMouth(soup: TriangleSoup, direction: number) {
   const frame = trackFrameAt(APPLE_DISTANCE)
   const facing = frame.forward.clone().multiplyScalar(direction)
-  const centre = frame.centre.clone().addScaledVector(facing, 0.86 * APPLE_SCALE).addScaledVector(frame.up, 0.06)
+  const centre = frame.centre
+    .clone()
+    .addScaledVector(facing, 0.86 * APPLE_SCALE)
+    .addScaledVector(frame.up, 0.06)
   const rim = Array.from({ length: 10 }, (_, index) => {
     const angle = (index / 10) * Math.PI * 2
-    return centre.clone().addScaledVector(frame.side, Math.cos(angle) * TUNNEL_MOUTH_RADIUS).addScaledVector(frame.up, Math.sin(angle) * TUNNEL_MOUTH_RADIUS)
+    return centre
+      .clone()
+      .addScaledVector(frame.side, Math.cos(angle) * TUNNEL_MOUTH_RADIUS)
+      .addScaledVector(frame.up, Math.sin(angle) * TUNNEL_MOUTH_RADIUS)
   })
   rim.forEach((corner, index) => soup.addFacingTriangle(centre, corner, rim[(index + 1) % rim.length], facing, COLORS.tunnel))
 }
@@ -198,8 +235,23 @@ function addStation(parts: PocketParts) {
     const frame = trackFrameAt(distance)
     const sideSign = platformSide(frame)
     const deckCentre = frame.centre.clone().addScaledVector(frame.side, sideSign * PLATFORM_OFFSET)
-    const deckTop = deckCentre.clone().normalize().multiplyScalar(LAND_TOP_RADIUS + PLATFORM_HEIGHT / 2)
-    addOrientedBox(parts.structure, deckTop, [frame.forward.clone().multiplyScalar(0.11), deckTop.clone().normalize().multiplyScalar(PLATFORM_HEIGHT / 2), frame.side.clone().multiplyScalar(PLATFORM_HALF_WIDTH)], COLORS.platform)
+    const deckTop = deckCentre
+      .clone()
+      .normalize()
+      .multiplyScalar(LAND_TOP_RADIUS + PLATFORM_HEIGHT / 2)
+    addOrientedBox(
+      parts.structure,
+      deckTop,
+      [
+        frame.forward.clone().multiplyScalar(0.11),
+        deckTop
+          .clone()
+          .normalize()
+          .multiplyScalar(PLATFORM_HEIGHT / 2),
+        frame.side.clone().multiplyScalar(PLATFORM_HALF_WIDTH),
+      ],
+      COLORS.platform,
+    )
   }
   addCanopy(parts, start)
 }
@@ -210,15 +262,46 @@ function addCanopy(parts: PocketParts, start: number) {
     const post = stationPlatformPoint(distance, PLATFORM_OFFSET + PLATFORM_HALF_WIDTH - 0.06)
     const footing = post.clone().normalize().multiplyScalar(LAND_TOP_RADIUS)
     const up = footing.clone().normalize()
-    addOrientedBox(parts.structure, footing.clone().addScaledVector(up, CANOPY_HEIGHT / 2), [new Vector3().crossVectors(up, new Vector3(0, 0, 1)).normalize().multiplyScalar(0.035), up.clone().multiplyScalar(CANOPY_HEIGHT / 2), new Vector3().crossVectors(up, new Vector3(1, 0, 0)).normalize().multiplyScalar(0.035)], COLORS.post)
+    addOrientedBox(
+      parts.structure,
+      footing.clone().addScaledVector(up, CANOPY_HEIGHT / 2),
+      [
+        new Vector3()
+          .crossVectors(up, new Vector3(0, 0, 1))
+          .normalize()
+          .multiplyScalar(0.035),
+        up.clone().multiplyScalar(CANOPY_HEIGHT / 2),
+        new Vector3()
+          .crossVectors(up, new Vector3(1, 0, 0))
+          .normalize()
+          .multiplyScalar(0.035),
+      ],
+      COLORS.post,
+    )
   }
   for (let distance = start; distance < STATION_STOP_DISTANCE + 0.25; distance += 0.2) {
     const frame = trackFrameAt(distance)
     const sideSign = platformSide(frame)
     const roofCentre = frame.centre.clone().addScaledVector(frame.side, sideSign * 0.3)
-    const lifted = roofCentre.clone().normalize().multiplyScalar(LAND_TOP_RADIUS + CANOPY_HEIGHT)
-    addOrientedBox(parts.structure, lifted, [frame.forward.clone().multiplyScalar(0.11), lifted.clone().normalize().multiplyScalar(0.035), frame.side.clone().multiplyScalar(0.62)], COLORS.canopy)
-    addOrientedBox(parts.structure, lifted.clone().addScaledVector(lifted.clone().normalize(), -0.06).addScaledVector(frame.side, sideSign * 0.6), [frame.forward.clone().multiplyScalar(0.11), lifted.clone().normalize().multiplyScalar(0.03), frame.side.clone().multiplyScalar(0.03)], COLORS.canopyTrim)
+    const lifted = roofCentre
+      .clone()
+      .normalize()
+      .multiplyScalar(LAND_TOP_RADIUS + CANOPY_HEIGHT)
+    addOrientedBox(
+      parts.structure,
+      lifted,
+      [frame.forward.clone().multiplyScalar(0.11), lifted.clone().normalize().multiplyScalar(0.035), frame.side.clone().multiplyScalar(0.62)],
+      COLORS.canopy,
+    )
+    addOrientedBox(
+      parts.structure,
+      lifted
+        .clone()
+        .addScaledVector(lifted.clone().normalize(), -0.06)
+        .addScaledVector(frame.side, sideSign * 0.6),
+      [frame.forward.clone().multiplyScalar(0.11), lifted.clone().normalize().multiplyScalar(0.03), frame.side.clone().multiplyScalar(0.03)],
+      COLORS.canopyTrim,
+    )
   }
 }
 

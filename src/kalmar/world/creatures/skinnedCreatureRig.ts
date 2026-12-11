@@ -1,4 +1,17 @@
-import { AnimationMixer, Box3, Group, MathUtils, Quaternion, SkinnedMesh, Vector3, type AnimationAction, type AnimationClip, type Bone, type Material, type Texture } from 'three'
+import {
+  AnimationMixer,
+  Box3,
+  Group,
+  MathUtils,
+  Quaternion,
+  SkinnedMesh,
+  Vector3,
+  type AnimationAction,
+  type AnimationClip,
+  type Bone,
+  type Material,
+  type Texture,
+} from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { toonMaterial } from '../../../render/toonMaterial'
 import { creatureModel, type CreatureModelName } from './creatureModels'
@@ -33,7 +46,8 @@ const MODEL_UP_AXIS = new Vector3(0, 1, 0)
 const sharedMaterials = new Map<CreatureModelName, ReturnType<typeof toonMaterial>>()
 
 function coatMaterial(name: CreatureModelName, coat: Texture | null) {
-  if (!sharedMaterials.has(name)) sharedMaterials.set(name, coat ? toonMaterial({ map: coat, variation: 'none' }) : toonMaterial({ vertexColors: true, variation: 'none' }))
+  if (!sharedMaterials.has(name))
+    sharedMaterials.set(name, coat ? toonMaterial({ map: coat, variation: 'none' }) : toonMaterial({ vertexColors: true, variation: 'none' }))
   return sharedMaterials.get(name)!
 }
 

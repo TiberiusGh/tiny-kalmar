@@ -40,9 +40,7 @@ function edgeDirections(points: UnitPoint[]) {
 
 export function orientedFrame(points: UnitPoint[]): OrientedFrame {
   const candidates = edgeDirections(points).map((direction) => frameAlongDirection(points, direction))
-  const tightest = candidates.reduce((best, candidate) =>
-    candidate.halfLength * candidate.halfWidth < best.halfLength * best.halfWidth ? candidate : best,
-  )
+  const tightest = candidates.reduce((best, candidate) => (candidate.halfLength * candidate.halfWidth < best.halfLength * best.halfWidth ? candidate : best))
   if (tightest.halfLength >= tightest.halfWidth) return tightest
   return frameAlongDirection(points, tightest.acrossAxis)
 }
@@ -50,10 +48,7 @@ export function orientedFrame(points: UnitPoint[]): OrientedFrame {
 export function pointInFrame(frame: OrientedFrame, point: UnitPoint): UnitPoint {
   const offsetEast = point[0] - frame.centre[0]
   const offsetNorth = point[1] - frame.centre[1]
-  return [
-    offsetEast * frame.alongAxis[0] + offsetNorth * frame.alongAxis[1],
-    offsetEast * frame.acrossAxis[0] + offsetNorth * frame.acrossAxis[1],
-  ]
+  return [offsetEast * frame.alongAxis[0] + offsetNorth * frame.alongAxis[1], offsetEast * frame.acrossAxis[0] + offsetNorth * frame.acrossAxis[1]]
 }
 
 export function pointFromFrame(frame: OrientedFrame, along: number, across: number): UnitPoint {

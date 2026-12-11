@@ -9,7 +9,11 @@ import { addBus } from '../../buses'
 import { addBikeRack } from '../shared/streetProps'
 
 const LANE_HALF_WIDTH = 0.8
-const BUS_BAY_CENTRES: UnitPoint[] = [[-4.9, -8], [-3.4, -8], [-1.9, -8]]
+const BUS_BAY_CENTRES: UnitPoint[] = [
+  [-4.9, -8],
+  [-3.4, -8],
+  [-1.9, -8],
+]
 const BUS_COLORS = [new Color('#3e8e5a'), new Color('#3e8e5a'), new Color('#e8e2d0')]
 const BUS_BAY_NORTH = -7.65
 const BUS_HEADING_DEGREES = 90
@@ -23,14 +27,47 @@ const COLORS = {
 }
 
 const LANES: UnitPoint[][] = [
-  [[5.3, 6.7], [3.4, 5.6], [3.4, 1.2], [1.5, 0.3], [0, 0]],
-  [[-4.2, 7.4], [-3.4, 5.6], [-3.4, 1], [-2, 0.4], [0, 0]],
-  [[2.3, -8.2], [2.3, -5.6], [6.4, -5], [6.4, -0.3], [5, 0], [0, 0]],
-  [[2.3, -5.6], [-6, -5.6], [-6, -4.7]],
+  [
+    [5.3, 6.7],
+    [3.4, 5.6],
+    [3.4, 1.2],
+    [1.5, 0.3],
+    [0, 0],
+  ],
+  [
+    [-4.2, 7.4],
+    [-3.4, 5.6],
+    [-3.4, 1],
+    [-2, 0.4],
+    [0, 0],
+  ],
+  [
+    [2.3, -8.2],
+    [2.3, -5.6],
+    [6.4, -5],
+    [6.4, -0.3],
+    [5, 0],
+    [0, 0],
+  ],
+  [
+    [2.3, -5.6],
+    [-6, -5.6],
+    [-6, -4.7],
+  ],
 ]
 
-const FORECOURT_BOLLARDS: UnitPoint[] = [[-0.9, -4.7], [0.9, -4.7], [4.8, -6.4], [5.6, -6.4]]
-const BINS: UnitPoint[] = [[-1.3, -4.72], [-6.4, -6.6], [5.4, -3.6], [2.2, 1.8]]
+const FORECOURT_BOLLARDS: UnitPoint[] = [
+  [-0.9, -4.7],
+  [0.9, -4.7],
+  [4.8, -6.4],
+  [5.6, -6.4],
+]
+const BINS: UnitPoint[] = [
+  [-1.3, -4.72],
+  [-6.4, -6.6],
+  [5.4, -3.6],
+  [2.2, 1.8],
+]
 
 function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'cobble'))
@@ -51,7 +88,11 @@ function addBusTerminal(parts: PocketParts) {
 function addStationForecourt(parts: PocketParts) {
   addPad(parts.details, frameAt([1.5, -5.6], 5, 0.9), PLAZA_LIFT, COLORS.plaza)
   addBikeRack(parts, [3.4, -6.9], 0, 4)
-  for (const spot of [[1.0, -6.7], [1.2, -4.75]] as UnitPoint[]) addLampPost(parts.structure, spot)
+  for (const spot of [
+    [1.0, -6.7],
+    [1.2, -4.75],
+  ] as UnitPoint[])
+    addLampPost(parts.structure, spot)
 }
 
 function addRoadFurniture(parts: PocketParts) {
@@ -72,5 +113,17 @@ export function addStationNeighbourhood(parts: PocketParts) {
   addStationForecourt(parts)
   addRoadFurniture(parts)
   addTrackSideHedges(parts)
-  addTrees(parts, [[-8, 3], [-7.2, 6.4], [8.6, -0.2], [8, -3.5], [7.5, -4.3], [-8.2, -3], [0.5, 8.4]], 5100)
+  addTrees(
+    parts,
+    [
+      [-8, 3],
+      [-7.2, 6.4],
+      [8.6, -0.2],
+      [8, -3.5],
+      [7.5, -4.3],
+      [-8.2, -3],
+      [0.5, 8.4],
+    ],
+    5100,
+  )
 }

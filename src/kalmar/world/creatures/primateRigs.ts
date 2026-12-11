@@ -29,7 +29,12 @@ function lemurTail() {
     const progress = index / (LEMUR_TAIL_SEGMENT_COUNT - 1)
     const isBlack = index % 2 === 1 || index === LEMUR_TAIL_SEGMENT_COUNT - 1
     const radius = 0.045 - 0.015 * progress
-    return blob(isBlack ? LEMUR_COLORS.black : LEMUR_COLORS.white, [radius * 1.5, radius * 1.5, radius], [-0.04 - LEMUR_TAIL_BOW * Math.sin(Math.PI * progress), 0.04 + LEMUR_TAIL_HEIGHT * progress, 0], [0, 0, -0.1])
+    return blob(
+      isBlack ? LEMUR_COLORS.black : LEMUR_COLORS.white,
+      [radius * 1.5, radius * 1.5, radius],
+      [-0.04 - LEMUR_TAIL_BOW * Math.sin(Math.PI * progress), 0.04 + LEMUR_TAIL_HEIGHT * progress, 0],
+      [0, 0, -0.1],
+    )
   })
 }
 

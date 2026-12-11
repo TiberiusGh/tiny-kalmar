@@ -1,5 +1,16 @@
 import { readFileSync, writeFileSync } from 'node:fs'
-import { AnimationClip, AnimationMixer, Bone, Matrix4, Quaternion, QuaternionKeyframeTrack, SkinnedMesh, Vector3, VectorKeyframeTrack, type Object3D } from 'three'
+import {
+  AnimationClip,
+  AnimationMixer,
+  Bone,
+  Matrix4,
+  Quaternion,
+  QuaternionKeyframeTrack,
+  SkinnedMesh,
+  Vector3,
+  VectorKeyframeTrack,
+  type Object3D,
+} from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 

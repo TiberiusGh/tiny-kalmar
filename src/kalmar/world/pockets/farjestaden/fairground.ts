@@ -3,7 +3,10 @@ import { addBin } from '../../furniture'
 import type { PocketParts } from '../../pocketKit'
 import { addCarousel } from './carousel'
 
-const LAMP_POSITIONS = [[-1.0, 2.6], [0.95, 1.05]] as const
+const LAMP_POSITIONS = [
+  [-1.0, 2.6],
+  [0.95, 1.05],
+] as const
 
 export function addFairground(parts: PocketParts) {
   addCarousel(parts)

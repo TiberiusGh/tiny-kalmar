@@ -261,11 +261,7 @@ function buildTown(world: PropWorld) {
   for (let houseIndex = 0; houseIndex < houseCount; houseIndex++) {
     const baseAngle = houseIndex * angleStep
     const clearance = 2.2
-    const surface = findSpot(
-      world,
-      () => directionAroundSpawn(world, baseAngle + random.range(-0.2, 0.2), random.range(6, 9)),
-      clearance,
-    )
+    const surface = findSpot(world, () => directionAroundSpawn(world, baseAngle + random.range(-0.2, 0.2), random.range(6, 9)), clearance)
     if (!surface) continue
     registerFootprint(world, surface, clearance)
     addHouse(world, frameFacing(surface, world.spawnPosition, 0.05))
@@ -342,16 +338,14 @@ function foliageMaterial() {
 
   material.onBeforeCompile = (shader: WebGLProgramParametersWithUniforms) => {
     shader.uniforms.uSwayTime = swayTime
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute float sway;\nuniform float uSwayTime;')
-      .replace(
-        '#include <begin_vertex>',
-        `#include <begin_vertex>
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nattribute float sway;\nuniform float uSwayTime;').replace(
+      '#include <begin_vertex>',
+      `#include <begin_vertex>
         vec3 swayUp = normalize(position);
         float swayPhase = position.x * 0.35 + position.z * 0.45;
         vec3 swayOffset = vec3(sin(uSwayTime * 0.9 + swayPhase), 0.0, cos(uSwayTime * 0.7 + swayPhase * 1.3)) * 0.05 * sway;
         transformed += swayOffset - swayUp * dot(swayOffset, swayUp);`,
-      )
+    )
   }
 
   return { material, swayTime }

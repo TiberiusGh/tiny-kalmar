@@ -8,7 +8,13 @@ const SAMPLE_STRIDE = 2
 
 function nearestPocketLabel(direction: Vector3) {
   const { builtPockets } = testWorld()
-  const nearest = builtPockets.reduce((best, built) => (built.pocket.kit.flatRadius > 0 && localPoint(built.pocket, direction).reduce((sum, value) => sum + value * value, 0) < localPoint(best.pocket, direction).reduce((sum, value) => sum + value * value, 0) ? built : best))
+  const nearest = builtPockets.reduce((best, built) =>
+    built.pocket.kit.flatRadius > 0 &&
+    localPoint(built.pocket, direction).reduce((sum, value) => sum + value * value, 0) <
+      localPoint(best.pocket, direction).reduce((sum, value) => sum + value * value, 0)
+      ? built
+      : best,
+  )
   return `${nearest.id} ${JSON.stringify(localPoint(nearest.pocket, direction))}`
 }
 

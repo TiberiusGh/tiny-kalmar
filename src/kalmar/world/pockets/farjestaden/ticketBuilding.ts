@@ -45,8 +45,10 @@ function addAwning(parts: PocketParts) {
 
 function addBattens(parts: PocketParts) {
   const space = localSpace(BUILDING_CENTRE, 0)
-  for (const along of BATTEN_ALONGS) box(parts.structure, space, { along, across: HALF_WIDTH + 0.012, halfLength: 0.03, halfWidth: 0.012, bottom: 0, top: WALL_HEIGHT }, COLORS.batten)
-  for (const along of SOUTH_BATTEN_ALONGS) box(parts.structure, space, { along, across: -HALF_WIDTH - 0.012, halfLength: 0.03, halfWidth: 0.012, bottom: 0, top: WALL_HEIGHT }, COLORS.batten)
+  for (const along of BATTEN_ALONGS)
+    box(parts.structure, space, { along, across: HALF_WIDTH + 0.012, halfLength: 0.03, halfWidth: 0.012, bottom: 0, top: WALL_HEIGHT }, COLORS.batten)
+  for (const along of SOUTH_BATTEN_ALONGS)
+    box(parts.structure, space, { along, across: -HALF_WIDTH - 0.012, halfLength: 0.03, halfWidth: 0.012, bottom: 0, top: WALL_HEIGHT }, COLORS.batten)
 }
 
 function addDoor(parts: PocketParts) {

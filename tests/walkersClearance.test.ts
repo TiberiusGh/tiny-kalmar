@@ -46,7 +46,9 @@ function bodySamples(feet: Vector3) {
 
 function entitiesTouched(feet: Vector3, volumes: EntityVolume[]) {
   return bodySamples(feet).flatMap((sample) =>
-    volumes.filter(({ bounds, bvh }) => bounds.distanceToPoint(sample) < WALKER_BODY_RADIUS && bvh.closestPointToPoint(sample)!.distance < WALKER_BODY_RADIUS).map(({ label }) => label),
+    volumes
+      .filter(({ bounds, bvh }) => bounds.distanceToPoint(sample) < WALKER_BODY_RADIUS && bvh.closestPointToPoint(sample)!.distance < WALKER_BODY_RADIUS)
+      .map(({ label }) => label),
   )
 }
 
@@ -57,7 +59,9 @@ function stubAvatar(avatarObjects: Object3D[]) {
 }
 
 function nearestPocketLabel(direction: Vector3) {
-  const nearest = Object.entries(pockets).reduce((best, entry) => (surfaceDistance(direction, globeDirection(entry[1])) < surfaceDistance(direction, globeDirection(best[1])) ? entry : best))
+  const nearest = Object.entries(pockets).reduce((best, entry) =>
+    surfaceDistance(direction, globeDirection(entry[1])) < surfaceDistance(direction, globeDirection(best[1])) ? entry : best,
+  )
   return `${nearest[0]} ${JSON.stringify(localPoint(nearest[1], direction))}`
 }
 
@@ -78,7 +82,12 @@ describe('everyone who walks around', () => {
   test('quest NPCs never stroll through props, signs or buildings', () => {
     const { planet, builtPockets } = testWorld()
     const avatarObjects: Object3D[] = []
-    const npcs = createNpcs({ scene: new Scene(), planet, footprints: builtPockets.flatMap((built) => built.parts.footprints), createAvatar: () => stubAvatar(avatarObjects) })
+    const npcs = createNpcs({
+      scene: new Scene(),
+      planet,
+      footprints: builtPockets.flatMap((built) => built.parts.footprints),
+      createAvatar: () => stubAvatar(avatarObjects),
+    })
     const failures = new Set<string>()
     npcs.forEach((npc, index) => {
       if (!walksAround(npc.definition)) return
@@ -95,14 +104,25 @@ describe('everyone who walks around', () => {
   test('townsfolk never walk through props, signs or buildings', () => {
     const graph = clearedWalkGraph()
     const people = Array.from({ length: TOWNSFOLK_COUNT }, (_, index) =>
-      createTownsperson({ graph, seed: index + 1, startRouteIndex: (index * 7) % graph.routes.length, startFraction: (index * 0.37) % 1, floorNear: worldClearance().floorNear }),
+      createTownsperson({
+        graph,
+        seed: index + 1,
+        startRouteIndex: (index * 7) % graph.routes.length,
+        startFraction: (index * 0.37) % 1,
+        floorNear: worldClearance().floorNear,
+      }),
     )
     const failures = new Set<string>()
     for (let tick = 0; tick < TOWNSFOLK_WALK_SECONDS / TICK_SECONDS; tick++) {
       people.forEach((person, index) => {
-        person.update(TICK_SECONDS, people.map((other) => other.direction))
+        person.update(
+          TICK_SECONDS,
+          people.map((other) => other.direction),
+        )
         if (tick % CHECK_INTERVAL_TICKS !== 0) return
-        entitiesTouched(person.direction.clone().multiplyScalar(person.feetRadius()), volumes).forEach((label) => failures.add(`townsperson ${index} walks through a ${label}`))
+        entitiesTouched(person.direction.clone().multiplyScalar(person.feetRadius()), volumes).forEach((label) =>
+          failures.add(`townsperson ${index} walks through a ${label}`),
+        )
       })
     }
     expect(failureReport('townsfolk walking through things', [...failures])).toBe('')

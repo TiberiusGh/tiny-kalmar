@@ -11,7 +11,13 @@ const HOST_KINDS = ['building', 'castle', 'wall', 'bridge', 'monument', 'ride', 
 const PROP_TOUCH_SHARE = 0.95
 const VEHICLE_KINDS = ['car', 'bus', 'ambulance', 'train']
 const FACADE_CLEARANCE = 0.12
-const JOINED_KINDS = [['wall', 'wall'], ['castle', 'wall'], ['hedge', 'hedge'], ['fence', 'fence'], ['tunnel', 'ride']]
+const JOINED_KINDS = [
+  ['wall', 'wall'],
+  ['castle', 'wall'],
+  ['hedge', 'hedge'],
+  ['fence', 'fence'],
+  ['tunnel', 'ride'],
+]
 
 interface MeasuredEntity {
   entity: SceneEntity
@@ -110,7 +116,9 @@ function propCutFailures(built: BuiltPocket) {
       const geometry = new BufferGeometry()
       geometry.setAttribute('position', new Float32BufferAttribute(shrunkAboutCentre(prop.entity.positions, prop.bounds.getCenter(new Vector3())), 3))
       const cut = hosts.find(({ measured: host }) => host.bounds.intersectsBox(prop.bounds) && host.bvh.intersectsGeometry(geometry, identity))
-      return cut ? [`${built.id} ${prop.entity.kind}@${where(built, prop)} cuts into ${cut.built.id} ${cut.measured.entity.kind}@${where(cut.built, cut.measured)}`] : []
+      return cut
+        ? [`${built.id} ${prop.entity.kind}@${where(built, prop)} cuts into ${cut.built.id} ${cut.measured.entity.kind}@${where(cut.built, cut.measured)}`]
+        : []
     })
 }
 
@@ -119,8 +127,16 @@ function vehicleFacadeFailures(built: BuiltPocket) {
   return allMeasuredEntities()
     .filter((candidate) => candidate.built === built && VEHICLE_KINDS.includes(candidate.measured.entity.kind))
     .flatMap(({ measured: vehicle }) => {
-      const nearHost = hosts.find(({ measured: host }) => host.bounds.clone().expandByScalar(FACADE_CLEARANCE).intersectsBox(vehicle.bounds) && vehicle.samples.some((sample) => host.bvh.closestPointToPoint(sample)!.distance < FACADE_CLEARANCE))
-      return nearHost ? [`${built.id} ${vehicle.entity.kind}@${where(built, vehicle)} is within ${FACADE_CLEARANCE} of ${nearHost.built.id} ${nearHost.measured.entity.kind}@${where(nearHost.built, nearHost.measured)}, so it touches the facade windows or trim`] : []
+      const nearHost = hosts.find(
+        ({ measured: host }) =>
+          host.bounds.clone().expandByScalar(FACADE_CLEARANCE).intersectsBox(vehicle.bounds) &&
+          vehicle.samples.some((sample) => host.bvh.closestPointToPoint(sample)!.distance < FACADE_CLEARANCE),
+      )
+      return nearHost
+        ? [
+            `${built.id} ${vehicle.entity.kind}@${where(built, vehicle)} is within ${FACADE_CLEARANCE} of ${nearHost.built.id} ${nearHost.measured.entity.kind}@${where(nearHost.built, nearHost.measured)}, so it touches the facade windows or trim`,
+          ]
+        : []
     })
 }
 

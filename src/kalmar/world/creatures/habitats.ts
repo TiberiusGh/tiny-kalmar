@@ -5,7 +5,18 @@ import { JUNIPERS } from '../pockets/alvaret/alvar'
 import { SHEEP_PASTURES } from '../pockets/alvaret/pastures'
 import { POST_MILLS } from '../pockets/alvaret/windmills'
 import {
-  ACACIA_TRUNK, FLAMINGO_WADING_SPOTS, MONKEY_ISLAND, TIGER_LOG, TIGER_PEN, TIGER_ROCKS, TIGER_START, ZEBRA_PEN, ZEBRA_START, ZEBRA_TROUGH, type Boulder, type Log,
+  ACACIA_TRUNK,
+  FLAMINGO_WADING_SPOTS,
+  MONKEY_ISLAND,
+  TIGER_LOG,
+  TIGER_PEN,
+  TIGER_ROCKS,
+  TIGER_START,
+  ZEBRA_PEN,
+  ZEBRA_START,
+  ZEBRA_TROUGH,
+  type Boulder,
+  type Log,
 } from '../pockets/farjestaden/enclosures'
 import { circleObstacle, circlePasture, frameObstacle, rectanglePasture, type Obstacle, type Pasture } from './pasture'
 import type { Species } from './speciesProfiles'
@@ -52,7 +63,14 @@ function logObstacle({ start, end, radius }: Log) {
 }
 
 function flamingoHabitat(spot: UnitPoint): Habitat {
-  return { pocketId: 'farjestaden', species: 'flamingo', pasture: circlePasture(spot, FLAMINGO_WADING_RADIUS), obstacles: [], starts: [spot], groundLift: PLAZA_LIFT }
+  return {
+    pocketId: 'farjestaden',
+    species: 'flamingo',
+    pasture: circlePasture(spot, FLAMINGO_WADING_RADIUS),
+    obstacles: [],
+    starts: [spot],
+    groundLift: PLAZA_LIFT,
+  }
 }
 
 const djurparkHabitats: Habitat[] = [
@@ -68,7 +86,10 @@ const djurparkHabitats: Habitat[] = [
     pocketId: 'farjestaden',
     species: 'zebra',
     pasture: rectanglePasture(ZEBRA_PEN.centre, ZEBRA_PEN.halfEast, ZEBRA_PEN.halfNorth),
-    obstacles: [circleObstacle(ACACIA_TRUNK, ACACIA_TRUNK_RADIUS), frameObstacle(frameAt(ZEBRA_TROUGH.centre, ZEBRA_TROUGH.halfLength + DECOR_MARGIN, ZEBRA_TROUGH.halfWidth + DECOR_MARGIN))],
+    obstacles: [
+      circleObstacle(ACACIA_TRUNK, ACACIA_TRUNK_RADIUS),
+      frameObstacle(frameAt(ZEBRA_TROUGH.centre, ZEBRA_TROUGH.halfLength + DECOR_MARGIN, ZEBRA_TROUGH.halfWidth + DECOR_MARGIN)),
+    ],
     starts: [ZEBRA_START],
     groundLift: LAWN_LIFT,
   },

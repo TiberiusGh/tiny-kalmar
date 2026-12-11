@@ -35,7 +35,13 @@ export const kalmarsund: PocketKit = {
   flatRadius: 0,
   waterBodies: [
     { points: loop, radii: loop.map(() => STRAIT_HALF_WIDTH), closed: true, widensIntoOpenLand: true },
-    { points: [[-4.86, -22.1], [-7.13, -23.34]], radii: [1.5, 1.5] },
+    {
+      points: [
+        [-4.86, -22.1],
+        [-7.13, -23.34],
+      ],
+      radii: [1.5, 1.5],
+    },
   ],
   places: {},
 }

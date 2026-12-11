@@ -44,7 +44,8 @@ export interface PedimentSpec {
 }
 
 export function addPedimentSlab(structure: TriangleSoup, frame: OrientedFrame, side: -1 | 1, spec: PedimentSpec) {
-  const corner = (along: number, depthOffset: number, height: number): Vector3 => surfacePoint(pointFromFrame(frame, along, side * (frame.halfWidth + depthOffset)), height)
+  const corner = (along: number, depthOffset: number, height: number): Vector3 =>
+    surfacePoint(pointFromFrame(frame, along, side * (frame.halfWidth + depthOffset)), height)
   const outward = corner(0, 1, 0).sub(corner(0, 0, 0))
   const triangleAt = (depthOffset: number) => [
     corner(-spec.halfWidth, depthOffset, spec.baseHeight),
@@ -78,24 +79,68 @@ function addPilaster(details: TriangleSoup, face: Face, along: number, depthOffs
   const wall = localWallSurface(facePoint(face, along, depthOffset), facingOf(face), 1)
   const shaftTop = topHeight - CAPITAL_HEIGHT
   wallPanel(details, wall, 0.5, PILASTER_WIDTH, PLINTH_HEIGHT, shaftTop - PLINTH_HEIGHT, PILASTER_OUTSET, STONE)
-  wallBox(details, wall, { centreFraction: 0.5, width: PILASTER_WIDTH + CAPITAL_OVERHANG * 2, bottom: shaftTop, height: CAPITAL_HEIGHT, backOutset: 0, frontOutset: PILASTER_OUTSET + CAPITAL_OVERHANG, isSolid: true }, STONE)
+  wallBox(
+    details,
+    wall,
+    {
+      centreFraction: 0.5,
+      width: PILASTER_WIDTH + CAPITAL_OVERHANG * 2,
+      bottom: shaftTop,
+      height: CAPITAL_HEIGHT,
+      backOutset: 0,
+      frontOutset: PILASTER_OUTSET + CAPITAL_OVERHANG,
+      isSolid: true,
+    },
+    STONE,
+  )
 }
 
-function addWindowAt(details: TriangleSoup, face: Face, along: number, depthOffset: number, spec: Omit<ArchedWindow, 'centre' | 'facing'>, colors = WINDOW_COLORS) {
+function addWindowAt(
+  details: TriangleSoup,
+  face: Face,
+  along: number,
+  depthOffset: number,
+  spec: Omit<ArchedWindow, 'centre' | 'facing'>,
+  colors = WINDOW_COLORS,
+) {
   addArchedWindow(details, { ...spec, centre: facePoint(face, along, depthOffset), facing: facingOf(face) }, colors)
 }
 
 function faceFrame(bodyFrame: OrientedFrame, isLongFace: boolean): OrientedFrame {
   if (isLongFace) return bodyFrame
-  return { centre: bodyFrame.centre, alongAxis: bodyFrame.acrossAxis, acrossAxis: [-bodyFrame.alongAxis[0], -bodyFrame.alongAxis[1]], halfLength: bodyFrame.halfWidth, halfWidth: bodyFrame.halfLength }
+  return {
+    centre: bodyFrame.centre,
+    alongAxis: bodyFrame.acrossAxis,
+    acrossAxis: [-bodyFrame.alongAxis[0], -bodyFrame.alongAxis[1]],
+    halfLength: bodyFrame.halfWidth,
+    halfWidth: bodyFrame.halfLength,
+  }
 }
 
 function addFrontispiece(structure: TriangleSoup, details: TriangleSoup, face: Face, hasPortal: boolean) {
-  const block = subFrame(face.frame, [0, face.side * (face.frame.halfWidth + FRONTISPIECE_DEPTH / 2 - 0.05)], [FRONTISPIECE_HALF_LENGTH, FRONTISPIECE_DEPTH / 2 + 0.05])
+  const block = subFrame(
+    face.frame,
+    [0, face.side * (face.frame.halfWidth + FRONTISPIECE_DEPTH / 2 - 0.05)],
+    [FRONTISPIECE_HALF_LENGTH, FRONTISPIECE_DEPTH / 2 + 0.05],
+  )
   prism(structure, block, -0.3, BODY_HEIGHT - ENTABLATURE_HEIGHT, OCHRE, OCHRE)
-  prism(structure, subFrame(block, [0, 0], [FRONTISPIECE_HALF_LENGTH + 0.04, block.halfWidth + 0.04]), BODY_HEIGHT - ENTABLATURE_HEIGHT, BODY_HEIGHT, STONE, STONE)
+  prism(
+    structure,
+    subFrame(block, [0, 0], [FRONTISPIECE_HALF_LENGTH + 0.04, block.halfWidth + 0.04]),
+    BODY_HEIGHT - ENTABLATURE_HEIGHT,
+    BODY_HEIGHT,
+    STONE,
+    STONE,
+  )
   const pedimentFrame = subFrame(face.frame, [0, 0], [FRONTISPIECE_HALF_LENGTH, face.frame.halfWidth])
-  addPedimentSlab(structure, pedimentFrame, face.side, { halfWidth: FRONTISPIECE_HALF_LENGTH + PEDIMENT_OVERHANG, baseHeight: BODY_HEIGHT, rise: PEDIMENT_RISE, depth: FRONTISPIECE_DEPTH + 0.04, faceColor: TYMPANUM, edgeColor: STONE })
+  addPedimentSlab(structure, pedimentFrame, face.side, {
+    halfWidth: FRONTISPIECE_HALF_LENGTH + PEDIMENT_OVERHANG,
+    baseHeight: BODY_HEIGHT,
+    rise: PEDIMENT_RISE,
+    depth: FRONTISPIECE_DEPTH + 0.04,
+    faceColor: TYMPANUM,
+    edgeColor: STONE,
+  })
   addTympanumCartouche(details, face)
   FRONTISPIECE_PILASTERS.forEach((along) => addPilaster(details, face, along, FRONTISPIECE_DEPTH, BODY_HEIGHT - ENTABLATURE_HEIGHT))
   if (hasPortal) {

@@ -17,13 +17,29 @@ const HUTS: { centre: UnitPoint; halfLength: number; halfWidth: number; heading:
   { centre: [8.6, -0.4], halfLength: 0.9, halfWidth: 0.65, heading: 90 },
 ]
 
-const HUT_FRONT_DIRECTIONS: UnitPoint[] = [[1, 0], [0, 1], [0, 1], [-1, 0]]
+const HUT_FRONT_DIRECTIONS: UnitPoint[] = [
+  [1, 0],
+  [0, 1],
+  [0, 1],
+  [-1, 0],
+]
 const STALLS: { centre: UnitPoint; awning: string }[] = [
   { centre: [2.9, 2.6], awning: '#3d8c8a' },
   { centre: [4.5, 2.6], awning: '#e8803a' },
 ]
-const CRATE_SPOTS: UnitPoint[] = [[-6.4, 5.4], [9.3, 1.2], [2.8, -7.4], [3.1, 4]]
-const BARREL_SPOTS: UnitPoint[] = [[-6.3, 4.6], [-5.3, 6.6], [5.4, -1.8], [-3.4, -6.6], [5.6, 3.6]]
+const CRATE_SPOTS: UnitPoint[] = [
+  [-6.4, 5.4],
+  [9.3, 1.2],
+  [2.8, -7.4],
+  [3.1, 4],
+]
+const BARREL_SPOTS: UnitPoint[] = [
+  [-6.3, 4.6],
+  [-5.3, 6.6],
+  [5.4, -1.8],
+  [-3.4, -6.6],
+  [5.6, 3.6],
+]
 const NET_COLOR = new Color('#b59b6a')
 const SMOKEHOUSE_WALL = new Color('#7a4a3a')
 const SMOKEHOUSE_ROOF = new Color('#3f4247')
@@ -55,7 +71,11 @@ function addDryingNetShapes(parts: PocketParts, start: UnitPoint, headingDegrees
   const frame = frameAt(start, 0.8, 0.02, headingDegrees)
   prism(parts.structure, frame, 0.55, 1.05, NET_COLOR, NET_COLOR)
   for (const along of [-0.8, 0.8]) {
-    const post = frameAt([start[0] + Math.cos((headingDegrees * Math.PI) / 180) * along, start[1] + Math.sin((headingDegrees * Math.PI) / 180) * along], 0.05, 0.05)
+    const post = frameAt(
+      [start[0] + Math.cos((headingDegrees * Math.PI) / 180) * along, start[1] + Math.sin((headingDegrees * Math.PI) / 180) * along],
+      0.05,
+      0.05,
+    )
     prism(parts.structure, post, 0, 1.15, SMOKEHOUSE_WALL, SMOKEHOUSE_WALL)
   }
 }

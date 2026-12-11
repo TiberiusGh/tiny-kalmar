@@ -1,4 +1,15 @@
-import { Color, DynamicDrawUsage, IcosahedronGeometry, InstancedBufferAttribute, InstancedMesh, MathUtils, MeshBasicMaterial, Object3D, Vector3, type Scene } from 'three'
+import {
+  Color,
+  DynamicDrawUsage,
+  IcosahedronGeometry,
+  InstancedBufferAttribute,
+  InstancedMesh,
+  MathUtils,
+  MeshBasicMaterial,
+  Object3D,
+  Vector3,
+  type Scene,
+} from 'three'
 
 const PUFFS_PER_CHIMNEY = 5
 const PUFF_LIFE_SECONDS = 7
@@ -65,7 +76,10 @@ export function createChimneySmoke(options: { scene: Scene; chimneyTops: Vector3
   const placeholder = new Object3D()
 
   function placePuff(puffIndex: number, emitter: SmokeEmitter, lifeFraction: number) {
-    placeholder.position.copy(emitter.top).addScaledVector(emitter.up, lifeFraction * RISE_DISTANCE).addScaledVector(emitter.drift, lifeFraction * lifeFraction)
+    placeholder.position
+      .copy(emitter.top)
+      .addScaledVector(emitter.up, lifeFraction * RISE_DISTANCE)
+      .addScaledVector(emitter.drift, lifeFraction * lifeFraction)
     placeholder.scale.setScalar(MathUtils.lerp(SMALLEST_PUFF_RADIUS, LARGEST_PUFF_RADIUS, lifeFraction))
     placeholder.rotation.set(puffIndex, puffIndex * 2, 0)
     placeholder.updateMatrix()

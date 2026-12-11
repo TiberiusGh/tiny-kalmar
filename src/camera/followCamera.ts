@@ -68,11 +68,7 @@ export function createFollowCamera(camera: PerspectiveCamera, collider: Collider
     if (!isDragging) return
     orbit(event.movementX, event.movementY)
   })
-  element.addEventListener(
-    'wheel',
-    (event) => zoom(event.deltaY * 0.005),
-    { passive: true },
-  )
+  element.addEventListener('wheel', (event) => zoom(event.deltaY * 0.005), { passive: true })
 
   function characterFacing(character: CharacterState) {
     return new Vector3(0, 0, -1).applyQuaternion(character.quaternion)

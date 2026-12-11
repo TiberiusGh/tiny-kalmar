@@ -60,9 +60,7 @@ function isAtLanternHeight(position: Vector3) {
 }
 
 export function nearestLamps(lampPositions: Vector3[], playerPosition: Vector3, count = LAMP_LIGHT_COUNT) {
-  return [...lampPositions]
-    .sort((first, second) => first.distanceToSquared(playerPosition) - second.distanceToSquared(playerPosition))
-    .slice(0, count)
+  return [...lampPositions].sort((first, second) => first.distanceToSquared(playerPosition) - second.distanceToSquared(playerPosition)).slice(0, count)
 }
 
 export function createLampLights(lampPositions: Vector3[]) {

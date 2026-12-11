@@ -34,7 +34,9 @@ describe('standing up from a bench', () => {
       const up = seat.position.clone().normalize()
       const hit = testWorld().collider.raycastFirst(seat.position.clone().addScaledVector(up, SEAT_PROBE_ABOVE), up.clone().negate(), SEAT_PROBE_ABOVE + 0.1)
       const seatHeight = hit ? hit.point.length() - seat.position.length() : 0
-      return Math.abs(seatHeight - seat.seatHeight) > SEAT_HEIGHT_TOLERANCE ? [`${label} seat is ${seatHeight.toFixed(2)} high but sitting assumes ${seat.seatHeight}`] : []
+      return Math.abs(seatHeight - seat.seatHeight) > SEAT_HEIGHT_TOLERANCE
+        ? [`${label} seat is ${seatHeight.toFixed(2)} high but sitting assumes ${seat.seatHeight}`]
+        : []
     })
     expect(failures, failureReport('benches with a seat at the wrong height', failures)).toEqual([])
   })

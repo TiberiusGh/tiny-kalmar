@@ -29,14 +29,27 @@ export function houseStyle(palette: HousePalette, houseIndex: number, levels: nu
   const seed = houseIndex * 37 + levels
   const wallHeight = levelsToHeight(levels)
   if (palette === 'falu') {
-    return { facade: new Color(FALU_FACADES[houseIndex % FALU_FACADES.length]), plinth: new Color(FALU_PLINTH), roof: new Color(FALU_ROOFS[houseIndex % FALU_ROOFS.length]), wallHeight, seed, cladding: 'timber' }
+    return {
+      facade: new Color(FALU_FACADES[houseIndex % FALU_FACADES.length]),
+      plinth: new Color(FALU_PLINTH),
+      roof: new Color(FALU_ROOFS[houseIndex % FALU_ROOFS.length]),
+      wallHeight,
+      seed,
+      cladding: 'timber',
+    }
   }
   if (palette === 'ochre') {
     const facade = new Color(OCHRE_FACADES[houseIndex % OCHRE_FACADES.length])
     return { facade, plinth: facade.clone().multiplyScalar(PLINTH_DARKNESS), roof: new Color(OCHRE_ROOFS[houseIndex % OCHRE_ROOFS.length]), wallHeight, seed }
   }
   const facade = new Color(FACADE_COLORS[(houseIndex * PASTEL_STRIDE + levels) % FACADE_COLORS.length])
-  return { facade, plinth: facade.clone().multiplyScalar(PLINTH_DARKNESS), roof: new Color(HOUSE_ROOF_COLORS[(houseIndex + levels) % HOUSE_ROOF_COLORS.length]), wallHeight, seed }
+  return {
+    facade,
+    plinth: facade.clone().multiplyScalar(PLINTH_DARKNESS),
+    roof: new Color(HOUSE_ROOF_COLORS[(houseIndex + levels) % HOUSE_ROOF_COLORS.length]),
+    wallHeight,
+    seed,
+  }
 }
 
 export function addHouseRow(parts: PocketParts, row: HouseRowDefinition) {
@@ -54,7 +67,13 @@ export function addHouseRow(parts: PocketParts, row: HouseRowDefinition) {
       const outline = [pointAt(from, 0), pointAt(from + width, 0), pointAt(from + width, row.depth), pointAt(from, row.depth)]
       from += width
       const style = houseStyle(row.palette, index, row.levels[index % row.levels.length])
-      addHouse(parts.structure, parts.details, outline, style, { hasChimney: index % 2 === 0, hasDoor: true, roofShape: 'gable', streetFacing, blankSideWalls: true })
+      addHouse(parts.structure, parts.details, outline, style, {
+        hasChimney: index % 2 === 0,
+        hasDoor: true,
+        roofShape: 'gable',
+        streetFacing,
+        blankSideWalls: true,
+      })
       parts.footprints.push(...buildingFootprints(outline))
     })
   })

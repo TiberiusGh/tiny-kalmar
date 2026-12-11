@@ -2,7 +2,8 @@ import type { en } from './en'
 
 export const sv: Record<keyof typeof en, any> = {
   hud: {
-    controlsHint: 'WASD gå · Shift spring · Mellanslag hoppa · dra för att titta · E prata · Q uppdrag · L utstyrsel · 1–5 emojis · 6–0 gester · klicka på dig själv',
+    controlsHint:
+      'WASD gå · Shift spring · Mellanslag hoppa · dra för att titta · E prata · Q uppdrag · L utstyrsel · 1–5 emojis · 6–0 gester · klicka på dig själv',
     touchHint: 'Dra nedtill för att gå · dra upptill för att titta · nyp för att zooma · tryck på dig själv för emojis',
     questsPill: '📜 Uppdrag {completed}/{total}',
     questCount: '{completed}/{total}',

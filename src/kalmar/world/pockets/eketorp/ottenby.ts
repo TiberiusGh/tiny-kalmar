@@ -23,7 +23,13 @@ const OBSERVATORY_HEADING_DEGREES = 280
 const OBSERVATORY_ROOF = new Color('#b3262b')
 
 function addObservatory(parts: PocketParts) {
-  const style = { facade: OBSERVATORY_WALL, plinth: OBSERVATORY_WALL.clone().multiplyScalar(PLINTH_DARKNESS), roof: OBSERVATORY_ROOF, wallHeight: levelsToHeight(1), seed: 91 }
+  const style = {
+    facade: OBSERVATORY_WALL,
+    plinth: OBSERVATORY_WALL.clone().multiplyScalar(PLINTH_DARKNESS),
+    roof: OBSERVATORY_ROOF,
+    wallHeight: levelsToHeight(1),
+    seed: 91,
+  }
   const outline = rectangleRing(frameAt(OBSERVATORY_CENTRE, 0.9, 0.5, OBSERVATORY_HEADING_DEGREES))
   addHouse(parts.structure, parts.details, outline, style, { hasChimney: true, hasDoor: true, roofShape: 'gable', streetFacing: [0.17, -0.98] })
   parts.footprints.push(...buildingFootprints(outline))

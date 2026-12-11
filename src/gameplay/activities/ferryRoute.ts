@@ -9,7 +9,14 @@ import { HARBOUR_JETTY_END, HARBOUR_JETTY_START } from '../../kalmar/world/pocke
 const JETTY_DECK_RADIUS = LAND_TOP_RADIUS + 0.05
 const LANDING_INSET = 0.5
 const BADET_BERTH: UnitPoint = [7.5, 0.6]
-const EKETORP_WAYPOINTS: UnitPoint[] = [[-3.2, -8.9], [-5.2, -9.4], [-7.4, -7.9], [-6.9, -5.9], [-6.2, -5], [-5.2, -4.1]]
+const EKETORP_WAYPOINTS: UnitPoint[] = [
+  [-3.2, -8.9],
+  [-5.2, -9.4],
+  [-7.4, -7.9],
+  [-6.9, -5.9],
+  [-6.2, -5],
+  [-5.2, -4.1],
+]
 
 const badet = placementMapping(pockets.badet)
 const eketorp = placementMapping(pockets.eketorp)

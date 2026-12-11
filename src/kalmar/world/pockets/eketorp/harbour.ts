@@ -10,11 +10,13 @@ const AXIS: UnitPoint = [Math.cos(AXIS_RADIANS), Math.sin(AXIS_RADIANS)]
 const SIDE: UnitPoint = [-AXIS[1], AXIS[0]]
 const AXIS_HEADING_DEGREES = 218
 const JETTY_HALF_WIDTH = 0.4
-const MOORED_BOATS = [
-  { along: 4.9, side: -0.7, headingOffset: -5, length: 0.85 },
-]
+const MOORED_BOATS = [{ along: 4.9, side: -0.7, headingOffset: -5, length: 0.85 }]
 const BOLLARD_COLOR = new Color('#3a3a3f')
-const LANE_FROM_OBSERVATORY: UnitPoint[] = [[-3.2, -1.6], [-2.95, -1.95], [-2.7, -2.15]]
+const LANE_FROM_OBSERVATORY: UnitPoint[] = [
+  [-3.2, -1.6],
+  [-2.95, -1.95],
+  [-2.7, -2.15],
+]
 
 function pointAt(along: number, side = 0): UnitPoint {
   return [AXIS[0] * along + SIDE[0] * side, AXIS[1] * along + SIDE[1] * side]
@@ -24,7 +26,12 @@ export const HARBOUR_JETTY_START = pointAt(3.4)
 export const HARBOUR_JETTY_END = pointAt(5.4)
 
 function addBollard(parts: PocketParts) {
-  const profile = [{ radius: 0.07, height: 0.05 }, { radius: 0.06, height: 0.22 }, { radius: 0.09, height: 0.24 }, { radius: 0, height: 0.26 }]
+  const profile = [
+    { radius: 0.07, height: 0.05 },
+    { radius: 0.06, height: 0.22 },
+    { radius: 0.09, height: 0.24 },
+    { radius: 0, height: 0.26 },
+  ]
   lathe(parts.structure, pointAt(5.2, 0.28), profile, 7, BOLLARD_COLOR)
 }
 

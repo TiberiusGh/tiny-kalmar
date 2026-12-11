@@ -17,7 +17,11 @@ const models = propModelData as Record<PropModelName, PropModel>
 const paletteCache = new Map<PropModelName, Color[]>()
 
 function paletteOf(name: PropModelName) {
-  if (!paletteCache.has(name)) paletteCache.set(name, models[name].palette.map((hex) => new Color(hex)))
+  if (!paletteCache.has(name))
+    paletteCache.set(
+      name,
+      models[name].palette.map((hex) => new Color(hex)),
+    )
   return paletteCache.get(name)!
 }
 
@@ -42,8 +46,14 @@ export function addPropModel(structure: TriangleSoup, space: LocalSpace, name: P
   const { vertices, indices, triangleColors } = models[name]
   const palette = paletteOf(name)
   const corners: Vector3[] = []
-  for (let index = 0; index < vertices.length; index += 3) corners.push(space.position(vertices[index + 2] * scale, vertices[index] * scale, vertices[index + 1] * scale))
+  for (let index = 0; index < vertices.length; index += 3)
+    corners.push(space.position(vertices[index + 2] * scale, vertices[index] * scale, vertices[index + 1] * scale))
   for (let triangle = 0; triangle < triangleColors.length; triangle++) {
-    structure.addTriangle(corners[indices[triangle * 3]], corners[indices[triangle * 3 + 1]], corners[indices[triangle * 3 + 2]], palette[triangleColors[triangle]])
+    structure.addTriangle(
+      corners[indices[triangle * 3]],
+      corners[indices[triangle * 3 + 1]],
+      corners[indices[triangle * 3 + 2]],
+      palette[triangleColors[triangle]],
+    )
   }
 }

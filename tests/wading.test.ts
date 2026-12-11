@@ -51,7 +51,12 @@ function wadeInMoat(to: UnitPoint) {
 
 describe('wading', () => {
   test('walking through the castle moat never hops back into the water', () => {
-    for (const target of [[-3, -7], [3, -6.5], [0, -10], [4, -9]] as UnitPoint[]) {
+    for (const target of [
+      [-3, -7],
+      [3, -6.5],
+      [0, -10],
+      [4, -9],
+    ] as UnitPoint[]) {
       expect(wadeInMoat(target).wastedHops, `wading towards ${target}`).toBe(0)
     }
   })

@@ -19,7 +19,9 @@ const WILD_TRIANGLE_BUDGET = 90000
 
 function placeName(direction: Vector3) {
   const { builtPockets } = testWorld()
-  const nearest = builtPockets.reduce((best, built) => (surfaceDistance(direction, globeDirection(built.pocket)) < surfaceDistance(direction, globeDirection(best.pocket)) ? built : best))
+  const nearest = builtPockets.reduce((best, built) =>
+    surfaceDistance(direction, globeDirection(built.pocket)) < surfaceDistance(direction, globeDirection(best.pocket)) ? built : best,
+  )
   return `${nearest.id} ${JSON.stringify(localPoint(nearest.pocket, direction))}`
 }
 
@@ -50,7 +52,9 @@ function floatingFailures() {
 function pocketFailures() {
   const { builtPockets } = testWorld()
   return wildFeatures().flatMap((feature) => {
-    const inside = builtPockets.find((built) => surfaceDistance(feature.direction, globeDirection(built.pocket)) < built.pocket.kit.flatRadius + feature.reach * 0.5)
+    const inside = builtPockets.find(
+      (built) => surfaceDistance(feature.direction, globeDirection(built.pocket)) < built.pocket.kit.flatRadius + feature.reach * 0.5,
+    )
     return inside ? [`${describeFeature(feature)} reaches into the ${inside.id} pocket`] : []
   })
 }
@@ -71,14 +75,21 @@ function pavementFailures() {
 function waterFailures() {
   return wildFeatures().flatMap((feature) => {
     const shore = shoreAt(feature.direction)
-    if (WATER_KINDS.includes(feature.kind)) return shore?.isWater && terrainRadiusAt(feature.direction) < SEA_RADIUS ? [] : [`${describeFeature(feature)} is not standing in shallow water`]
-    if (WATERLINE_KINDS.includes(feature.kind)) return shore && shore.shoreDistance < SHORE_ROCK_RANGE ? [] : [`${describeFeature(feature)} is away from the waterline`]
+    if (WATER_KINDS.includes(feature.kind))
+      return shore?.isWater && terrainRadiusAt(feature.direction) < SEA_RADIUS ? [] : [`${describeFeature(feature)} is not standing in shallow water`]
+    if (WATERLINE_KINDS.includes(feature.kind))
+      return shore && shore.shoreDistance < SHORE_ROCK_RANGE ? [] : [`${describeFeature(feature)} is away from the waterline`]
     return shore?.isWater ? [`${describeFeature(feature)} stands in the water`] : []
   })
 }
 
 function treeBases() {
-  return testWorld().meadowTrees.map((tree) => new Box3().setFromBufferAttribute(tree.trunk.getAttribute('position') as never).getCenter(new Vector3()).normalize())
+  return testWorld().meadowTrees.map((tree) =>
+    new Box3()
+      .setFromBufferAttribute(tree.trunk.getAttribute('position') as never)
+      .getCenter(new Vector3())
+      .normalize(),
+  )
 }
 
 function trunkFailures() {
@@ -90,7 +101,10 @@ function trunkFailures() {
 }
 
 function wildTriangles() {
-  return wildFeatures().reduce((total, feature) => total + feature.geometries.reduce((sum, geometry) => sum + geometry.getAttribute('position').count / 3, 0), 0)
+  return wildFeatures().reduce(
+    (total, feature) => total + feature.geometries.reduce((sum, geometry) => sum + geometry.getAttribute('position').count / 3, 0),
+    0,
+  )
 }
 
 describe('wild nature between the pockets', () => {

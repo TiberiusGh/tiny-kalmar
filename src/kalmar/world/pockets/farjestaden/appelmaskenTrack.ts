@@ -44,7 +44,8 @@ function planPointAt(fraction: number): UnitPoint {
 
 function heightAt(fraction: number) {
   if (fraction < LIFT_START_FRACTION || fraction > DESCENT_END_FRACTION) return STATION_HEIGHT
-  if (fraction < LIFT_END_FRACTION) return MathUtils.lerp(STATION_HEIGHT, LIFT_TOP_HEIGHT, MathUtils.smoothstep(fraction, LIFT_START_FRACTION, LIFT_END_FRACTION))
+  if (fraction < LIFT_END_FRACTION)
+    return MathUtils.lerp(STATION_HEIGHT, LIFT_TOP_HEIGHT, MathUtils.smoothstep(fraction, LIFT_START_FRACTION, LIFT_END_FRACTION))
   const descent = (fraction - LIFT_END_FRACTION) / (DESCENT_END_FRACTION - LIFT_END_FRACTION)
   const glide = MathUtils.lerp(LIFT_TOP_HEIGHT, STATION_HEIGHT, MathUtils.smootherstep(descent, 0, 1))
   return glide + DIP_HEIGHT * Math.sin(descent * Math.PI * DIP_COUNT) * Math.sin(descent * Math.PI)

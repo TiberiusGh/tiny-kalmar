@@ -15,7 +15,9 @@ const CONTENT_SAMPLE_STRIDE = 12
 function contentDirections(built: BuiltPocket) {
   const directions: Vector3[] = []
   const positions = built.structure?.getAttribute('position')
-  if (positions) for (let index = 0; index < positions.count; index += CONTENT_SAMPLE_STRIDE) directions.push(new Vector3().fromBufferAttribute(positions, index).normalize())
+  if (positions)
+    for (let index = 0; index < positions.count; index += CONTENT_SAMPLE_STRIDE)
+      directions.push(new Vector3().fromBufferAttribute(positions, index).normalize())
   for (const tree of built.trees) directions.push(new Vector3().fromBufferAttribute(tree.trunk.getAttribute('position'), 0).normalize())
   return directions
 }
@@ -43,13 +45,19 @@ const OVERLAPPING_BY_DESIGN = new Set(['olandsbron', 'kalmarsund', 'badet'])
 function gapFailures() {
   const extents = pocketExtents().filter((pocket) => !OVERLAPPING_BY_DESIGN.has(pocket.built.id))
   return extents.flatMap((pocket) => {
-    const gaps = extents.filter((other) => other !== pocket).map((other) => ({ other, gap: surfaceDistance(pocket.centre, other.centre) - pocket.extent - other.extent }))
+    const gaps = extents
+      .filter((other) => other !== pocket)
+      .map((other) => ({ other, gap: surfaceDistance(pocket.centre, other.centre) - pocket.extent - other.extent }))
     const nearest = gaps.reduce((best, entry) => (entry.gap < best.gap ? entry : best))
     const failures: string[] = []
     for (const { other, gap } of gaps) {
-      if (gap < MINIMUM_POCKET_GAP && pocket.built.id < other.built.id) failures.push(`${pocket.built.id} and ${other.built.id} overlap or touch (gap ${gap.toFixed(1)}, extents ${pocket.extent.toFixed(1)} / ${other.extent.toFixed(1)})`)
+      if (gap < MINIMUM_POCKET_GAP && pocket.built.id < other.built.id)
+        failures.push(
+          `${pocket.built.id} and ${other.built.id} overlap or touch (gap ${gap.toFixed(1)}, extents ${pocket.extent.toFixed(1)} / ${other.extent.toFixed(1)})`,
+        )
     }
-    if (nearest.gap > MAXIMUM_NEIGHBOUR_GAP) failures.push(`${pocket.built.id} is isolated: nearest pocket ${nearest.other.built.id} is ${nearest.gap.toFixed(1)} units away`)
+    if (nearest.gap > MAXIMUM_NEIGHBOUR_GAP)
+      failures.push(`${pocket.built.id} is isolated: nearest pocket ${nearest.other.built.id} is ${nearest.gap.toFixed(1)} units away`)
     return failures
   })
 }

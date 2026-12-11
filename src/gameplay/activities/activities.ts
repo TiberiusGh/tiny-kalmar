@@ -31,7 +31,14 @@ export function createActivities(options: {
   const bell = cathedralBellInteraction({ planet: options.planet, announceRinging: () => options.announce('bell') })
   const lookout = createLighthouseLookout({ planet: options.planet, avatar: options.avatar })
   const coasterRide = createCoasterRide(options)
-  const interactionPoints = [...sitting.interactionPoints, ...ferry.interactionPoints, ...dessi.interactionPoints, bell, lookout.interactionPoint, coasterRide.interactionPoint]
+  const interactionPoints = [
+    ...sitting.interactionPoints,
+    ...ferry.interactionPoints,
+    ...dessi.interactionPoints,
+    bell,
+    lookout.interactionPoint,
+    coasterRide.interactionPoint,
+  ]
 
   function update(frame: { deltaSeconds: number; character: CharacterState; movement: MovementInput }) {
     sitting.update(frame)

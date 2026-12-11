@@ -20,13 +20,28 @@ const LIMESTONE_PATCHES: { centre: UnitPoint; radius: number }[] = [
   { centre: [3.4, 3.4], radius: 0.9 },
 ]
 const STONE_WALLS: UnitPoint[][] = [
-  [[1.7, 5.0], [1.7, 3.0], [3.4, 2.8]],
-  [[-1.7, -5.0], [-1.7, -3.0], [-2.5, -2.85]],
-  [[1.7, -5.0], [3.6, -4.4]],
+  [
+    [1.7, 5.0],
+    [1.7, 3.0],
+    [3.4, 2.8],
+  ],
+  [
+    [-1.7, -5.0],
+    [-1.7, -3.0],
+    [-2.5, -2.85],
+  ],
+  [
+    [1.7, -5.0],
+    [3.6, -4.4],
+  ],
 ]
 export const JUNIPERS: { point: UnitPoint; scale: number }[] = [
-  { point: [-2.9, 4.4], scale: 1 }, { point: [2.0, 1.2], scale: 1.2 }, { point: [-2.4, -4.4], scale: 0.9 },
-  { point: [3.9, -3.4], scale: 1.1 }, { point: [3.6, 4.0], scale: 0.8 }, { point: [-1.2, -1.2], scale: 0.7 },
+  { point: [-2.9, 4.4], scale: 1 },
+  { point: [2.0, 1.2], scale: 1.2 },
+  { point: [-2.4, -4.4], scale: 0.9 },
+  { point: [3.9, -3.4], scale: 1.1 },
+  { point: [3.6, 4.0], scale: 0.8 },
+  { point: [-1.2, -1.2], scale: 0.7 },
 ]
 
 const COLORS = {
@@ -39,7 +54,11 @@ const COLORS = {
 
 function addJuniper(parts: PocketParts, point: UnitPoint, scale: number, index: number) {
   const color = index % 2 === 0 ? COLORS.juniper : COLORS.juniperDark
-  const profile = [{ radius: 0.4 * scale, height: 0 }, { radius: 0.3 * scale, height: 0.4 * scale }, { radius: 0, height: scale }]
+  const profile = [
+    { radius: 0.4 * scale, height: 0 },
+    { radius: 0.3 * scale, height: 0.4 * scale },
+    { radius: 0, height: scale },
+  ]
   asEntity('juniper', () => lathe(parts.structure, point, profile, 6, color, index))
 }
 

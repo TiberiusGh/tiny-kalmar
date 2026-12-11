@@ -23,14 +23,31 @@ const COLORS = {
 
 interface StatueSpace {
   at(along: number, across: number, height: number): Vector3
-  blobAt(soup: TriangleSoup, along: number, across: number, height: number, horizontalRadius: number, verticalRadius: number, color: Color, segmentCount?: number): void
+  blobAt(
+    soup: TriangleSoup,
+    along: number,
+    across: number,
+    height: number,
+    horizontalRadius: number,
+    verticalRadius: number,
+    color: Color,
+    segmentCount?: number,
+  ): void
 }
 
 function scaledStatueSpace(space: LocalSpace, scale: number): StatueSpace {
   return {
     at: (along, across, height) => space.position(along * scale, across * scale, height * scale + PLINTH_HEIGHT),
     blobAt: (soup, along, across, height, horizontalRadius, verticalRadius, color, segmentCount) =>
-      blob(soup, space.point(along * scale, across * scale), height * scale + PLINTH_HEIGHT, horizontalRadius * scale, verticalRadius * scale, color, segmentCount),
+      blob(
+        soup,
+        space.point(along * scale, across * scale),
+        height * scale + PLINTH_HEIGHT,
+        horizontalRadius * scale,
+        verticalRadius * scale,
+        color,
+        segmentCount,
+      ),
   }
 }
 
@@ -63,16 +80,38 @@ function addGiraffe(soup: TriangleSoup, space: LocalSpace) {
 }
 
 function addGiraffeSpots(soup: TriangleSoup, statue: StatueSpace) {
-  const spots: [number, number, number][] = [[-0.15, 0.125, 0.82], [0.02, 0.13, 0.74], [0.15, 0.12, 0.84], [-0.05, 0.12, 0.9], [0.28, 0.05, 1.1], [0.34, 0.05, 1.35]]
+  const spots: [number, number, number][] = [
+    [-0.15, 0.125, 0.82],
+    [0.02, 0.13, 0.74],
+    [0.15, 0.12, 0.84],
+    [-0.05, 0.12, 0.9],
+    [0.28, 0.05, 1.1],
+    [0.34, 0.05, 1.35],
+  ]
   for (const [along, across, height] of spots) {
     for (const side of [-1, 1]) statue.blobAt(soup, along, side * across, height, 0.03, 0.027, COLORS.giraffeSpot, 4)
   }
 }
 
 function addElephantEar(soup: TriangleSoup, statue: StatueSpace, side: number) {
-  const outline: [number, number, number][] = [[0.5, 0.2, 0.95], [0.6, 0.22, 1.0], [0.58, 0.38, 0.92], [0.52, 0.4, 0.7], [0.5, 0.3, 0.55], [0.5, 0.22, 0.65]]
-  doubleSidedQuad(soup, [outline[0], outline[1], outline[2], outline[5]].map(([along, across, height]) => statue.at(along, side * across, height)), COLORS.elephantEar)
-  doubleSidedQuad(soup, [outline[5], outline[2], outline[3], outline[4]].map(([along, across, height]) => statue.at(along, side * across, height)), COLORS.elephantEar)
+  const outline: [number, number, number][] = [
+    [0.5, 0.2, 0.95],
+    [0.6, 0.22, 1.0],
+    [0.58, 0.38, 0.92],
+    [0.52, 0.4, 0.7],
+    [0.5, 0.3, 0.55],
+    [0.5, 0.22, 0.65],
+  ]
+  doubleSidedQuad(
+    soup,
+    [outline[0], outline[1], outline[2], outline[5]].map(([along, across, height]) => statue.at(along, side * across, height)),
+    COLORS.elephantEar,
+  )
+  doubleSidedQuad(
+    soup,
+    [outline[5], outline[2], outline[3], outline[4]].map(([along, across, height]) => statue.at(along, side * across, height)),
+    COLORS.elephantEar,
+  )
 }
 
 function addElephant(soup: TriangleSoup, space: LocalSpace) {

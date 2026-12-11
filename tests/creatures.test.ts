@@ -95,8 +95,20 @@ function simulate() {
   const histories = new Map<Resident, { heading: number; rotation: number; point: UnitPoint }[]>()
   for (const resident of residents) {
     observations.set(resident, {
-      worstDepthShortfall: 0, worstObstacleShortfall: 0, worstEntityShortfall: 0, bodyCuts: new Set(), worstSeparationShortfall: 0, worstTurn: 0, worstStep: 0,
-      activities: new Set(), maximumHeadLowering: 0, maximumHeadYaw: 0, walkedDistance: 0, spinWindows: 0, inWater: false, placementError: 0,
+      worstDepthShortfall: 0,
+      worstObstacleShortfall: 0,
+      worstEntityShortfall: 0,
+      bodyCuts: new Set(),
+      worstSeparationShortfall: 0,
+      worstTurn: 0,
+      worstStep: 0,
+      activities: new Set(),
+      maximumHeadLowering: 0,
+      maximumHeadYaw: 0,
+      walkedDistance: 0,
+      spinWindows: 0,
+      inWater: false,
+      placementError: 0,
     })
     histories.set(resident, [])
   }
@@ -104,12 +116,32 @@ function simulate() {
   for (let tick = 0; tick < tickCount; tick++) {
     const before = residents.map((resident) => ({ point: [...resident.wanderer.state.point] as UnitPoint, heading: resident.wanderer.state.heading }))
     creatures.update({ deltaSeconds: TICK_SECONDS, elapsedSeconds: tick * TICK_SECONDS })
-    residents.forEach((resident, index) => observe(resident, before[index], tick, observations.get(resident)!, histories.get(resident)!, entities.get(resident)!, entityShapes.get(resident)!, residents))
+    residents.forEach((resident, index) =>
+      observe(
+        resident,
+        before[index],
+        tick,
+        observations.get(resident)!,
+        histories.get(resident)!,
+        entities.get(resident)!,
+        entityShapes.get(resident)!,
+        residents,
+      ),
+    )
   }
   return { residents, observations }
 }
 
-function observe(resident: Resident, before: { point: UnitPoint; heading: number }, tick: number, observation: Observation, history: { heading: number; rotation: number; point: UnitPoint }[], entities: UnitPoint[], entityShapes: EntityShape[], residents: Resident[]) {
+function observe(
+  resident: Resident,
+  before: { point: UnitPoint; heading: number },
+  tick: number,
+  observation: Observation,
+  history: { heading: number; rotation: number; point: UnitPoint }[],
+  entities: UnitPoint[],
+  entityShapes: EntityShape[],
+  residents: Resident[],
+) {
   const { state } = resident.wanderer
   const { radius } = speciesProfiles[resident.species].temperament
   const turn = Math.abs(wrappedDifference(state.heading - before.heading))
@@ -126,9 +158,11 @@ function observe(resident: Resident, before: { point: UnitPoint; heading: number
   if (isSpinningOnTheSpot(history)) observation.spinWindows++
   if (tick % OBSTACLE_CHECK_INTERVAL_TICKS !== 0) return
   const obstacles = [...resident.habitat.obstacles, ...solidFrames(resident)]
-  for (const obstacle of obstacles) observation.worstObstacleShortfall = Math.max(observation.worstObstacleShortfall, radius - obstacle.distanceFrom(state.point))
+  for (const obstacle of obstacles)
+    observation.worstObstacleShortfall = Math.max(observation.worstObstacleShortfall, radius - obstacle.distanceFrom(state.point))
   for (const entity of entitiesCutBy(posedBody(resident.rig.root), entityShapes)) observation.bodyCuts.add(entity.kind)
-  for (const point of entities) observation.worstEntityShortfall = Math.max(observation.worstEntityShortfall, radius - Math.hypot(point[0] - state.point[0], point[1] - state.point[1]))
+  for (const point of entities)
+    observation.worstEntityShortfall = Math.max(observation.worstEntityShortfall, radius - Math.hypot(point[0] - state.point[0], point[1] - state.point[1]))
   for (const other of residents) {
     if (other === resident || other.habitat !== resident.habitat) continue
     const separation = speciesProfiles[resident.species].separation * HARD_SEPARATION_FRACTION
@@ -137,13 +171,19 @@ function observe(resident: Resident, before: { point: UnitPoint; heading: number
   }
   const direction = placementMapping(testWorld().builtPockets.find((built) => built.id === resident.pocketId)!.pocket).directionAt(state.point)
   if (shoreAt(direction)?.isWater || terrainSampleAt(direction).surface === 'seabed') observation.inWater = true
-  observation.placementError = Math.max(observation.placementError, resident.rig.root.position.distanceTo(direction.clone().multiplyScalar(LAND_TOP_RADIUS + resident.habitat.groundLift)))
+  observation.placementError = Math.max(
+    observation.placementError,
+    resident.rig.root.position.distanceTo(direction.clone().multiplyScalar(LAND_TOP_RADIUS + resident.habitat.groundLift)),
+  )
 }
 
 function solidFrames(resident: Resident) {
   if (!solidObstaclesByResident.has(resident)) {
     const built = testWorld().builtPockets.find((candidate) => candidate.id === resident.pocketId)!
-    solidObstaclesByResident.set(resident, built.parts.solids.map((solid) => frameObstacle(solid.frame)))
+    solidObstaclesByResident.set(
+      resident,
+      built.parts.solids.map((solid) => frameObstacle(solid.frame)),
+    )
   }
   return solidObstaclesByResident.get(resident)!
 }
@@ -151,7 +191,9 @@ function solidFrames(resident: Resident) {
 function isSpinningOnTheSpot(history: { rotation: number; point: UnitPoint }[]) {
   if (history.length < SPIN_WINDOW_TICKS) return false
   const rotation = history.reduce((total, entry) => total + entry.rotation, 0)
-  const path = history.slice(1).reduce((total, entry, index) => total + Math.hypot(entry.point[0] - history[index].point[0], entry.point[1] - history[index].point[1]), 0)
+  const path = history
+    .slice(1)
+    .reduce((total, entry, index) => total + Math.hypot(entry.point[0] - history[index].point[0], entry.point[1] - history[index].point[1]), 0)
   return rotation > SPIN_ROTATION_RADIANS && path < SPIN_MINIMUM_PATH
 }
 
@@ -161,7 +203,9 @@ describe('animated creatures', () => {
   const describeResident = (resident: Resident, index: number) => `${resident.species}#${index}`
 
   test('no animal body ever cuts into a fence, rock or other scene entity', () => {
-    const failures = residents.flatMap((resident, index) => [...observations.get(resident)!.bodyCuts].map((kind) => `${describeResident(resident, index)} cut into ${kind}`))
+    const failures = residents.flatMap((resident, index) =>
+      [...observations.get(resident)!.bodyCuts].map((kind) => `${describeResident(resident, index)} cut into ${kind}`),
+    )
     expect(failures, failureReport('animals whose posed body cut into scene entities', failures)).toEqual([])
   })
 
@@ -174,15 +218,19 @@ describe('animated creatures', () => {
   })
 
   test('every animal stays inside its pasture or enclosure', () => {
-    const failures = residents.flatMap((resident, index) => (observations.get(resident)!.worstDepthShortfall > CLEARANCE_TOLERANCE ? [describeResident(resident, index)] : []))
+    const failures = residents.flatMap((resident, index) =>
+      observations.get(resident)!.worstDepthShortfall > CLEARANCE_TOLERANCE ? [describeResident(resident, index)] : [],
+    )
     expect(failureReport('Animals outside their pasture', failures)).toBe('')
   })
 
   test('no animal walks into a building, prop or fence', () => {
     const failures = residents.flatMap((resident, index) => {
       const { worstObstacleShortfall, worstEntityShortfall } = observations.get(resident)!
-      if (worstObstacleShortfall > CLEARANCE_TOLERANCE) return [`${describeResident(resident, index)} entered a solid footprint by ${worstObstacleShortfall.toFixed(2)}`]
-      if (worstEntityShortfall > speciesProfiles[resident.species].temperament.radius * 0.35) return [`${describeResident(resident, index)} touched a scene entity by ${worstEntityShortfall.toFixed(2)}`]
+      if (worstObstacleShortfall > CLEARANCE_TOLERANCE)
+        return [`${describeResident(resident, index)} entered a solid footprint by ${worstObstacleShortfall.toFixed(2)}`]
+      if (worstEntityShortfall > speciesProfiles[resident.species].temperament.radius * 0.35)
+        return [`${describeResident(resident, index)} touched a scene entity by ${worstEntityShortfall.toFixed(2)}`]
       return []
     })
     expect(failureReport('Animals inside obstacles', failures)).toBe('')
@@ -194,7 +242,9 @@ describe('animated creatures', () => {
   })
 
   test('herd mates keep their distance', () => {
-    const failures = residents.flatMap((resident, index) => (observations.get(resident)!.worstSeparationShortfall > CLEARANCE_TOLERANCE ? [describeResident(resident, index)] : []))
+    const failures = residents.flatMap((resident, index) =>
+      observations.get(resident)!.worstSeparationShortfall > CLEARANCE_TOLERANCE ? [describeResident(resident, index)] : [],
+    )
     expect(failureReport('Animals overlapping', failures)).toBe('')
   })
 

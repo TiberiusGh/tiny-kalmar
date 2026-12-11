@@ -73,5 +73,14 @@ export function createAvatar(outfit: Outfit): Avatar {
     rig.skeleton.dispose()
   }
 
-  return { object, setOutfit: wardrobe.apply, update, playGesture: locomotion.playGesture, setSeated: locomotion.setSeated, setTalking: locomotion.setTalking, setRowing, dispose }
+  return {
+    object,
+    setOutfit: wardrobe.apply,
+    update,
+    playGesture: locomotion.playGesture,
+    setSeated: locomotion.setSeated,
+    setTalking: locomotion.setTalking,
+    setRowing,
+    dispose,
+  }
 }

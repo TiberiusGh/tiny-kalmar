@@ -127,7 +127,9 @@ function ownSupportIndex(assets: MeasuredAsset[], anchor: Vector3) {
 
 function movingPartHits(mesh: Mesh, others: { asset: MeasuredAsset; built: BuiltPocket }[], built: BuiltPocket) {
   mesh.updateMatrixWorld(true)
-  return others.filter(({ asset }) => asset.bvh.intersectsGeometry(mesh.geometry, mesh.matrixWorld)).map(({ asset }) => `${mesh.name} sweeps through ${asset.entity.kind}@${where(built, asset.centre)}`)
+  return others
+    .filter(({ asset }) => asset.bvh.intersectsGeometry(mesh.geometry, mesh.matrixWorld))
+    .map(({ asset }) => `${mesh.name} sweeps through ${asset.entity.kind}@${where(built, asset.centre)}`)
 }
 
 function rideSweepFailures() {

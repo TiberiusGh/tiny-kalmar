@@ -13,7 +13,12 @@ const PITCH_HALF_WIDTH = 1.4
 const GOAL_HALF_WIDTH = 0.35
 const GOAL_HEIGHT = 0.4
 const FLOODLIGHT_HEIGHT = 4.4
-const FLOODLIGHT_SPOTS: UnitPoint[] = [[-6, -6], [6, -6], [6, 6], [-6, 6]]
+const FLOODLIGHT_SPOTS: UnitPoint[] = [
+  [-6, -6],
+  [6, -6],
+  [6, 6],
+  [-6, 6],
+]
 const STRIPE_CENTRES = [-2, -1, 0, 1, 2]
 
 const COLORS = {
@@ -44,7 +49,8 @@ function addGoals(parts: PocketParts) {
   for (const side of [-1, 1]) {
     const along = side * (PITCH_HALF_LENGTH - 0.1)
     asEntity('goal', () => {
-      for (const across of [-GOAL_HALF_WIDTH, GOAL_HALF_WIDTH]) prism(parts.structure, frameAt([along, across], 0.03, 0.03), 0, GOAL_HEIGHT, COLORS.line, COLORS.line)
+      for (const across of [-GOAL_HALF_WIDTH, GOAL_HALF_WIDTH])
+        prism(parts.structure, frameAt([along, across], 0.03, 0.03), 0, GOAL_HEIGHT, COLORS.line, COLORS.line)
       prism(parts.structure, frameAt([along, 0], 0.03, GOAL_HALF_WIDTH + 0.03), GOAL_HEIGHT - 0.05, GOAL_HEIGHT, COLORS.line, COLORS.line)
     })
   }
@@ -53,8 +59,28 @@ function addGoals(parts: PocketParts) {
 function addFloodlights(parts: PocketParts) {
   for (const spot of FLOODLIGHT_SPOTS) {
     asEntity('floodlight', () => {
-      lathe(parts.structure, spot, [{ radius: 0.14, height: -0.1 }, { radius: 0.08, height: FLOODLIGHT_HEIGHT }], 6, COLORS.mast)
-      lathe(parts.structure, spot, [{ radius: 0.08, height: FLOODLIGHT_HEIGHT - 0.1 }, { radius: 0.4, height: FLOODLIGHT_HEIGHT }, { radius: 0.4, height: FLOODLIGHT_HEIGHT + 0.3 }, { radius: 0, height: FLOODLIGHT_HEIGHT + 0.4 }], 6, COLORS.lamp)
+      lathe(
+        parts.structure,
+        spot,
+        [
+          { radius: 0.14, height: -0.1 },
+          { radius: 0.08, height: FLOODLIGHT_HEIGHT },
+        ],
+        6,
+        COLORS.mast,
+      )
+      lathe(
+        parts.structure,
+        spot,
+        [
+          { radius: 0.08, height: FLOODLIGHT_HEIGHT - 0.1 },
+          { radius: 0.4, height: FLOODLIGHT_HEIGHT },
+          { radius: 0.4, height: FLOODLIGHT_HEIGHT + 0.3 },
+          { radius: 0, height: FLOODLIGHT_HEIGHT + 0.4 },
+        ],
+        6,
+        COLORS.lamp,
+      )
     })
   }
 }

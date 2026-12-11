@@ -33,7 +33,14 @@ function addWindowBands(parts: PocketParts, centre: UnitPoint, halfLength: numbe
   for (let level = 0; level < levels; level++) {
     const bottom = 0.4 + level * 0.85
     for (const side of [-1, 1]) {
-      prism(parts.details, frameAt([centre[0], centre[1] + side * (halfWidth + 0.01)], halfLength - 0.35, 0.015), bottom, bottom + 0.5, COLORS.window, COLORS.window)
+      prism(
+        parts.details,
+        frameAt([centre[0], centre[1] + side * (halfWidth + 0.01)], halfLength - 0.35, 0.015),
+        bottom,
+        bottom + 0.5,
+        COLORS.window,
+        COLORS.window,
+      )
     }
   }
   return frame
@@ -42,7 +49,15 @@ function addWindowBands(parts: PocketParts, centre: UnitPoint, halfLength: numbe
 function addMainBlock(parts: PocketParts) {
   const frame = frameAt(MAIN_CENTRE, MAIN_HALF_LENGTH, MAIN_HALF_WIDTH)
   asEntity('building', () => prism(parts.structure, frame, -0.3, MAIN_HEIGHT, COLORS.facadeYellow, COLORS.roof))
-  for (const level of [1, 2]) prism(parts.details, frameAt(MAIN_CENTRE, MAIN_HALF_LENGTH + 0.03, MAIN_HALF_WIDTH + 0.03), level * 0.9 - 0.04, level * 0.9 + 0.04, COLORS.band, COLORS.band)
+  for (const level of [1, 2])
+    prism(
+      parts.details,
+      frameAt(MAIN_CENTRE, MAIN_HALF_LENGTH + 0.03, MAIN_HALF_WIDTH + 0.03),
+      level * 0.9 - 0.04,
+      level * 0.9 + 0.04,
+      COLORS.band,
+      COLORS.band,
+    )
   addWindowBands(parts, MAIN_CENTRE, MAIN_HALF_LENGTH, MAIN_HALF_WIDTH, 3)
   const ring = rectangleRing(frame)
   addDoor(parts.details, ring[2], ring[3], 0.5, 0.8, 1.1, COLORS.door)
@@ -63,16 +78,35 @@ function addAtrium(parts: PocketParts) {
   prism(parts.details, frameAt(ATRIUM_CENTRE, 2.02, 1.22), 1.6, 1.68, COLORS.mullion, COLORS.mullion)
   prism(parts.details, frameAt(ATRIUM_CENTRE, 2.02, 1.22), 2.6, 2.68, COLORS.mullion, COLORS.mullion)
   for (let column = -3; column <= 3; column++) {
-    for (const side of [-1, 1]) prism(parts.details, frameAt([ATRIUM_CENTRE[0] + column * 0.6, ATRIUM_CENTRE[1] + side * 1.23], 0.025, 0.02), 0, 3.4, COLORS.mullion, COLORS.mullion)
+    for (const side of [-1, 1])
+      prism(parts.details, frameAt([ATRIUM_CENTRE[0] + column * 0.6, ATRIUM_CENTRE[1] + side * 1.23], 0.025, 0.02), 0, 3.4, COLORS.mullion, COLORS.mullion)
   }
   prism(parts.details, frameAt([ATRIUM_CENTRE[0] + 2.02, ATRIUM_CENTRE[1]], 0.02, 1.0), 0.4, 3.2, COLORS.glassDark, COLORS.glassDark)
 }
 
 const WALK_ROUTES: UnitPoint[][] = [
-  [[0, 8.5], [0, 4], [0, 0]],
-  [[8.2, 2.2], [5, 1.4], [2, 0.6], [0, 0]],
-  [[4.9, -6.9], [5.8, -4], [4.9, -1.4], [0, 0]],
-  [[0, 0], [-1.5, 1.5], [-1.95, 2.4]],
+  [
+    [0, 8.5],
+    [0, 4],
+    [0, 0],
+  ],
+  [
+    [8.2, 2.2],
+    [5, 1.4],
+    [2, 0.6],
+    [0, 0],
+  ],
+  [
+    [4.9, -6.9],
+    [5.8, -4],
+    [4.9, -1.4],
+    [0, 0],
+  ],
+  [
+    [0, 0],
+    [-1.5, 1.5],
+    [-1.95, 2.4],
+  ],
 ]
 
 function build(parts: PocketParts) {
@@ -87,5 +121,13 @@ export const university: PocketKit = {
   flatRadius: 10,
   places: {},
   walkRoutes: WALK_ROUTES,
-  waterBodies: [{ points: [[-4.5, 6.2], [-7, 5.2]], radii: [1.9, 1.2] }],
+  waterBodies: [
+    {
+      points: [
+        [-4.5, 6.2],
+        [-7, 5.2],
+      ],
+      radii: [1.9, 1.2],
+    },
+  ],
 }

@@ -42,8 +42,17 @@ function insideHullFootprint(position: Vector3, vesselMatrix: Matrix4) {
 describe('the moored Dessi', () => {
   test('cannot be walked through from the quay', () => {
     const { vesselMatrix, obstacles } = mooredFerry()
-    const boatCentre = new Vector3().setFromMatrixPosition(vesselMatrix).normalize().multiplyScalar(LAND_TOP_RADIUS + 0.1)
-    const controller = createCharacterController({ collider: groundUnderBoat(), spawnPosition: mainlandLanding.position, capsuleRadius: CAPSULE_RADIUS, capsuleHeight: CAPSULE_HEIGHT, waterSurfaceRadius: 0 })
+    const boatCentre = new Vector3()
+      .setFromMatrixPosition(vesselMatrix)
+      .normalize()
+      .multiplyScalar(LAND_TOP_RADIUS + 0.1)
+    const controller = createCharacterController({
+      collider: groundUnderBoat(),
+      spawnPosition: mainlandLanding.position,
+      capsuleRadius: CAPSULE_RADIUS,
+      capsuleHeight: CAPSULE_HEIGHT,
+      waterSurfaceRadius: 0,
+    })
     obstacles.forEach(controller.addObstacle)
     let ticksInsideHull = 0
     for (let tick = 0; tick < WALK_SECONDS / TICK_SECONDS; tick++) {

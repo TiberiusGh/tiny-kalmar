@@ -43,7 +43,16 @@ interface Overrides {
   gravelZones: Point[][]
   harbourArea: Point[]
   extraBridges: { name: string; kind: string; widthMetres: number; points: Point[] }[]
-  castleComplex: { sourceRegion: Point[]; centre: Point; shift: Point; scale: number; rotationDegrees: number; moatWidthMetres: number; removedBuildingIds: number[]; removedWallWayIds: number[] }
+  castleComplex: {
+    sourceRegion: Point[]
+    centre: Point
+    shift: Point
+    scale: number
+    rotationDegrees: number
+    moatWidthMetres: number
+    removedBuildingIds: number[]
+    removedWallWayIds: number[]
+  }
 }
 
 const RAW_PATH = 'data/osm/kalmar-raw.json'
@@ -107,10 +116,7 @@ const overrides: Overrides = JSON.parse(readFileSync(OVERRIDES_PATH, 'utf8'))
 
 function toLocalMetres(point: OsmGeometryPoint): Point {
   const longitudeScale = METRES_PER_DEGREE_LONGITUDE_AT_EQUATOR * Math.cos((overrides.origin.latitude * Math.PI) / 180)
-  return [
-    (point.lon - overrides.origin.longitude) * longitudeScale,
-    (point.lat - overrides.origin.latitude) * METRES_PER_DEGREE_LATITUDE,
-  ]
+  return [(point.lon - overrides.origin.longitude) * longitudeScale, (point.lat - overrides.origin.latitude) * METRES_PER_DEGREE_LATITUDE]
 }
 
 function isInsideBox(point: Point, box: Point[]) {
@@ -258,7 +264,12 @@ function fullMainlandPolygon(): MultiPolygon {
   const ring = mainlandRing()
   if (!ring) return []
   const reach = MAINLAND_REACH_METRES
-  const reachBox: Point[] = [[-reach, -reach], [reach, -reach], [reach, reach], [-reach, reach]]
+  const reachBox: Point[] = [
+    [-reach, -reach],
+    [reach, -reach],
+    [reach, reach],
+    [-reach, reach],
+  ]
   return polygonClipping.intersection([ring], [closedRing(reachBox)])
 }
 
@@ -358,7 +369,9 @@ function insetPolygon(polygon: Polygon, distance: number): Polygon | null {
 function buildingPolygons(element: OsmElement): MultiPolygon {
   if (element.type === 'way') return [[ringFromGeometry(element.geometry!)]]
   const ringsWithRole = (role: string) =>
-    (element.members ?? []).filter((member) => member.role === role && member.geometry && member.geometry.length > 3).map((member) => ringFromGeometry(member.geometry!))
+    (element.members ?? [])
+      .filter((member) => member.role === role && member.geometry && member.geometry.length > 3)
+      .map((member) => ringFromGeometry(member.geometry!))
   const outers = ringsWithRole('outer')
   if (outers.length === 0) return []
   const unitedOuters = polygonClipping.union(...outers.map((ring) => [ring] as Polygon))
@@ -416,20 +429,22 @@ function houseStrips(block: Polygon): Polygon[] {
   const sliceLength = (maximumX - minimumX) / sliceCount
   const halfGap = overrides.houseGapMetres / 2
 
-  return houseRows(minimumY, maximumY).flatMap(([rowStart, rowEnd]) =>
-    Array.from({ length: sliceCount }, (_, sliceIndex) => {
-      const sliceStart = minimumX + sliceIndex * sliceLength + halfGap
-      const sliceEnd = minimumX + (sliceIndex + 1) * sliceLength - halfGap
-      const corners: Point[] = [
-        [sliceStart, rowStart],
-        [sliceEnd, rowStart],
-        [sliceEnd, rowEnd],
-        [sliceStart, rowEnd],
-      ]
-      const slice = closedRing(corners.map((corner) => rotatedPoint(corner, angle)))
-      return polygonClipping.intersection(block, [slice])
-    }).flat(),
-  ).filter((house) => polygonArea(house) > 40)
+  return houseRows(minimumY, maximumY)
+    .flatMap(([rowStart, rowEnd]) =>
+      Array.from({ length: sliceCount }, (_, sliceIndex) => {
+        const sliceStart = minimumX + sliceIndex * sliceLength + halfGap
+        const sliceEnd = minimumX + (sliceIndex + 1) * sliceLength - halfGap
+        const corners: Point[] = [
+          [sliceStart, rowStart],
+          [sliceEnd, rowStart],
+          [sliceEnd, rowEnd],
+          [sliceStart, rowEnd],
+        ]
+        const slice = closedRing(corners.map((corner) => rotatedPoint(corner, angle)))
+        return polygonClipping.intersection(block, [slice])
+      }).flat(),
+    )
+    .filter((house) => polygonArea(house) > 40)
 }
 
 function shrunkenBlock(block: Polygon): Polygon {
@@ -440,9 +455,7 @@ function shrunkenBlock(block: Polygon): Polygon {
 
 function cityBlocks(land: MultiPolygon) {
   const blockElements = wayElements().filter((element) => element.tags?.place === 'city_block' && isClosedWay(element))
-  return blockElements.flatMap((element) =>
-    polygonClipping.intersection([ringFromGeometry(element.geometry!)], land).map((polygon) => ({ element, polygon })),
-  )
+  return blockElements.flatMap((element) => polygonClipping.intersection([ringFromGeometry(element.geometry!)], land).map((polygon) => ({ element, polygon })))
 }
 
 function collectBlockHouses(blocks: ReturnType<typeof cityBlocks>) {
@@ -598,13 +611,15 @@ function collectRoads(land: MultiPolygon, region: MultiPolygon) {
     if (!isInsideRegion) return []
     if (isBridge && !connectsLandAtBothEnds(points, land)) return []
     const continuousRuns = splitAtRelocationSeam(element.geometry!.map(toLocalMetres), points)
-    return continuousRuns.flatMap((run) => splitAlongLand(run, land, isBridge)).map((run) => ({
-      points: run.map(rounded),
-      widthMetres: ROAD_WIDTHS_METRES[tags.highway],
-      kind: tags.highway,
-      bridge: isBridge,
-      ...(tags.name ? { name: tags.name } : {}),
-    }))
+    return continuousRuns
+      .flatMap((run) => splitAlongLand(run, land, isBridge))
+      .map((run) => ({
+        points: run.map(rounded),
+        widthMetres: ROAD_WIDTHS_METRES[tags.highway],
+        kind: tags.highway,
+        bridge: isBridge,
+        ...(tags.name ? { name: tags.name } : {}),
+      }))
   })
 }
 
@@ -720,7 +735,9 @@ function wallPiecesWithGates(wall: Point[], roads: { points: Point[]; kind: stri
 }
 
 function collectWalls(land: MultiPolygon, roads: { points: Point[]; kind: string; bridge?: boolean }[]) {
-  const wallElements = wayElements().filter((element) => element.tags?.barrier === 'city_wall' && !overrides.castleComplex.removedWallWayIds.includes(element.id))
+  const wallElements = wayElements().filter(
+    (element) => element.tags?.barrier === 'city_wall' && !overrides.castleComplex.removedWallWayIds.includes(element.id),
+  )
   const wallRuns = wallElements.flatMap((element) => splitAlongLand(element.geometry!.map(toWorldMetres), land, false))
   const pieces = wallRuns.flatMap((run) => wallPiecesWithGates(run, roads))
   return pieces.filter((piece) => !overrides.droppedWallAreas.some((area) => piece.every((point) => isInsideBox(point, area))))
@@ -733,15 +750,23 @@ function collectTrees(landWithoutIslet: MultiPolygon) {
 }
 
 function collectPlaces(land: MultiPolygon, buildings: ReturnType<typeof collectBuildings>, squares: ReturnType<typeof collectSquares>) {
-  const namedBuildings = buildings.filter((building) => building.name).map((building) => ({
-    name: building.name!,
-    kind: building.landmark ?? building.kind,
-    position: rounded(centroid(building.polygon[0] as Point[])),
-  }))
-  const namedSquares = squares.filter((square) => square.name).map((square) => ({ name: square.name!, kind: 'square', position: rounded(centroid(square.polygon[0] as Point[])) }))
+  const namedBuildings = buildings
+    .filter((building) => building.name)
+    .map((building) => ({
+      name: building.name!,
+      kind: building.landmark ?? building.kind,
+      position: rounded(centroid(building.polygon[0] as Point[])),
+    }))
+  const namedSquares = squares
+    .filter((square) => square.name)
+    .map((square) => ({ name: square.name!, kind: 'square', position: rounded(centroid(square.polygon[0] as Point[])) }))
   const pointsOfInterest = elements
     .filter((element) => element.type === 'node' && element.tags?.name && (element.tags.tourism || element.tags.historic))
-    .map((node) => ({ name: node.tags!.name, kind: node.tags!.historic ?? node.tags!.tourism, position: rounded(toWorldMetres({ lat: node.lat!, lon: node.lon! })) }))
+    .map((node) => ({
+      name: node.tags!.name,
+      kind: node.tags!.historic ?? node.tags!.tourism,
+      position: rounded(toWorldMetres({ lat: node.lat!, lon: node.lon! })),
+    }))
     .filter((place) => isPointInMultiPolygon(place.position, land))
   return [...namedBuildings, ...namedSquares, ...pointsOfInterest]
 }

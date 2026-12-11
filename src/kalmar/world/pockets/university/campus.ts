@@ -10,7 +10,11 @@ import { addBikeRack, addCafeTable } from '../shared/streetProps'
 
 const LANE_HALF_WIDTH = 0.75
 const CAMPUS_SQUARE: UnitPoint = [0, -6.4]
-const MOORING_POSTS: UnitPoint[] = [[-3.2, 5.6], [-3.2, 6.4], [-3.4, 7.2]]
+const MOORING_POSTS: UnitPoint[] = [
+  [-3.2, 5.6],
+  [-3.2, 6.4],
+  [-3.4, 7.2],
+]
 
 const COLORS = {
   glass: new Color('#9bd0ea'),
@@ -27,13 +31,36 @@ const COLORS = {
 }
 
 const LANES: UnitPoint[][] = [
-  [[0, 8.5], [0, 4], [0, 0.4]],
-  [[8.2, 2.2], [5, 1.4], [2, 0.6], [0, 0.4]],
-  [[4.9, -6.9], [5.8, -4], [3.2, -1], [0, 0.4]],
-  [[0, 0.4], [-1.5, 1.5], [-2.6, 2.4]],
+  [
+    [0, 8.5],
+    [0, 4],
+    [0, 0.4],
+  ],
+  [
+    [8.2, 2.2],
+    [5, 1.4],
+    [2, 0.6],
+    [0, 0.4],
+  ],
+  [
+    [4.9, -6.9],
+    [5.8, -4],
+    [3.2, -1],
+    [0, 0.4],
+  ],
+  [
+    [0, 0.4],
+    [-1.5, 1.5],
+    [-2.6, 2.4],
+  ],
 ]
 
-const QUAY_BOLLARDS: UnitPoint[] = [[-2.05, 5.9], [-2.05, 6.3], [-2.05, 6.7], [-2.05, 7.1]]
+const QUAY_BOLLARDS: UnitPoint[] = [
+  [-2.05, 5.9],
+  [-2.05, 6.3],
+  [-2.05, 6.7],
+  [-2.05, 7.1],
+]
 
 function addLanes(parts: PocketParts) {
   LANES.forEach((lane) => addLane(parts.details, lane, LANE_HALF_WIDTH, 'flagstone'))
@@ -45,7 +72,14 @@ function addModernBlock(parts: PocketParts, centre: UnitPoint, halfLength: numbe
   for (let level = 0; level < levels; level++) {
     const bottom = 0.45 + level * 0.9
     for (const side of [-1, 1]) {
-      prism(parts.details, frameAt([centre[0], centre[1] + side * (halfWidth + 0.01)], halfLength - 0.3, 0.015), bottom, bottom + 0.5, COLORS.window, COLORS.window)
+      prism(
+        parts.details,
+        frameAt([centre[0], centre[1] + side * (halfWidth + 0.01)], halfLength - 0.3, 0.015),
+        bottom,
+        bottom + 0.5,
+        COLORS.window,
+        COLORS.window,
+      )
     }
   }
   prism(parts.details, frameAt([centre[0] + halfLength + 0.01, centre[1]], 0.015, halfWidth - 0.2), 0.3, top - 0.3, COLORS.glass, COLORS.glass)
@@ -97,7 +131,9 @@ function addWaterfront(parts: PocketParts) {
   addPad(parts.details, frameAt([-1.5, 6.4], 0.6, 2.2), PLAZA_LIFT, new Color('#e6dcc4'))
   for (const north of [5.4, 7.4]) asEntity('bollard', () => prism(parts.structure, frameAt([-1.8, north], 0.1, 0.1), 0, 0.4, COLORS.bollard, COLORS.bollard))
   QUAY_BOLLARDS.forEach((point) => addBollard(parts.structure, point))
-  MOORING_POSTS.forEach((post) => asEntity('mooringPost', () => prism(parts.structure, frameAt(post, 0.09, 0.09), SEA_LEVEL_HEIGHT - 0.3, 0.55, COLORS.mooringPost, COLORS.mooringPost)))
+  MOORING_POSTS.forEach((post) =>
+    asEntity('mooringPost', () => prism(parts.structure, frameAt(post, 0.09, 0.09), SEA_LEVEL_HEIGHT - 0.3, 0.55, COLORS.mooringPost, COLORS.mooringPost)),
+  )
   addBoat(parts.structure, [-5.2, 6.6], 90, 1.3)
   addBoat(parts.structure, [-4.4, 5.4], 80, 1.1)
   addMarketStall(parts.structure, frameAt([2.6, 6.6], 0.7, 0.4), new Color('#f5c542'))
@@ -115,6 +151,16 @@ export function addCampus(parts: PocketParts) {
   addWestCourtyard(parts)
   addAtriumGardens(parts)
   addWaterfront(parts)
-  addTrees(parts, [[-9, 2.6], [-9.2, 4.4], [8.9, 0.3], [6.8, -7.4], [-2.8, 8.6]], 7100)
+  addTrees(
+    parts,
+    [
+      [-9, 2.6],
+      [-9.2, 4.4],
+      [8.9, 0.3],
+      [6.8, -7.4],
+      [-2.8, 8.6],
+    ],
+    7100,
+  )
   addMeadowGrass(parts, frameAt([-9, 2.4], 1, 1), 30, 7201)
 }

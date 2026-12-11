@@ -45,7 +45,12 @@ export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
   }
 
   function zoomTowardGameplayCamera(camera: PerspectiveCamera, anchor: OverviewAnchor) {
-    const gameplay = { direction: camera.position.clone().normalize(), distance: camera.position.length(), quaternion: camera.quaternion.clone(), up: camera.up.clone() }
+    const gameplay = {
+      direction: camera.position.clone().normalize(),
+      distance: camera.position.length(),
+      quaternion: camera.quaternion.clone(),
+      up: camera.up.clone(),
+    }
     const overview = overviewPose(camera, anchor)
     const progress = easeInOut(Math.min(zoomElapsed / ZOOM_SECONDS, 1))
     const turn = new Quaternion().setFromUnitVectors(overview.direction, gameplay.direction)
@@ -87,7 +92,8 @@ export function createIntroCamera(options: { planetRadius: number; fog: Fog }) {
   }
 
   function cameraYawStep(deltaSeconds: number) {
-    const wantedSpin = stage === 'overview' ? spinRadians + SPIN_RADIANS_PER_SECOND * deltaSeconds : spinAtZoomStart * (1 - easeInOut(Math.min(zoomElapsed / ZOOM_SECONDS, 1)))
+    const wantedSpin =
+      stage === 'overview' ? spinRadians + SPIN_RADIANS_PER_SECOND * deltaSeconds : spinAtZoomStart * (1 - easeInOut(Math.min(zoomElapsed / ZOOM_SECONDS, 1)))
     const step = wantedSpin - spinRadians
     spinRadians = wantedSpin
     return step

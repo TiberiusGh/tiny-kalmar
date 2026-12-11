@@ -54,10 +54,28 @@ function facetAngle(facetIndex: number) {
 }
 
 function addShaft(parts: PocketParts, centre: UnitPoint) {
-  lathe(parts.structure, centre, [{ radius: BASE_RADIUS + 0.05, height: -0.1 }, { radius: SHAFT_TOP_RADIUS, height: SHAFT_TOP }], SEGMENT_COUNT, COLORS.brick)
+  lathe(
+    parts.structure,
+    centre,
+    [
+      { radius: BASE_RADIUS + 0.05, height: -0.1 },
+      { radius: SHAFT_TOP_RADIUS, height: SHAFT_TOP },
+    ],
+    SEGMENT_COUNT,
+    COLORS.brick,
+  )
   for (const height of PALE_BAND_HEIGHTS) {
     const radius = shaftRadiusAt(height) + 0.015
-    lathe(parts.structure, centre, [{ radius, height }, { radius, height: height + 0.07 }], SEGMENT_COUNT, COLORS.paleBand)
+    lathe(
+      parts.structure,
+      centre,
+      [
+        { radius, height },
+        { radius, height: height + 0.07 },
+      ],
+      SEGMENT_COUNT,
+      COLORS.paleBand,
+    )
   }
 }
 
@@ -68,9 +86,16 @@ function addCrown(parts: PocketParts, centre: UnitPoint) {
     { radius: SHAFT_TOP_RADIUS + 0.04, height: FRIEZE_TOP },
   ]
   lathe(parts.structure, centre, frieze, SEGMENT_COUNT, COLORS.brick)
-  const cornice: LatheStep[] = [{ radius: SHAFT_TOP_RADIUS + 0.04, height: FRIEZE_TOP }, { radius: CROWN_RADIUS, height: PARAPET_BOTTOM }]
+  const cornice: LatheStep[] = [
+    { radius: SHAFT_TOP_RADIUS + 0.04, height: FRIEZE_TOP },
+    { radius: CROWN_RADIUS, height: PARAPET_BOTTOM },
+  ]
   lathe(parts.structure, centre, cornice, SEGMENT_COUNT, COLORS.paleBand)
-  const parapet: LatheStep[] = [{ radius: CROWN_RADIUS, height: PARAPET_BOTTOM }, { radius: CROWN_RADIUS, height: PARAPET_TOP }, { radius: 0, height: PARAPET_TOP }]
+  const parapet: LatheStep[] = [
+    { radius: CROWN_RADIUS, height: PARAPET_BOTTOM },
+    { radius: CROWN_RADIUS, height: PARAPET_TOP },
+    { radius: 0, height: PARAPET_TOP },
+  ]
   lathe(parts.structure, centre, parapet, SEGMENT_COUNT, COLORS.brick)
 }
 
@@ -78,7 +103,11 @@ function addArcadeFrieze(parts: PocketParts, centre: UnitPoint) {
   const radius = (SHAFT_TOP_RADIUS + 0.04) * Math.cos(Math.PI / SEGMENT_COUNT)
   for (let facet = 0; facet < SEGMENT_COUNT; facet++) {
     const angle = facetAngle(facet)
-    addArchedWindow(parts.details, { centre: wallPoint(centre, angle, radius), facing: facingAt(angle), bottom: ARCADE_BOTTOM, width: 0.1, height: 0.22, surround: 0.025 }, { pane: COLORS.brickShade, surround: COLORS.paleBand })
+    addArchedWindow(
+      parts.details,
+      { centre: wallPoint(centre, angle, radius), facing: facingAt(angle), bottom: ARCADE_BOTTOM, width: 0.1, height: 0.22, surround: 0.025 },
+      { pane: COLORS.brickShade, surround: COLORS.paleBand },
+    )
   }
 }
 
@@ -86,9 +115,23 @@ function addCorbelsAndMerlons(parts: PocketParts, centre: UnitPoint) {
   for (let index = 0; index < CORBEL_COUNT; index++) {
     const angle = (index / CORBEL_COUNT) * Math.PI * 2
     const headingDegrees = (angle * 180) / Math.PI
-    prism(parts.structure, frameAt(wallPoint(centre, angle, CROWN_RADIUS - 0.06), 0.06, 0.035, headingDegrees), FRIEZE_TOP - 0.12, PARAPET_BOTTOM, COLORS.paleBand, COLORS.paleBand)
+    prism(
+      parts.structure,
+      frameAt(wallPoint(centre, angle, CROWN_RADIUS - 0.06), 0.06, 0.035, headingDegrees),
+      FRIEZE_TOP - 0.12,
+      PARAPET_BOTTOM,
+      COLORS.paleBand,
+      COLORS.paleBand,
+    )
     if (index % 2 === 1) continue
-    prism(parts.structure, frameAt(wallPoint(centre, angle, CROWN_RADIUS - 0.05), 0.05, 0.08, headingDegrees), PARAPET_TOP, PARAPET_TOP + MERLON_HEIGHT, COLORS.brick, COLORS.paleBand)
+    prism(
+      parts.structure,
+      frameAt(wallPoint(centre, angle, CROWN_RADIUS - 0.05), 0.05, 0.08, headingDegrees),
+      PARAPET_TOP,
+      PARAPET_TOP + MERLON_HEIGHT,
+      COLORS.brick,
+      COLORS.paleBand,
+    )
   }
 }
 
@@ -97,7 +140,11 @@ function addWindowSlits(parts: PocketParts, centre: UnitPoint) {
     const angle = facetAngle(Math.round((column * SEGMENT_COUNT) / WINDOW_COLUMN_COUNT))
     for (const bottom of WINDOW_ROW_BOTTOMS) {
       const radius = shaftRadiusAt(bottom) * Math.cos(Math.PI / SEGMENT_COUNT)
-      addArchedWindow(parts.details, { centre: wallPoint(centre, angle, radius), facing: facingAt(angle), bottom, width: 0.07, height: 0.42, surround: 0.02 }, { pane: COLORS.window, surround: COLORS.paleBand })
+      addArchedWindow(
+        parts.details,
+        { centre: wallPoint(centre, angle, radius), facing: facingAt(angle), bottom, width: 0.07, height: 0.42, surround: 0.02 },
+        { pane: COLORS.window, surround: COLORS.paleBand },
+      )
     }
   }
 }
@@ -112,7 +159,14 @@ function addAnnexAndGate(parts: PocketParts, centre: UnitPoint) {
   prism(parts.structure, frameAt([centre[0] - 1.1, centre[1] + 0.1], 0.64, 0.49), 0.8, 0.88, COLORS.paleBand, COLORS.paleBand)
   prism(parts.structure, frameAt([centre[0] - 1.1, centre[1] - 0.7], 0.2, 0.2), 0, 1.0, COLORS.stoneGate, COLORS.stoneGate)
   prism(parts.structure, frameAt([centre[0] - 1.8, centre[1] - 0.7], 0.2, 0.2), 0, 1.0, COLORS.stoneGate, COLORS.stoneGate)
-  parts.footprints.push(...buildingFootprints([[centre[0] - 1.7, centre[1] - 0.35], [centre[0] - 0.5, centre[1] - 0.35], [centre[0] - 0.5, centre[1] + 0.55], [centre[0] - 1.7, centre[1] + 0.55]]))
+  parts.footprints.push(
+    ...buildingFootprints([
+      [centre[0] - 1.7, centre[1] - 0.35],
+      [centre[0] - 0.5, centre[1] - 0.35],
+      [centre[0] - 0.5, centre[1] + 0.55],
+      [centre[0] - 1.7, centre[1] + 0.55],
+    ]),
+  )
 }
 
 function addMoatTrees(parts: PocketParts, centre: UnitPoint) {

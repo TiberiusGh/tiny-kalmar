@@ -95,7 +95,9 @@ function rampBetween(wing: CastleWing, hall: CastleWing, landing: CastleWing): C
   const rampartAlong = innerFaceAlong(wing.frame, landing.frame)
   const climbDirection = Math.sign(rampartAlong - innerFaceAlong(wing.frame, hall.frame))
   const groundAlong = rampartAlong - climbDirection * RAMP_RUN
-  const stripEdges = [wing.frame.halfWidth, wing.frame.halfWidth + RAMP_WIDTH].map((across) => pointInFrame(landing.frame, pointFromFrame(wing.frame, rampartAlong, across))[0])
+  const stripEdges = [wing.frame.halfWidth, wing.frame.halfWidth + RAMP_WIDTH].map(
+    (across) => pointInFrame(landing.frame, pointFromFrame(wing.frame, rampartAlong, across))[0],
+  )
   return { wing, groundAlong, rampartAlong, landingWing: landing, landingGap: [Math.min(...stripEdges), Math.max(...stripEdges)] }
 }
 

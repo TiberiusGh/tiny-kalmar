@@ -13,10 +13,10 @@ const HEAD_BONE_NAME = 'Head'
 const HEAD_SCALE = 1.6
 
 const CARTOON_BONE_SCALES: Record<string, [number, number, number]> = {
-  'WristL': [1.1, 1.1, 1.1],
-  'WristR': [1.1, 1.1, 1.1],
-  'FootL': [1.2, 1.2, 1.2],
-  'FootR': [1.2, 1.2, 1.2],
+  WristL: [1.1, 1.1, 1.1],
+  WristR: [1.1, 1.1, 1.1],
+  FootL: [1.2, 1.2, 1.2],
+  FootR: [1.2, 1.2, 1.2],
 }
 
 function removeTemplateMeshes(root: Group) {
@@ -46,7 +46,10 @@ export function cloneRig(assets: AvatarAssets): AvatarRig {
   const root = clone(assets.rigTemplate) as Group
   removeTemplateMeshes(root)
   const bones = bonesByName(root)
-  const skeleton = new Skeleton(assets.boneNames.map((name) => bones.get(name)!), assets.boneInverses)
+  const skeleton = new Skeleton(
+    assets.boneNames.map((name) => bones.get(name)!),
+    assets.boneInverses,
+  )
   const headBone = bones.get(HEAD_BONE_NAME)!
   headBone.scale.setScalar(HEAD_SCALE)
   applyCartoonProportions(bones)

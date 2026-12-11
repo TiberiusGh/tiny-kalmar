@@ -37,7 +37,9 @@ describe('avatar parts', () => {
   test('every animation library clip only moves bones the avatar skeleton has', () => {
     const libraryClips = ['SitIdle', 'JumpAir', 'Dance', 'Talk'].map((name) => avatarAssets().clips.get(name))
     expect(libraryClips.every(Boolean)).toBe(true)
-    const unknownBones = libraryClips.flatMap((clip) => clip!.tracks.map((track) => track.name.split('.')[0]).filter((bone) => !avatarAssets().boneNames.includes(bone)))
+    const unknownBones = libraryClips.flatMap((clip) =>
+      clip!.tracks.map((track) => track.name.split('.')[0]).filter((bone) => !avatarAssets().boneNames.includes(bone)),
+    )
     expect(unknownBones).toEqual([])
   })
 

@@ -111,7 +111,10 @@ function updateBird(flock: Flock, bird: Bird, elapsedSeconds: number): void {
 
 function radialDirection(flock: Flock, bird: Bird, angle: number): Vector3 {
   const offset = flock.east.clone().multiplyScalar(Math.cos(angle)).addScaledVector(flock.north, Math.sin(angle))
-  return flock.up.clone().addScaledVector(offset, bird.radius / flockTangentRadius).normalize()
+  return flock.up
+    .clone()
+    .addScaledVector(offset, bird.radius / flockTangentRadius)
+    .normalize()
 }
 
 function travelDirection(flock: Flock, angle: number): Vector3 {

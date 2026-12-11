@@ -61,7 +61,10 @@ function tangentOffset(direction: Vector3, angle: number, distance: number) {
   const east = new Vector3().crossVectors(reference, direction).normalize()
   const north = new Vector3().crossVectors(direction, east)
   const offset = east.multiplyScalar(Math.cos(angle)).addScaledVector(north, Math.sin(angle))
-  return direction.clone().addScaledVector(offset, distance / SEA_RADIUS).normalize()
+  return direction
+    .clone()
+    .addScaledVector(offset, distance / SEA_RADIUS)
+    .normalize()
 }
 
 function isLevelGround(direction: Vector3) {
@@ -131,14 +134,21 @@ function meadowBoulders(trees: Vector3[]) {
     candidates: 9000,
     limit: 80,
     spacing: 2.4,
-    accepts: (direction) => !isOnOland(direction) && isInPatch(direction, 503, -0.05) && isDryMeadow(direction, 1.2, 1.2, 1.2) && isClearOfTrees(direction, trees, BOULDER_TREE_CLEARANCE) && isLevelGround(direction),
+    accepts: (direction) =>
+      !isOnOland(direction) &&
+      isInPatch(direction, 503, -0.05) &&
+      isDryMeadow(direction, 1.2, 1.2, 1.2) &&
+      isClearOfTrees(direction, trees, BOULDER_TREE_CLEARANCE) &&
+      isLevelGround(direction),
   })
   const boulders = directions.flatMap((direction, index) => {
     const seed = 5000 + index * 7.1
     const width = boulderWidth(seed)
     return [boulder(direction, width, seed), ...satelliteStones(direction, width, seed)]
   })
-  return boulders.filter((feature) => isClearOfTrees(feature.direction, trees, feature.reach + TRUNK_CLEARANCE) && distanceOutsidePaths(feature.direction) > feature.reach)
+  return boulders.filter(
+    (feature) => isClearOfTrees(feature.direction, trees, feature.reach + TRUNK_CLEARANCE) && distanceOutsidePaths(feature.direction) > feature.reach,
+  )
 }
 
 function isAtWaterline(direction: Vector3) {
@@ -152,7 +162,8 @@ function waterlineRocks() {
     candidates: 45000,
     limit: 90,
     spacing: 0.9,
-    accepts: (direction) => isInPatch(direction, 513, 0.05) && isAtWaterline(direction) && distanceOutsidePockets(direction) > 0.6 && distanceOutsidePaths(direction) > 0.8,
+    accepts: (direction) =>
+      isInPatch(direction, 513, 0.05) && isAtWaterline(direction) && distanceOutsidePockets(direction) > 0.6 && distanceOutsidePaths(direction) > 0.8,
   })
   return directions.map((direction, index) => {
     const seed = 5500 + index * 3.3
@@ -185,7 +196,8 @@ function shorePebbles() {
     candidates: 45000,
     limit: 150,
     spacing: 0.8,
-    accepts: (direction) => isInPatch(direction, 523, -0.1) && isSandyShore(direction) && distanceOutsidePockets(direction) > 0.4 && distanceOutsidePaths(direction) > 0.5,
+    accepts: (direction) =>
+      isInPatch(direction, 523, -0.1) && isSandyShore(direction) && distanceOutsidePockets(direction) > 0.4 && distanceOutsidePaths(direction) > 0.5,
   })
   return directions.map((direction, index) => placedFeature('pebbles', direction, [pebbleCluster(5800 + index)], 5800 + index, 0.3))
 }
@@ -202,7 +214,8 @@ function reedBeds() {
     candidates: 50000,
     limit: 240,
     spacing: 0.32,
-    accepts: (direction) => isInPatch(direction, 533, 0.08) && isShallowReedWater(direction) && distanceOutsidePockets(direction) > 0.3 && distanceOutsidePaths(direction) > 0.6,
+    accepts: (direction) =>
+      isInPatch(direction, 533, 0.08) && isShallowReedWater(direction) && distanceOutsidePockets(direction) > 0.3 && distanceOutsidePaths(direction) > 0.6,
   })
   return directions.map((direction, index) => placedFeature('reeds', direction, [reedClump(6100 + index)], 6100 + index, 0.3))
 }
@@ -257,7 +270,10 @@ export function isSolidWildFeature(feature: WildFeature) {
 let cachedRockFootprints: { direction: Vector3; minimumDot: number }[] | null = null
 
 function rockFootprints() {
-  if (!cachedRockFootprints) cachedRockFootprints = wildFeatures().filter(isSolidWildFeature).map((feature) => ({ direction: feature.direction, minimumDot: Math.cos((feature.reach * ROCK_FOOTPRINT_SHARE) / SEA_RADIUS) }))
+  if (!cachedRockFootprints)
+    cachedRockFootprints = wildFeatures()
+      .filter(isSolidWildFeature)
+      .map((feature) => ({ direction: feature.direction, minimumDot: Math.cos((feature.reach * ROCK_FOOTPRINT_SHARE) / SEA_RADIUS) }))
   return cachedRockFootprints
 }
 

@@ -43,8 +43,23 @@ export function crownObject() {
   const band = new CylinderGeometry(CROWN_BAND_TOP_RADIUS, CROWN_BAND_BOTTOM_RADIUS, CROWN_BAND_HEIGHT, 14, 1, true)
   const gold = coloredMesh([band, ...pointIndices.map(crownPointGeometry)], CROWN_COLOR)
   const pointTipHeight = CROWN_BAND_HEIGHT / 2 + CROWN_POINT_HEIGHT + CROWN_GEM_RADIUS * 0.5
-  const rubies = coloredMesh(crownGemGeometries(pointIndices.filter((index) => index % 2 === 0), pointTipHeight), CROWN_RUBY_COLOR)
-  const sapphires = coloredMesh(crownGemGeometries(pointIndices.filter((index) => index % 2 === 1), pointTipHeight), CROWN_SAPPHIRE_COLOR)
-  const bandGems = coloredMesh(pointIndices.map((index) => crownGemGeometry(index, 0)), CROWN_RUBY_COLOR)
+  const rubies = coloredMesh(
+    crownGemGeometries(
+      pointIndices.filter((index) => index % 2 === 0),
+      pointTipHeight,
+    ),
+    CROWN_RUBY_COLOR,
+  )
+  const sapphires = coloredMesh(
+    crownGemGeometries(
+      pointIndices.filter((index) => index % 2 === 1),
+      pointTipHeight,
+    ),
+    CROWN_SAPPHIRE_COLOR,
+  )
+  const bandGems = coloredMesh(
+    pointIndices.map((index) => crownGemGeometry(index, 0)),
+    CROWN_RUBY_COLOR,
+  )
   return groupOf(gold, rubies, sapphires, bandGems)
 }

@@ -78,7 +78,14 @@ function addCentralBlock(parts: PocketParts, frame: OrientedFrame) {
   const cornice = subFrame(block, [0, 0], [CENTRAL_BLOCK_HALF_FRONT + CORNICE_OVERHANG, block.halfWidth + CORNICE_OVERHANG])
   prism(parts.structure, cornice, CENTRAL_BLOCK_TOP - CORNICE_HEIGHT, CENTRAL_BLOCK_TOP, COLORS.trim, COLORS.trim, true)
   hippedRoof(parts.structure, block, CENTRAL_BLOCK_TOP, 0.45, 0.06, COLORS.roof)
-  addPedimentSlab(parts.structure, subFrame(frame, [0, 0], [CENTRAL_BLOCK_HALF_FRONT, block.halfWidth]), 1, { halfWidth: CENTRAL_BLOCK_HALF_FRONT + 0.05, baseHeight: CENTRAL_BLOCK_TOP, rise: 0.38, depth: 0.08, faceColor: COLORS.facade, edgeColor: COLORS.trim })
+  addPedimentSlab(parts.structure, subFrame(frame, [0, 0], [CENTRAL_BLOCK_HALF_FRONT, block.halfWidth]), 1, {
+    halfWidth: CENTRAL_BLOCK_HALF_FRONT + 0.05,
+    baseHeight: CENTRAL_BLOCK_TOP,
+    rise: 0.38,
+    depth: 0.08,
+    faceColor: COLORS.facade,
+    edgeColor: COLORS.trim,
+  })
   for (const along of [-0.5, 0.5]) addLongFaceOpening(parts, block, 1, along, CENTRAL_UPPER_WINDOW)
   const clockCentre = pointFromFrame(block, 0, block.halfWidth + 0.04)
   prism(parts.details, frameAt(clockCentre, 0.13, 0.025, 90), CENTRAL_BLOCK_TOP + 0.05, CENTRAL_BLOCK_TOP + 0.3, COLORS.gilt, COLORS.gilt)

@@ -63,23 +63,9 @@ function addTerraceBody(parts: PocketParts, terrace: TerraceDefinition): void {
   const topColor = terrace.topColor ?? TOP_COLOR
   prism(parts.structure, frame, BASE_HEIGHT, height, WALL_COLOR, topColor)
   for (const strip of copingStrips(expandFrame(frame, COPING_MARGIN))) {
-    prism(
-      parts.structure,
-      strip,
-      height - COPING_BOTTOM_DROP,
-      height + COPING_TOP_RISE,
-      COPING_COLOR,
-      COPING_COLOR,
-    )
+    prism(parts.structure, strip, height - COPING_BOTTOM_DROP, height + COPING_TOP_RISE, COPING_COLOR, COPING_COLOR)
   }
-  prism(
-    parts.structure,
-    expandFrame(frame, PLINTH_MARGIN),
-    BASE_HEIGHT,
-    PLINTH_TOP_HEIGHT,
-    COPING_COLOR,
-    COPING_COLOR,
-  )
+  prism(parts.structure, expandFrame(frame, PLINTH_MARGIN), BASE_HEIGHT, PLINTH_TOP_HEIGHT, COPING_COLOR, COPING_COLOR)
 }
 
 function expandFrame(frame: OrientedFrame, margin: number): OrientedFrame {
@@ -105,13 +91,7 @@ function copingStrips(frame: OrientedFrame): OrientedFrame[] {
   ]
 }
 
-function copingStripAt(
-  frame: OrientedFrame,
-  along: number,
-  across: number,
-  halfLength: number,
-  halfWidth: number,
-): OrientedFrame {
+function copingStripAt(frame: OrientedFrame, along: number, across: number, halfLength: number, halfWidth: number): OrientedFrame {
   return {
     centre: pointFromFrame(frame, along, across),
     alongAxis: frame.alongAxis,

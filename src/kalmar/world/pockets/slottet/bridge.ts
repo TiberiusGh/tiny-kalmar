@@ -52,13 +52,29 @@ function addDeckSegment(structure: TriangleSoup, segment: DeckSegment, north: nu
   const topHeightAt = heightAlong(segment)
   const start: UnitPoint = [segment.startEast, north]
   const end: UnitPoint = [segment.endEast, north]
-  addSlantedBox(structure, { start, end, halfWidth: DECK_HALF_WIDTH, bottomHeightAt: () => DECK_BOTTOM, topHeightAt, sideColor: DECK_SIDE_COLOR, topColor: DECK_COLOR })
+  addSlantedBox(structure, {
+    start,
+    end,
+    halfWidth: DECK_HALF_WIDTH,
+    bottomHeightAt: () => DECK_BOTTOM,
+    topHeightAt,
+    sideColor: DECK_SIDE_COLOR,
+    topColor: DECK_COLOR,
+  })
   if (!hasRails) return
   for (const side of [-1, 1]) {
     const railStart: UnitPoint = [start[0], north + side * (DECK_HALF_WIDTH - RAIL_HALF_WIDTH)]
     const railEnd: UnitPoint = [end[0], railStart[1]]
     const railTop = (point: UnitPoint) => topHeightAt(point) + RAIL_HEIGHT
-    addSlantedBox(structure, { start: railStart, end: railEnd, halfWidth: RAIL_HALF_WIDTH, bottomHeightAt: topHeightAt, topHeightAt: railTop, sideColor: RAIL_COLOR, topColor: RAIL_COLOR })
+    addSlantedBox(structure, {
+      start: railStart,
+      end: railEnd,
+      halfWidth: RAIL_HALF_WIDTH,
+      bottomHeightAt: topHeightAt,
+      topHeightAt: railTop,
+      sideColor: RAIL_COLOR,
+      topColor: RAIL_COLOR,
+    })
   }
 }
 
@@ -66,7 +82,15 @@ function addDrawbridge(structure: TriangleSoup, segment: DeckSegment, north: num
   const topHeightAt = heightAlong(segment)
   const start: UnitPoint = [segment.startEast, north]
   const end: UnitPoint = [segment.endEast, north]
-  addSlantedBox(structure, { start, end, halfWidth: DECK_HALF_WIDTH, bottomHeightAt: () => DECK_BOTTOM, topHeightAt, sideColor: DRAWBRIDGE_SIDE_COLOR, topColor: DRAWBRIDGE_COLOR })
+  addSlantedBox(structure, {
+    start,
+    end,
+    halfWidth: DECK_HALF_WIDTH,
+    bottomHeightAt: () => DECK_BOTTOM,
+    topHeightAt,
+    sideColor: DRAWBRIDGE_SIDE_COLOR,
+    topColor: DRAWBRIDGE_COLOR,
+  })
   addPlankGaps(structure, segment, north)
   for (const side of [-1, 1]) addChain(structure, north, side)
 }
@@ -79,7 +103,15 @@ function addPlankGaps(structure: TriangleSoup, segment: DeckSegment, north: numb
     const east = segment.startEast + direction * plank * PLANK_SPACING
     const gapStart: UnitPoint = [east, north]
     const gapEnd: UnitPoint = [east + direction * PLANK_GAP, north]
-    addSlantedBox(structure, { start: gapStart, end: gapEnd, halfWidth: DECK_HALF_WIDTH, bottomHeightAt: heightAlong(segment), topHeightAt: gapHeightAt, sideColor: DRAWBRIDGE_SIDE_COLOR, topColor: DRAWBRIDGE_SIDE_COLOR })
+    addSlantedBox(structure, {
+      start: gapStart,
+      end: gapEnd,
+      halfWidth: DECK_HALF_WIDTH,
+      bottomHeightAt: heightAlong(segment),
+      topHeightAt: gapHeightAt,
+      sideColor: DRAWBRIDGE_SIDE_COLOR,
+      topColor: DRAWBRIDGE_SIDE_COLOR,
+    })
   }
 }
 
@@ -88,7 +120,16 @@ function addChain(structure: TriangleSoup, north: number, side: number) {
   const top: UnitPoint = [CHAIN_TOP_EAST, north + side * CHAIN_TOP_NORTH_OFFSET]
   const chainHeightAt = (point: UnitPoint) => DECK_TOP + ((CHAIN_TOP_HEIGHT - DECK_TOP) * (point[0] - foot[0])) / (top[0] - foot[0])
   const chainTopAt = (point: UnitPoint) => chainHeightAt(point) + CHAIN_HALF_WIDTH * 2
-  addSlantedBox(structure, { start: foot, end: top, halfWidth: CHAIN_HALF_WIDTH, bottomHeightAt: chainHeightAt, topHeightAt: chainTopAt, sideColor: CHAIN_COLOR, topColor: CHAIN_COLOR, hasEndCaps: true })
+  addSlantedBox(structure, {
+    start: foot,
+    end: top,
+    halfWidth: CHAIN_HALF_WIDTH,
+    bottomHeightAt: chainHeightAt,
+    topHeightAt: chainTopAt,
+    sideColor: CHAIN_COLOR,
+    topColor: CHAIN_COLOR,
+    hasEndCaps: true,
+  })
 }
 
 export function addBridge(structure: TriangleSoup, north: number) {

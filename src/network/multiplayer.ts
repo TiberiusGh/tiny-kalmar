@@ -41,8 +41,7 @@ const EMOTE_VISIBLE_DISTANCE = 20
 const MIN_EMOTE_INTERVAL_MILLISECONDS = 350
 const HIDDEN_DISCONNECT_MILLISECONDS = 120_000
 const ONLINE_PILL_STYLE_ID = 'tp-online-pill-styles'
-const ONLINE_PILL_STYLES =
-  '@media (max-width: 600px) { .tp-online-pill { font-size: 11px !important; padding: 4px 9px !important; } }'
+const ONLINE_PILL_STYLES = '@media (max-width: 600px) { .tp-online-pill { font-size: 11px !important; padding: 4px 9px !important; } }'
 
 interface ActiveEmote {
   sprite: Sprite
@@ -240,9 +239,7 @@ export function createMultiplayer(options: {
     if (localOutfitJson === null) return null
     return {
       position: [localPosition.x, localPosition.y, localPosition.z].map(roundToHundredths) as PeerState['position'],
-      rotation: [localQuaternion.x, localQuaternion.y, localQuaternion.z, localQuaternion.w].map(
-        roundToHundredths,
-      ) as PeerState['rotation'],
+      rotation: [localQuaternion.x, localQuaternion.y, localQuaternion.z, localQuaternion.w].map(roundToHundredths) as PeerState['rotation'],
       medium: localInAir ? MEDIUM_AIR : MEDIUM_GROUND,
       outfitJson: localOutfitJson,
     }
@@ -501,11 +498,7 @@ export function createMultiplayer(options: {
     }
   }
 
-  function update(frame: {
-    deltaSeconds: number
-    elapsedSeconds: number
-    local: CharacterState & { outfit: Outfit }
-  }) {
+  function update(frame: { deltaSeconds: number; elapsedSeconds: number; local: CharacterState & { outfit: Outfit } }) {
     localPosition.copy(frame.local.position)
     localQuaternion.copy(frame.local.quaternion)
     localInAir = frame.local.inAir

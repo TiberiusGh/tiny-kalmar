@@ -26,17 +26,35 @@ const BUOY = new Color('#c8302f')
 const MAST = new Color('#e8e8e4')
 
 const LANES: UnitPoint[][] = [
-  [[-4.7, 2.8], [-2.4, 1.2], [0, 0]],
-  [[-1.2, -5.4], [-0.8, -2.8], [0, 0]],
-  [[4.7, -2.9], [2.4, -1.4], [0, 0]],
+  [
+    [-4.7, 2.8],
+    [-2.4, 1.2],
+    [0, 0],
+  ],
+  [
+    [-1.2, -5.4],
+    [-0.8, -2.8],
+    [0, 0],
+  ],
+  [
+    [4.7, -2.9],
+    [2.4, -1.4],
+    [0, 0],
+  ],
 ]
 
 const MARINA_BOATS: { point: UnitPoint; heading: number; length: number }[] = [
   { point: [-3.7, -2.6], heading: 90, length: 1.2 },
   { point: [-4.3, -1.1], heading: 80, length: 1.1 },
 ]
-const MARINA_BUOYS: UnitPoint[] = [[-4.6, -3.2], [-3.4, -0.9]]
-const MOORING_POSTS: { point: UnitPoint; footHeight: number }[] = [{ point: [-2.6, -3.1], footHeight: -0.18 }, { point: [-2.6, -1.9], footHeight: -0.25 }]
+const MARINA_BUOYS: UnitPoint[] = [
+  [-4.6, -3.2],
+  [-3.4, -0.9],
+]
+const MOORING_POSTS: { point: UnitPoint; footHeight: number }[] = [
+  { point: [-2.6, -3.1], footHeight: -0.18 },
+  { point: [-2.6, -1.9], footHeight: -0.25 },
+]
 
 function arcPoint(angleDegrees: number): UnitPoint {
   const angle = (angleDegrees * Math.PI) / 180
@@ -83,8 +101,12 @@ function addMarinaBoat(parts: PocketParts, boat: (typeof MARINA_BOATS)[number], 
 function addMarina(parts: PocketParts) {
   addJetty(parts.structure, [-2.1, -2.5], [-3.1, -2.5], 0.35)
   MARINA_BOATS.forEach((boat, index) => addMarinaBoat(parts, boat, index === 0))
-  MOORING_POSTS.forEach((post) => asEntity('mooringPost', () => prism(parts.structure, frameAt(post.point, 0.08, 0.08), post.footHeight, 0.5, MOORING_POST, MOORING_POST)))
-  MARINA_BUOYS.forEach((buoy) => asEntity('buoy', () => prism(parts.structure, frameAt(buoy, 0.1, 0.1), SEA_LEVEL_HEIGHT - 0.2, SEA_LEVEL_HEIGHT + 0.3, BUOY, BUOY)))
+  MOORING_POSTS.forEach((post) =>
+    asEntity('mooringPost', () => prism(parts.structure, frameAt(post.point, 0.08, 0.08), post.footHeight, 0.5, MOORING_POST, MOORING_POST)),
+  )
+  MARINA_BUOYS.forEach((buoy) =>
+    asEntity('buoy', () => prism(parts.structure, frameAt(buoy, 0.1, 0.1), SEA_LEVEL_HEIGHT - 0.2, SEA_LEVEL_HEIGHT + 0.3, BUOY, BUOY)),
+  )
 }
 
 function addQuayYard(parts: PocketParts) {
@@ -103,14 +125,31 @@ function build(parts: PocketParts) {
   })
   addMarina(parts)
   addQuayYard(parts)
-  addTrees(parts, [[5.4, 0.2], [4.4, 1.2], [5.6, 1.6], [-0.6, 5.8]], 8800)
+  addTrees(
+    parts,
+    [
+      [5.4, 0.2],
+      [4.4, 1.2],
+      [5.6, 1.6],
+      [-0.6, 5.8],
+    ],
+    8800,
+  )
   addMeadowGrass(parts, frameAt([5, 0.6], 0.8, 0.8), 20, 8801)
 }
 
 export const varvsholmen: PocketKit = {
   build,
   flatRadius: 6.5,
-  waterBodies: [{ points: [[-3.9, -2.4], [-4.2, -0.6]], radii: [1.5, 1.1] }],
+  waterBodies: [
+    {
+      points: [
+        [-3.9, -2.4],
+        [-4.2, -0.6],
+      ],
+      radii: [1.5, 1.1],
+    },
+  ],
   places: {},
   walkRoutes: LANES,
 }

@@ -25,9 +25,24 @@ export function addLandmarkPlaque(structure: TriangleSoup, point: UnitPoint, fac
   asEntity('plaque', () => {
     recordSolid('plaque', frameAt(point, PLINTH_HALF_DEPTH, PLINTH_HALF_WIDTH, facingDegrees))
     const space = localSpace(point, facingDegrees)
-    box(structure, space, { along: 0, across: 0, halfLength: PLINTH_HALF_DEPTH + 0.05, halfWidth: PLINTH_HALF_WIDTH + 0.05, bottom: 0, top: PLAQUE_BOTTOM }, PLINTH_STONE)
-    box(structure, space, { along: 0, across: 0, halfLength: PLINTH_HALF_DEPTH, halfWidth: PLINTH_HALF_WIDTH, bottom: PLAQUE_BOTTOM, top: PLAQUE_TOP }, PLINTH_STONE)
-    box(structure, space, { along: 0, across: 0, halfLength: PLINTH_HALF_DEPTH + 0.04, halfWidth: PLINTH_HALF_WIDTH + 0.04, bottom: PLAQUE_TOP, top: PLAQUE_TOP + 0.08 }, PLINTH_CAP)
+    box(
+      structure,
+      space,
+      { along: 0, across: 0, halfLength: PLINTH_HALF_DEPTH + 0.05, halfWidth: PLINTH_HALF_WIDTH + 0.05, bottom: 0, top: PLAQUE_BOTTOM },
+      PLINTH_STONE,
+    )
+    box(
+      structure,
+      space,
+      { along: 0, across: 0, halfLength: PLINTH_HALF_DEPTH, halfWidth: PLINTH_HALF_WIDTH, bottom: PLAQUE_BOTTOM, top: PLAQUE_TOP },
+      PLINTH_STONE,
+    )
+    box(
+      structure,
+      space,
+      { along: 0, across: 0, halfLength: PLINTH_HALF_DEPTH + 0.04, halfWidth: PLINTH_HALF_WIDTH + 0.04, bottom: PLAQUE_TOP, top: PLAQUE_TOP + 0.08 },
+      PLINTH_CAP,
+    )
     addFaceLabel(plaque.labels, space, {
       text: plaque.text,
       along: PLINTH_HALF_DEPTH,

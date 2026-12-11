@@ -38,7 +38,12 @@ function describeSolid(built: BuiltPocket, solid: SolidFootprint) {
 }
 
 function footprintPoints(frame: OrientedFrame): UnitPoint[] {
-  const corners = [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([along, across]) => pointFromFrame(frame, along * frame.halfLength, across * frame.halfWidth))
+  const corners = [
+    [-1, -1],
+    [-1, 1],
+    [1, -1],
+    [1, 1],
+  ].map(([along, across]) => pointFromFrame(frame, along * frame.halfLength, across * frame.halfWidth))
   return [frame.centre, ...corners]
 }
 
@@ -68,14 +73,18 @@ function overlapFailures(built: BuiltPocket) {
   return solids.flatMap((first, index) =>
     solids.slice(index + 1).flatMap((second) => {
       const depth = overlapDepth(first.frame, second.frame)
-      return depth > MAXIMUM_TOUCH ? [`${describeSolid(built, first)} overlaps ${second.kind}@${JSON.stringify(second.frame.centre)} by ${depth.toFixed(2)}`] : []
+      return depth > MAXIMUM_TOUCH
+        ? [`${describeSolid(built, first)} overlaps ${second.kind}@${JSON.stringify(second.frame.centre)} by ${depth.toFixed(2)}`]
+        : []
     }),
   )
 }
 
 function groundFailures(built: BuiltPocket) {
   return landedSolids(built).flatMap((solid) => {
-    const problem = groundDirections(built, solid).map(groundProblem).find((found) => found !== null)
+    const problem = groundDirections(built, solid)
+      .map(groundProblem)
+      .find((found) => found !== null)
     return problem ? [`${describeSolid(built, solid)} ${problem}`] : []
   })
 }
@@ -114,7 +123,9 @@ function laneFailures(built: BuiltPocket) {
 }
 
 function isInsideBuilding(built: BuiltPocket, direction: Vector3) {
-  return built.parts.footprints.some((footprint) => surfaceDistance(direction, footprint.position.clone().normalize()) < footprint.radius - BUILDING_WALL_MARGIN)
+  return built.parts.footprints.some(
+    (footprint) => surfaceDistance(direction, footprint.position.clone().normalize()) < footprint.radius - BUILDING_WALL_MARGIN,
+  )
 }
 
 function buildingFailures(built: BuiltPocket) {

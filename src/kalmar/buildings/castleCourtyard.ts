@@ -12,7 +12,11 @@ const PAVED_CIRCLE_HEIGHT = 0.03
 const PAVED_CIRCLE_RADIUS = 1.05
 const PAVED_CIRCLE_SEGMENTS = 20
 const CORNER_INSET = 0.45
-const BARREL_OFFSETS: [number, number][] = [[0, 0], [0.42, 0], [0.2, 0.38]]
+const BARREL_OFFSETS: [number, number][] = [
+  [0, 0],
+  [0.42, 0],
+  [0.2, 0.38],
+]
 const CRATE_SIZE = { halfSize: 0.2, height: 0.4 }
 
 export function wellCentre(courtyard: OrientedFrame) {

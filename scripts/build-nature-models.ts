@@ -82,7 +82,11 @@ function isCardMaterial(material: Material) {
 }
 
 function textureName(texture: Texture) {
-  return texture.getURI().split('/').pop()!.replace(/\.[a-z]+$/i, '')
+  return texture
+    .getURI()
+    .split('/')
+    .pop()!
+    .replace(/\.[a-z]+$/i, '')
 }
 
 async function opaqueMeanColor(image: Uint8Array) {
@@ -94,7 +98,13 @@ async function opaqueMeanColor(image: Uint8Array) {
     for (let channel = 0; channel < 3; channel++) sum[channel] += data[offset + channel]
     count++
   }
-  return `#${sum.map((total) => Math.round(total / Math.max(1, count)).toString(16).padStart(2, '0')).join('')}`
+  return `#${sum
+    .map((total) =>
+      Math.round(total / Math.max(1, count))
+        .toString(16)
+        .padStart(2, '0'),
+    )
+    .join('')}`
 }
 
 async function whitenedLeaves(image: Uint8Array) {
@@ -160,7 +170,8 @@ function baseCentre(points: Vector3[], minimum: Vector3, maximum: Vector3) {
 function normalisingTransform(points: Vector3[], groundedPoints: Vector3[]) {
   const minimum = points.reduce((low, point) => low.min(point), new Vector3(Infinity, Infinity, Infinity))
   const maximum = points.reduce((high, point) => high.max(point), new Vector3(-Infinity, -Infinity, -Infinity))
-  const base = groundedPoints.length > 0 ? baseCentre(groundedPoints, minimum, maximum) : new Vector3((minimum.x + maximum.x) / 2, 0, (minimum.z + maximum.z) / 2)
+  const base =
+    groundedPoints.length > 0 ? baseCentre(groundedPoints, minimum, maximum) : new Vector3((minimum.x + maximum.x) / 2, 0, (minimum.z + maximum.z) / 2)
   const offset = new Vector3(base.x, minimum.y, base.z)
   const scale = 1 / (maximum.y - minimum.y)
   return (point: Vector3) => point.clone().sub(offset).multiplyScalar(scale)
@@ -173,7 +184,8 @@ function solidPart(triangles: RawTriangle[], budget: number, simplifyError: numb
   const originals = cornerIndices.map((corners, triangle) => ({ centroid: centroidOf(vertices, corners), color: colorOf(triangles[triangle]) }))
   const indices = simplifiedIndices(cornerIndices, vertices, budget, simplifyError)
   const triangleColors: number[] = []
-  for (let corner = 0; corner < indices.length; corner += 3) triangleColors.push(nearestOriginalColor(centroidOf(vertices, indices.slice(corner, corner + 3)), originals))
+  for (let corner = 0; corner < indices.length; corner += 3)
+    triangleColors.push(nearestOriginalColor(centroidOf(vertices, indices.slice(corner, corner + 3)), originals))
   return { vertices: Array.from(vertices, rounded), indices, triangleColors, palette }
 }
 
@@ -216,7 +228,14 @@ async function buildNatureModels() {
   for (const source of sources) {
     models[source.name] = await natureModel(source)
     const cardTriangles = models[source.name].cards.reduce((sum, set) => sum + set.indices.length / 3, 0)
-    console.log(source.name, 'bark', (models[source.name].solid?.indices.length ?? 0) / 3, 'cards', cardTriangles, models[source.name].cards.map((set) => set.texture).join(','))
+    console.log(
+      source.name,
+      'bark',
+      (models[source.name].solid?.indices.length ?? 0) / 3,
+      'cards',
+      cardTriangles,
+      models[source.name].cards.map((set) => set.texture).join(','),
+    )
   }
   writeFileSync(OUTPUT_FILE, JSON.stringify({ models, textureColors: Object.fromEntries(textureColors) }))
 }

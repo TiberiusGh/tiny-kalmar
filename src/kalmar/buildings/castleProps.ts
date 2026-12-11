@@ -52,7 +52,16 @@ function clothSidewaysAt(base: UnitPoint, tip: UnitPoint) {
 }
 
 export function addFlagPole(soup: TriangleSoup, base: UnitPoint, bottomHeight: number, topHeight: number, direction: UnitPoint) {
-  lathe(soup, base, [{ radius: 0.025, height: bottomHeight }, { radius: 0.025, height: topHeight }], 5, POLE_COLOR)
+  lathe(
+    soup,
+    base,
+    [
+      { radius: 0.025, height: bottomHeight },
+      { radius: 0.025, height: topHeight },
+    ],
+    5,
+    POLE_COLOR,
+  )
   const tip: UnitPoint = [base[0] + direction[0] * FLAG_LENGTH, base[1] + direction[1] * FLAG_LENGTH]
   const sideways = clothSidewaysAt(base, tip)
   for (const [stripe, color] of [KALMAR_BLUE, KALMAR_GOLD].entries()) {
@@ -66,8 +75,22 @@ export function addFlagPole(soup: TriangleSoup, base: UnitPoint, bottomHeight: n
 export function addBanner(soup: TriangleSoup, frame: OrientedFrame, along: number, across: number, bottomHeight: number, topHeight: number) {
   const bannerAcross = across + BANNER_WALL_GAP
   const corner = (alongOffset: number, height: number, lift = 0) => surfacePoint(pointFromFrame(frame, along + alongOffset, bannerAcross + lift), height)
-  doubleSidedQuad(soup, corner(-BANNER_HALF_WIDTH, bottomHeight), corner(BANNER_HALF_WIDTH, bottomHeight), corner(BANNER_HALF_WIDTH, topHeight), corner(-BANNER_HALF_WIDTH, topHeight), KALMAR_BLUE)
-  doubleSidedQuad(soup, corner(-BANNER_STRIPE_HALF_WIDTH, bottomHeight, BANNER_WALL_GAP), corner(BANNER_STRIPE_HALF_WIDTH, bottomHeight, BANNER_WALL_GAP), corner(BANNER_STRIPE_HALF_WIDTH, topHeight, BANNER_WALL_GAP), corner(-BANNER_STRIPE_HALF_WIDTH, topHeight, BANNER_WALL_GAP), KALMAR_GOLD)
+  doubleSidedQuad(
+    soup,
+    corner(-BANNER_HALF_WIDTH, bottomHeight),
+    corner(BANNER_HALF_WIDTH, bottomHeight),
+    corner(BANNER_HALF_WIDTH, topHeight),
+    corner(-BANNER_HALF_WIDTH, topHeight),
+    KALMAR_BLUE,
+  )
+  doubleSidedQuad(
+    soup,
+    corner(-BANNER_STRIPE_HALF_WIDTH, bottomHeight, BANNER_WALL_GAP),
+    corner(BANNER_STRIPE_HALF_WIDTH, bottomHeight, BANNER_WALL_GAP),
+    corner(BANNER_STRIPE_HALF_WIDTH, topHeight, BANNER_WALL_GAP),
+    corner(-BANNER_STRIPE_HALF_WIDTH, topHeight, BANNER_WALL_GAP),
+    KALMAR_GOLD,
+  )
 }
 
 export function addWell(soup: TriangleSoup, centre: UnitPoint, frame: OrientedFrame) {
@@ -76,7 +99,15 @@ export function addWell(soup: TriangleSoup, centre: UnitPoint, frame: OrientedFr
   flatCap(soup, circleRing(centre, 0.36, WELL_SEGMENTS, 0), 0.32, WATER_COLOR)
   for (const alongSide of [-1, 1]) {
     for (const acrossSide of [-1, 1]) {
-      block(soup, atWell, [alongSide * 0.62 - 0.04, alongSide * 0.62 + 0.04], [acrossSide * 0.36 - 0.04, acrossSide * 0.36 + 0.04], [0, 1.46], STONE_COLOR, STONE_TOP_COLOR)
+      block(
+        soup,
+        atWell,
+        [alongSide * 0.62 - 0.04, alongSide * 0.62 + 0.04],
+        [acrossSide * 0.36 - 0.04, acrossSide * 0.36 + 0.04],
+        [0, 1.46],
+        STONE_COLOR,
+        STONE_TOP_COLOR,
+      )
     }
   }
   pyramidRoof(soup, rectangleRing(subFrame(atWell, [0, 0], [0.66, 0.4])), 1.46, 0.36, 0.02, WELL_ROOF_COLOR)

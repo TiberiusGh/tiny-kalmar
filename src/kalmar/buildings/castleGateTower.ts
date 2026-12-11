@@ -59,8 +59,24 @@ function sideWallRange(side: -1 | 1): Range {
 
 function addShell(structure: TriangleSoup, frame: OrientedFrame) {
   const inner = GATE_TOWER_HALF_SIZE - WALL_THICKNESS
-  prism(structure, subFrame(frame, [0, -GATE_TOWER_HALF_SIZE + 0.15], [GATE_TOWER_HALF_SIZE, 0.15]), CORBEL_RANGE[0], CORBEL_RANGE[1], STONE_COLOR, STONE_COLOR, true)
-  prism(structure, subFrame(frame, [0, GATE_TOWER_HALF_SIZE - 0.15], [GATE_TOWER_HALF_SIZE, 0.15]), CORBEL_RANGE[0], CORBEL_RANGE[1], STONE_COLOR, STONE_COLOR, true)
+  prism(
+    structure,
+    subFrame(frame, [0, -GATE_TOWER_HALF_SIZE + 0.15], [GATE_TOWER_HALF_SIZE, 0.15]),
+    CORBEL_RANGE[0],
+    CORBEL_RANGE[1],
+    STONE_COLOR,
+    STONE_COLOR,
+    true,
+  )
+  prism(
+    structure,
+    subFrame(frame, [0, GATE_TOWER_HALF_SIZE - 0.15], [GATE_TOWER_HALF_SIZE, 0.15]),
+    CORBEL_RANGE[0],
+    CORBEL_RANGE[1],
+    STONE_COLOR,
+    STONE_COLOR,
+    true,
+  )
   for (const side of [-1, 1] as const) {
     block(structure, frame, [-GATE_TOWER_HALF_SIZE, GATE_TOWER_HALF_SIZE], sideWallRange(side), [RAMPART_HEIGHT, TOWER_TOP], RENDER_COLOR, RENDER_COLOR)
   }
@@ -109,5 +125,9 @@ export function addGateTower(structure: TriangleSoup, details: TriangleSoup, win
   addFaceDetails(details, frame)
   addGatePortal(details, wing, gateHalfWidth, gateHeight)
   const radius = (GATE_TOWER_HALF_SIZE + CORNICE_OVERHANG) * Math.SQRT2
-  addCopperHelmet(structure, { centre: frame.centre, baseHeight: TOWER_TOP, radius, heightScale: HELMET_HEIGHT_SCALE, segmentCount: 4, startAngle: helmetStartAngle(frame) }, true)
+  addCopperHelmet(
+    structure,
+    { centre: frame.centre, baseHeight: TOWER_TOP, radius, heightScale: HELMET_HEIGHT_SCALE, segmentCount: 4, startAngle: helmetStartAngle(frame) },
+    true,
+  )
 }

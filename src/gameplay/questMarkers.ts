@@ -10,12 +10,7 @@ interface Marker {
   element: HTMLElement
 }
 
-export function createQuestMarkers(
-  container: HTMLElement,
-  camera: PerspectiveCamera,
-  npcs: Npc[],
-  onActivate: (npc: Npc) => void,
-) {
+export function createQuestMarkers(container: HTMLElement, camera: PerspectiveCamera, npcs: Npc[], onActivate: (npc: Npc) => void) {
   const markers: Marker[] = npcs.map((npc) => {
     const element = createElement('div', 'tp-marker', container)
     const body = createElement('div', 'tp-marker-body', element)

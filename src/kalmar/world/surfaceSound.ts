@@ -14,24 +14,9 @@ const WIND_BASE_STRENGTH = 0.35
 const WIND_STRENGTH_RANGE = 0.65
 const WIND_GULL_FLOOR = 0.4
 
-const GULL_POCKETS: PocketId[] = [
-  'kattrumpan',
-  'university',
-  'varvsholmen',
-  'olandsbron',
-  'badet',
-  'farjestaden',
-  'eketorp',
-]
+const GULL_POCKETS: PocketId[] = ['kattrumpan', 'university', 'varvsholmen', 'olandsbron', 'badet', 'farjestaden', 'eketorp']
 
-const BIRD_POCKETS: PocketId[] = [
-  'slottet',
-  'malmen',
-  'manor',
-  'alvaret',
-  'stenso',
-  'borgholm',
-]
+const BIRD_POCKETS: PocketId[] = ['slottet', 'malmen', 'manor', 'alvaret', 'stenso', 'borgholm']
 
 function clamp(value: number, minimum: number, maximum: number) {
   return Math.min(Math.max(value, minimum), maximum)
@@ -60,10 +45,6 @@ export function ambienceAmountsAt(position: Vector3) {
   const direction = position.clone().normalize()
   const gullAmount = closenessToNearestPocket(direction, GULL_POCKETS)
   const birdAmount = closenessToNearestPocket(direction, BIRD_POCKETS)
-  const windStrength = clamp(
-    WIND_BASE_STRENGTH + WIND_STRENGTH_RANGE * (1 - birdAmount) * Math.max(gullAmount, WIND_GULL_FLOOR),
-    0,
-    1,
-  )
+  const windStrength = clamp(WIND_BASE_STRENGTH + WIND_STRENGTH_RANGE * (1 - birdAmount) * Math.max(gullAmount, WIND_GULL_FLOOR), 0, 1)
   return { windStrength, gullAmount, birdAmount }
 }

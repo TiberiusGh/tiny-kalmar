@@ -54,19 +54,43 @@ export type HeightAlongWall = (fraction: number) => number
 
 export function addGutter(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, wallHeight: number) {
   const wall = wallSurface(start, end)
-  const spec = { centreFraction: 0.5, width: wall.length + 0.12, bottom: wallHeight - GUTTER_DROP, height: GUTTER_HEIGHT, backOutset: GUTTER_BACK_OUTSET, frontOutset: GUTTER_FRONT_OUTSET, isSolid: true }
+  const spec = {
+    centreFraction: 0.5,
+    width: wall.length + 0.12,
+    bottom: wallHeight - GUTTER_DROP,
+    height: GUTTER_HEIGHT,
+    backOutset: GUTTER_BACK_OUTSET,
+    frontOutset: GUTTER_FRONT_OUTSET,
+    isSolid: true,
+  }
   wallBox(soup, wall, spec, GUTTER_COLOR)
 }
 
 export function addDrainpipe(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, wallHeight: number) {
   const wall = wallSurface(start, end)
-  const spec = { centreFraction: PIPE_CORNER_INSET / wall.length, width: PIPE_WIDTH, bottom: 0, height: wallHeight - PIPE_TOP_DROP, backOutset: 0, frontOutset: PIPE_FRONT_OUTSET, isSolid: true }
+  const spec = {
+    centreFraction: PIPE_CORNER_INSET / wall.length,
+    width: PIPE_WIDTH,
+    bottom: 0,
+    height: wallHeight - PIPE_TOP_DROP,
+    backOutset: 0,
+    frontOutset: PIPE_FRONT_OUTSET,
+    isSolid: true,
+  }
   wallBox(soup, wall, spec, GUTTER_COLOR)
 }
 
 export function addCornice(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, wallHeight: number, outset: number, trim: Color) {
   const wall = wallSurface(start, end)
-  const spec = { centreFraction: 0.5, width: wall.length, bottom: wallHeight - CORNICE_HEIGHT, height: CORNICE_HEIGHT, backOutset: 0, frontOutset: outset, isSolid: true }
+  const spec = {
+    centreFraction: 0.5,
+    width: wall.length,
+    bottom: wallHeight - CORNICE_HEIGHT,
+    height: CORNICE_HEIGHT,
+    backOutset: 0,
+    frontOutset: outset,
+    isSolid: true,
+  }
   wallBox(soup, wall, spec, trim)
 }
 
@@ -84,20 +108,39 @@ export interface Doorway {
 function bandSegments(wallLength: number, doorway?: Doorway) {
   if (!doorway) return [{ from: 0, to: wallLength }]
   const doorCentre = doorway.centreFraction * wallLength
-  return [{ from: 0, to: doorCentre - doorway.width / 2 }, { from: doorCentre + doorway.width / 2, to: wallLength }]
+  return [
+    { from: 0, to: doorCentre - doorway.width / 2 },
+    { from: doorCentre + doorway.width / 2, to: wallLength },
+  ]
 }
 
 export function addPlinthBand(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, plinthHeight: number, plinth: Color, doorway?: Doorway) {
   const wall = wallSurface(start, end)
   for (const { from, to } of bandSegments(wall.length, doorway)) {
-    const spec = { centreFraction: (from + to) / 2 / wall.length, width: to - from, bottom: 0, height: plinthHeight, backOutset: 0, frontOutset: PLINTH_BAND_OUTSET, isSolid: true }
+    const spec = {
+      centreFraction: (from + to) / 2 / wall.length,
+      width: to - from,
+      bottom: 0,
+      height: plinthHeight,
+      backOutset: 0,
+      frontOutset: PLINTH_BAND_OUTSET,
+      isSolid: true,
+    }
     wallBox(soup, wall, spec, plinth)
   }
 }
 
 export function addFascia(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, wallHeight: number, overhang: number, trim: Color) {
   const wall = wallSurface(start, end)
-  const spec = { centreFraction: 0.5, width: wall.length + overhang * 2, bottom: wallHeight + FASCIA_TOP_LIFT - FASCIA_HEIGHT, height: FASCIA_HEIGHT, backOutset: 0, frontOutset: overhang, isSolid: true }
+  const spec = {
+    centreFraction: 0.5,
+    width: wall.length + overhang * 2,
+    bottom: wallHeight + FASCIA_TOP_LIFT - FASCIA_HEIGHT,
+    height: FASCIA_HEIGHT,
+    backOutset: 0,
+    frontOutset: overhang,
+    isSolid: true,
+  }
   wallBox(soup, wall, spec, trim)
 }
 
@@ -107,16 +150,40 @@ export function addEaveShadow(soup: TriangleSoup, start: UnitPoint, end: UnitPoi
 }
 
 function addPost(soup: TriangleSoup, wall: WallSurface, fraction: number, outsetCentre: number, bottom: number) {
-  const spec = { centreFraction: fraction, width: POST_THICKNESS, bottom, height: RAIL_HEIGHT, backOutset: outsetCentre - POST_THICKNESS / 2, frontOutset: outsetCentre + POST_THICKNESS / 2, isSolid: true }
+  const spec = {
+    centreFraction: fraction,
+    width: POST_THICKNESS,
+    bottom,
+    height: RAIL_HEIGHT,
+    backOutset: outsetCentre - POST_THICKNESS / 2,
+    frontOutset: outsetCentre + POST_THICKNESS / 2,
+    isSolid: true,
+  }
   wallBox(soup, wall, spec, RAILING_COLOR)
 }
 
 export function addBalcony(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, floorHeight: number, trim: Color) {
   const wall = wallSurface(start, end)
-  const slab = { centreFraction, width: BALCONY_WIDTH, bottom: floorHeight, height: BALCONY_SLAB_HEIGHT, backOutset: 0, frontOutset: BALCONY_DEPTH, isSolid: true }
+  const slab = {
+    centreFraction,
+    width: BALCONY_WIDTH,
+    bottom: floorHeight,
+    height: BALCONY_SLAB_HEIGHT,
+    backOutset: 0,
+    frontOutset: BALCONY_DEPTH,
+    isSolid: true,
+  }
   wallBox(soup, wall, slab, trim)
   const railBottom = floorHeight + BALCONY_SLAB_HEIGHT
-  const topRail = { centreFraction, width: BALCONY_WIDTH, bottom: railBottom + RAIL_HEIGHT, height: RAIL_THICKNESS, backOutset: BALCONY_DEPTH - RAIL_THICKNESS, frontOutset: BALCONY_DEPTH, isSolid: true }
+  const topRail = {
+    centreFraction,
+    width: BALCONY_WIDTH,
+    bottom: railBottom + RAIL_HEIGHT,
+    height: RAIL_THICKNESS,
+    backOutset: BALCONY_DEPTH - RAIL_THICKNESS,
+    frontOutset: BALCONY_DEPTH,
+    isSolid: true,
+  }
   wallBox(soup, wall, topRail, RAILING_COLOR)
   const postOutset = BALCONY_DEPTH - RAIL_THICKNESS / 2
   const sideOffset = (BALCONY_WIDTH - RAIL_THICKNESS) / 2
@@ -133,7 +200,15 @@ export function addBalcony(soup: TriangleSoup, start: UnitPoint, end: UnitPoint,
 
 export function addEaveFrieze(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, wallHeight: number, trim: Color) {
   const wall = wallSurface(start, end)
-  const spec = { centreFraction: 0.5, width: wall.length, bottom: wallHeight - FRIEZE_DROP, height: FRIEZE_HEIGHT, backOutset: 0, frontOutset: FRIEZE_OUTSET, isSolid: true }
+  const spec = {
+    centreFraction: 0.5,
+    width: wall.length,
+    bottom: wallHeight - FRIEZE_DROP,
+    height: FRIEZE_HEIGHT,
+    backOutset: 0,
+    frontOutset: FRIEZE_OUTSET,
+    isSolid: true,
+  }
   wallBox(soup, wall, spec, trim)
 }
 
@@ -158,7 +233,12 @@ export function addCornerBoards(soup: TriangleSoup, start: UnitPoint, end: UnitP
   const edgeFraction = CORNER_BOARD_WIDTH / 2 / wall.length
   for (const centreFraction of [edgeFraction, 1 - edgeFraction]) {
     const top = topAt(centreFraction < 0.5 ? 0 : 1)
-    wallBox(soup, wall, { centreFraction, width: CORNER_BOARD_WIDTH, bottom, height: top - bottom, backOutset: 0, frontOutset: CORNER_BOARD_OUTSET, isSolid: true }, color)
+    wallBox(
+      soup,
+      wall,
+      { centreFraction, width: CORNER_BOARD_WIDTH, bottom, height: top - bottom, backOutset: 0, frontOutset: CORNER_BOARD_OUTSET, isSolid: true },
+      color,
+    )
   }
 }
 
@@ -176,11 +256,24 @@ function openingsCrossing(position: number, wallLength: number, openings: WallOp
 }
 
 function addBattenStrip(soup: TriangleSoup, wall: WallSurface, left: number, right: number, bottom: number, topLeft: number, topRight: number, color: Color) {
-  const corners: [number, number, number][] = [[left, bottom, BATTEN_OUTSET], [right, bottom, BATTEN_OUTSET], [right, topRight, BATTEN_OUTSET], [left, topLeft, BATTEN_OUTSET]]
+  const corners: [number, number, number][] = [
+    [left, bottom, BATTEN_OUTSET],
+    [right, bottom, BATTEN_OUTSET],
+    [right, topRight, BATTEN_OUTSET],
+    [left, topLeft, BATTEN_OUTSET],
+  ]
   wallFacet(soup, wall, corners, wall.outwardDirection, color)
 }
 
-export function addBoardBattens(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, bottom: number, topAt: HeightAlongWall, openings: WallOpening[], color: Color) {
+export function addBoardBattens(
+  soup: TriangleSoup,
+  start: UnitPoint,
+  end: UnitPoint,
+  bottom: number,
+  topAt: HeightAlongWall,
+  openings: WallOpening[],
+  color: Color,
+) {
   const wall = wallSurface(start, end)
   for (const position of battenPositions(wall.length)) {
     const left = (position - BATTEN_WIDTH / 2) / wall.length

@@ -37,7 +37,10 @@ function chainSamples() {
     const steps = Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / SAMPLE_STEP)
     for (let step = 0; step < steps; step++) {
       const fraction = step / steps
-      samples.push({ centre: [lerp(from[0], to[0], fraction), lerp(from[1], to[1], fraction)], radius: lerp(BASIN_RADII[segment], BASIN_RADII[segment + 1], fraction) })
+      samples.push({
+        centre: [lerp(from[0], to[0], fraction), lerp(from[1], to[1], fraction)],
+        radius: lerp(BASIN_RADII[segment], BASIN_RADII[segment + 1], fraction),
+      })
     }
   }
   samples.push({ centre: BASIN_POINTS[BASIN_POINTS.length - 1], radius: BASIN_RADII[BASIN_RADII.length - 1] })

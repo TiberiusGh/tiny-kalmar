@@ -57,8 +57,18 @@ function addTileCourse(soup: TriangleSoup, roof: GableRoof, across: number, side
   const upper = across - side * TILE_COURSE_WIDTH
   const lowerHeight = roofHeight(roof, across) + TILE_COURSE_LIFT
   const upperHeight = roofHeight(roof, upper) + TILE_COURSE_LIFT
-  soup.addOutwardTriangle(roofPoint(roof, -halfLength, across, lowerHeight), roofPoint(roof, halfLength, across, lowerHeight), roofPoint(roof, halfLength, upper, upperHeight), color)
-  soup.addOutwardTriangle(roofPoint(roof, -halfLength, across, lowerHeight), roofPoint(roof, halfLength, upper, upperHeight), roofPoint(roof, -halfLength, upper, upperHeight), color)
+  soup.addOutwardTriangle(
+    roofPoint(roof, -halfLength, across, lowerHeight),
+    roofPoint(roof, halfLength, across, lowerHeight),
+    roofPoint(roof, halfLength, upper, upperHeight),
+    color,
+  )
+  soup.addOutwardTriangle(
+    roofPoint(roof, -halfLength, across, lowerHeight),
+    roofPoint(roof, halfLength, upper, upperHeight),
+    roofPoint(roof, -halfLength, upper, upperHeight),
+    color,
+  )
 }
 
 export function addRoofTileCourses(soup: TriangleSoup, roof: GableRoof, roofColor: Color) {
@@ -76,7 +86,12 @@ function addBargeBoard(soup: TriangleSoup, roof: GableRoof, end: number, side: n
   const eaveTop = roofHeight(roof, eaveAcross) + BARGE_BOARD_RISE
   const ridgeTop = roofHeight(roof, 0) + BARGE_BOARD_RISE
   const facing = horizontalDirection(roof, end, 0)
-  const corners = [roofPoint(roof, along, eaveAcross, eaveTop - BARGE_BOARD_HEIGHT), roofPoint(roof, along, 0, ridgeTop - BARGE_BOARD_HEIGHT), roofPoint(roof, along, 0, ridgeTop), roofPoint(roof, along, eaveAcross, eaveTop)]
+  const corners = [
+    roofPoint(roof, along, eaveAcross, eaveTop - BARGE_BOARD_HEIGHT),
+    roofPoint(roof, along, 0, ridgeTop - BARGE_BOARD_HEIGHT),
+    roofPoint(roof, along, 0, ridgeTop),
+    roofPoint(roof, along, eaveAcross, eaveTop),
+  ]
   soup.addFacingTriangle(corners[0], corners[1], corners[2], facing, color)
   soup.addFacingTriangle(corners[0], corners[2], corners[3], facing, color)
 }
@@ -114,7 +129,13 @@ function addDormerCheeks(soup: TriangleSoup, roof: GableRoof, along: number, sid
   const back = side * acrossForHeight(roof, eave)
   for (const end of [-1, 1]) {
     const cheekAlong = along + end * DORMER_HALF_WIDTH
-    soup.addFacingTriangle(roofPoint(roof, cheekAlong, front, sill), roofPoint(roof, cheekAlong, front, eave), roofPoint(roof, cheekAlong, back, eave), horizontalDirection(roof, end, 0), colors.cheek)
+    soup.addFacingTriangle(
+      roofPoint(roof, cheekAlong, front, sill),
+      roofPoint(roof, cheekAlong, front, eave),
+      roofPoint(roof, cheekAlong, back, eave),
+      horizontalDirection(roof, end, 0),
+      colors.cheek,
+    )
   }
 }
 
@@ -126,7 +147,12 @@ function addDormerRoof(soup: TriangleSoup, roof: GableRoof, along: number, side:
   const eaveDrop = eave - DORMER_EAVE_OVERHANG * DORMER_ROOF_SLOPE
   for (const end of [-1, 1]) {
     const eaveAlong = along + end * (DORMER_HALF_WIDTH + DORMER_EAVE_OVERHANG)
-    const corners = [roofPoint(roof, eaveAlong, front, eaveDrop), roofPoint(roof, along, front, ridge), roofPoint(roof, along, ridgeBack, ridge), roofPoint(roof, eaveAlong, eaveBack, eaveDrop)]
+    const corners = [
+      roofPoint(roof, eaveAlong, front, eaveDrop),
+      roofPoint(roof, along, front, ridge),
+      roofPoint(roof, along, ridgeBack, ridge),
+      roofPoint(roof, eaveAlong, eaveBack, eaveDrop),
+    ]
     soup.addOutwardTriangle(corners[0], corners[1], corners[2], colors.roof)
     soup.addOutwardTriangle(corners[0], corners[2], corners[3], colors.roof)
   }

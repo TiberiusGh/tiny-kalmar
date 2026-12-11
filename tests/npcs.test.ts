@@ -69,19 +69,21 @@ describe('quest NPCs', () => {
       footprints: builtPockets.flatMap((built) => built.parts.footprints),
       createAvatar: () => stubAvatar(avatarObjects),
     })
-    const failures = npcs.filter((npc) => walksAround(npc.definition)).flatMap((npc) => {
-      const avatarObject = avatarObjects[npcs.indexOf(npc)]
-      const turns: number[] = []
-      let previous = facingOf(avatarObject)
-      for (let tick = 0; tick < STROLL_SECONDS / TICK_SECONDS; tick++) {
-        npc.update(TICK_SECONDS, undefined)
-        const current = facingOf(avatarObject)
-        turns.push(previous.angleTo(current))
-        previous = current
-      }
-      const worst = Math.max(...turns.map((_, start) => turns.slice(start, start + TURN_WINDOW_TICKS).reduce((sum, turn) => sum + turn, 0)))
-      return worst > MAXIMUM_TURN_PER_WINDOW ? [`${npc.definition.id} turns ${worst.toFixed(2)} rad in 2 s`] : []
-    })
+    const failures = npcs
+      .filter((npc) => walksAround(npc.definition))
+      .flatMap((npc) => {
+        const avatarObject = avatarObjects[npcs.indexOf(npc)]
+        const turns: number[] = []
+        let previous = facingOf(avatarObject)
+        for (let tick = 0; tick < STROLL_SECONDS / TICK_SECONDS; tick++) {
+          npc.update(TICK_SECONDS, undefined)
+          const current = facingOf(avatarObject)
+          turns.push(previous.angleTo(current))
+          previous = current
+        }
+        const worst = Math.max(...turns.map((_, start) => turns.slice(start, start + TURN_WINDOW_TICKS).reduce((sum, turn) => sum + turn, 0)))
+        return worst > MAXIMUM_TURN_PER_WINDOW ? [`${npc.definition.id} turns ${worst.toFixed(2)} rad in 2 s`] : []
+      })
     expect(failureReport('Spinning NPCs', failures)).toBe('')
   })
 })
@@ -103,5 +105,10 @@ function entityBvh(positions: number[]) {
 }
 
 function bodySamples(direction: Vector3) {
-  return BODY_SAMPLE_HEIGHTS.map((height) => direction.clone().normalize().multiplyScalar(LAND_TOP_RADIUS + height))
+  return BODY_SAMPLE_HEIGHTS.map((height) =>
+    direction
+      .clone()
+      .normalize()
+      .multiplyScalar(LAND_TOP_RADIUS + height),
+  )
 }

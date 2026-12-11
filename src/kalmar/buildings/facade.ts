@@ -86,38 +86,98 @@ function addMullions(soup: TriangleSoup, wall: WallSurface, centreFraction: numb
 }
 
 function addWindowHood(soup: TriangleSoup, wall: WallSurface, centreFraction: number, row: WindowRow, hood: Color) {
-  const spec = { centreFraction, width: row.width + (FRAME_MARGIN + HOOD_OVERHANG) * 2, bottom: row.bottomHeight + row.height + FRAME_MARGIN, height: HOOD_HEIGHT, backOutset: 0, frontOutset: HOOD_DEPTH, isSolid: true }
+  const spec = {
+    centreFraction,
+    width: row.width + (FRAME_MARGIN + HOOD_OVERHANG) * 2,
+    bottom: row.bottomHeight + row.height + FRAME_MARGIN,
+    height: HOOD_HEIGHT,
+    backOutset: 0,
+    frontOutset: HOOD_DEPTH,
+    isSolid: true,
+  }
   wallBox(soup, wall, spec, hood)
 }
 
 function addFlowerBox(soup: TriangleSoup, wall: WallSurface, centreFraction: number, row: WindowRow, flowers: Color) {
   const sillBottom = row.bottomHeight - SILL_HEIGHT
-  const box = { centreFraction, width: row.width, bottom: sillBottom - FLOWER_BOX_HEIGHT, height: FLOWER_BOX_HEIGHT, backOutset: FLOWER_BOX_BACK, frontOutset: FLOWER_BOX_DEPTH, isSolid: true }
+  const box = {
+    centreFraction,
+    width: row.width,
+    bottom: sillBottom - FLOWER_BOX_HEIGHT,
+    height: FLOWER_BOX_HEIGHT,
+    backOutset: FLOWER_BOX_BACK,
+    frontOutset: FLOWER_BOX_DEPTH,
+    isSolid: true,
+  }
   wallBox(soup, wall, box, FLOWER_BOX_COLOR)
-  const leaves = { ...box, width: row.width - 0.02, bottom: sillBottom, height: FLOWER_HEIGHT * 0.6, backOutset: SILL_DEPTH, frontOutset: FLOWER_BOX_DEPTH - 0.015 }
+  const leaves = {
+    ...box,
+    width: row.width - 0.02,
+    bottom: sillBottom,
+    height: FLOWER_HEIGHT * 0.6,
+    backOutset: SILL_DEPTH,
+    frontOutset: FLOWER_BOX_DEPTH - 0.015,
+  }
   wallBox(soup, wall, leaves, FLOWER_LEAF_COLOR)
   for (const side of [-1, 1]) {
     const blossomFraction = centreFraction + (side * row.width) / 4 / wall.length
-    wallBox(soup, wall, { ...leaves, centreFraction: blossomFraction, width: row.width / 3.5, height: FLOWER_HEIGHT, backOutset: SILL_DEPTH + 0.005, frontOutset: FLOWER_BOX_DEPTH - 0.005 }, flowers)
+    wallBox(
+      soup,
+      wall,
+      {
+        ...leaves,
+        centreFraction: blossomFraction,
+        width: row.width / 3.5,
+        height: FLOWER_HEIGHT,
+        backOutset: SILL_DEPTH + 0.005,
+        frontOutset: FLOWER_BOX_DEPTH - 0.005,
+      },
+      flowers,
+    )
   }
 }
 
 function addSill(soup: TriangleSoup, wall: WallSurface, centreFraction: number, row: WindowRow, trim: Color) {
-  const spec = { centreFraction, width: row.width + SILL_OVERHANG * 2, bottom: row.bottomHeight - SILL_HEIGHT, height: SILL_HEIGHT, backOutset: 0, frontOutset: SILL_DEPTH, isSolid: true }
+  const spec = {
+    centreFraction,
+    width: row.width + SILL_OVERHANG * 2,
+    bottom: row.bottomHeight - SILL_HEIGHT,
+    height: SILL_HEIGHT,
+    backOutset: 0,
+    frontOutset: SILL_DEPTH,
+    isSolid: true,
+  }
   wallBox(soup, wall, spec, trim)
 }
 
 function addShutters(soup: TriangleSoup, wall: WallSurface, centreFraction: number, row: WindowRow, shutter: Color) {
   const offset = (row.width / 2 + FRAME_MARGIN + SHUTTER_WIDTH / 2) / wall.length
   for (const side of [-1, 1]) {
-    wallPanel(soup, wall, centreFraction + side * offset, SHUTTER_WIDTH, row.bottomHeight - FRAME_MARGIN, row.height + FRAME_MARGIN * 2, SHUTTER_OUTSET, shutter)
+    wallPanel(
+      soup,
+      wall,
+      centreFraction + side * offset,
+      SHUTTER_WIDTH,
+      row.bottomHeight - FRAME_MARGIN,
+      row.height + FRAME_MARGIN * 2,
+      SHUTTER_OUTSET,
+      shutter,
+    )
   }
 }
 
 export function addWindow(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, row: WindowRow, dressing: WindowDressing = {}) {
   const wall = wallSurface(start, end)
   const trim = dressing.trim ?? DEFAULT_TRIM_COLOR
-  const opening = { centreFraction, width: row.width, bottom: row.bottomHeight, height: row.height, frameMargin: FRAME_MARGIN, depth: FRAME_DEPTH, hasBottomFrame: false }
+  const opening = {
+    centreFraction,
+    width: row.width,
+    bottom: row.bottomHeight,
+    height: row.height,
+    frameMargin: FRAME_MARGIN,
+    depth: FRAME_DEPTH,
+    hasBottomFrame: false,
+  }
   addRecessedOpening(soup, wall, opening, { frame: trim, reveal: dressing.reveal ?? revealFor(trim), infill: WINDOW_PANE_COLOR })
   addMullions(soup, wall, centreFraction, row, trim)
   addSill(soup, wall, centreFraction, row, trim)
@@ -136,15 +196,38 @@ export function addWindowRow(soup: TriangleSoup, start: UnitPoint, end: UnitPoin
 
 function addPorchLamp(soup: TriangleSoup, wall: WallSurface, doorFraction: number, doorWidth: number, doorHeight: number) {
   const fraction = doorFraction + (doorWidth / 2 + FRAME_MARGIN + 0.08) / wall.length
-  const spec = { centreFraction: fraction, width: LAMP_SIZE, bottom: doorHeight * 0.8, height: LAMP_SIZE * 1.4, backOutset: 0, frontOutset: LAMP_SIZE, isSolid: true }
+  const spec = {
+    centreFraction: fraction,
+    width: LAMP_SIZE,
+    bottom: doorHeight * 0.8,
+    height: LAMP_SIZE * 1.4,
+    backOutset: 0,
+    frontOutset: LAMP_SIZE,
+    isSolid: true,
+  }
   wallBox(soup, wall, spec, LAMP_GLASS_COLOR)
 }
 
-export function addDoor(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, doorWidth: number, doorHeight: number, doorColor: Color, trim = DEFAULT_TRIM_COLOR, reveal = revealFor(trim)) {
+export function addDoor(
+  soup: TriangleSoup,
+  start: UnitPoint,
+  end: UnitPoint,
+  centreFraction: number,
+  doorWidth: number,
+  doorHeight: number,
+  doorColor: Color,
+  trim = DEFAULT_TRIM_COLOR,
+  reveal = revealFor(trim),
+) {
   const wall = wallSurface(start, end)
   const opening = { centreFraction, width: doorWidth, bottom: 0, height: doorHeight, frameMargin: FRAME_MARGIN, depth: FRAME_DEPTH, hasBottomFrame: false }
   addRecessedOpening(soup, wall, opening, { frame: trim, reveal, infill: doorColor })
-  wallBox(soup, wall, { centreFraction, width: doorWidth + 0.16, bottom: 0, height: STEP_HEIGHT, backOutset: 0, frontOutset: STEP_DEPTH, isSolid: true }, STEP_COLOR)
+  wallBox(
+    soup,
+    wall,
+    { centreFraction, width: doorWidth + 0.16, bottom: 0, height: STEP_HEIGHT, backOutset: 0, frontOutset: STEP_DEPTH, isSolid: true },
+    STEP_COLOR,
+  )
   addPorchLamp(soup, wall, centreFraction, doorWidth, doorHeight)
 }
 
@@ -167,11 +250,33 @@ function addTransom(soup: TriangleSoup, wall: WallSurface, centreFraction: numbe
 function addPilasters(soup: TriangleSoup, wall: WallSurface, centreFraction: number, doorWidth: number, height: number, trim: Color) {
   const offset = (doorWidth / 2 + FRAME_MARGIN + PILASTER_WIDTH / 2) / wall.length
   for (const side of [-1, 1]) {
-    wallBox(soup, wall, { centreFraction: centreFraction + side * offset, width: PILASTER_WIDTH, bottom: STEP_HEIGHT, height: height - STEP_HEIGHT, backOutset: 0, frontOutset: PILASTER_DEPTH, isSolid: true }, trim)
+    wallBox(
+      soup,
+      wall,
+      {
+        centreFraction: centreFraction + side * offset,
+        width: PILASTER_WIDTH,
+        bottom: STEP_HEIGHT,
+        height: height - STEP_HEIGHT,
+        backOutset: 0,
+        frontOutset: PILASTER_DEPTH,
+        isSolid: true,
+      },
+      trim,
+    )
   }
 }
 
-export function addDoorSurround(soup: TriangleSoup, start: UnitPoint, end: UnitPoint, centreFraction: number, doorWidth: number, doorHeight: number, doorColor: Color, trim: Color) {
+export function addDoorSurround(
+  soup: TriangleSoup,
+  start: UnitPoint,
+  end: UnitPoint,
+  centreFraction: number,
+  doorWidth: number,
+  doorHeight: number,
+  doorColor: Color,
+  trim: Color,
+) {
   const wall = wallSurface(start, end)
   const transomBottom = doorHeight + FRAME_MARGIN + TRANSOM_GAP
   const hoodBottom = transomBottom + TRANSOM_HEIGHT + FRAME_MARGIN
@@ -179,6 +284,24 @@ export function addDoorSurround(soup: TriangleSoup, start: UnitPoint, end: UnitP
   addTransom(soup, wall, centreFraction, doorWidth, transomBottom, trim)
   addPilasters(soup, wall, centreFraction, doorWidth, hoodBottom, trim)
   const hoodWidth = doorWidth + (FRAME_MARGIN + PILASTER_WIDTH + DOOR_HOOD_OVERHANG) * 2
-  wallBox(soup, wall, { centreFraction, width: hoodWidth, bottom: hoodBottom, height: DOOR_HOOD_HEIGHT, backOutset: 0, frontOutset: DOOR_HOOD_DEPTH, isSolid: true }, trim)
-  wallBox(soup, wall, { centreFraction, width: doorWidth + LOWER_STEP_EXTRA_WIDTH, bottom: 0, height: LOWER_STEP_HEIGHT, backOutset: 0, frontOutset: LOWER_STEP_DEPTH, isSolid: true }, STEP_COLOR)
+  wallBox(
+    soup,
+    wall,
+    { centreFraction, width: hoodWidth, bottom: hoodBottom, height: DOOR_HOOD_HEIGHT, backOutset: 0, frontOutset: DOOR_HOOD_DEPTH, isSolid: true },
+    trim,
+  )
+  wallBox(
+    soup,
+    wall,
+    {
+      centreFraction,
+      width: doorWidth + LOWER_STEP_EXTRA_WIDTH,
+      bottom: 0,
+      height: LOWER_STEP_HEIGHT,
+      backOutset: 0,
+      frontOutset: LOWER_STEP_DEPTH,
+      isSolid: true,
+    },
+    STEP_COLOR,
+  )
 }

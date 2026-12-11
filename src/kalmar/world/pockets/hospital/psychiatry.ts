@@ -98,7 +98,8 @@ function addHub(parts: PocketParts) {
 
 function addEntranceCanopy(parts: PocketParts) {
   prism(parts.structure, frameAt([HUB_CENTRE_X, NORTH_Y + 0.35], 0.95, 0.35), CANOPY_HEIGHT, CANOPY_HEIGHT + 0.14, COLORS.canopy, COLORS.canopy)
-  for (const side of [-1, 1]) prism(parts.structure, frameAt([HUB_CENTRE_X + side * 0.8, NORTH_Y + 0.55], 0.05, 0.05), 0, CANOPY_HEIGHT, COLORS.post, COLORS.post)
+  for (const side of [-1, 1])
+    prism(parts.structure, frameAt([HUB_CENTRE_X + side * 0.8, NORTH_Y + 0.55], 0.05, 0.05), 0, CANOPY_HEIGHT, COLORS.post, COLORS.post)
 }
 
 function addGlassLink(parts: PocketParts) {

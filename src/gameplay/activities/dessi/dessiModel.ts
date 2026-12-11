@@ -21,7 +21,14 @@ const COLORS = {
   rail: new Color('#f3f5f4'),
   stack: new Color('#2a2f35'),
 }
-const HULL_OUTLINE: [number, number][] = [[-2.5, -0.37], [1.7, -0.37], [2.5, -0.14], [2.5, 0.14], [1.7, 0.37], [-2.5, 0.37]]
+const HULL_OUTLINE: [number, number][] = [
+  [-2.5, -0.37],
+  [1.7, -0.37],
+  [2.5, -0.14],
+  [2.5, 0.14],
+  [1.7, 0.37],
+  [-2.5, 0.37],
+]
 const HULL_OFFSET = 0.7
 const HULL_BOTTOM = -0.25
 const HULL_TOP = 0.45
@@ -30,7 +37,13 @@ const NAME_TEXT = 'DESSI'
 function hullParts() {
   return [HULL_OFFSET, -HULL_OFFSET].flatMap((offset) => [
     hullPart(HULL_OUTLINE, HULL_BOTTOM, HULL_TOP, offset, COLORS.hull),
-    hullPart(HULL_OUTLINE.map(([along, across]) => [along * 0.98, across * 1.02] as [number, number]), HULL_BOTTOM, -0.02, offset, COLORS.hullDark),
+    hullPart(
+      HULL_OUTLINE.map(([along, across]) => [along * 0.98, across * 1.02] as [number, number]),
+      HULL_BOTTOM,
+      -0.02,
+      offset,
+      COLORS.hullDark,
+    ),
   ])
 }
 
@@ -71,7 +84,8 @@ function wheelhouseParts() {
 function railParts() {
   const posts: BufferGeometry[] = []
   const railHeight = 0.38
-  const addPost = (along: number, across: number, base: number) => posts.push(boxPart([along, base + railHeight / 2, across], [0.04, railHeight, 0.04], COLORS.rail))
+  const addPost = (along: number, across: number, base: number) =>
+    posts.push(boxPart([along, base + railHeight / 2, across], [0.04, railHeight, 0.04], COLORS.rail))
   for (const side of [-1, 1]) {
     for (let along = -1.4; along <= 0.45; along += 0.37) addPost(along, side * 0.97, SUN_DECK_TOP)
     posts.push(boxPart([-0.45, SUN_DECK_TOP + railHeight, side * 0.97], [1.9, 0.04, 0.04], COLORS.rail))

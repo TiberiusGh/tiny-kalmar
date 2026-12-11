@@ -39,13 +39,17 @@ function groundRadiusUnder(direction: Vector3) {
 }
 
 function waterFailures(routeIndex: number) {
-  return pathRoutes[routeIndex].directions.filter((direction) => shoreAt(direction)?.isWater).map((direction) => `${routeLabel(routeIndex)} runs over water at ${nearestPocketDescription(direction)}`)
+  return pathRoutes[routeIndex].directions
+    .filter((direction) => shoreAt(direction)?.isWater)
+    .map((direction) => `${routeLabel(routeIndex)} runs over water at ${nearestPocketDescription(direction)}`)
 }
 
 function foreignPocketFailures(routeIndex: number) {
   const ownPockets = new Set<string>(pocketIdsOf(worldPaths[routeIndex].waypoints))
   return pathRoutes[routeIndex].directions.flatMap((direction) => {
-    const intruded = Object.entries<Pocket>(pockets).find(([id, pocket]) => !ownPockets.has(id) && surfaceDistance(direction, globeDirection(pocket)) < pocket.kit.flatRadius * FOREIGN_POCKET_INSET)
+    const intruded = Object.entries<Pocket>(pockets).find(
+      ([id, pocket]) => !ownPockets.has(id) && surfaceDistance(direction, globeDirection(pocket)) < pocket.kit.flatRadius * FOREIGN_POCKET_INSET,
+    )
     return intruded ? [`${routeLabel(routeIndex)} cuts through pocket ${intruded[0]} at ${JSON.stringify(localPoint(intruded[1], direction))}`] : []
   })
 }
@@ -56,7 +60,12 @@ function sidewaysProbes(directions: Vector3[], index: number, halfWidth: number)
   const previous = directions[Math.max(0, index - 1)]
   const forward = next.clone().sub(previous)
   const side = new Vector3().crossVectors(direction, forward).normalize()
-  return [-0.7, 0, 0.7].map((fraction) => direction.clone().addScaledVector(side, (fraction * halfWidth) / LAND_TOP_RADIUS).normalize())
+  return [-0.7, 0, 0.7].map((fraction) =>
+    direction
+      .clone()
+      .addScaledVector(side, (fraction * halfWidth) / LAND_TOP_RADIUS)
+      .normalize(),
+  )
 }
 
 function obstacleFailures(routeIndex: number) {
@@ -85,7 +94,9 @@ function ribbonHeightFailures() {
       if (ground === null) continue
       const lift = point.length() - ground
       if (lift >= RIBBON_MINIMUM_LIFT && lift <= RIBBON_MAXIMUM_LIFT) continue
-      failures.push(`${routeLabel(routeIndex)} ribbon ${lift < 0 ? 'under' : 'above'} the ground by ${Math.abs(lift).toFixed(2)} at ${nearestPocketDescription(point.clone().normalize())}`)
+      failures.push(
+        `${routeLabel(routeIndex)} ribbon ${lift < 0 ? 'under' : 'above'} the ground by ${Math.abs(lift).toFixed(2)} at ${nearestPocketDescription(point.clone().normalize())}`,
+      )
     }
     return failures
   })
@@ -109,7 +120,9 @@ function endpointFailures(routeIndex: number) {
   return ends.flatMap(({ waypoint, direction }) => {
     if (!('pocket' in waypoint)) return []
     if (laneUnder(waypoint.pocket, direction)) return []
-    return [`${routeLabel(routeIndex)} ends at ${waypoint.pocket} ${JSON.stringify(localPoint(pockets[waypoint.pocket], direction))} where the pocket has no lane`]
+    return [
+      `${routeLabel(routeIndex)} ends at ${waypoint.pocket} ${JSON.stringify(localPoint(pockets[waypoint.pocket], direction))} where the pocket has no lane`,
+    ]
   })
 }
 

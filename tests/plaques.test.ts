@@ -11,7 +11,9 @@ const VERTEX_STRIDE = 9
 function localVertices(built: BuiltPocket, entity: SceneEntity) {
   const points: UnitPoint[] = []
   for (let index = 0; index < entity.positions.length; index += VERTEX_STRIDE) {
-    points.push(localPoint(built.pocket, new Vector3(entity.positions[index], entity.positions[index + 1], entity.positions[index + 2]).normalize()) as UnitPoint)
+    points.push(
+      localPoint(built.pocket, new Vector3(entity.positions[index], entity.positions[index + 1], entity.positions[index + 2]).normalize()) as UnitPoint,
+    )
   }
   return points
 }

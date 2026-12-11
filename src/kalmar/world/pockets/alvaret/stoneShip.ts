@@ -39,7 +39,17 @@ function addStone(parts: PocketParts, index: number) {
 }
 
 function addMound(parts: PocketParts, point: UnitPoint, radius: number) {
-  lathe(parts.structure, point, [{ radius, height: -0.05 }, { radius: radius * 0.7, height: 0.18 }, { radius: 0, height: 0.28 }], 8, MOUND_COLOR)
+  lathe(
+    parts.structure,
+    point,
+    [
+      { radius, height: -0.05 },
+      { radius: radius * 0.7, height: 0.18 },
+      { radius: 0, height: 0.28 },
+    ],
+    8,
+    MOUND_COLOR,
+  )
 }
 
 function addSlab(parts: PocketParts, point: UnitPoint, heading: number) {

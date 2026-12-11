@@ -5,7 +5,12 @@ import type { PocketParts } from '../../pocketKit'
 
 const OAK_COLORS = [new Color('#5e9a45'), new Color('#6aa64c'), new Color('#548f40')]
 const OAK_POSITIONS: UnitPoint[] = [
-  [-5.0, 3.3], [-2.6, 5.6], [-1.6, 5.75], [3.9, 4.6], [-5.3, -2.7], [-2.0, -5.75],
+  [-5.0, 3.3],
+  [-2.6, 5.6],
+  [-1.6, 5.75],
+  [3.9, 4.6],
+  [-5.3, -2.7],
+  [-2.0, -5.75],
 ]
 
 export function addOakForest(parts: PocketParts) {

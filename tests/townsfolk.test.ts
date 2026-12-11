@@ -126,7 +126,11 @@ function sum(values: number[]) {
 }
 
 function directionFlips(turns: number[]) {
-  return turns.slice(1).filter((turn, index) => Math.abs(turn) > VISIBLE_TURN_PER_TICK && Math.abs(turns[index]) > VISIBLE_TURN_PER_TICK && Math.sign(turn) !== Math.sign(turns[index])).length
+  return turns
+    .slice(1)
+    .filter(
+      (turn, index) => Math.abs(turn) > VISIBLE_TURN_PER_TICK && Math.abs(turns[index]) > VISIBLE_TURN_PER_TICK && Math.sign(turn) !== Math.sign(turns[index]),
+    ).length
 }
 
 describe('townsfolk in a crowd', () => {

@@ -41,7 +41,11 @@ export function createFerryRide(options: { avatar: Avatar; teleport: (target: Ve
   function land(character: CharacterState, destination: Jetty) {
     options.avatar.setRowing(false)
     options.announce('stopRowing')
-    place(character, destination.landingPosition.clone().addScaledVector(destination.landingPosition.clone().normalize(), LANDING_LIFT), destination.landingFacing)
+    place(
+      character,
+      destination.landingPosition.clone().addScaledVector(destination.landingPosition.clone().normalize(), LANDING_LIFT),
+      destination.landingFacing,
+    )
     ride = undefined
   }
 
@@ -67,8 +71,18 @@ export function createFerryRide(options: { avatar: Avatar; teleport: (target: Ve
   }
 
   const interactionPoints: InteractionPoint[] = [
-    { position: badetJetty.endPosition, radius: JETTY_INTERACTION_RADIUS, label: { sv: 'Ro till Öland', en: 'Row to Öland' }, onActivate: () => board(olandJetty, false) },
-    { position: olandJetty.endPosition, radius: JETTY_INTERACTION_RADIUS, label: { sv: 'Ro till fastlandet', en: 'Row to the mainland' }, onActivate: () => board(badetJetty, true) },
+    {
+      position: badetJetty.endPosition,
+      radius: JETTY_INTERACTION_RADIUS,
+      label: { sv: 'Ro till Öland', en: 'Row to Öland' },
+      onActivate: () => board(olandJetty, false),
+    },
+    {
+      position: olandJetty.endPosition,
+      radius: JETTY_INTERACTION_RADIUS,
+      label: { sv: 'Ro till fastlandet', en: 'Row to the mainland' },
+      onActivate: () => board(badetJetty, true),
+    },
   ]
 
   return { interactionPoints, update, isRiding: () => ride !== undefined }

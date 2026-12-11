@@ -120,8 +120,32 @@ const LINKS: [PocketId, PocketId][] = [
 const BRIDGE_DECK_END = 6.4
 
 export const worldPaths: WorldPath[] = [
-  ...LINKS.map(([from, to]): WorldPath => ({ halfWidth: 0.8, waypoints: [{ pocket: from, entranceTowards: to }, { pocket: to, entranceTowards: from }] })),
-  { halfWidth: 0.8, waypoints: [{ pocket: 'olandsbron', point: [0, -BRIDGE_DECK_END] }, { pocket: 'farjestaden', entranceTowards: 'olandsbron' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'olandsbron', point: [0, BRIDGE_DECK_END] }, { pocket: 'varvsholmen', entranceTowards: 'olandsbron' }] },
-  { halfWidth: 0.8, waypoints: [{ pocket: 'olandsbron', point: [0, BRIDGE_DECK_END] }, { pocket: 'manor', entranceTowards: 'olandsbron' }] },
+  ...LINKS.map(([from, to]): WorldPath => ({
+    halfWidth: 0.8,
+    waypoints: [
+      { pocket: from, entranceTowards: to },
+      { pocket: to, entranceTowards: from },
+    ],
+  })),
+  {
+    halfWidth: 0.8,
+    waypoints: [
+      { pocket: 'olandsbron', point: [0, -BRIDGE_DECK_END] },
+      { pocket: 'farjestaden', entranceTowards: 'olandsbron' },
+    ],
+  },
+  {
+    halfWidth: 0.8,
+    waypoints: [
+      { pocket: 'olandsbron', point: [0, BRIDGE_DECK_END] },
+      { pocket: 'varvsholmen', entranceTowards: 'olandsbron' },
+    ],
+  },
+  {
+    halfWidth: 0.8,
+    waypoints: [
+      { pocket: 'olandsbron', point: [0, BRIDGE_DECK_END] },
+      { pocket: 'manor', entranceTowards: 'olandsbron' },
+    ],
+  },
 ]

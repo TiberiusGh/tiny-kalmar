@@ -19,8 +19,17 @@ const PLACES: Record<string, UnitPoint> = {
 
 const TAILS_FROM_CENTRE: UnitPoint[][] = [
   [[0, 4]],
-  [[-2, -1.6], [-4.4, -3.2], [-6.4, -4.7]],
-  [[0.8, -2.2], [2.5, -4.4], [4.4, -5.4], [7, -5.5]],
+  [
+    [-2, -1.6],
+    [-4.4, -3.2],
+    [-6.4, -4.7],
+  ],
+  [
+    [0.8, -2.2],
+    [2.5, -4.4],
+    [4.4, -5.4],
+    [7, -5.5],
+  ],
 ]
 
 function addCathedralOnSquare(parts: PocketParts) {

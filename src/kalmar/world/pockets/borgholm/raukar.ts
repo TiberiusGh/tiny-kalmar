@@ -19,7 +19,10 @@ const RUBBLE: { point: UnitPoint; width: number }[] = [
   { point: [3.0, 3.2], width: 0.15 },
   { point: [-2.9, 4.2], width: 0.12 },
 ]
-const ARCH_PILLARS: UnitPoint[] = [[-4.0, 3.3], [-3.0, 3.6]]
+const ARCH_PILLARS: UnitPoint[] = [
+  [-4.0, 3.3],
+  [-3.0, 3.6],
+]
 const ARCH_HEIGHT = 1.2
 const ARCH_RADIUS = 0.34
 const LINTEL_COLOR = new Color('#857c6e')

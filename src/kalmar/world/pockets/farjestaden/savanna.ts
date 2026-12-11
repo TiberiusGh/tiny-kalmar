@@ -8,7 +8,11 @@ import { asEntity } from '../../sceneEntities'
 import { ACACIA_TRUNK, penOutline, ZEBRA_PEN, ZEBRA_TROUGH } from './enclosures'
 import { blob } from './shapes'
 
-const GRASS_TUFT_OFFSETS: UnitPoint[] = [[-0.5, -0.87], [0.15, -0.87], [0.8, -0.87]]
+const GRASS_TUFT_OFFSETS: UnitPoint[] = [
+  [-0.5, -0.87],
+  [0.15, -0.87],
+  [0.8, -0.87],
+]
 
 const COLORS = {
   sand: new Color('#d8c288'),
@@ -40,7 +44,9 @@ function addGrassTuft(parts: PocketParts, offset: UnitPoint) {
 
 function addTrough(parts: PocketParts) {
   const { centre, halfLength, halfWidth } = ZEBRA_TROUGH
-  asEntity('trough', () => box(parts.structure, localSpace(centre, 0), { along: 0, across: 0, halfLength, halfWidth, bottom: 0, top: 0.14 }, COLORS.trough, COLORS.water))
+  asEntity('trough', () =>
+    box(parts.structure, localSpace(centre, 0), { along: 0, across: 0, halfLength, halfWidth, bottom: 0, top: 0.14 }, COLORS.trough, COLORS.water),
+  )
 }
 
 export function addZebraSavanna(parts: PocketParts) {

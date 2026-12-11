@@ -82,18 +82,18 @@ function signFailures(built: BuiltPocket): string[] {
   const failures: string[] = []
   for (const sign of signSolids(built)) {
     const height = highestBlockingHeight(built, bvh, sign.frame, SIGN_TOP_HEIGHTS[sign.kind])
-    if (height !== null) failures.push(`${built.id} ${sign.kind}@${JSON.stringify(sign.frame.centre.map((value) => Number(value.toFixed(2))))} passes through scenery ${height.toFixed(2)} high`)
+    if (height !== null)
+      failures.push(
+        `${built.id} ${sign.kind}@${JSON.stringify(sign.frame.centre.map((value) => Number(value.toFixed(2))))} passes through scenery ${height.toFixed(2)} high`,
+      )
   }
   return failures
 }
 
 const builtPockets = pocketsUnderTest()
 
-describe.each(builtPockets.map((built): [string, BuiltPocket] => [built.id, built]))(
-  'signs in %s',
-  (_, built) => {
-    test('signs stand clear of other scenery', () => {
-      expect(failureReport('Signs inside scenery', signFailures(built), MAXIMUM_REPORTED_FAILURES)).toBe('')
-    })
-  },
-)
+describe.each(builtPockets.map((built): [string, BuiltPocket] => [built.id, built]))('signs in %s', (_, built) => {
+  test('signs stand clear of other scenery', () => {
+    expect(failureReport('Signs inside scenery', signFailures(built), MAXIMUM_REPORTED_FAILURES)).toBe('')
+  })
+})

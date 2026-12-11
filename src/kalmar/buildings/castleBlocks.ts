@@ -40,8 +40,21 @@ function archProfile(opening: ArchOpening, springHeight: number): UnitPoint[] {
   })
 }
 
-function spandrelFace(soup: TriangleSoup, frame: OrientedFrame, across: number, side: -1 | 1, opening: ArchOpening, springHeight: number, topHeight: number, color: Color) {
-  const outline: UnitPoint[] = [...archProfile(opening, springHeight), [opening.centre + opening.halfWidth, topHeight], [opening.centre - opening.halfWidth, topHeight]]
+function spandrelFace(
+  soup: TriangleSoup,
+  frame: OrientedFrame,
+  across: number,
+  side: -1 | 1,
+  opening: ArchOpening,
+  springHeight: number,
+  topHeight: number,
+  color: Color,
+) {
+  const outline: UnitPoint[] = [
+    ...archProfile(opening, springHeight),
+    [opening.centre + opening.halfWidth, topHeight],
+    [opening.centre - opening.halfWidth, topHeight],
+  ]
   const corners = outline.map(([along, height]) => framePoint(frame, along, across, height))
   const facing = framePoint(frame, outline[0][0], across + side * FACING_PROBE, outline[0][1]).sub(corners[0])
   const contour = outline.map(([along, height]) => new Vector2(along, height))
@@ -66,7 +79,16 @@ function archSoffit(soup: TriangleSoup, frame: OrientedFrame, acrossRange: Range
   }
 }
 
-export function archway(soup: TriangleSoup, frame: OrientedFrame, acrossRange: Range, opening: ArchOpening, springHeight: number, topHeight: number, wallColor: Color, topColor: Color) {
+export function archway(
+  soup: TriangleSoup,
+  frame: OrientedFrame,
+  acrossRange: Range,
+  opening: ArchOpening,
+  springHeight: number,
+  topHeight: number,
+  wallColor: Color,
+  topColor: Color,
+) {
   spandrelFace(soup, frame, acrossRange[0], -1, opening, springHeight, topHeight, wallColor)
   spandrelFace(soup, frame, acrossRange[1], 1, opening, springHeight, topHeight, wallColor)
   archSoffit(soup, frame, acrossRange, opening, springHeight, wallColor)
@@ -74,7 +96,16 @@ export function archway(soup: TriangleSoup, frame: OrientedFrame, acrossRange: R
   flatCap(soup, rectangleRing(capFrame), topHeight, topColor)
 }
 
-export function archedWall(soup: TriangleSoup, frame: OrientedFrame, acrossRange: Range, openings: ArchOpening[], springHeight: number, topHeight: number, wallColor: Color, topColor: Color) {
+export function archedWall(
+  soup: TriangleSoup,
+  frame: OrientedFrame,
+  acrossRange: Range,
+  openings: ArchOpening[],
+  springHeight: number,
+  topHeight: number,
+  wallColor: Color,
+  topColor: Color,
+) {
   let pierStart = -frame.halfLength
   for (const opening of openings) {
     block(soup, frame, [pierStart, opening.centre - opening.halfWidth], acrossRange, [-SINK_DEPTH, topHeight], wallColor, topColor)

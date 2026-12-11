@@ -39,12 +39,7 @@ function ovalRadians(oval: WalkOval, planetRadius: number) {
   return { halfLong: oval.halfLong / planetRadius, halfShort: oval.halfShort / planetRadius, turn: (oval.turnDegrees * Math.PI) / 180 }
 }
 
-export function findPlacement(options: {
-  definition: NpcDefinition
-  planet: Planet
-  footprints: Footprint[]
-  claimedPositions: Vector3[]
-}): Placement {
+export function findPlacement(options: { definition: NpcDefinition; planet: Planet; footprints: Footprint[]; claimedPositions: Vector3[] }): Placement {
   const { definition, planet, footprints, claimedPositions } = options
   const spawnPosition = planet.surfacePosition(planet.spawnDirection)
   const desired = placeDirection(definition.location.place, definition.location.offset)

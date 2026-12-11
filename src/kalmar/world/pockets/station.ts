@@ -85,7 +85,14 @@ function addStationBuilding(parts: PocketParts) {
     addWindowRow(parts.details, ring[2], ring[3], STATION_FACADE.windowRow)
     addDoor(parts.details, ring[0], ring[1], DOOR_FRACTION, DOOR.width, DOOR.height, COLORS.door)
     prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), 0.3, 0.42, COLORS.trim, COLORS.trim)
-    prism(parts.structure, frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08), STATION_FACADE.upperTrimBottom, WALL_HEIGHT, COLORS.trim, COLORS.trim)
+    prism(
+      parts.structure,
+      frameAt(BUILDING_CENTRE, BUILDING_HALF_LENGTH + 0.08, BUILDING_HALF_WIDTH + 0.08),
+      STATION_FACADE.upperTrimBottom,
+      WALL_HEIGHT,
+      COLORS.trim,
+      COLORS.trim,
+    )
     parts.footprints.push(...buildingFootprints(rectangleRing(frame)))
     addStationSign(parts)
     addAwnings(parts)
@@ -94,14 +101,28 @@ function addStationBuilding(parts: PocketParts) {
 
 function addStationRoofs(parts: PocketParts) {
   for (const side of [-1, 1]) {
-    hippedRoof(parts.painted, frameAt([BUILDING_CENTRE[0] + side * 3.35, BUILDING_CENTRE[1]], 1.65, BUILDING_HALF_WIDTH), WALL_HEIGHT, 0.6, 0.1, COLORS.copperRoof)
+    hippedRoof(
+      parts.painted,
+      frameAt([BUILDING_CENTRE[0] + side * 3.35, BUILDING_CENTRE[1]], 1.65, BUILDING_HALF_WIDTH),
+      WALL_HEIGHT,
+      0.6,
+      0.1,
+      COLORS.copperRoof,
+    )
   }
   const centralFrame = frameAt(BUILDING_CENTRE, 1.7, BUILDING_HALF_WIDTH)
   prism(parts.structure, centralFrame, WALL_HEIGHT, WALL_HEIGHT + 0.7, COLORS.wall, COLORS.wall)
   prism(parts.structure, frameAt(BUILDING_CENTRE, 1.78, BUILDING_HALF_WIDTH + 0.08), WALL_HEIGHT + 0.6, WALL_HEIGHT + 0.7, COLORS.trim, COLORS.trim)
   addMansard(parts.painted, centralFrame, WALL_HEIGHT + 0.7)
   for (const along of [-0.8, 0.8]) addDormer(parts, along)
-  prism(parts.details, frameAt([0, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.02], 0.3, 0.02), WALL_HEIGHT + 0.1, WALL_HEIGHT + 0.6, COLORS.clock, COLORS.clock)
+  prism(
+    parts.details,
+    frameAt([0, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.02], 0.3, 0.02),
+    WALL_HEIGHT + 0.1,
+    WALL_HEIGHT + 0.6,
+    COLORS.clock,
+    COLORS.clock,
+  )
   addFacadeClockHands(parts)
 }
 
@@ -127,13 +148,27 @@ function addMansard(soup: TriangleSoup, frame: OrientedFrame, eaveHeight: number
 function addDormer(parts: PocketParts, along: number) {
   const dormer = frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH + 0.2], 0.22, 0.2)
   prism(parts.painted, dormer, WALL_HEIGHT + 0.7, WALL_HEIGHT + 1.25, COLORS.trim, COLORS.trim)
-  prism(parts.details, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.005], 0.12, 0.01), WALL_HEIGHT + 0.8, WALL_HEIGHT + 1.15, COLORS.clockHand, COLORS.clockHand)
+  prism(
+    parts.details,
+    frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.005], 0.12, 0.01),
+    WALL_HEIGHT + 0.8,
+    WALL_HEIGHT + 1.15,
+    COLORS.clockHand,
+    COLORS.clockHand,
+  )
   pyramidRoof(parts.painted, rectangleRing(dormer), WALL_HEIGHT + 1.25, 0.2, 0.04, COLORS.mansard)
 }
 
 function addAwnings(parts: PocketParts) {
   for (const along of [-3.4, 3.4]) {
-    prism(parts.details, frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.12], 1.4, 0.12), STATION_FACADE.awning.bottom, STATION_FACADE.awning.top, COLORS.awning, COLORS.awning)
+    prism(
+      parts.details,
+      frameAt([along, BUILDING_CENTRE[1] - BUILDING_HALF_WIDTH - 0.12], 1.4, 0.12),
+      STATION_FACADE.awning.bottom,
+      STATION_FACADE.awning.top,
+      COLORS.awning,
+      COLORS.awning,
+    )
   }
 }
 
@@ -159,11 +194,16 @@ function addPlatformAndCanopy(parts: PocketParts) {
   prism(parts.structure, platform, -0.2, PLATFORM_HEIGHT, COLORS.platform, COLORS.platform)
   prism(parts.painted, frameAt([0, 0], 5.4, 1.5), CANOPY_HEIGHT, CANOPY_HEIGHT + 0.12, COLORS.canopyRoof, COLORS.canopyRoof)
   prism(parts.structure, frameAt([0, 1.5], 5.4, 0.03), CANOPY_HEIGHT - 0.2, CANOPY_HEIGHT + 0.12, COLORS.canopyEdge, COLORS.canopyEdge)
-  for (const along of [-5.3, -1.6, 1.6, 5.3]) prism(parts.structure, frameAt([along, 1.42], 0.07, 0.07), PLATFORM_HEIGHT, CANOPY_HEIGHT, COLORS.post, COLORS.post)
+  for (const along of [-5.3, -1.6, 1.6, 5.3])
+    prism(parts.structure, frameAt([along, 1.42], 0.07, 0.07), PLATFORM_HEIGHT, CANOPY_HEIGHT, COLORS.post, COLORS.post)
 }
 
 function addPlatformBins(parts: PocketParts) {
-  for (const point of [[-3.8, 0], [4.5, 1.35]] as UnitPoint[]) addBin(parts.structure, point)
+  for (const point of [
+    [-3.8, 0],
+    [4.5, 1.35],
+  ] as UnitPoint[])
+    addBin(parts.structure, point)
 }
 
 function addTrack(soup: TriangleSoup, trackY: number) {
@@ -205,9 +245,28 @@ function build(parts: PocketParts) {
 }
 
 const WALK_ROUTES: UnitPoint[][] = [
-  [[5.3, 6.7], [3.4, 5.6], [3.4, 1.2], [1.5, 0.3], [0, 0]],
-  [[-4.2, 7.4], [-3.4, 5.6], [-3.4, 1], [-2, 0.4], [0, 0]],
-  [[2.3, -8.2], [2.3, -5.6], [6.4, -5], [6.4, -0.3], [5, 0], [0, 0]],
+  [
+    [5.3, 6.7],
+    [3.4, 5.6],
+    [3.4, 1.2],
+    [1.5, 0.3],
+    [0, 0],
+  ],
+  [
+    [-4.2, 7.4],
+    [-3.4, 5.6],
+    [-3.4, 1],
+    [-2, 0.4],
+    [0, 0],
+  ],
+  [
+    [2.3, -8.2],
+    [2.3, -5.6],
+    [6.4, -5],
+    [6.4, -0.3],
+    [5, 0],
+    [0, 0],
+  ],
 ]
 
 export const station: PocketKit = { build, flatRadius: 10, waterBodies: [], places: {}, walkRoutes: WALK_ROUTES }

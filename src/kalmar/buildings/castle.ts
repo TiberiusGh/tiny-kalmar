@@ -28,7 +28,13 @@ function addGateTowers(structure: TriangleSoup, details: TriangleSoup, layout: C
   for (const wing of layout.rampartWings.filter((candidate) => candidate.hasGate)) addGateTower(structure, details, wing, GATE_HALF_WIDTH, GATE_HEIGHT)
 }
 
-export function addCastle(structure: TriangleSoup, details: TriangleSoup, hallRoof: TriangleSoup, outline: UnitPoint[], orientation: CastleOrientation): CastleLayout {
+export function addCastle(
+  structure: TriangleSoup,
+  details: TriangleSoup,
+  hallRoof: TriangleSoup,
+  outline: UnitPoint[],
+  orientation: CastleOrientation,
+): CastleLayout {
   return asEntity('castle', () => {
     const layout = castleLayout(outline, orientation)
     layout.rampartWings.forEach((wing) => addRampartWing(structure, details, layout, wing))

@@ -206,7 +206,10 @@ function withSurfaceVariation(material: MeshToonMaterial, variation: SurfaceVari
   material.onBeforeCompile = (shader) => {
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vSurfaceWorldPosition;\nvarying float vSurfaceUpness;')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvSurfaceWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSurfaceUpness = dot(normalize(mat3(modelMatrix) * objectNormal), normalize((modelMatrix * vec4(transformed, 1.0)).xyz));')
+      .replace(
+        '#include <worldpos_vertex>',
+        '#include <worldpos_vertex>\nvSurfaceWorldPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvSurfaceUpness = dot(normalize(mat3(modelMatrix) * objectNormal), normalize((modelMatrix * vec4(transformed, 1.0)).xyz));',
+      )
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>\n${NOISE_FUNCTIONS}`)
       .replace('#include <common>', `#include <common>\n${CLOUD_SHADOW}\n${SEASON_DECLARATION}`)

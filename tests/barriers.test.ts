@@ -22,7 +22,10 @@ function blockedWalkways(built: BuiltPocket) {
         const isOnPath = distanceOutsidePaths(direction) < -PATH_EDGE_MARGIN
         const blocksWalkway = KINDS_ALLOWED_ON_PLAZAS.includes(barrier.kind) ? isOnLaneOf : isPaved
         const isOnLane = nearbyGrounds(direction, grounds).some((ground) => blocksWalkway(ground, direction))
-        if (isOnPath || isOnLane) return [`${built.id} ${barrier.kind} at ${JSON.stringify(localPoint(built.pocket, direction))} stands on a ${isOnPath ? 'world path' : 'lane or pavement'}`]
+        if (isOnPath || isOnLane)
+          return [
+            `${built.id} ${barrier.kind} at ${JSON.stringify(localPoint(built.pocket, direction))} stands on a ${isOnPath ? 'world path' : 'lane or pavement'}`,
+          ]
       }
       return []
     })

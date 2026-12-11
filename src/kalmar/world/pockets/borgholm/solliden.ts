@@ -23,8 +23,15 @@ function addVilla(parts: PocketParts) {
 }
 
 function addTower(parts: PocketParts) {
-  const wallProfile = [{ radius: 0.42, height: -0.2 }, { radius: 0.42, height: 2.1 }]
-  const roofProfile = [{ radius: 0.52, height: 2.1 }, { radius: 0.4, height: 2.2 }, { radius: 0, height: 2.8 }]
+  const wallProfile = [
+    { radius: 0.42, height: -0.2 },
+    { radius: 0.42, height: 2.1 },
+  ]
+  const roofProfile = [
+    { radius: 0.52, height: 2.1 },
+    { radius: 0.4, height: 2.2 },
+    { radius: 0, height: 2.8 },
+  ]
   lathe(parts.structure, [TOWER_CENTRE[0], TOWER_CENTRE[1]], wallProfile, TOWER_SEGMENTS, WALL_COLOR)
   lathe(parts.structure, [TOWER_CENTRE[0], TOWER_CENTRE[1]], roofProfile, TOWER_SEGMENTS, ROOF_COLOR)
 }

@@ -57,8 +57,30 @@ function addFace(soup: TriangleSoup, space: LocalSpace) {
 
 function addHat(soup: TriangleSoup, space: LocalSpace) {
   const centre = space.point(0, 0)
-  lathe(soup, centre, [{ radius: 0.4, height: 2.2 }, { radius: 0.4, height: 2.25 }, { radius: 0.22, height: 2.25 }, { radius: 0.22, height: 2.7 }, { radius: 0.2, height: 2.72 }, { radius: 0, height: 2.72 }], 10, COLORS.black)
-  lathe(soup, centre, [{ radius: 0.225, height: 2.26 }, { radius: 0.225, height: 2.4 }], 10, COLORS.jacket)
+  lathe(
+    soup,
+    centre,
+    [
+      { radius: 0.4, height: 2.2 },
+      { radius: 0.4, height: 2.25 },
+      { radius: 0.22, height: 2.25 },
+      { radius: 0.22, height: 2.7 },
+      { radius: 0.2, height: 2.72 },
+      { radius: 0, height: 2.72 },
+    ],
+    10,
+    COLORS.black,
+  )
+  lathe(
+    soup,
+    centre,
+    [
+      { radius: 0.225, height: 2.26 },
+      { radius: 0.225, height: 2.4 },
+    ],
+    10,
+    COLORS.jacket,
+  )
 }
 
 export function addInflatableClown(parts: PocketParts) {

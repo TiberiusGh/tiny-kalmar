@@ -76,7 +76,16 @@ function addTable(structure: TriangleSoup, details: TriangleSoup, frame: Oriente
   const mugAcross = (TABLE_ACROSS[0] + TABLE_ACROSS[1]) / 2
   for (const along of MUG_ALONG_OFFSETS) {
     const mugCentre = pointFromFrame(frame, along, mugAcross)
-    lathe(details, mugCentre, [{ radius: 0.045, height: TABLE_HEIGHT }, { radius: 0.045, height: TABLE_HEIGHT + 0.08 }], 6, PEWTER_COLOR)
+    lathe(
+      details,
+      mugCentre,
+      [
+        { radius: 0.045, height: TABLE_HEIGHT },
+        { radius: 0.045, height: TABLE_HEIGHT + 0.08 },
+      ],
+      6,
+      PEWTER_COLOR,
+    )
   }
 }
 
@@ -112,7 +121,11 @@ function addKeep(hallRoof: TriangleSoup, frame: OrientedFrame) {
   ring.forEach((start, index) => addWindowRow(hallRoof, start, ring[(index + 1) % ring.length], KEEP_WINDOW_ROW, -1, { trim: TRIM_COLOR }))
   const helmetRadius = (KEEP_HALF_SIZE + KEEP_CORNICE_OVERHANG) * Math.SQRT2
   const startAngle = Math.atan2(frame.alongAxis[1], frame.alongAxis[0]) + Math.PI / 4
-  addCopperHelmet(hallRoof, { centre: keep.centre, baseHeight: KEEP_TOP_HEIGHT, radius: helmetRadius, heightScale: KEEP_HELMET_HEIGHT_SCALE, segmentCount: 4, startAngle }, true)
+  addCopperHelmet(
+    hallRoof,
+    { centre: keep.centre, baseHeight: KEEP_TOP_HEIGHT, radius: helmetRadius, heightScale: KEEP_HELMET_HEIGHT_SCALE, segmentCount: 4, startAngle },
+    true,
+  )
 }
 
 export function addHall(structure: TriangleSoup, details: TriangleSoup, hallRoof: TriangleSoup, layout: CastleLayout) {

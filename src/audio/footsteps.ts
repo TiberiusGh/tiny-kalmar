@@ -116,14 +116,7 @@ function speedToGain(horizontalSpeed: number) {
   return SLOW_SPEED_GAIN + (FULL_SPEED_GAIN - SLOW_SPEED_GAIN) * progress
 }
 
-function scheduleThud(
-  context: AudioContext,
-  destination: AudioNode,
-  recipe: SurfaceRecipe,
-  startTime: number,
-  pitchScale: number,
-  gainScale: number,
-) {
+function scheduleThud(context: AudioContext, destination: AudioNode, recipe: SurfaceRecipe, startTime: number, pitchScale: number, gainScale: number) {
   const oscillator = context.createOscillator()
   oscillator.type = 'sine'
   const startHertz = recipe.thudStartHertz * pitchScale
@@ -140,14 +133,7 @@ function scheduleThud(
   oscillator.stop(startTime + recipe.thudDecaySeconds + STOP_TAIL_SECONDS)
 }
 
-function scheduleTexture(
-  context: AudioContext,
-  destination: AudioNode,
-  recipe: SurfaceRecipe,
-  startTime: number,
-  playbackRate: number,
-  gainScale: number,
-) {
+function scheduleTexture(context: AudioContext, destination: AudioNode, recipe: SurfaceRecipe, startTime: number, playbackRate: number, gainScale: number) {
   const source = context.createBufferSource()
   source.buffer = noiseBuffer(context)
   source.playbackRate.value = playbackRate
@@ -165,12 +151,7 @@ function scheduleTexture(
   source.stop(startTime + recipe.textureDecaySeconds + STOP_TAIL_SECONDS)
 }
 
-function scheduleSplashNoise(
-  context: AudioContext,
-  destination: AudioNode,
-  startTime: number,
-  playbackRate: number,
-) {
+function scheduleSplashNoise(context: AudioContext, destination: AudioNode, startTime: number, playbackRate: number) {
   const source = context.createBufferSource()
   source.buffer = noiseBuffer(context)
   source.playbackRate.value = playbackRate
@@ -187,19 +168,11 @@ function scheduleSplashNoise(
   source.stop(startTime + WATER_SPLASH_DECAY_SECONDS + STOP_TAIL_SECONDS)
 }
 
-function scheduleBloop(
-  context: AudioContext,
-  destination: AudioNode,
-  startTime: number,
-  pitchScale: number,
-) {
+function scheduleBloop(context: AudioContext, destination: AudioNode, startTime: number, pitchScale: number) {
   const oscillator = context.createOscillator()
   oscillator.type = 'sine'
   oscillator.frequency.setValueAtTime(WATER_BLOOP_START_HERTZ * pitchScale, startTime)
-  oscillator.frequency.exponentialRampToValueAtTime(
-    WATER_BLOOP_END_HERTZ * pitchScale,
-    startTime + WATER_BLOOP_GLIDE_SECONDS,
-  )
+  oscillator.frequency.exponentialRampToValueAtTime(WATER_BLOOP_END_HERTZ * pitchScale, startTime + WATER_BLOOP_GLIDE_SECONDS)
   const gain = context.createGain()
   gain.gain.setValueAtTime(SILENCE, startTime)
   gain.gain.linearRampToValueAtTime(WATER_BLOOP_PEAK_GAIN, startTime + THUD_ATTACK_SECONDS)
@@ -209,35 +182,17 @@ function scheduleBloop(
   oscillator.stop(startTime + WATER_BLOOP_DECAY_SECONDS + STOP_TAIL_SECONDS)
 }
 
-function scheduleGroundStep(
-  context: AudioContext,
-  destination: AudioNode,
-  recipe: SurfaceRecipe,
-  startTime: number,
-  footPitchScale: number,
-) {
+function scheduleGroundStep(context: AudioContext, destination: AudioNode, recipe: SurfaceRecipe, startTime: number, footPitchScale: number) {
   const thudPitchScale = footPitchScale * randomBetween(1 - THUD_PITCH_VARIATION, 1 + THUD_PITCH_VARIATION)
   const texturePlaybackRate = footPitchScale * randomBetween(TEXTURE_RATE_MIN, TEXTURE_RATE_MAX)
   scheduleThud(context, destination, recipe, startTime, thudPitchScale, 1)
   scheduleTexture(context, destination, recipe, startTime, texturePlaybackRate, 1)
   if (recipe.textureEchoGainScale > 0) {
-    scheduleTexture(
-      context,
-      destination,
-      recipe,
-      startTime + recipe.textureEchoDelaySeconds,
-      texturePlaybackRate,
-      recipe.textureEchoGainScale,
-    )
+    scheduleTexture(context, destination, recipe, startTime + recipe.textureEchoDelaySeconds, texturePlaybackRate, recipe.textureEchoGainScale)
   }
 }
 
-function scheduleWaterStep(
-  context: AudioContext,
-  destination: AudioNode,
-  startTime: number,
-  footPitchScale: number,
-) {
+function scheduleWaterStep(context: AudioContext, destination: AudioNode, startTime: number, footPitchScale: number) {
   const splashPlaybackRate = footPitchScale * randomBetween(TEXTURE_RATE_MIN, TEXTURE_RATE_MAX)
   const bloopPitchScale = footPitchScale * randomBetween(1 - THUD_PITCH_VARIATION, 1 + THUD_PITCH_VARIATION)
   scheduleSplashNoise(context, destination, startTime, splashPlaybackRate)
@@ -264,12 +219,7 @@ export function createFootsteps() {
     stepIndex += 1
   }
 
-  function update(frame: {
-    deltaSeconds: number
-    horizontalSpeed: number
-    onGround: boolean
-    surface: FootstepSurface
-  }) {
+  function update(frame: { deltaSeconds: number; horizontalSpeed: number; onGround: boolean; surface: FootstepSurface }) {
     if (!frame.onGround && frame.surface !== 'water') return
     walkedDistance += frame.horizontalSpeed * frame.deltaSeconds
     while (walkedDistance >= STRIDE_UNITS) {

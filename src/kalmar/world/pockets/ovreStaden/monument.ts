@@ -54,9 +54,25 @@ function raised(profile: { radius: number; height: number }[]) {
 function addFigure(parts: PocketParts, point: UnitPoint, isCrowned: boolean) {
   const height = isCrowned ? 1.3 : 1.05
   const color = isCrowned ? PATINA : BRONZE
-  const robe = [{ radius: 0.15, height: 0 }, { radius: 0.12, height: height * 0.6 }, { radius: 0.1, height: height * 0.85 }, { radius: 0.08, height: height * 0.9 }]
+  const robe = [
+    { radius: 0.15, height: 0 },
+    { radius: 0.12, height: height * 0.6 },
+    { radius: 0.1, height: height * 0.85 },
+    { radius: 0.08, height: height * 0.9 },
+  ]
   lathe(parts.structure, point, raised(robe), 6, color)
-  lathe(parts.structure, point, raised([{ radius: 0.08, height: height * 0.9 }, { radius: 0.09, height: height * 0.96 }, { radius: 0.06, height: height }, { radius: 0, height: height + 0.03 }]), 6, color)
+  lathe(
+    parts.structure,
+    point,
+    raised([
+      { radius: 0.08, height: height * 0.9 },
+      { radius: 0.09, height: height * 0.96 },
+      { radius: 0.06, height: height },
+      { radius: 0, height: height + 0.03 },
+    ]),
+    6,
+    color,
+  )
 }
 
 function addFigureGroup(parts: PocketParts, centre: UnitPoint) {

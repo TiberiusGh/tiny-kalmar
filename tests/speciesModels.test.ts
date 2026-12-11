@@ -9,7 +9,16 @@ const MINIMUM_HEIGHT = 0.25
 const MAXIMUM_HEIGHT = 1.6
 
 function standingState() {
-  return { point: [0, 0] as [number, number], heading: 0, activity: 'standing' as const, speed: 0, walkedDistance: 0, headLowering: 0, headYaw: 0, legLifted: false }
+  return {
+    point: [0, 0] as [number, number],
+    heading: 0,
+    activity: 'standing' as const,
+    speed: 0,
+    walkedDistance: 0,
+    headLowering: 0,
+    headYaw: 0,
+    legLifted: false,
+  }
 }
 
 function triangleCount(rig: ReturnType<typeof speciesProfiles.sheep.createRig>) {

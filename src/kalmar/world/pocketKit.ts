@@ -59,5 +59,21 @@ export interface PocketKit {
 }
 
 export function emptyPocketParts(): PocketParts {
-  return { structure: new TriangleSoup(true), painted: new TriangleSoup(true), details: new TriangleSoup(), trees: [], footprints: [], grassRoots: [], interiorRoofs: [], seats: [], labels: [], solids: [], lanes: [], entities: [], pavedAreas: [], plants: new TriangleSoup(), signsOfLife: emptySignsOfLife() }
+  return {
+    structure: new TriangleSoup(true),
+    painted: new TriangleSoup(true),
+    details: new TriangleSoup(),
+    trees: [],
+    footprints: [],
+    grassRoots: [],
+    interiorRoofs: [],
+    seats: [],
+    labels: [],
+    solids: [],
+    lanes: [],
+    entities: [],
+    pavedAreas: [],
+    plants: new TriangleSoup(),
+    signsOfLife: emptySignsOfLife(),
+  }
 }

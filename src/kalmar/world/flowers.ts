@@ -47,13 +47,19 @@ function sidewaysPair(direction: Vector3) {
 }
 
 function radialOffset(axes: FlowerAxes, angle: number, radius: number) {
-  return axes.firstSide.clone().multiplyScalar(Math.cos(angle) * radius).add(axes.secondSide.clone().multiplyScalar(Math.sin(angle) * radius))
+  return axes.firstSide
+    .clone()
+    .multiplyScalar(Math.cos(angle) * radius)
+    .add(axes.secondSide.clone().multiplyScalar(Math.sin(angle) * radius))
 }
 
 function flowerAxes(centre: UnitPoint, spec: FlowerSpec, lift: number): FlowerAxes {
   const up = surfaceDirection(centre)
   const [firstSide, secondSide] = sidewaysPair(up)
-  const lean = firstSide.clone().multiplyScalar(Math.cos(spec.leanAngle)).add(secondSide.clone().multiplyScalar(Math.sin(spec.leanAngle)))
+  const lean = firstSide
+    .clone()
+    .multiplyScalar(Math.cos(spec.leanAngle))
+    .add(secondSide.clone().multiplyScalar(Math.sin(spec.leanAngle)))
   const stalk = up.clone().add(lean.multiplyScalar(spec.leanAmount)).normalize()
   const [stalkFirstSide, stalkSecondSide] = sidewaysPair(stalk)
   return { base: surfacePoint(centre, lift), stalk, firstSide: stalkFirstSide, secondSide: stalkSecondSide }
@@ -66,7 +72,9 @@ function addDoubleSidedTriangle(soup: TriangleSoup, a: Vector3, b: Vector3, c: V
 
 function addStem(soup: TriangleSoup, axes: FlowerAxes, height: number) {
   const top = axes.base.clone().add(axes.stalk.clone().multiplyScalar(height))
-  const bottomRing = Array.from({ length: STEM_SIDE_COUNT }, (_, side) => axes.base.clone().add(radialOffset(axes, (side / STEM_SIDE_COUNT) * Math.PI * 2, STEM_RADIUS)))
+  const bottomRing = Array.from({ length: STEM_SIDE_COUNT }, (_, side) =>
+    axes.base.clone().add(radialOffset(axes, (side / STEM_SIDE_COUNT) * Math.PI * 2, STEM_RADIUS)),
+  )
   const topRing = bottomRing.map((corner) => corner.clone().add(top).sub(axes.base))
   bottomRing.forEach((corner, side) => {
     const next = (side + 1) % STEM_SIDE_COUNT
@@ -79,8 +87,14 @@ function addLeaf(soup: TriangleSoup, axes: FlowerAxes, heightAlongStem: number, 
   const attachment = axes.base.clone().add(axes.stalk.clone().multiplyScalar(heightAlongStem))
   const outward = radialOffset(axes, angle, 1)
   const sideways = radialOffset(axes, angle + Math.PI / 2, LEAF_HALF_WIDTH)
-  const middle = attachment.clone().add(outward.clone().multiplyScalar(LEAF_LENGTH * 0.5)).add(axes.stalk.clone().multiplyScalar(LEAF_LENGTH * 0.12))
-  const tip = attachment.clone().add(outward.multiplyScalar(LEAF_LENGTH)).add(axes.stalk.clone().multiplyScalar(LEAF_LENGTH * 0.35))
+  const middle = attachment
+    .clone()
+    .add(outward.clone().multiplyScalar(LEAF_LENGTH * 0.5))
+    .add(axes.stalk.clone().multiplyScalar(LEAF_LENGTH * 0.12))
+  const tip = attachment
+    .clone()
+    .add(outward.multiplyScalar(LEAF_LENGTH))
+    .add(axes.stalk.clone().multiplyScalar(LEAF_LENGTH * 0.35))
   addDoubleSidedTriangle(soup, attachment, middle.clone().add(sideways), tip, axes.stalk, color)
   addDoubleSidedTriangle(soup, attachment, tip, middle.clone().sub(sideways), axes.stalk, color)
 }
@@ -88,7 +102,11 @@ function addLeaf(soup: TriangleSoup, axes: FlowerAxes, heightAlongStem: number, 
 function addPetal(soup: TriangleSoup, axes: FlowerAxes, headCentre: Vector3, angle: number, spec: FlowerSpec) {
   const halfAngle = (Math.PI / spec.petalCount) * 0.8
   const lip = spec.headRadius * 0.45
-  const pointAt = (pointAngle: number, radius: number, rise: number) => headCentre.clone().add(radialOffset(axes, pointAngle, radius)).add(axes.stalk.clone().multiplyScalar(rise))
+  const pointAt = (pointAngle: number, radius: number, rise: number) =>
+    headCentre
+      .clone()
+      .add(radialOffset(axes, pointAngle, radius))
+      .add(axes.stalk.clone().multiplyScalar(rise))
   const inner = pointAt(angle, spec.headRadius * 0.2, 0)
   const left = pointAt(angle - halfAngle, spec.headRadius * 0.75, lip * 0.45)
   const right = pointAt(angle + halfAngle, spec.headRadius * 0.75, lip * 0.45)
@@ -100,7 +118,12 @@ function addPetal(soup: TriangleSoup, axes: FlowerAxes, headCentre: Vector3, ang
 function addCentre(soup: TriangleSoup, axes: FlowerAxes, headCentre: Vector3, spec: FlowerSpec) {
   const radius = spec.headRadius * 0.3
   const dome = headCentre.clone().add(axes.stalk.clone().multiplyScalar(radius * 0.9))
-  const ring = Array.from({ length: 5 }, (_, corner) => headCentre.clone().add(radialOffset(axes, (corner / 5) * Math.PI * 2, radius)).add(axes.stalk.clone().multiplyScalar(radius * 0.15)))
+  const ring = Array.from({ length: 5 }, (_, corner) =>
+    headCentre
+      .clone()
+      .add(radialOffset(axes, (corner / 5) * Math.PI * 2, radius))
+      .add(axes.stalk.clone().multiplyScalar(radius * 0.15)),
+  )
   ring.forEach((corner, index) => soup.addFacingTriangle(corner, ring[(index + 1) % ring.length], dome, axes.stalk, spec.centreColor))
 }
 
@@ -119,7 +142,11 @@ function flowerSpec(random: SeededRandom): FlowerSpec {
 }
 
 function addTulipCup(soup: TriangleSoup, axes: FlowerAxes, headCentre: Vector3, spec: FlowerSpec) {
-  const pointAt = (angle: number, radius: number, rise: number) => headCentre.clone().add(radialOffset(axes, angle, radius)).add(axes.stalk.clone().multiplyScalar(rise))
+  const pointAt = (angle: number, radius: number, rise: number) =>
+    headCentre
+      .clone()
+      .add(radialOffset(axes, angle, radius))
+      .add(axes.stalk.clone().multiplyScalar(rise))
   const cupHeight = spec.headRadius * 1.3
   for (let petal = 0; petal < TULIP_PETALS; petal++) {
     const angle = spec.leanAngle + (petal / TULIP_PETALS) * Math.PI * 2
@@ -140,7 +167,15 @@ function addLavenderSpike(soup: TriangleSoup, axes: FlowerAxes, headCentre: Vect
     const radius = spec.headRadius * (0.38 - bud * 0.05)
     const top = budCentre.clone().add(axes.stalk.clone().multiplyScalar(radius * 1.6))
     const ring = Array.from({ length: 3 }, (_, corner) => budCentre.clone().add(radialOffset(axes, spec.leanAngle + bud + (corner / 3) * Math.PI * 2, radius)))
-    ring.forEach((corner, index) => soup.addFacingTriangle(corner, ring[(index + 1) % ring.length], top, corner.clone().sub(budCentre).add(axes.stalk.clone().multiplyScalar(radius)), spec.petalColor))
+    ring.forEach((corner, index) =>
+      soup.addFacingTriangle(
+        corner,
+        ring[(index + 1) % ring.length],
+        top,
+        corner.clone().sub(budCentre).add(axes.stalk.clone().multiplyScalar(radius)),
+        spec.petalColor,
+      ),
+    )
   }
 }
 

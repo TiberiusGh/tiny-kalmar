@@ -40,7 +40,9 @@ function shoreStonePoint(stone: number): UnitPoint {
 
 function addShoreStone(parts: PocketParts, stone: number) {
   const stoneRadius = 0.09 + (stone % 3) * 0.02
-  asEntity('rock', () => blob(parts.structure, shoreStonePoint(stone), stoneRadius * 0.3, stoneRadius, stoneRadius * 0.7, COLORS.stones[stone % COLORS.stones.length], 6))
+  asEntity('rock', () =>
+    blob(parts.structure, shoreStonePoint(stone), stoneRadius * 0.3, stoneRadius, stoneRadius * 0.7, COLORS.stones[stone % COLORS.stones.length], 6),
+  )
 }
 
 function addReedCluster(parts: PocketParts, besideStone: number) {

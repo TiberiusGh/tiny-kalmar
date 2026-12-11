@@ -79,5 +79,9 @@ export function addCornerTower(structure: TriangleSoup, details: TriangleSoup, c
   lathe(structure, centre, stringCourseProfile(), TOWER_SEGMENTS, TRIM_COLOR)
   lathe(structure, centre, corniceProfile(), TOWER_SEGMENTS, TRIM_COLOR)
   addTowerOpenings(details, centre, castleCentre)
-  addCopperHelmet(structure, { centre, baseHeight: TOWER_BODY_HEIGHT, radius: HELMET_RADIUS, heightScale: HELMET_RADIUS, segmentCount: TOWER_SEGMENTS, startAngle: 0 }, true)
+  addCopperHelmet(
+    structure,
+    { centre, baseHeight: TOWER_BODY_HEIGHT, radius: HELMET_RADIUS, heightScale: HELMET_RADIUS, segmentCount: TOWER_SEGMENTS, startAngle: 0 },
+    true,
+  )
 }

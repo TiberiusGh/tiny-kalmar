@@ -53,11 +53,15 @@ function via(id: PocketId, neighbour: PocketId, destination: PocketId): SignTarg
 const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
   gamlaStan: [
     { at: [3.4, -3.2], targets: [{ text: 'Larmgatan', toward: pocketEntrances.gamlaStan!.ovreStaden! }, 'slottet'] },
-    { at: 'besideFirstEntrance', targets: [{ text: 'S. Långgatan', toward: pocketEntrances.gamlaStan!.kattrumpan! }, { text: 'V. Sjögatan', toward: pocketEntrances.gamlaStan!.university! }] },
+    {
+      at: 'besideFirstEntrance',
+      targets: [
+        { text: 'S. Långgatan', toward: pocketEntrances.gamlaStan!.kattrumpan! },
+        { text: 'V. Sjögatan', toward: pocketEntrances.gamlaStan!.university! },
+      ],
+    },
   ],
-  ovreStaden: [
-    { at: [1.3, 4.5], targets: [{ text: 'Storgatan', toward: pocketEntrances.ovreStaden!.gamlaStan! }, 'slottet'] },
-  ],
+  ovreStaden: [{ at: [1.3, 4.5], targets: [{ text: 'Storgatan', toward: pocketEntrances.ovreStaden!.gamlaStan! }, 'slottet'] }],
   stenso: [{ at: [1.8, -1.1], targets: ['arena', 'ango'] }],
   manor: [
     { at: [3.2, 6.8], targets: ['varvsholmen', 'olandsbron'] },
@@ -88,7 +92,15 @@ const SIGNPOSTS: Partial<Record<PocketId, SignpostSpec[]>> = {
   borgholm: [{ at: [-2.5, -4.1], targets: ['farjestaden'] }],
   alvaret: [{ at: [1.3, 2.5], targets: ['farjestaden', 'eketorp'] }],
   eketorp: [{ at: [0.8, 2], targets: ['alvaret'] }],
-  olandsbron: [{ at: [2.5, 5.2], targets: [{ text: 'Dessi-båten', toward: MAINLAND_QUAY_CENTRE }, { text: 'Färjestaden', toward: [0, -6.4] }] }],
+  olandsbron: [
+    {
+      at: [2.5, 5.2],
+      targets: [
+        { text: 'Dessi-båten', toward: MAINLAND_QUAY_CENTRE },
+        { text: 'Färjestaden', toward: [0, -6.4] },
+      ],
+    },
+  ],
   farjestaden: [{ at: [-2, 2.3], targets: [{ text: 'Dessi-båten', toward: farjestadenQuayCentre() }, 'borgholm', 'alvaret'] }],
 }
 
@@ -123,7 +135,10 @@ function besideEntrance(id: PocketId, neighbour: PocketId): UnitPoint {
   const distance = Math.hypot(east, north)
   const inward: UnitPoint = [-east / distance, -north / distance]
   const sideways: UnitPoint = [-inward[1], inward[0]]
-  return [east + inward[0] * ENTRANCE_INWARD_DISTANCE + sideways[0] * ENTRANCE_SIDEWAYS_DISTANCE, north + inward[1] * ENTRANCE_INWARD_DISTANCE + sideways[1] * ENTRANCE_SIDEWAYS_DISTANCE]
+  return [
+    east + inward[0] * ENTRANCE_INWARD_DISTANCE + sideways[0] * ENTRANCE_SIDEWAYS_DISTANCE,
+    north + inward[1] * ENTRANCE_INWARD_DISTANCE + sideways[1] * ENTRANCE_SIDEWAYS_DISTANCE,
+  ]
 }
 
 function firstNeighbour(id: PocketId) {

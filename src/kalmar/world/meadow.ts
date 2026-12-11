@@ -123,7 +123,10 @@ function bushDirectionBeside(direction: Vector3, seed: number) {
   const sideways = new Vector3().crossVectors(direction, new Vector3(0, 1, 0)).normalize()
   const forward = new Vector3().crossVectors(sideways, direction)
   const offset = sideways.multiplyScalar(Math.cos(angle)).addScaledVector(forward, Math.sin(angle))
-  return direction.clone().addScaledVector(offset, BUSH_DISTANCE / terrainRadiusAt(direction)).normalize()
+  return direction
+    .clone()
+    .addScaledVector(offset, BUSH_DISTANCE / terrainRadiusAt(direction))
+    .normalize()
 }
 
 interface MeadowPlanting {
@@ -162,7 +165,10 @@ function isOpenForGrass(direction: Vector3) {
 
 function grassTuft(centre: Vector3, random: ReturnType<typeof createSeededRandom>) {
   return Array.from({ length: GRASS_TUFT_SIZE }, () => {
-    const up = centre.clone().add(new Vector3(random.range(-1, 1), random.range(-1, 1), random.range(-1, 1)).multiplyScalar(GRASS_TUFT_RADIUS / terrainRadiusAt(centre))).normalize()
+    const up = centre
+      .clone()
+      .add(new Vector3(random.range(-1, 1), random.range(-1, 1), random.range(-1, 1)).multiplyScalar(GRASS_TUFT_RADIUS / terrainRadiusAt(centre)))
+      .normalize()
     return { position: up.clone().multiplyScalar(terrainRadiusAt(up) + GRASS_LIFT), up }
   })
 }

@@ -41,22 +41,56 @@ const HOUSES: WoodenHouse[] = [
 ]
 
 const LANES: UnitPoint[][] = [
-  [[-2.8, 5.7], [-1.6, 3], [0, 0]],
-  [[6.4, -0.3], [3, -0.2], [0, 0]],
-  [[1.5, -6.2], [1, -3], [0, 0]],
+  [
+    [-2.8, 5.7],
+    [-1.6, 3],
+    [0, 0],
+  ],
+  [
+    [6.4, -0.3],
+    [3, -0.2],
+    [0, 0],
+  ],
+  [
+    [1.5, -6.2],
+    [1, -3],
+    [0, 0],
+  ],
 ]
 
 const FENCED_GARDENS: UnitPoint[][] = [
-  [[-5.6, 3.4], [-3.2, 3.4]],
-  [[-5.1, 0.9], [-3.2, 0.9]],
-  [[3, -4.6], [5.6, -4.6]],
-  [[5.2, 3.7], [5.2, 1.4]],
+  [
+    [-5.6, 3.4],
+    [-3.2, 3.4],
+  ],
+  [
+    [-5.1, 0.9],
+    [-3.2, 0.9],
+  ],
+  [
+    [3, -4.6],
+    [5.6, -4.6],
+  ],
+  [
+    [5.2, 3.7],
+    [5.2, 1.4],
+  ],
 ]
 
-const WATER_EDGE_JETTY: [UnitPoint, UnitPoint] = [[-4.2, 0], [-5.9, 0]]
+const WATER_EDGE_JETTY: [UnitPoint, UnitPoint] = [
+  [-4.2, 0],
+  [-5.9, 0],
+]
 
-const UTILITY_POLES: UnitPoint[] = [[-1.5, 5.1], [-0.3, 2.6], [0.9, 0.9]]
-const LAMP_POLES: { point: UnitPoint; heading: number }[] = [{ point: [-3, -0.9], heading: 180 }, { point: [4.4, 0.6], heading: 0 }]
+const UTILITY_POLES: UnitPoint[] = [
+  [-1.5, 5.1],
+  [-0.3, 2.6],
+  [0.9, 0.9],
+]
+const LAMP_POLES: { point: UnitPoint; heading: number }[] = [
+  { point: [-3, -0.9], heading: 180 },
+  { point: [4.4, 0.6], heading: 0 },
+]
 
 function woodenStyle(house: WoodenHouse): BuildingStyle {
   return {
@@ -71,7 +105,12 @@ function woodenStyle(house: WoodenHouse): BuildingStyle {
 
 function addWoodenHouse(parts: PocketParts, house: WoodenHouse) {
   const outline = rectangleRing(frameAt(house.centre, HOUSE_HALF_LENGTH, HOUSE_HALF_WIDTH, house.headingDegrees))
-  addHouse(parts.structure, parts.details, outline, woodenStyle(house), { hasChimney: true, hasDoor: true, roofShape: 'gable', streetFacing: house.streetFacing })
+  addHouse(parts.structure, parts.details, outline, woodenStyle(house), {
+    hasChimney: true,
+    hasDoor: true,
+    roofShape: 'gable',
+    streetFacing: house.streetFacing,
+  })
   parts.footprints.push(...buildingFootprints(outline))
 }
 
@@ -95,7 +134,14 @@ function addStreetFurniture(parts: PocketParts) {
 
 function addVillageGreen(parts: PocketParts) {
   addBench(parts.structure, [-1.7, 0.7], 90)
-  addTrees(parts, [[1.5, 2], [6.2, 1.2]], 6200)
+  addTrees(
+    parts,
+    [
+      [1.5, 2],
+      [6.2, 1.2],
+    ],
+    6200,
+  )
   addMeadowGrass(parts, frameAt([2.2, -1.8], 0.8, 0.8), 30, 6201)
 }
 
@@ -108,7 +154,15 @@ function build(parts: PocketParts) {
   addStreetFurniture(parts)
 }
 
-const WATER_BODIES = [{ points: [[-6.4, 0.6], [-6.4, -0.6]] as UnitPoint[], radii: [1, 1] }]
+const WATER_BODIES = [
+  {
+    points: [
+      [-6.4, 0.6],
+      [-6.4, -0.6],
+    ] as UnitPoint[],
+    radii: [1, 1],
+  },
+]
 
 export const ango: PocketKit = {
   build,

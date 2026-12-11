@@ -30,11 +30,51 @@ const COLORS = {
 }
 
 function addPlatformAndDrum(soup: TriangleSoup) {
-  lathe(soup, CAROUSEL_CENTRE, [{ radius: PLATFORM_RADIUS, height: 0 }, { radius: PLATFORM_RADIUS, height: PLATFORM_TOP - 0.03 }], SEGMENTS, COLORS.deckEdge)
-  lathe(soup, CAROUSEL_CENTRE, [{ radius: PLATFORM_RADIUS, height: PLATFORM_TOP - 0.03 }, { radius: PLATFORM_RADIUS - 0.04, height: PLATFORM_TOP }, { radius: 0, height: PLATFORM_TOP }], SEGMENTS, COLORS.deck)
-  lathe(soup, CAROUSEL_CENTRE, [{ radius: DRUM_RADIUS, height: PLATFORM_TOP }, { radius: DRUM_RADIUS, height: CANOPY_EAVE }], 8, COLORS.mirror)
-  for (const [bottom, top] of [[PLATFORM_TOP, 0.2], [CANOPY_EAVE - 0.16, CANOPY_EAVE]]) {
-    lathe(soup, CAROUSEL_CENTRE, [{ radius: DRUM_RADIUS + 0.03, height: bottom }, { radius: DRUM_RADIUS + 0.03, height: top }], 8, COLORS.gold)
+  lathe(
+    soup,
+    CAROUSEL_CENTRE,
+    [
+      { radius: PLATFORM_RADIUS, height: 0 },
+      { radius: PLATFORM_RADIUS, height: PLATFORM_TOP - 0.03 },
+    ],
+    SEGMENTS,
+    COLORS.deckEdge,
+  )
+  lathe(
+    soup,
+    CAROUSEL_CENTRE,
+    [
+      { radius: PLATFORM_RADIUS, height: PLATFORM_TOP - 0.03 },
+      { radius: PLATFORM_RADIUS - 0.04, height: PLATFORM_TOP },
+      { radius: 0, height: PLATFORM_TOP },
+    ],
+    SEGMENTS,
+    COLORS.deck,
+  )
+  lathe(
+    soup,
+    CAROUSEL_CENTRE,
+    [
+      { radius: DRUM_RADIUS, height: PLATFORM_TOP },
+      { radius: DRUM_RADIUS, height: CANOPY_EAVE },
+    ],
+    8,
+    COLORS.mirror,
+  )
+  for (const [bottom, top] of [
+    [PLATFORM_TOP, 0.2],
+    [CANOPY_EAVE - 0.16, CANOPY_EAVE],
+  ]) {
+    lathe(
+      soup,
+      CAROUSEL_CENTRE,
+      [
+        { radius: DRUM_RADIUS + 0.03, height: bottom },
+        { radius: DRUM_RADIUS + 0.03, height: top },
+      ],
+      8,
+      COLORS.gold,
+    )
   }
 }
 
@@ -57,7 +97,15 @@ function addHorse(soup: TriangleSoup, angle: number, color: Color, riseOffset: n
   rod(soup, space.position(0.1, 0, bodyHeight + 0.06), space.position(0.15, 0, bodyHeight + 0.24), 0.012, COLORS.mane, 3)
   rod(soup, space.position(-0.13, 0, bodyHeight), space.position(-0.18, 0, bodyHeight - 0.14), 0.014, COLORS.mane, 3)
   for (const alongSide of [-1, 1]) {
-    for (const acrossSide of [-1, 1]) rod(soup, space.position(alongSide * 0.09, acrossSide * 0.03, bodyHeight - 0.03), space.position(alongSide * 0.11 + 0.03, acrossSide * 0.035, bodyHeight - 0.2), 0.013, color, 3)
+    for (const acrossSide of [-1, 1])
+      rod(
+        soup,
+        space.position(alongSide * 0.09, acrossSide * 0.03, bodyHeight - 0.03),
+        space.position(alongSide * 0.11 + 0.03, acrossSide * 0.035, bodyHeight - 0.2),
+        0.013,
+        color,
+        3,
+      )
   }
 }
 

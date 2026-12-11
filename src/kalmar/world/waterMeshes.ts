@@ -47,7 +47,8 @@ const SHORE_BAND_SLACK = 0.25
 
 function triangleDepthInWater(positions: ArrayLike<number>, firstVertex: number) {
   const centroid = new Vector3()
-  for (let corner = 0; corner < 3; corner++) centroid.add(new Vector3(positions[(firstVertex + corner) * 3], positions[(firstVertex + corner) * 3 + 1], positions[(firstVertex + corner) * 3 + 2]))
+  for (let corner = 0; corner < 3; corner++)
+    centroid.add(new Vector3(positions[(firstVertex + corner) * 3], positions[(firstVertex + corner) * 3 + 1], positions[(firstVertex + corner) * 3 + 2]))
   const shore = shoreAt(centroid.normalize())
   if (!shore || !shore.isWater) return 0
   return shore.shoreDistance
@@ -98,8 +99,12 @@ export function shallowGeometries(): BufferGeometry[] {
   return waterChains.flatMap((chain) => {
     const scale = bandScale(chain)
     return [
-      ...bandGeometries(chain, 0, SHALLOW_OUTER_WIDTH * scale, 0.02).map((geometry) => paintedGeometry(onlyNearRealShore(geometry, SHALLOW_OUTER_WIDTH * scale), SHALLOW_DEEP_COLOR)),
-      ...bandGeometries(chain, 0, SHALLOW_INNER_WIDTH * scale, 0.035).map((geometry) => paintedGeometry(onlyNearRealShore(geometry, SHALLOW_INNER_WIDTH * scale), SHALLOW_LIGHT_COLOR)),
+      ...bandGeometries(chain, 0, SHALLOW_OUTER_WIDTH * scale, 0.02).map((geometry) =>
+        paintedGeometry(onlyNearRealShore(geometry, SHALLOW_OUTER_WIDTH * scale), SHALLOW_DEEP_COLOR),
+      ),
+      ...bandGeometries(chain, 0, SHALLOW_INNER_WIDTH * scale, 0.035).map((geometry) =>
+        paintedGeometry(onlyNearRealShore(geometry, SHALLOW_INNER_WIDTH * scale), SHALLOW_LIGHT_COLOR),
+      ),
     ]
   })
 }
@@ -119,7 +124,10 @@ function resampledRing(ring: UnitPoint[]) {
   return ring.flatMap((start, index) => {
     const end = ring[(index + 1) % ring.length]
     const steps = Math.max(1, Math.ceil(Math.hypot(end[0] - start[0], end[1] - start[1]) / WAVE_RESAMPLE_SPACING))
-    return Array.from({ length: steps }, (_, step): UnitPoint => [start[0] + ((end[0] - start[0]) * step) / steps, start[1] + ((end[1] - start[1]) * step) / steps])
+    return Array.from({ length: steps }, (_, step): UnitPoint => [
+      start[0] + ((end[0] - start[0]) * step) / steps,
+      start[1] + ((end[1] - start[1]) * step) / steps,
+    ])
   })
 }
 
@@ -139,7 +147,14 @@ function waveBandsOf(chain: WaterChain, random: SeededRandom) {
   const narrowest = Math.min(...chain.radii)
   return WAVE_BAND_DISTANCES.filter((distance) => narrowest > distance + WAVE_BAND_MARGIN).flatMap((distance) =>
     waterOutline(chain, distance).rings.flatMap((ring) =>
-      dashesAlong(ring, random).map((dash) => onlyNearRealShore(withSurfaceMapping(tangentFrameMapping(chain.axes), () => ribbonGeometry(dash, WAVE_BAND_WIDTH, SEA_RADIUS + WAVE_BAND_HEIGHT, WAVE_RESAMPLE_SPACING)), distance)),
+      dashesAlong(ring, random).map((dash) =>
+        onlyNearRealShore(
+          withSurfaceMapping(tangentFrameMapping(chain.axes), () =>
+            ribbonGeometry(dash, WAVE_BAND_WIDTH, SEA_RADIUS + WAVE_BAND_HEIGHT, WAVE_RESAMPLE_SPACING),
+          ),
+          distance,
+        ),
+      ),
     ),
   )
 }
@@ -175,7 +190,10 @@ function sparkleDirection(chain: WaterChain, random: SeededRandom) {
 
 function tangentOffsetDirection(direction: Vector3, angle: number, distance: number) {
   const { along } = tangentBasis(direction, angle)
-  return direction.clone().addScaledVector(along, distance / SEA_RADIUS).normalize()
+  return direction
+    .clone()
+    .addScaledVector(along, distance / SEA_RADIUS)
+    .normalize()
 }
 
 function isOpenWater(direction: Vector3) {
@@ -190,7 +208,10 @@ function sparkleDirectionsOf(chain: WaterChain, random: SeededRandom) {
 
 function facingUp(corners: Vector3[]) {
   for (let start = 0; start < corners.length; start += 3) {
-    const normal = corners[start + 1].clone().sub(corners[start]).cross(corners[start + 2].clone().sub(corners[start]))
+    const normal = corners[start + 1]
+      .clone()
+      .sub(corners[start])
+      .cross(corners[start + 2].clone().sub(corners[start]))
     if (normal.dot(corners[start]) < 0) [corners[start + 1], corners[start + 2]] = [corners[start + 2], corners[start + 1]]
   }
   return corners
@@ -199,13 +220,21 @@ function facingUp(corners: Vector3[]) {
 export function sparkleGeometries(groupCount: number): BufferGeometry[] {
   const random = createSeededRandom(SPARKLE_SEED)
   const groups: Vector3[][] = Array.from({ length: groupCount }, () => [])
-  waterChains.flatMap((chain) => sparkleDirectionsOf(chain, random)).forEach((direction, index) => {
-    const size = random.range(SPARKLE_SIZE.smallest, SPARKLE_SIZE.largest)
-    groups[index % groupCount].push(...facingUp(sparkleCorners(direction, size, random.range(0, Math.PI))))
-  })
+  waterChains
+    .flatMap((chain) => sparkleDirectionsOf(chain, random))
+    .forEach((direction, index) => {
+      const size = random.range(SPARKLE_SIZE.smallest, SPARKLE_SIZE.largest)
+      groups[index % groupCount].push(...facingUp(sparkleCorners(direction, size, random.range(0, Math.PI))))
+    })
   return groups.map((corners) => {
     const geometry = new BufferGeometry()
-    geometry.setAttribute('position', new Float32BufferAttribute(corners.flatMap((corner) => corner.toArray()), 3))
+    geometry.setAttribute(
+      'position',
+      new Float32BufferAttribute(
+        corners.flatMap((corner) => corner.toArray()),
+        3,
+      ),
+    )
     geometry.computeVertexNormals()
     return geometry
   })

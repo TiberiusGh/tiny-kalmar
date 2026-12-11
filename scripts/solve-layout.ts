@@ -13,7 +13,36 @@ const ITERATIONS = 12000
 const PATH_MAXIMUM_GAP = 5
 const BADET_WATER_OVERLAP = 6
 const LINK_GAP = 2
-const LINKS = new Set(['gamlaStan|ovreStaden', 'gamlaStan|slottet', 'gamlaStan|kattrumpan', 'gamlaStan|university', 'ovreStaden|slottet', 'ovreStaden|varvsholmen', 'ovreStaden|malmen', 'slottet|kattrumpan', 'slottet|arena', 'kattrumpan|station', 'kattrumpan|university', 'station|university', 'station|ango', 'varvsholmen|manor', 'manor|malmen', 'manor|sjofartsmuseum', 'malmen|arena', 'arena|stenso', 'stenso|ango', 'ango|badet', 'sjofartsmuseum|badet', 'borgholm|farjestaden', 'farjestaden|alvaret', 'alvaret|eketorp', 'hospital|arena', 'hospital|sjofartsmuseum', 'varvsholmen|olandsbron', 'manor|olandsbron'])
+const LINKS = new Set([
+  'gamlaStan|ovreStaden',
+  'gamlaStan|slottet',
+  'gamlaStan|kattrumpan',
+  'gamlaStan|university',
+  'ovreStaden|slottet',
+  'ovreStaden|varvsholmen',
+  'ovreStaden|malmen',
+  'slottet|kattrumpan',
+  'slottet|arena',
+  'kattrumpan|station',
+  'kattrumpan|university',
+  'station|university',
+  'station|ango',
+  'varvsholmen|manor',
+  'manor|malmen',
+  'manor|sjofartsmuseum',
+  'malmen|arena',
+  'arena|stenso',
+  'stenso|ango',
+  'ango|badet',
+  'sjofartsmuseum|badet',
+  'borgholm|farjestaden',
+  'farjestaden|alvaret',
+  'alvaret|eketorp',
+  'hospital|arena',
+  'hospital|sjofartsmuseum',
+  'varvsholmen|olandsbron',
+  'manor|olandsbron',
+])
 
 const STARTING_POSITIONS: Record<string, { latitude: number; longitude: number }> = {
   gamlaStan: { latitude: 90, longitude: 0 },
@@ -92,7 +121,8 @@ function islandAxisPoint(along: number) {
 
 function distanceToIslandAxis(point: Vector3) {
   let nearest = Infinity
-  for (let along = -ISLAND_STRAIGHT_HALF_LENGTH; along <= ISLAND_STRAIGHT_HALF_LENGTH; along += 0.5) nearest = Math.min(nearest, surfaceDistance(point, islandAxisPoint(along)))
+  for (let along = -ISLAND_STRAIGHT_HALF_LENGTH; along <= ISLAND_STRAIGHT_HALF_LENGTH; along += 0.5)
+    nearest = Math.min(nearest, surfaceDistance(point, islandAxisPoint(along)))
   return nearest
 }
 
@@ -116,7 +146,11 @@ function ringLocalDirection(east: number, north: number) {
   const distance = Math.hypot(east, north)
   const polarAngle = distance / PLANET_RADIUS
   const horizontal = distance < 1e-9 ? 0 : Math.sin(polarAngle) / distance
-  return up.multiplyScalar(Math.cos(polarAngle)).addScaledVector(eastAxis, east * horizontal).addScaledVector(northAxis, north * horizontal).normalize()
+  return up
+    .multiplyScalar(Math.cos(polarAngle))
+    .addScaledVector(eastAxis, east * horizontal)
+    .addScaledVector(northAxis, north * horizontal)
+    .normalize()
 }
 
 const farjestadenAlong = islandStops.find((stop) => stop.id === 'farjestaden')!.along
@@ -152,11 +186,23 @@ for (let iteration = 0; iteration < ITERATIONS; iteration++) {
     const islandGap = distanceToIslandAxis(pocket.position) - ISLAND_CLEARANCE - pocket.radius
     const wantedIslandGap = pocket.id === 'badet' ? -BADET_WATER_OVERLAP : TARGET_GAP
     if (pocket.id === 'badet' && islandGap > wantedIslandGap) {
-      const nearestAxis = islandAxisPoint(MathUtils.clamp((MathUtils.radToDeg(Math.asin(pocket.position.y)) - ISLAND_CENTRE_LATITUDE) * (Math.PI / 180) * PLANET_RADIUS, -ISLAND_STRAIGHT_HALF_LENGTH, ISLAND_STRAIGHT_HALF_LENGTH))
+      const nearestAxis = islandAxisPoint(
+        MathUtils.clamp(
+          (MathUtils.radToDeg(Math.asin(pocket.position.y)) - ISLAND_CENTRE_LATITUDE) * (Math.PI / 180) * PLANET_RADIUS,
+          -ISLAND_STRAIGHT_HALF_LENGTH,
+          ISLAND_STRAIGHT_HALF_LENGTH,
+        ),
+      )
       tangentPush(pocket.position, nearestAxis, -(islandGap - wantedIslandGap) * 0.3)
     }
     if (islandGap < wantedIslandGap) {
-      const nearestAxis = islandAxisPoint(MathUtils.clamp((MathUtils.radToDeg(Math.asin(pocket.position.y)) - ISLAND_CENTRE_LATITUDE) * (Math.PI / 180) * PLANET_RADIUS, -ISLAND_STRAIGHT_HALF_LENGTH, ISLAND_STRAIGHT_HALF_LENGTH))
+      const nearestAxis = islandAxisPoint(
+        MathUtils.clamp(
+          (MathUtils.radToDeg(Math.asin(pocket.position.y)) - ISLAND_CENTRE_LATITUDE) * (Math.PI / 180) * PLANET_RADIUS,
+          -ISLAND_STRAIGHT_HALF_LENGTH,
+          ISLAND_STRAIGHT_HALF_LENGTH,
+        ),
+      )
       tangentPush(pocket.position, nearestAxis, (wantedIslandGap - islandGap) * 0.3)
     }
   }
@@ -168,7 +214,10 @@ function edgeGap(first: (typeof everything)[number], second: (typeof everything)
 
 function segmentClearOfOthers(first: (typeof everything)[number], second: (typeof everything)[number]) {
   for (let step = 1; step < 20; step++) {
-    const point = first.position.clone().lerp(second.position, step / 20).normalize()
+    const point = first.position
+      .clone()
+      .lerp(second.position, step / 20)
+      .normalize()
     if (distanceToIslandAxis(point) < ISLAND_CLEARANCE && !islandPockets.includes(first as never)) return false
     for (const other of everything) {
       if (other === first || other === second) continue
@@ -179,7 +228,10 @@ function segmentClearOfOthers(first: (typeof everything)[number], second: (typeo
 }
 
 const mainlandLinks = mainlandPockets.flatMap((pocket, index) =>
-  mainlandPockets.slice(index + 1).filter((other) => edgeGap(pocket, other) < PATH_MAXIMUM_GAP && segmentClearOfOthers(pocket, other)).map((other) => [pocket.id, other.id, Number(edgeGap(pocket, other).toFixed(1))]),
+  mainlandPockets
+    .slice(index + 1)
+    .filter((other) => edgeGap(pocket, other) < PATH_MAXIMUM_GAP && segmentClearOfOthers(pocket, other))
+    .map((other) => [pocket.id, other.id, Number(edgeGap(pocket, other).toFixed(1))]),
 )
 
 const report = {

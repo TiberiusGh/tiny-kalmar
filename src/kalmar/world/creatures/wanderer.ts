@@ -81,10 +81,16 @@ function paceEnds(pasture: Pasture, radius: number): [UnitPoint, UnitPoint] {
   const [east, north] = pasture.centre
   if (pasture.halfEast >= pasture.halfNorth) {
     const reach = pasture.halfEast - radius - PACE_END_MARGIN
-    return [[east - reach, north], [east + reach, north]]
+    return [
+      [east - reach, north],
+      [east + reach, north],
+    ]
   }
   const reach = pasture.halfNorth - radius - PACE_END_MARGIN
-  return [[east, north - reach], [east, north + reach]]
+  return [
+    [east, north - reach],
+    [east, north + reach],
+  ]
 }
 
 export function createWanderer(options: WandererOptions): Wanderer {
@@ -145,7 +151,8 @@ export function createWanderer(options: WandererOptions): Wanderer {
   function pacingDestination(): UnitPoint | null {
     const farthestEnd = ends.reduce((best, end) => (distanceBetween(state.point, end) > distanceBetween(state.point, best) ? end : best))
     const acrossOffset = random.range(-PACE_ACROSS_JITTER, PACE_ACROSS_JITTER)
-    const jittered: UnitPoint = pasture.halfEast >= pasture.halfNorth ? [farthestEnd[0], farthestEnd[1] + acrossOffset] : [farthestEnd[0] + acrossOffset, farthestEnd[1]]
+    const jittered: UnitPoint =
+      pasture.halfEast >= pasture.halfNorth ? [farthestEnd[0], farthestEnd[1] + acrossOffset] : [farthestEnd[0] + acrossOffset, farthestEnd[1]]
     return [jittered, farthestEnd].find((candidate) => isClear(candidate) && isPathClear(state.point, candidate)) ?? null
   }
 

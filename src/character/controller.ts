@@ -189,7 +189,10 @@ export function createCharacterController(options: {
     const ahead = tangentDirection(movement, up)
     if (ahead.lengthSq() < 1e-8) return false
     ahead.normalize()
-    const probeOrigin = position.clone().addScaledVector(ahead, capsuleRadius + SHORE_PROBE_AHEAD).addScaledVector(up, SHORE_EXIT_REACH)
+    const probeOrigin = position
+      .clone()
+      .addScaledVector(ahead, capsuleRadius + SHORE_PROBE_AHEAD)
+      .addScaledVector(up, SHORE_EXIT_REACH)
     const hit = collider.raycastFirst(probeOrigin, up.clone().negate(), SHORE_EXIT_REACH)
     if (!hit) return false
     if (Math.abs(hit.normal.dot(up)) < FLOOR_MIN_UPWARDNESS) return false
@@ -226,7 +229,10 @@ export function createCharacterController(options: {
     const ahead = tangentDirection(movement, up)
     if (ahead.lengthSq() < 1e-8) return null
     ahead.normalize()
-    const probeOrigin = position.clone().addScaledVector(ahead, capsuleRadius + STEP_UP_PROBE_AHEAD).addScaledVector(up, STEP_UP_HEIGHT + STEP_UP_CLEARANCE)
+    const probeOrigin = position
+      .clone()
+      .addScaledVector(ahead, capsuleRadius + STEP_UP_PROBE_AHEAD)
+      .addScaledVector(up, STEP_UP_HEIGHT + STEP_UP_CLEARANCE)
     const hit = collider.raycastFirst(probeOrigin, up.clone().negate(), STEP_UP_HEIGHT + STEP_UP_CLEARANCE)
     if (!hit) return null
     if (Math.abs(hit.normal.dot(up)) < FLOOR_MIN_UPWARDNESS) return null

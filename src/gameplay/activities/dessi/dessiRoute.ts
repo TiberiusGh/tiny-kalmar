@@ -27,7 +27,11 @@ const routeDirections = [
   ...FARJESTADEN_ROUTE_POINTS.map((point) => farjestadenMapping.directionAt(point)),
 ]
 
-const curve = new CatmullRomCurve3(routeDirections.map((direction) => direction.clone().multiplyScalar(SEA_RADIUS)), false, 'centripetal')
+const curve = new CatmullRomCurve3(
+  routeDirections.map((direction) => direction.clone().multiplyScalar(SEA_RADIUS)),
+  false,
+  'centripetal',
+)
 
 export const dessiRouteLength = curve.getLength()
 
@@ -63,5 +67,13 @@ function landing(mapping: ReturnType<typeof placementMapping>, point: UnitPoint,
   return { position, facing }
 }
 
-export const mainlandLanding = landing(bridgeMapping, pointBehindQuay(MAINLAND_QUAY_CENTRE, MAINLAND_QUAY_HEADING_DEGREES, MAINLAND_QUAY_HALF_SIZE[0]), MAINLAND_QUAY_HEADING_DEGREES)
-export const farjestadenLanding = landing(farjestadenMapping, pointBehindQuay(farjestadenQuayCentre(), FARJESTADEN_QUAY_HEADING_DEGREES, FARJESTADEN_QUAY_HALF_SIZE[0]), FARJESTADEN_QUAY_HEADING_DEGREES)
+export const mainlandLanding = landing(
+  bridgeMapping,
+  pointBehindQuay(MAINLAND_QUAY_CENTRE, MAINLAND_QUAY_HEADING_DEGREES, MAINLAND_QUAY_HALF_SIZE[0]),
+  MAINLAND_QUAY_HEADING_DEGREES,
+)
+export const farjestadenLanding = landing(
+  farjestadenMapping,
+  pointBehindQuay(farjestadenQuayCentre(), FARJESTADEN_QUAY_HEADING_DEGREES, FARJESTADEN_QUAY_HALF_SIZE[0]),
+  FARJESTADEN_QUAY_HEADING_DEGREES,
+)

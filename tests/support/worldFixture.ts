@@ -21,7 +21,11 @@ export interface BuiltPocket {
 }
 
 function onlyPocketFilter() {
-  return process.env.POCKET?.split(',').map((name) => name.trim()).filter(Boolean) ?? []
+  return (
+    process.env.POCKET?.split(',')
+      .map((name) => name.trim())
+      .filter(Boolean) ?? []
+  )
 }
 
 function solidGeometry(parts: PocketParts) {
@@ -50,7 +54,10 @@ function buildWorld() {
   const structureGeometries = builtPockets.flatMap((built) => (built.structure ? [built.structure] : []))
   const trunkGeometries = [...builtPockets.flatMap((built) => built.trees.map((tree) => tree.trunk)), ...meadowTrees.map((tree) => tree.trunk)]
   const decalGeometries = builtPockets.flatMap((built) => (built.details ? [built.details] : []))
-  const collider = createCollider([planet.collisionGeometry, ...withoutColors([...structureGeometries, ...decalGeometries, ...pathGeometries(), ...trunkGeometries])])
+  const collider = createCollider([
+    planet.collisionGeometry,
+    ...withoutColors([...structureGeometries, ...decalGeometries, ...pathGeometries(), ...trunkGeometries]),
+  ])
   const groundCollider = createCollider([planet.collisionGeometry])
   const waterCollider = createCollider(waterSurfaceGeometries())
   return { planet, builtPockets, meadowTrees, collider, groundCollider, waterCollider }

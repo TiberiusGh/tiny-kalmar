@@ -72,7 +72,12 @@ function noseSlope(cabSide: CabSide) {
 }
 
 function addUnderframe(structure: TriangleSoup, space: LocalSpace) {
-  box(structure, space, { along: 0, across: 0, halfLength: HALF_LENGTH - 0.05, halfWidth: HALF_WIDTH - 0.08, bottom: UNDERFRAME_BOTTOM, top: STRIPE_BOTTOM }, UNDERFRAME_COLOR)
+  box(
+    structure,
+    space,
+    { along: 0, across: 0, halfLength: HALF_LENGTH - 0.05, halfWidth: HALF_WIDTH - 0.08, bottom: UNDERFRAME_BOTTOM, top: STRIPE_BOTTOM },
+    UNDERFRAME_COLOR,
+  )
 }
 
 function addBody(structure: TriangleSoup, space: LocalSpace, cabSide: CabSide) {
@@ -100,17 +105,51 @@ function addWindscreen(structure: TriangleSoup, space: LocalSpace, cabSide: CabS
 
 function addHeadlights(structure: TriangleSoup, space: LocalSpace, cabSide: CabSide) {
   for (const side of [1, -1]) {
-    box(structure, space, { along: cabSide * (HALF_LENGTH + 0.008), across: side * HEADLIGHT_ACROSS, halfLength: 0.008, halfWidth: 0.05, bottom: 0.4, top: 0.5 }, HEADLIGHT_COLOR)
+    box(
+      structure,
+      space,
+      { along: cabSide * (HALF_LENGTH + 0.008), across: side * HEADLIGHT_ACROSS, halfLength: 0.008, halfWidth: 0.05, bottom: 0.4, top: 0.5 },
+      HEADLIGHT_COLOR,
+    )
   }
 }
 
 function addWindowBands(structure: TriangleSoup, space: LocalSpace, cabSide: CabSide) {
   for (const side of [1, -1]) {
     const across = side * (HALF_WIDTH + WINDOW_BAND_PROUD / 2)
-    box(structure, space, { along: -cabSide * END_WINDOW_ALONG, across, halfLength: END_WINDOW_HALF_LENGTH, halfWidth: WINDOW_BAND_PROUD / 2, bottom: WINDOW_BOTTOM + 0.1, top: BODY_TOP - 0.08 }, GLASS_COLOR)
-    box(structure, space, { along: 0, across, halfLength: WINDOW_BAND_HALF_LENGTH, halfWidth: WINDOW_BAND_PROUD / 2, bottom: WINDOW_BOTTOM + 0.1, top: BODY_TOP - 0.08 }, GLASS_COLOR)
+    box(
+      structure,
+      space,
+      {
+        along: -cabSide * END_WINDOW_ALONG,
+        across,
+        halfLength: END_WINDOW_HALF_LENGTH,
+        halfWidth: WINDOW_BAND_PROUD / 2,
+        bottom: WINDOW_BOTTOM + 0.1,
+        top: BODY_TOP - 0.08,
+      },
+      GLASS_COLOR,
+    )
+    box(
+      structure,
+      space,
+      { along: 0, across, halfLength: WINDOW_BAND_HALF_LENGTH, halfWidth: WINDOW_BAND_PROUD / 2, bottom: WINDOW_BOTTOM + 0.1, top: BODY_TOP - 0.08 },
+      GLASS_COLOR,
+    )
     for (const along of MULLION_ALONG) {
-      box(structure, space, { along, across: across + side * 0.002, halfLength: MULLION_HALF_LENGTH, halfWidth: WINDOW_BAND_PROUD / 2, bottom: WINDOW_BOTTOM + 0.1, top: BODY_TOP - 0.08 }, BODY_COLOR)
+      box(
+        structure,
+        space,
+        {
+          along,
+          across: across + side * 0.002,
+          halfLength: MULLION_HALF_LENGTH,
+          halfWidth: WINDOW_BAND_PROUD / 2,
+          bottom: WINDOW_BOTTOM + 0.1,
+          top: BODY_TOP - 0.08,
+        },
+        BODY_COLOR,
+      )
     }
   }
 }
@@ -120,7 +159,12 @@ function addDoors(structure: TriangleSoup, space: LocalSpace) {
     for (const along of DOOR_ALONG) {
       const across = side * (HALF_WIDTH + DOOR_PROUD / 2)
       box(structure, space, { along, across, halfLength: DOOR_HALF_LENGTH, halfWidth: DOOR_PROUD / 2, bottom: STRIPE_BOTTOM, top: BODY_TOP - 0.04 }, DOOR_COLOR)
-      box(structure, space, { along, across: across + side * 0.004, halfLength: DOOR_HALF_LENGTH - 0.04, halfWidth: DOOR_PROUD / 2, bottom: DOOR_PANE_BOTTOM, top: DOOR_PANE_TOP }, DOOR_GLASS_COLOR)
+      box(
+        structure,
+        space,
+        { along, across: across + side * 0.004, halfLength: DOOR_HALF_LENGTH - 0.04, halfWidth: DOOR_PROUD / 2, bottom: DOOR_PANE_BOTTOM, top: DOOR_PANE_TOP },
+        DOOR_GLASS_COLOR,
+      )
     }
   }
 }
@@ -133,12 +177,36 @@ function addBogies(structure: TriangleSoup, space: LocalSpace) {
 }
 
 function addBellows(structure: TriangleSoup, space: LocalSpace, cabSide: CabSide) {
-  box(structure, space, { along: -cabSide * (HALF_LENGTH + BELLOWS_HALF_LENGTH), across: 0, halfLength: BELLOWS_HALF_LENGTH, halfWidth: BELLOWS_HALF_WIDTH, bottom: STRIPE_BOTTOM, top: BELLOWS_TOP }, BELLOWS_COLOR)
+  box(
+    structure,
+    space,
+    {
+      along: -cabSide * (HALF_LENGTH + BELLOWS_HALF_LENGTH),
+      across: 0,
+      halfLength: BELLOWS_HALF_LENGTH,
+      halfWidth: BELLOWS_HALF_WIDTH,
+      bottom: STRIPE_BOTTOM,
+      top: BELLOWS_TOP,
+    },
+    BELLOWS_COLOR,
+  )
 }
 
 function addAirConditioners(structure: TriangleSoup, space: LocalSpace, cabSide: CabSide) {
   for (const along of AIR_CONDITIONER_CAB_SIDE_ALONG) {
-    box(structure, space, { along: cabSide * along, across: 0, halfLength: AIR_CONDITIONER_HALF_LENGTH, halfWidth: AIR_CONDITIONER_HALF_WIDTH, bottom: ROOF_TOP - 0.08, top: ROOF_TOP + AIR_CONDITIONER_HEIGHT }, BODY_COLOR)
+    box(
+      structure,
+      space,
+      {
+        along: cabSide * along,
+        across: 0,
+        halfLength: AIR_CONDITIONER_HALF_LENGTH,
+        halfWidth: AIR_CONDITIONER_HALF_WIDTH,
+        bottom: ROOF_TOP - 0.08,
+        top: ROOF_TOP + AIR_CONDITIONER_HEIGHT,
+      },
+      BODY_COLOR,
+    )
   }
 }
 
@@ -149,8 +217,25 @@ function addPantograph(structure: TriangleSoup, space: LocalSpace, cabSide: CabS
   const head = at(PANTOGRAPH_HEAD_ALONG, ROOF_TOP + 0.42)
   beam(structure, base, knee, 0.012, PANTOGRAPH_COLOR)
   beam(structure, knee, head, 0.012, PANTOGRAPH_COLOR)
-  box(structure, space, { along: -cabSide * PANTOGRAPH_HEAD_ALONG, across: 0, halfLength: 0.02, halfWidth: PANTOGRAPH_HEAD_HALF_WIDTH, bottom: ROOF_TOP + 0.42, top: ROOF_TOP + 0.45 }, PANTOGRAPH_COLOR)
-  box(structure, space, { along: -cabSide * PANTOGRAPH_BASE_ALONG, across: 0, halfLength: 0.06, halfWidth: 0.1, bottom: ROOF_TOP - 0.03, top: ROOF_TOP + 0.04 }, PANTOGRAPH_COLOR)
+  box(
+    structure,
+    space,
+    {
+      along: -cabSide * PANTOGRAPH_HEAD_ALONG,
+      across: 0,
+      halfLength: 0.02,
+      halfWidth: PANTOGRAPH_HEAD_HALF_WIDTH,
+      bottom: ROOF_TOP + 0.42,
+      top: ROOF_TOP + 0.45,
+    },
+    PANTOGRAPH_COLOR,
+  )
+  box(
+    structure,
+    space,
+    { along: -cabSide * PANTOGRAPH_BASE_ALONG, across: 0, halfLength: 0.06, halfWidth: 0.1, bottom: ROOF_TOP - 0.03, top: ROOF_TOP + 0.04 },
+    PANTOGRAPH_COLOR,
+  )
 }
 
 export function addTrainCar(structure: TriangleSoup, point: UnitPoint, headingDegrees: number, cabSide: CabSide, hasPantograph: boolean) {

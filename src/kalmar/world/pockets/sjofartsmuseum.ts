@@ -34,20 +34,51 @@ const COLORS = {
 }
 
 const LANES: UnitPoint[][] = [
-  [[4.2, 2.9], [3.4, 1.2], [1.8, -0.4], [0, 0]],
-  [[-5, 0.8], [-3, 0.6], [0, 0]],
-  [[-1, -5], [-0.8, -2.5], [0, 0]],
+  [
+    [4.2, 2.9],
+    [3.4, 1.2],
+    [1.8, -0.4],
+    [0, 0],
+  ],
+  [
+    [-5, 0.8],
+    [-3, 0.6],
+    [0, 0],
+  ],
+  [
+    [-1, -5],
+    [-0.8, -2.5],
+    [0, 0],
+  ],
 ]
 
-const ANCHOR_BASES: UnitPoint[] = [[-1.8, 2.4], [3.2, -2.6]]
+const ANCHOR_BASES: UnitPoint[] = [
+  [-1.8, 2.4],
+  [3.2, -2.6],
+]
 
 function addVilla(parts: PocketParts) {
   const frame = frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH, VILLA_HALF_WIDTH, 90)
   const ring = rectangleRing(frame)
   prism(parts.structure, frame, -0.2, WALL_HEIGHT, COLORS.plaster, COLORS.plaster)
   prism(parts.structure, frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH + 0.05, VILLA_HALF_WIDTH + 0.05, 90), -0.2, 0.9, COLORS.rustication, COLORS.rustication)
-  for (const bandHeight of [0.3, 0.6]) prism(parts.details, frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH + 0.07, VILLA_HALF_WIDTH + 0.07, 90), bandHeight, bandHeight + 0.04, COLORS.plaster, COLORS.plaster)
-  prism(parts.structure, frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH + 0.15, VILLA_HALF_WIDTH + 0.15, 90), WALL_HEIGHT - 0.15, WALL_HEIGHT, COLORS.cornice, COLORS.cornice)
+  for (const bandHeight of [0.3, 0.6])
+    prism(
+      parts.details,
+      frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH + 0.07, VILLA_HALF_WIDTH + 0.07, 90),
+      bandHeight,
+      bandHeight + 0.04,
+      COLORS.plaster,
+      COLORS.plaster,
+    )
+  prism(
+    parts.structure,
+    frameAt(VILLA_CENTRE, VILLA_HALF_LENGTH + 0.15, VILLA_HALF_WIDTH + 0.15, 90),
+    WALL_HEIGHT - 0.15,
+    WALL_HEIGHT,
+    COLORS.cornice,
+    COLORS.cornice,
+  )
   hippedRoof(parts.structure, frame, WALL_HEIGHT, EAVE_RISE, 0.2, COLORS.roof)
   addVillaWindows(parts, ring)
   addChimneys(parts)
@@ -59,14 +90,27 @@ function addVillaWindows(parts: PocketParts, ring: UnitPoint[]) {
   const [southWest, southEast, northEast, northWest] = ring
   const lowerWindows = { bottomHeight: 0.3, width: 0.3, height: 0.4, spacing: 0.8 }
   const upperWindows = { bottomHeight: 1.15, width: 0.28, height: 0.55, spacing: 0.8 }
-  for (const [start, end] of [[southWest, southEast], [southEast, northEast], [northEast, northWest], [northWest, southWest]]) {
+  for (const [start, end] of [
+    [southWest, southEast],
+    [southEast, northEast],
+    [northEast, northWest],
+    [northWest, southWest],
+  ]) {
     addWindowRow(parts.details, start, end, lowerWindows)
     addWindowRow(parts.details, start, end, upperWindows)
   }
 }
 
 function addChimneys(parts: PocketParts) {
-  for (const north of [-0.5, 0.5]) prism(parts.structure, frameAt([VILLA_CENTRE[0] + 0.5, VILLA_CENTRE[1] + north], 0.12, 0.12), WALL_HEIGHT, WALL_HEIGHT + 1, COLORS.rustication, COLORS.cornice)
+  for (const north of [-0.5, 0.5])
+    prism(
+      parts.structure,
+      frameAt([VILLA_CENTRE[0] + 0.5, VILLA_CENTRE[1] + north], 0.12, 0.12),
+      WALL_HEIGHT,
+      WALL_HEIGHT + 1,
+      COLORS.rustication,
+      COLORS.cornice,
+    )
 }
 
 function addCornerBalcony(parts: PocketParts) {
@@ -76,7 +120,14 @@ function addCornerBalcony(parts: PocketParts) {
 }
 
 function addPlankFence(parts: PocketParts) {
-  addFence(parts.structure, [[-3.2, -3.4], [-1.7, -3.4]], 'wood')
+  addFence(
+    parts.structure,
+    [
+      [-3.2, -3.4],
+      [-1.7, -3.4],
+    ],
+    'wood',
+  )
 }
 
 function addPorch(parts: PocketParts) {
@@ -84,7 +135,14 @@ function addPorch(parts: PocketParts) {
   hippedRoof(parts.structure, frameAt(PORCH_CENTRE, 0.8, 0.5), PORCH_ROOF_HEIGHT, 0.35, 0.05, COLORS.roof)
   for (const east of [-0.74, 0.74]) {
     for (const north of [-0.44, 0.44]) {
-      prism(parts.structure, frameAt([PORCH_CENTRE[0] + east, PORCH_CENTRE[1] + north], 0.05, 0.05), PORCH_FLOOR_HEIGHT, PORCH_ROOF_HEIGHT, COLORS.fretwork, COLORS.fretwork)
+      prism(
+        parts.structure,
+        frameAt([PORCH_CENTRE[0] + east, PORCH_CENTRE[1] + north], 0.05, 0.05),
+        PORCH_FLOOR_HEIGHT,
+        PORCH_ROOF_HEIGHT,
+        COLORS.fretwork,
+        COLORS.fretwork,
+      )
     }
   }
 }
@@ -123,7 +181,16 @@ function addBoundary(parts: PocketParts) {
   addHedge(parts.structure, frameAt([-1.6, 5.1], 1, 0.2))
   addHedge(parts.structure, frameAt([2.4, -4], 1, 0.2))
   addHedge(parts.structure, frameAt([-3.9, -3], 0.2, 1))
-  addTrees(parts, [[-4.5, 4], [2.6, 5.1], [4.4, -1], [-2.4, -4.2]], 7200)
+  addTrees(
+    parts,
+    [
+      [-4.5, 4],
+      [2.6, 5.1],
+      [4.4, -1],
+      [-2.4, -4.2],
+    ],
+    7200,
+  )
 }
 
 function build(parts: PocketParts) {

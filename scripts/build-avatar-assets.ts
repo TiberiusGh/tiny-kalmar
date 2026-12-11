@@ -21,13 +21,20 @@ function sourcePath(gender: Gender, character: string) {
 }
 
 function findMeshNode(document: Document, meshSuffix: string) {
-  const candidates = document.getRoot().listNodes().filter((node) => node.getMesh() && (node.getName() === meshSuffix || node.getName().endsWith(`_${meshSuffix}`)))
+  const candidates = document
+    .getRoot()
+    .listNodes()
+    .filter((node) => node.getMesh() && (node.getName() === meshSuffix || node.getName().endsWith(`_${meshSuffix}`)))
   if (candidates.length !== 1) throw new Error(`Expected one ${meshSuffix} mesh, found ${candidates.length}`)
   return candidates[0]
 }
 
 function removeOtherMeshes(document: Document, keptMeshNode: Node) {
-  document.getRoot().listNodes().filter((node) => node.getMesh() && node !== keptMeshNode).forEach((node) => node.dispose())
+  document
+    .getRoot()
+    .listNodes()
+    .filter((node) => node.getMesh() && node !== keptMeshNode)
+    .forEach((node) => node.dispose())
 }
 
 function disposeAnimation(animation: Animation) {
@@ -37,25 +44,35 @@ function disposeAnimation(animation: Animation) {
 }
 
 function removeAnimationsExcept(document: Document, keptNames: string[]) {
-  document.getRoot().listAnimations().filter((animation) => !keptNames.includes(animation.getName())).forEach(disposeAnimation)
+  document
+    .getRoot()
+    .listAnimations()
+    .filter((animation) => !keptNames.includes(animation.getName()))
+    .forEach(disposeAnimation)
 }
 
 function dropUnusedAttributes(meshNode: Node) {
-  meshNode.getMesh()!.listPrimitives().forEach((primitive) => {
-    primitive.setAttribute('TEXCOORD_0', null)
-    primitive.setAttribute('COLOR_0', null)
-  })
+  meshNode
+    .getMesh()!
+    .listPrimitives()
+    .forEach((primitive) => {
+      primitive.setAttribute('TEXCOORD_0', null)
+      primitive.setAttribute('COLOR_0', null)
+    })
 }
 
 function manifestMaterials(part: SourcePart, meshNode: Node) {
   const materials: Record<string, ManifestMaterial> = {}
-  meshNode.getMesh()!.listPrimitives().forEach((primitive) => {
-    const material = primitive.getMaterial()!
-    const role = part.roles[material.getName()]
-    if (!role) throw new Error(`${part.id}: material ${material.getName()} has no role`)
-    const [red, green, blue] = material.getBaseColorFactor()
-    materials[material.getName()] = role === 'fixed' ? { role, color: `#${new Color().setRGB(red, green, blue).getHexString()}` } : { role }
-  })
+  meshNode
+    .getMesh()!
+    .listPrimitives()
+    .forEach((primitive) => {
+      const material = primitive.getMaterial()!
+      const role = part.roles[material.getName()]
+      if (!role) throw new Error(`${part.id}: material ${material.getName()} has no role`)
+      const [red, green, blue] = material.getBaseColorFactor()
+      materials[material.getName()] = role === 'fixed' ? { role, color: `#${new Color().setRGB(red, green, blue).getHexString()}` } : { role }
+    })
   const unusedRoles = Object.keys(part.roles).filter((name) => !(name in materials))
   if (unusedRoles.length > 0) throw new Error(`${part.id}: roles for missing materials ${unusedRoles.join(', ')}`)
   return materials

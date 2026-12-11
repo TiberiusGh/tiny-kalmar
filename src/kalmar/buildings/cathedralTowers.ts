@@ -20,16 +20,43 @@ const DRUM_SEGMENTS = 8
 const DRUM_RADIUS = 0.46
 const DRUM_HEIGHT = 0.8
 const DRUM_OPENING = { bottom: 0.12, width: 0.17, height: 0.55, surround: 0.04 }
-const DOME_STEPS: [number, number][] = [[0.54, 0], [0.56, 0.07], [0.5, 0.3], [0.36, 0.56], [0.18, 0.76], [0.12, 0.8]]
-const LANTERN_STEPS: [number, number][] = [[0.12, 0.8], [0.12, 1.05]]
-const LANTERN_CAP_STEPS: [number, number][] = [[0.17, 1.05], [0.15, 1.12], [0.06, 1.28]]
-const URN_STEPS: [number, number][] = [[0.03, 1.28], [0.07, 1.34], [0.06, 1.42], [0.03, 1.46]]
-const SPIRE_STEPS: [number, number][] = [[0.03, 1.46], [0, 2.0]]
+const DOME_STEPS: [number, number][] = [
+  [0.54, 0],
+  [0.56, 0.07],
+  [0.5, 0.3],
+  [0.36, 0.56],
+  [0.18, 0.76],
+  [0.12, 0.8],
+]
+const LANTERN_STEPS: [number, number][] = [
+  [0.12, 0.8],
+  [0.12, 1.05],
+]
+const LANTERN_CAP_STEPS: [number, number][] = [
+  [0.17, 1.05],
+  [0.15, 1.12],
+  [0.06, 1.28],
+]
+const URN_STEPS: [number, number][] = [
+  [0.03, 1.28],
+  [0.07, 1.34],
+  [0.06, 1.42],
+  [0.03, 1.46],
+]
+const SPIRE_STEPS: [number, number][] = [
+  [0.03, 1.46],
+  [0, 2.0],
+]
 
 function faceFacings(tower: OrientedFrame): UnitPoint[] {
   const [alongEast, alongNorth] = tower.alongAxis
   const [acrossEast, acrossNorth] = tower.acrossAxis
-  return [[alongEast, alongNorth], [-alongEast, -alongNorth], [acrossEast, acrossNorth], [-acrossEast, -acrossNorth]]
+  return [
+    [alongEast, alongNorth],
+    [-alongEast, -alongNorth],
+    [acrossEast, acrossNorth],
+    [-acrossEast, -acrossNorth],
+  ]
 }
 
 function faceCentre(tower: OrientedFrame, facing: UnitPoint): UnitPoint {
@@ -66,7 +93,17 @@ function towerAngle(tower: OrientedFrame) {
 
 function addDrum(structure: TriangleSoup, details: TriangleSoup, tower: OrientedFrame) {
   const startAngle = towerAngle(tower) + Math.PI / DRUM_SEGMENTS
-  lathe(structure, tower.centre, [{ radius: DRUM_RADIUS, height: TOWER_TOP }, { radius: DRUM_RADIUS, height: TOWER_TOP + DRUM_HEIGHT }], DRUM_SEGMENTS, OCHRE, startAngle)
+  lathe(
+    structure,
+    tower.centre,
+    [
+      { radius: DRUM_RADIUS, height: TOWER_TOP },
+      { radius: DRUM_RADIUS, height: TOWER_TOP + DRUM_HEIGHT },
+    ],
+    DRUM_SEGMENTS,
+    OCHRE,
+    startAngle,
+  )
   const ring = circleRing(tower.centre, DRUM_RADIUS, DRUM_SEGMENTS, startAngle)
   ring.forEach((start, index) => {
     if (index % 2 === 1) return
@@ -76,7 +113,11 @@ function addDrum(structure: TriangleSoup, details: TriangleSoup, tower: Oriented
     const facing: UnitPoint = [(middle[0] - tower.centre[0]) / outwardLength, (middle[1] - tower.centre[1]) / outwardLength]
     addArchedWindow(details, { ...DRUM_OPENING, bottom: TOWER_TOP + DRUM_OPENING.bottom, centre: middle, facing }, { pane: OPENING, surround: STONE })
   })
-  const drumCornice = [{ radius: DRUM_RADIUS, height: TOWER_TOP + DRUM_HEIGHT - 0.08 }, { radius: DRUM_RADIUS + 0.06, height: TOWER_TOP + DRUM_HEIGHT - 0.04 }, { radius: DRUM_RADIUS + 0.06, height: TOWER_TOP + DRUM_HEIGHT }]
+  const drumCornice = [
+    { radius: DRUM_RADIUS, height: TOWER_TOP + DRUM_HEIGHT - 0.08 },
+    { radius: DRUM_RADIUS + 0.06, height: TOWER_TOP + DRUM_HEIGHT - 0.04 },
+    { radius: DRUM_RADIUS + 0.06, height: TOWER_TOP + DRUM_HEIGHT },
+  ]
   lathe(structure, tower.centre, drumCornice, DRUM_SEGMENTS, STONE, startAngle)
 }
 

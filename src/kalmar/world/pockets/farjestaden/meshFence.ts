@@ -24,8 +24,10 @@ function addSegment(structure: TriangleSoup, start: UnitPoint, end: UnitPoint, h
   const { length, space } = segmentSpace(start, end)
   box(structure, space, { along: length / 2, across: 0, halfLength: length / 2, halfWidth: 0.07, bottom: 0, top: BASE_HEIGHT }, COLORS.base)
   box(structure, space, { along: length / 2, across: 0, halfLength: length / 2, halfWidth: 0.035, bottom: height - 0.05, top: height }, COLORS.post)
-  for (const along of evenDistances(length, POST_SPACING)) box(structure, space, { along, across: 0, halfLength: 0.04, halfWidth: 0.04, bottom: BASE_HEIGHT, top: height }, COLORS.post)
-  for (const along of evenDistances(length, BAR_SPACING)) rod(structure, space.position(along, 0, BASE_HEIGHT), space.position(along, 0, height - 0.05), BAR_RADIUS, COLORS.bar, 3)
+  for (const along of evenDistances(length, POST_SPACING))
+    box(structure, space, { along, across: 0, halfLength: 0.04, halfWidth: 0.04, bottom: BASE_HEIGHT, top: height }, COLORS.post)
+  for (const along of evenDistances(length, BAR_SPACING))
+    rod(structure, space.position(along, 0, BASE_HEIGHT), space.position(along, 0, height - 0.05), BAR_RADIUS, COLORS.bar, 3)
 }
 
 export function addMeshFence(structure: TriangleSoup, outline: UnitPoint[], height: number) {

@@ -32,7 +32,11 @@ function addFacades(parts: PocketParts, ring: [number, number][]) {
   addDoor(parts.details, southWest, southEast, 0.5, 0.55, 0.95, DOOR)
   addWindowRow(parts.details, southWest, southEast, GROUND_WINDOWS, 2)
   addWindowRow(parts.details, southWest, southEast, UPPER_WINDOWS)
-  for (const [start, end] of [[southEast, northEast], [northEast, northWest], [northWest, southWest]]) {
+  for (const [start, end] of [
+    [southEast, northEast],
+    [northEast, northWest],
+    [northWest, southWest],
+  ]) {
     addWindowRow(parts.details, start, end, GROUND_WINDOWS)
     addWindowRow(parts.details, start, end, UPPER_WINDOWS)
   }

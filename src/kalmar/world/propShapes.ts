@@ -54,18 +54,52 @@ export function segmentFrame(start: UnitPoint, end: UnitPoint, halfWidth: number
 }
 
 export function box(soup: TriangleSoup, space: LocalSpace, spec: BoxSpec, wallColor: Color, capColor = wallColor) {
-  prism(soup, space.frame(spec.along, spec.across, spec.halfLength, spec.halfWidth), spec.bottom + space.baseHeight, spec.top + space.baseHeight, wallColor, capColor)
+  prism(
+    soup,
+    space.frame(spec.along, spec.across, spec.halfLength, spec.halfWidth),
+    spec.bottom + space.baseHeight,
+    spec.top + space.baseHeight,
+    wallColor,
+    capColor,
+  )
 }
 
 export function post(soup: TriangleSoup, point: UnitPoint, radius: number, bottom: number, top: number, color: Color, segmentCount = 6) {
-  lathe(soup, point, [{ radius, height: bottom }, { radius, height: top }, { radius: 0, height: top + radius * 0.4 }], segmentCount, color)
+  lathe(
+    soup,
+    point,
+    [
+      { radius, height: bottom },
+      { radius, height: top },
+      { radius: 0, height: top + radius * 0.4 },
+    ],
+    segmentCount,
+    color,
+  )
 }
 
 export function dome(soup: TriangleSoup, point: UnitPoint, radius: number, bottom: number, color: Color, segmentCount = 6) {
-  lathe(soup, point, [{ radius, height: bottom }, { radius: radius * 0.8, height: bottom + radius * 0.6 }, { radius: 0, height: bottom + radius }], segmentCount, color)
+  lathe(
+    soup,
+    point,
+    [
+      { radius, height: bottom },
+      { radius: radius * 0.8, height: bottom + radius * 0.6 },
+      { radius: 0, height: bottom + radius },
+    ],
+    segmentCount,
+    color,
+  )
 }
 
-const CUBOID_FACES = [[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [1, 2, 6, 5], [2, 3, 7, 6], [3, 0, 4, 7]]
+const CUBOID_FACES = [
+  [0, 1, 2, 3],
+  [4, 5, 6, 7],
+  [0, 1, 5, 4],
+  [1, 2, 6, 5],
+  [2, 3, 7, 6],
+  [3, 0, 4, 7],
+]
 const SIDE_FACE_COUNT = 4
 
 export function cuboid(soup: TriangleSoup, corners: Vector3[], color: Color, hasEndFaces = true) {
@@ -94,13 +128,28 @@ export function beam(soup: TriangleSoup, from: Vector3, to: Vector3, halfThickne
   cuboid(soup, [...ring(from), ...ring(to)], color, hasEndFaces)
 }
 
-export function polygonBoard(soup: TriangleSoup, space: LocalSpace, outline: [number, number][], bottom: number, top: number, wallColor: Color, capColor = wallColor) {
+export function polygonBoard(
+  soup: TriangleSoup,
+  space: LocalSpace,
+  outline: [number, number][],
+  bottom: number,
+  top: number,
+  wallColor: Color,
+  capColor = wallColor,
+) {
   const ring = outline.map(([along, across]) => space.point(along, across))
   wallBand(soup, ring, constantHeight(bottom), constantHeight(top), wallColor)
   flatCap(soup, ring, top, capColor)
 }
 
-export function loft(soup: TriangleSoup, space: LocalSpace, lower: { outline: [number, number][]; height: number }, upper: { outline: [number, number][]; height: number }, color: Color, facesInward = false) {
+export function loft(
+  soup: TriangleSoup,
+  space: LocalSpace,
+  lower: { outline: [number, number][]; height: number },
+  upper: { outline: [number, number][]; height: number },
+  color: Color,
+  facesInward = false,
+) {
   const direction = facesInward ? -1 : 1
   lower.outline.forEach((lowerStart, index) => {
     const next = (index + 1) % lower.outline.length
@@ -111,7 +160,11 @@ export function loft(soup: TriangleSoup, space: LocalSpace, lower: { outline: [n
       space.position(upper.outline[index][0], upper.outline[index][1], upper.height),
     ]
     const middleHeight = (lower.height + upper.height) / 2
-    const facing = corners.reduce((sum, corner) => sum.add(corner), new Vector3()).multiplyScalar(0.25).sub(space.position(0, 0, middleHeight)).multiplyScalar(direction)
+    const facing = corners
+      .reduce((sum, corner) => sum.add(corner), new Vector3())
+      .multiplyScalar(0.25)
+      .sub(space.position(0, 0, middleHeight))
+      .multiplyScalar(direction)
     soup.addFacingTriangle(corners[0], corners[1], corners[2], facing, color)
     soup.addFacingTriangle(corners[0], corners[2], corners[3], facing, color)
   })
@@ -143,7 +196,10 @@ export function rod(soup: TriangleSoup, from: Vector3, to: Vector3, radius: numb
   const secondSide = direction.clone().cross(firstSide).normalize()
   const offsets = Array.from({ length: sideCount }, (_, side) => {
     const angle = (side / sideCount) * Math.PI * 2
-    return firstSide.clone().multiplyScalar(Math.cos(angle) * radius).add(secondSide.clone().multiplyScalar(Math.sin(angle) * radius))
+    return firstSide
+      .clone()
+      .multiplyScalar(Math.cos(angle) * radius)
+      .add(secondSide.clone().multiplyScalar(Math.sin(angle) * radius))
   })
   offsets.forEach((offset, side) => {
     const next = offsets[(side + 1) % sideCount]
@@ -158,7 +214,15 @@ export function rodPath(soup: TriangleSoup, points: Vector3[], radius: number, c
   for (let index = 0; index < points.length - 1; index++) rod(soup, points[index], points[index + 1], radius, color, sideCount)
 }
 
-export function tiltedSlat(soup: TriangleSoup, space: LocalSpace, halfLength: number, lower: [number, number], upper: [number, number], thickness: number, color: Color) {
+export function tiltedSlat(
+  soup: TriangleSoup,
+  space: LocalSpace,
+  halfLength: number,
+  lower: [number, number],
+  upper: [number, number],
+  thickness: number,
+  color: Color,
+) {
   const ring = (along: number) => [
     space.position(along, lower[0], lower[1]),
     space.position(along, upper[0], upper[1]),
@@ -187,14 +251,20 @@ export function wavyFlag(soup: TriangleSoup, cloth: FlagCloth, columnStops: numb
   const pointAt = (alongFraction: number, upFraction: number) => {
     const ripple = Math.sin(alongFraction * Math.PI * 2.2) * 0.06 * cloth.width * alongFraction
     const droop = alongFraction * alongFraction * 0.08 * cloth.height
-    return cloth.hoist.clone()
+    return cloth.hoist
+      .clone()
       .addScaledVector(cloth.outward, alongFraction * cloth.width)
       .addScaledVector(cloth.sideways, ripple)
       .addScaledVector(cloth.up, upFraction * cloth.height - droop)
   }
   for (let column = 0; column < columnStops.length - 1; column++) {
     for (let row = 0; row < rowStops.length - 1; row++) {
-      const corners = [pointAt(columnStops[column], rowStops[row]), pointAt(columnStops[column + 1], rowStops[row]), pointAt(columnStops[column + 1], rowStops[row + 1]), pointAt(columnStops[column], rowStops[row + 1])]
+      const corners = [
+        pointAt(columnStops[column], rowStops[row]),
+        pointAt(columnStops[column + 1], rowStops[row]),
+        pointAt(columnStops[column + 1], rowStops[row + 1]),
+        pointAt(columnStops[column], rowStops[row + 1]),
+      ]
       const windWeights = [columnStops[column], columnStops[column + 1], columnStops[column + 1], columnStops[column]]
       addFlagCloth(soup, corners, windWeights, cloth.sideways, colorAt(column, row))
     }

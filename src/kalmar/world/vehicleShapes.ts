@@ -42,7 +42,12 @@ export function offsetOutline(outline: UnitPoint[], alongOffset: number): UnitPo
 }
 
 export function addOutlineCap(structure: TriangleSoup, space: LocalSpace, outline: UnitPoint[], height: number, color: Color) {
-  flatCap(structure, outline.map(([along, across]) => space.point(along, across)), height, color)
+  flatCap(
+    structure,
+    outline.map(([along, across]) => space.point(along, across)),
+    height,
+    color,
+  )
 }
 
 export function addOutlineWalls(structure: TriangleSoup, space: LocalSpace, outline: UnitPoint[], bottom: number, top: number, color: Color) {
@@ -50,7 +55,10 @@ export function addOutlineWalls(structure: TriangleSoup, space: LocalSpace, outl
 }
 
 export function addFacingQuad(structure: TriangleSoup, corners: Vector3[], reference: Vector3, color: Color) {
-  const facing = corners.reduce((sum, corner) => sum.add(corner), new Vector3()).multiplyScalar(1 / corners.length).sub(reference)
+  const facing = corners
+    .reduce((sum, corner) => sum.add(corner), new Vector3())
+    .multiplyScalar(1 / corners.length)
+    .sub(reference)
   structure.addFacingTriangle(corners[0], corners[1], corners[2], facing, color)
   structure.addFacingTriangle(corners[0], corners[2], corners[3], facing, color)
 }
@@ -78,7 +86,16 @@ function addWheelTread(structure: TriangleSoup, space: LocalSpace, along: number
   }
 }
 
-function addWheelFace(structure: TriangleSoup, space: LocalSpace, along: number, across: number, centreHeight: number, faceRadius: number, outwardSide: number, color: Color) {
+function addWheelFace(
+  structure: TriangleSoup,
+  space: LocalSpace,
+  along: number,
+  across: number,
+  centreHeight: number,
+  faceRadius: number,
+  outwardSide: number,
+  color: Color,
+) {
   const centre = space.position(along, across, centreHeight)
   const outward = space.position(along, across + outwardSide, centreHeight).sub(centre)
   const rimPoint = (segment: number) => {

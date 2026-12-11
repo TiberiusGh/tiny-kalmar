@@ -49,7 +49,17 @@ export function createFallingLeaves(options: { scene: Scene; sources: LeafSource
     mesh.visible = false
     mesh.userData.excludeFromOutline = true
     options.scene.add(mesh)
-    return { mesh, start: new Vector3(), up: new Vector3(), side: new Vector3(), ageSeconds: 0, lifeSeconds: 0, fallSpeed: 0, flutterPhase: 0, restingSeconds: 0 }
+    return {
+      mesh,
+      start: new Vector3(),
+      up: new Vector3(),
+      side: new Vector3(),
+      ageSeconds: 0,
+      lifeSeconds: 0,
+      fallSpeed: 0,
+      flutterPhase: 0,
+      restingSeconds: 0,
+    }
   })
   let spawnCredit = 0
 
@@ -64,7 +74,10 @@ export function createFallingLeaves(options: { scene: Scene; sources: LeafSource
     const side = tangentSide(up)
     const forward = new Vector3().crossVectors(up, side)
     const angle = random.next() * Math.PI * 2
-    leaf.start.copy(source.centre).addScaledVector(side, Math.cos(angle) * source.radius * 0.8).addScaledVector(forward, Math.sin(angle) * source.radius * 0.8)
+    leaf.start
+      .copy(source.centre)
+      .addScaledVector(side, Math.cos(angle) * source.radius * 0.8)
+      .addScaledVector(forward, Math.sin(angle) * source.radius * 0.8)
     leaf.up.copy(up)
     leaf.side.copy(side)
     leaf.ageSeconds = 0
@@ -77,7 +90,10 @@ export function createFallingLeaves(options: { scene: Scene; sources: LeafSource
 
   function place(leaf: FallingLeaf) {
     const flutter = Math.sin(leaf.ageSeconds * FLUTTER_SPEED + leaf.flutterPhase) * FLUTTER_AMPLITUDE
-    const position = leaf.start.clone().addScaledVector(leaf.up, -leaf.fallSpeed * leaf.ageSeconds).addScaledVector(leaf.side, flutter)
+    const position = leaf.start
+      .clone()
+      .addScaledVector(leaf.up, -leaf.fallSpeed * leaf.ageSeconds)
+      .addScaledVector(leaf.side, flutter)
     const groundRadius = options.groundRadiusAt(position.clone().normalize()) + 0.02
     const hasLanded = position.length() <= groundRadius
     if (hasLanded) position.setLength(groundRadius)

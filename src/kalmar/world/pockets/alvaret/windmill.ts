@@ -57,7 +57,12 @@ function doubleSidedQuad(soup: TriangleSoup, corners: Vector3[], facing: Vector3
 
 function addSailStrip(soup: TriangleSoup, hub: UnitPoint, angle: number, along: [number, number], side: [number, number], color: Color) {
   const forward = surfacePoint([hub[0] + 1, hub[1]], 0).sub(surfacePoint(hub, 0))
-  const corners = [sailPlanePoint(hub, angle, along[0], side[0]), sailPlanePoint(hub, angle, along[0], side[1]), sailPlanePoint(hub, angle, along[1], side[1]), sailPlanePoint(hub, angle, along[1], side[0])]
+  const corners = [
+    sailPlanePoint(hub, angle, along[0], side[0]),
+    sailPlanePoint(hub, angle, along[0], side[1]),
+    sailPlanePoint(hub, angle, along[1], side[1]),
+    sailPlanePoint(hub, angle, along[1], side[0]),
+  ]
   doubleSidedQuad(soup, corners, forward, color)
 }
 
@@ -71,8 +76,22 @@ export function addSail(soup: TriangleSoup, hub: UnitPoint, angle: number) {
 }
 
 function addTrestle(soup: TriangleSoup, base: UnitPoint) {
-  lathe(soup, base, [{ radius: POST_RADIUS, height: -0.05 }, { radius: POST_RADIUS, height: BODY_BOTTOM }], 6, COLORS.post)
-  for (const [eastSign, northSign] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) {
+  lathe(
+    soup,
+    base,
+    [
+      { radius: POST_RADIUS, height: -0.05 },
+      { radius: POST_RADIUS, height: BODY_BOTTOM },
+    ],
+    6,
+    COLORS.post,
+  )
+  for (const [eastSign, northSign] of [
+    [-1, -1],
+    [-1, 1],
+    [1, -1],
+    [1, 1],
+  ]) {
     const foot: UnitPoint = [base[0] + eastSign * TRESTLE_REACH, base[1] + northSign * TRESTLE_REACH]
     prism(soup, frameAt(foot, 0.08, 0.08), -0.05, 0.1, COLORS.stone, COLORS.stone)
     const reach = Math.hypot(TRESTLE_REACH, TRESTLE_REACH)
@@ -99,7 +118,11 @@ function addGableRoof(soup: TriangleSoup, base: UnitPoint) {
     soup.addOutwardTriangle(eave(-halfDepth, side), ridge(halfDepth), ridge(-halfDepth), COLORS.roof)
   }
   for (const east of [-BODY_HALF_DEPTH, BODY_HALF_DEPTH]) {
-    const gable = [surfacePoint([base[0] + east, base[1] - BODY_HALF_WIDTH], BODY_TOP), surfacePoint([base[0] + east, base[1] + BODY_HALF_WIDTH], BODY_TOP), surfacePoint([base[0] + east, base[1]], BODY_TOP + ROOF_RISE - 0.04)]
+    const gable = [
+      surfacePoint([base[0] + east, base[1] - BODY_HALF_WIDTH], BODY_TOP),
+      surfacePoint([base[0] + east, base[1] + BODY_HALF_WIDTH], BODY_TOP),
+      surfacePoint([base[0] + east, base[1]], BODY_TOP + ROOF_RISE - 0.04),
+    ]
     const outward = surfacePoint([base[0] + east * 2, base[1]], BODY_TOP).sub(surfacePoint(base, BODY_TOP))
     soup.addFacingTriangle(gable[0], gable[1], gable[2], outward, COLORS.boardLine)
   }
@@ -109,7 +132,15 @@ function addBodyBoards(soup: TriangleSoup, base: UnitPoint) {
   const boardCount = Math.floor((BODY_HALF_WIDTH * 2) / BOARD_SPACING)
   for (let board = 1; board < boardCount; board++) {
     const north = base[1] - BODY_HALF_WIDTH + board * BOARD_SPACING
-    for (const east of [-1, 1]) prism(soup, frameAt([base[0] + east * (BODY_HALF_DEPTH + BOARD_LIFT / 2), north], BOARD_LIFT, 0.01), BODY_BOTTOM + 0.04, BODY_TOP - 0.02, COLORS.boardLine, COLORS.boardLine)
+    for (const east of [-1, 1])
+      prism(
+        soup,
+        frameAt([base[0] + east * (BODY_HALF_DEPTH + BOARD_LIFT / 2), north], BOARD_LIFT, 0.01),
+        BODY_BOTTOM + 0.04,
+        BODY_TOP - 0.02,
+        COLORS.boardLine,
+        COLORS.boardLine,
+      )
   }
 }
 

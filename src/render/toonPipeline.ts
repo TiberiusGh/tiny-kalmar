@@ -18,12 +18,7 @@ import {
 import { FullScreenQuad } from 'three/addons/postprocessing/Pass.js'
 import { SMAAPass } from 'three/addons/postprocessing/SMAAPass.js'
 import { createAdaptiveResolution } from './adaptiveResolution'
-import {
-  compositeFragmentShader,
-  compositeVertexShader,
-  normalIdFragmentShader,
-  normalIdVertexShader,
-} from './outlineShaders'
+import { compositeFragmentShader, compositeVertexShader, normalIdFragmentShader, normalIdVertexShader } from './outlineShaders'
 
 const OUTLINE_COLOR = '#363a3c'
 const REFERENCE_HEIGHT = 1080

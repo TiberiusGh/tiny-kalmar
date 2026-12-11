@@ -21,7 +21,13 @@ const LILY_PAD_SEGMENTS = 7
 
 function geometryFromCorners(corners: Vector3[], color: Color) {
   const geometry = new BufferGeometry()
-  geometry.setAttribute('position', new Float32BufferAttribute(corners.flatMap((corner) => corner.toArray()), 3))
+  geometry.setAttribute(
+    'position',
+    new Float32BufferAttribute(
+      corners.flatMap((corner) => corner.toArray()),
+      3,
+    ),
+  )
   geometry.computeVertexNormals()
   return paintedGeometry(geometry, color)
 }
@@ -35,7 +41,12 @@ function bead(centre: Vector3, radius: number, color: Color) {
 function blade(base: Vector3, tip: Vector3, width: number, color: Color) {
   const across = new Vector3(tip.z - base.z, 0, base.x - tip.x).normalize().multiplyScalar(width)
   if (across.lengthSq() === 0) across.set(width, 0, 0)
-  const toward = tip.clone().sub(base).setY(0).normalize().multiplyScalar(width * 0.8)
+  const toward = tip
+    .clone()
+    .sub(base)
+    .setY(0)
+    .normalize()
+    .multiplyScalar(width * 0.8)
   const left = base.clone().add(across)
   const right = base.clone().sub(across)
   const back = base.clone().sub(toward)
@@ -47,7 +58,10 @@ function pointAround(radius: number, angle: number, height = 0) {
 }
 
 function cattail(base: Vector3, height: number, lean: Vector3) {
-  const top = base.clone().add(new Vector3(0, height, 0)).add(lean)
+  const top = base
+    .clone()
+    .add(new Vector3(0, height, 0))
+    .add(lean)
   const stem = blade(base, top.clone().add(new Vector3(0, 0.12, 0)), 0.018, REED_COLORS[1])
   const head = column(0.035, 0.035, 0, 0.16, 5, CATTAIL_COLOR).translate(top.x, top.y - 0.16, top.z)
   return [stem, head]
@@ -84,7 +98,9 @@ export function lilyPads(seed: number) {
   const pads = Array.from({ length: padCount }, (_, index) => {
     const radius = 0.1 + stableRandom(seed + index * 2.3) * 0.08
     const offset = index === 0 ? new Vector3() : pointAround(0.18 + stableRandom(seed + index * 3.9) * 0.12, stableRandom(seed + index * 5.1) * Math.PI * 2)
-    return lilyPadDisc(radius, pick(LILY_PAD_COLORS, seed + index * 1.1)).rotateY(stableRandom(seed + index * 6.7) * Math.PI * 2).translate(offset.x, index * 0.002, offset.z)
+    return lilyPadDisc(radius, pick(LILY_PAD_COLORS, seed + index * 1.1))
+      .rotateY(stableRandom(seed + index * 6.7) * Math.PI * 2)
+      .translate(offset.x, index * 0.002, offset.z)
   })
   if (stableRandom(seed * 4.3) > 0.5) return mergeGeometries(pads)
   const flower = cone(0.06, 0, 0.06, 5, stableRandom(seed) * Math.PI, pick(LILY_FLOWER_COLORS, seed * 3.3))
@@ -167,7 +183,16 @@ function columnarJuniper(seed: number, color: Color) {
     { share: 0.84, radius: 0.18, color: lighter(color, 0.1) },
   ]
   const crowns = tiers.map((tier, index) =>
-    cluster({ centre: lean.clone().multiplyScalar(tier.share * 2).setY(height * tier.share), radius: tier.radius, squash: 1.35, spin: stableRandom(seed + index) * 3, color: tier.color }),
+    cluster({
+      centre: lean
+        .clone()
+        .multiplyScalar(tier.share * 2)
+        .setY(height * tier.share),
+      radius: tier.radius,
+      squash: 1.35,
+      spin: stableRandom(seed + index) * 3,
+      color: tier.color,
+    }),
   )
   return mergeGeometries([...crowns, cone(0.1, height * 0.9, height * 1.08, 5, seed, lighter(color, 0.08)).translate(lean.x * 2, 0, lean.z * 2)])
 }

@@ -78,13 +78,30 @@ function addRoof(structure: TriangleSoup, space: LocalSpace, bodyColor: Color) {
   const roofTopOutline = scaledOutline(outline, ROOF_INSET_SCALE, ROOF_INSET_SCALE)
   loft(structure, space, { outline, height: ROOF_EDGE }, { outline: roofTopOutline, height: ROOF_TOP }, bodyColor)
   addOutlineCap(structure, space, roofTopOutline, ROOF_TOP, bodyColor)
-  box(structure, space, { along: ROOF_UNIT_ALONG, across: 0, halfLength: ROOF_UNIT_HALF_LENGTH, halfWidth: ROOF_UNIT_HALF_WIDTH, bottom: ROOF_TOP, top: ROOF_TOP + ROOF_UNIT_HEIGHT }, ROOF_UNIT_COLOR)
+  box(
+    structure,
+    space,
+    {
+      along: ROOF_UNIT_ALONG,
+      across: 0,
+      halfLength: ROOF_UNIT_HALF_LENGTH,
+      halfWidth: ROOF_UNIT_HALF_WIDTH,
+      bottom: ROOF_TOP,
+      top: ROOF_TOP + ROOF_UNIT_HEIGHT,
+    },
+    ROOF_UNIT_COLOR,
+  )
 }
 
 function addWindowPillars(structure: TriangleSoup, space: LocalSpace, bodyColor: Color) {
   for (const side of [1, -1]) {
     for (const along of PILLAR_ALONG) {
-      box(structure, space, { along, across: side * (HALF_WIDTH + PILLAR_PROUD / 2), halfLength: PILLAR_HALF_LENGTH, halfWidth: PILLAR_PROUD / 2, bottom: SILL, top: WINDOW_TOP }, bodyColor)
+      box(
+        structure,
+        space,
+        { along, across: side * (HALF_WIDTH + PILLAR_PROUD / 2), halfLength: PILLAR_HALF_LENGTH, halfWidth: PILLAR_PROUD / 2, bottom: SILL, top: WINDOW_TOP },
+        bodyColor,
+      )
     }
   }
 }
@@ -96,7 +113,12 @@ function addDoor(structure: TriangleSoup, space: LocalSpace, along: number, body
   for (const doorLeaf of [-1, 1]) {
     const leafAlong = along + doorLeaf * (DOOR_HALF_LENGTH / 2)
     const leafHalfLength = DOOR_HALF_LENGTH / 2 - DOOR_SEAM_HALF_LENGTH * 2
-    box(structure, space, { along: leafAlong, across: across + DOOR_SIDE * halfWidth, halfLength: leafHalfLength, halfWidth, bottom: DOOR_PANE_BOTTOM, top: DOOR_PANE_TOP }, DOOR_GLASS_COLOR)
+    box(
+      structure,
+      space,
+      { along: leafAlong, across: across + DOOR_SIDE * halfWidth, halfLength: leafHalfLength, halfWidth, bottom: DOOR_PANE_BOTTOM, top: DOOR_PANE_TOP },
+      DOOR_GLASS_COLOR,
+    )
   }
 }
 
@@ -107,7 +129,12 @@ function addDoors(structure: TriangleSoup, space: LocalSpace, bodyColor: Color) 
 function addWheelArches(structure: TriangleSoup, space: LocalSpace) {
   for (const side of [1, -1]) {
     for (const along of WHEEL_ALONG) {
-      box(structure, space, { along, across: side * (HALF_WIDTH + ARCH_PROUD / 2), halfLength: ARCH_HALF_LENGTH, halfWidth: ARCH_PROUD / 2, bottom: FLOOR, top: ARCH_TOP }, TRIM_COLOR)
+      box(
+        structure,
+        space,
+        { along, across: side * (HALF_WIDTH + ARCH_PROUD / 2), halfLength: ARCH_HALF_LENGTH, halfWidth: ARCH_PROUD / 2, bottom: FLOOR, top: ARCH_TOP },
+        TRIM_COLOR,
+      )
     }
   }
 }
@@ -115,22 +142,59 @@ function addWheelArches(structure: TriangleSoup, space: LocalSpace) {
 function addDestinationSign(structure: TriangleSoup, space: LocalSpace) {
   const signAlong = HALF_LENGTH + SIGN_PROUD
   box(structure, space, { along: signAlong, across: 0, halfLength: SIGN_PROUD, halfWidth: SIGN_HALF_WIDTH, bottom: SIGN_BOTTOM, top: SIGN_TOP }, SIGN_COLOR)
-  box(structure, space, { along: signAlong + SIGN_PROUD, across: 0, halfLength: SIGN_PROUD / 2, halfWidth: SIGN_HALF_WIDTH - SIGN_TEXT_INSET, bottom: SIGN_BOTTOM + SIGN_TEXT_INSET, top: SIGN_TOP - SIGN_TEXT_INSET }, SIGN_TEXT_COLOR)
+  box(
+    structure,
+    space,
+    {
+      along: signAlong + SIGN_PROUD,
+      across: 0,
+      halfLength: SIGN_PROUD / 2,
+      halfWidth: SIGN_HALF_WIDTH - SIGN_TEXT_INSET,
+      bottom: SIGN_BOTTOM + SIGN_TEXT_INSET,
+      top: SIGN_TOP - SIGN_TEXT_INSET,
+    },
+    SIGN_TEXT_COLOR,
+  )
 }
 
 function addMirrors(structure: TriangleSoup, space: LocalSpace) {
   for (const side of [1, -1]) {
     const armAcross = side * (HALF_WIDTH + (MIRROR_PLATE_ACROSS - HALF_WIDTH) / 2)
-    box(structure, space, { along: MIRROR_ALONG, across: armAcross, halfLength: 0.012, halfWidth: MIRROR_ARM_HALF_WIDTH, bottom: MIRROR_TOP - 0.03, top: MIRROR_TOP }, TRIM_COLOR)
-    box(structure, space, { along: MIRROR_ALONG, across: side * MIRROR_PLATE_ACROSS, halfLength: 0.02, halfWidth: 0.015, bottom: MIRROR_BOTTOM, top: MIRROR_TOP }, TRIM_COLOR)
+    box(
+      structure,
+      space,
+      { along: MIRROR_ALONG, across: armAcross, halfLength: 0.012, halfWidth: MIRROR_ARM_HALF_WIDTH, bottom: MIRROR_TOP - 0.03, top: MIRROR_TOP },
+      TRIM_COLOR,
+    )
+    box(
+      structure,
+      space,
+      { along: MIRROR_ALONG, across: side * MIRROR_PLATE_ACROSS, halfLength: 0.02, halfWidth: 0.015, bottom: MIRROR_BOTTOM, top: MIRROR_TOP },
+      TRIM_COLOR,
+    )
   }
 }
 
 function addLights(structure: TriangleSoup, space: LocalSpace) {
-  box(structure, space, { along: HALF_LENGTH + 0.015, across: 0, halfLength: 0.015, halfWidth: BUMPER_HALF_WIDTH, bottom: FLOOR, top: FLOOR + 0.08 }, TRIM_COLOR)
+  box(
+    structure,
+    space,
+    { along: HALF_LENGTH + 0.015, across: 0, halfLength: 0.015, halfWidth: BUMPER_HALF_WIDTH, bottom: FLOOR, top: FLOOR + 0.08 },
+    TRIM_COLOR,
+  )
   for (const side of [1, -1]) {
-    box(structure, space, { along: HALF_LENGTH + 0.008, across: side * LIGHT_ACROSS, halfLength: 0.008, halfWidth: LIGHT_HALF_WIDTH, bottom: 0.3, top: 0.38 }, HEADLIGHT_COLOR)
-    box(structure, space, { along: -HALF_LENGTH - 0.008, across: side * LIGHT_ACROSS, halfLength: 0.008, halfWidth: LIGHT_HALF_WIDTH, bottom: 0.34, top: 0.42 }, TAIL_LIGHT_COLOR)
+    box(
+      structure,
+      space,
+      { along: HALF_LENGTH + 0.008, across: side * LIGHT_ACROSS, halfLength: 0.008, halfWidth: LIGHT_HALF_WIDTH, bottom: 0.3, top: 0.38 },
+      HEADLIGHT_COLOR,
+    )
+    box(
+      structure,
+      space,
+      { along: -HALF_LENGTH - 0.008, across: side * LIGHT_ACROSS, halfLength: 0.008, halfWidth: LIGHT_HALF_WIDTH, bottom: 0.34, top: 0.42 },
+      TAIL_LIGHT_COLOR,
+    )
   }
 }
 

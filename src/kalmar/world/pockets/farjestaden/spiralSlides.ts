@@ -113,8 +113,27 @@ function canopyUndersideHeight(radius: number) {
 
 function addTower(parts: PocketParts, tower: UnitPoint) {
   asEntity('slideTower', () => {
-    lathe(parts.structure, tower, [{ radius: TOWER_RADIUS, height: 0 }, { radius: TOWER_RADIUS, height: PLATFORM_HEIGHT }], TOWER_SEGMENTS, COLORS.tower)
-    lathe(parts.structure, tower, [{ radius: PLATFORM_RADIUS, height: PLATFORM_HEIGHT - 0.1 }, { radius: PLATFORM_RADIUS, height: PLATFORM_HEIGHT }, { radius: 0, height: PLATFORM_HEIGHT }], TOWER_SEGMENTS, COLORS.platform)
+    lathe(
+      parts.structure,
+      tower,
+      [
+        { radius: TOWER_RADIUS, height: 0 },
+        { radius: TOWER_RADIUS, height: PLATFORM_HEIGHT },
+      ],
+      TOWER_SEGMENTS,
+      COLORS.tower,
+    )
+    lathe(
+      parts.structure,
+      tower,
+      [
+        { radius: PLATFORM_RADIUS, height: PLATFORM_HEIGHT - 0.1 },
+        { radius: PLATFORM_RADIUS, height: PLATFORM_HEIGHT },
+        { radius: 0, height: PLATFORM_HEIGHT },
+      ],
+      TOWER_SEGMENTS,
+      COLORS.platform,
+    )
     for (let post = 0; post < 4; post++) {
       const base = pointAround(tower, (post / 4) * Math.PI * 2 + Math.PI / 4, CANOPY_POST_RADIUS)
       rod(parts.structure, surfacePoint(base, PLATFORM_HEIGHT), surfacePoint(base, canopyUndersideHeight(CANOPY_POST_RADIUS)), 0.03, COLORS.tower, 4)

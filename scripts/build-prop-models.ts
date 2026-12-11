@@ -131,8 +131,14 @@ async function primitiveTriangles(primitive: Primitive, worldMatrix: Matrix4, im
   const triangles: RawTriangle[] = []
   for (let start = 0; start < indexArray.length; start += 3) {
     const vertices = [indexArray[start], indexArray[start + 1], indexArray[start + 2]]
-    const corners = vertices.map((vertex) => new Vector3().fromArray(positions.getElement(vertex, [0, 0, 0])).applyMatrix4(worldMatrix)) as [Vector3, Vector3, Vector3]
-    const uv = uvs ? vertices.map((vertex) => uvs.getElement(vertex, [0, 0])).reduce((sum, value) => [sum[0] + value[0] / 3, sum[1] + value[1] / 3], [0, 0]) : [0, 0]
+    const corners = vertices.map((vertex) => new Vector3().fromArray(positions.getElement(vertex, [0, 0, 0])).applyMatrix4(worldMatrix)) as [
+      Vector3,
+      Vector3,
+      Vector3,
+    ]
+    const uv = uvs
+      ? vertices.map((vertex) => uvs.getElement(vertex, [0, 0])).reduce((sum, value) => [sum[0] + value[0] / 3, sum[1] + value[1] / 3], [0, 0])
+      : [0, 0]
     const color = (image ? sampleAt(image, uv[0], uv[1]) : new Color(1, 1, 1)).multiply(factor)
     triangles.push({ corners, material, color })
   }
@@ -201,7 +207,10 @@ export function weldedVertices(triangles: RawTriangle[]) {
   const vertices: number[] = []
   const cornerIndices = triangles.map((triangle) =>
     triangle.corners.map((corner) => {
-      const key = corner.toArray().map((value) => Math.round(value * WELD_PRECISION)).join(',')
+      const key = corner
+        .toArray()
+        .map((value) => Math.round(value * WELD_PRECISION))
+        .join(',')
       if (!vertexByKey.has(key)) {
         vertexByKey.set(key, vertices.length / 3)
         vertices.push(corner.x, corner.y, corner.z)
@@ -220,11 +229,14 @@ export function simplifiedIndices(cornerIndices: number[][], vertices: Float32Ar
 }
 
 export function centroidOf(vertices: Float32Array, corners: number[]) {
-  return corners.reduce((sum, corner) => sum.add(new Vector3(vertices[corner * 3], vertices[corner * 3 + 1], vertices[corner * 3 + 2])), new Vector3()).multiplyScalar(1 / 3)
+  return corners
+    .reduce((sum, corner) => sum.add(new Vector3(vertices[corner * 3], vertices[corner * 3 + 1], vertices[corner * 3 + 2])), new Vector3())
+    .multiplyScalar(1 / 3)
 }
 
 export function nearestOriginalColor(centroid: Vector3, originals: { centroid: Vector3; color: number }[]) {
-  return originals.reduce((best, original) => (original.centroid.distanceToSquared(centroid) < best.centroid.distanceToSquared(centroid) ? original : best)).color
+  return originals.reduce((best, original) => (original.centroid.distanceToSquared(centroid) < best.centroid.distanceToSquared(centroid) ? original : best))
+    .color
 }
 
 export function rounded(value: number) {
@@ -241,7 +253,8 @@ async function propModel(source: PropSource): Promise<PropModel> {
   const originals = cornerIndices.map((corners, triangle) => ({ centroid: centroidOf(vertices, corners), color: colorOf(triangles[triangle]) }))
   const indices = simplifiedIndices(cornerIndices, vertices, source.triangleBudget)
   const triangleColors: number[] = []
-  for (let corner = 0; corner < indices.length; corner += 3) triangleColors.push(nearestOriginalColor(centroidOf(vertices, indices.slice(corner, corner + 3)), originals))
+  for (let corner = 0; corner < indices.length; corner += 3)
+    triangleColors.push(nearestOriginalColor(centroidOf(vertices, indices.slice(corner, corner + 3)), originals))
   return {
     vertices: Array.from(vertices, (value) => rounded(value * scale)),
     indices,
@@ -256,7 +269,13 @@ async function buildPropModels() {
   await MeshoptSimplifier.ready
   for (const source of sources) {
     models[source.name] = await propModel(source)
-    console.log(source.name, models[source.name].triangleColors.length, 'triangles, seat', models[source.name].seatHeight, models[source.name].palette.join(' '))
+    console.log(
+      source.name,
+      models[source.name].triangleColors.length,
+      'triangles, seat',
+      models[source.name].seatHeight,
+      models[source.name].palette.join(' '),
+    )
   }
   writeFileSync(OUTPUT_FILE, JSON.stringify(models))
 }
