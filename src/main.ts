@@ -75,13 +75,15 @@ const GESTURE_KEYS = ['Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0']
 const PLANET_SILHOUETTE_MARGIN = 3
 
 function serverUrl() {
-  const override = new URLSearchParams(location.search).get('server')
-  if (override) return override
-  if (import.meta.env.DEV) {
-    return `ws://${location.hostname}:3005/ws`
-  }
+  if (import.meta.env.DEV) return developmentServerUrl()
   const protocol = location.protocol === 'https:' ? 'wss' : 'ws'
   return `${protocol}://${location.host}/ws`
+}
+
+function developmentServerUrl() {
+  const override = new URLSearchParams(location.search).get('server')
+  if (override) return override
+  return `ws://${location.hostname}:3005/ws`
 }
 
 function createRenderer(container: HTMLElement) {
