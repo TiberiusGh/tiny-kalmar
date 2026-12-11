@@ -37,6 +37,7 @@ npm start        # game on http://localhost:5173, relay on port 3005
 | `npm run serve` | Production build, served by the relay on port 3005 |
 | `npm test` | Vitest suite |
 | `npm run typecheck` | TypeScript check |
+| `npm run format` | Format the code with Prettier (CI runs `npm run format:check`) |
 
 To deploy with Docker, run `docker compose up -d --build`. See [docs/deploy.md](docs/deploy.md) for proxies, logs and environment variables.
 

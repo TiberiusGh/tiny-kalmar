@@ -91,7 +91,7 @@ All under `src/kalmar/`. Read their signatures, and copy patterns from the exist
 - **Shape:** guard clauses and early returns. No nested ternaries. Each function does one thing.
 - **Extraction:** extract rule-like logic into named helpers, even single-use ones. Keep single-use static data inline, as `const` tables at the top of the file, like the existing kits.
 - **Comments:** zero, unless a non-obvious *why* needs one (one line at most).
-- **Format:** match the existing code: no semicolons, 2-space indent, single quotes.
+- **Format:** run `npm run format` before you report. Prettier applies the house style: no semicolons, 2-space indent, single quotes.
 - **Size:** keep files under about 200 lines; split a big pocket into a folder of files.
 
 ## Verification (required before you report)
